@@ -1,0 +1,3 @@
+{"name": "RX 5700 XT", "target": "gfx1010",
+ "spec": {"bw_gbs": 448.0, "ic_mb": 4.0, "peaks_tf": {"fp16": 19.5, "bf16": 19.5, "fp8": 39.0, "int8": 39.0, "fp32": 9.75, "tf32": 9.75}},
+ "libraries": {"hipblaslt": "absent", "rocblas": "present"}}
