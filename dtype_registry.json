@@ -1,0 +1,1482 @@
+{
+ "note": "Data-type registry v3 (the project owner, Dec 12 2026): v3 (same day) added the ARM family - 13 entries researched from fetched Arm documentation, Arm Community blogs and Wikipedia: NEON register views (int8/fp16/fp32/fp64), the historical Arm alternative half format, the FEAT_DotProd (UDOT/SDOT) and FEAT_BF16 (BFDOT) dot-product vectors, SVE length-agnostic views (recorded at the 128-bit architectural minimum; implementations run to 2048 bits), the SME ZA matrix tile, and Helium/MVE microcontroller views - and enriched the fp8_e4m3 and fp8_e5m2 entries with Arm's FP8 sources (Armv9 FEAT_FP8: the FPMR register selects each operand's E4M3/E5M2 interpretation at run time, with FP8 FMA/dot/outer-product instructions across NEON, SVE and SME2). The CPU family is no longer x86-only. Prior version: Data-type registry v2 (the project owner, Dec 12 2026): every type the capability table may reference, with what it was CREATED FOR as a first-class field. v1 was seeded by the 1-minute check-in watch from the project owner's design notes; v2 (same day) verified every v1 entry against fetched sources (IEEE 754 summaries, OCP OFP8 + MX specs, Wikipedia per-type articles, TopNotchNote + TensorCore.si roundups, AMD ROCm precision-support page), corrected what the sources contradicted (BF16 = Google Brain TPU v2 2017; FP8 = 2022 NVIDIA/Arm/Intel proposal codified as OFP8 rev 1.0 in 2023; FP16's OpenEXR/SGI origin), added domain/sources/hip_name fields, and added the FNUZ FP8 variants, FP6 elements, the MX block formats, NVFP4, uint16/uint64. The box-side header harvest (HIP/rocBLAS/hipBLASLt enums + Tensile ProblemType tables) will extend/verify rows, not redesign the schema.",
+ "schema": 1,
+ "types": [
+  {
+   "aliases": [
+    "double",
+    "f64",
+    "float64",
+    "ROC_R_64F"
+   ],
+   "anatomy": {
+    "exponent": 11,
+    "mantissa": 52,
+    "sign": 1
+   },
+   "bits": 64,
+   "created_for": "Created as IEEE 754 double precision (1985; current rev. 2019) for scientific and engineering computing that needs ~15-17 decimal digits and a huge exponent range.",
+   "domain": "both",
+   "hip_name": "double",
+   "kind": "float",
+   "name": "fp64",
+   "source": "published: IEEE 754-2019",
+   "sources": [
+    {
+     "label": "Wikipedia: IEEE 754 (summary of the IEEE 754-2019 standard; the standard itself is paywalled)",
+     "url": "https://en.wikipedia.org/wiki/IEEE_754"
+    },
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    }
+   ],
+   "typical_use": "HPC simulation, reference/anchor computation, solvers where fp32 error is unacceptable."
+  },
+  {
+   "aliases": [
+    "float",
+    "f32",
+    "float32",
+    "single",
+    "ROC_R_32F"
+   ],
+   "anatomy": {
+    "exponent": 8,
+    "mantissa": 23,
+    "sign": 1
+   },
+   "bits": 32,
+   "created_for": "Created as IEEE 754 single precision (1985) as the general-purpose balance of range, precision and speed; the default real type of GPUs for decades.",
+   "domain": "both",
+   "hip_name": "float",
+   "kind": "float",
+   "name": "fp32",
+   "source": "published: IEEE 754-2019",
+   "sources": [
+    {
+     "label": "Wikipedia: IEEE 754 (summary of the IEEE 754-2019 standard; the standard itself is paywalled)",
+     "url": "https://en.wikipedia.org/wiki/IEEE_754"
+    },
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    }
+   ],
+   "typical_use": "General compute, graphics, ML training baseline, GEMM accumulation."
+  },
+  {
+   "aliases": [
+    "tfloat32",
+    "tensorfloat32"
+   ],
+   "anatomy": {
+    "exponent": 8,
+    "mantissa": 10,
+    "sign": 1,
+    "storage_bits": 32
+   },
+   "bits": 32,
+   "created_for": "Created by NVIDIA for Ampere tensor cores (2020): keep fp32's exponent range (8 bits) while cutting mantissa to 10 bits so ML training gets fp16-class speed without fp16's range loss or loss-scaling.",
+   "domain": "gpu",
+   "kind": "float",
+   "name": "tf32",
+   "notes": "Not a storage format: data is stored as FP32 and the matrix unit reads only 19 bits (8 exponent + 10 mantissa), accumulating in FP32. ROCm lists tensorfloat32 with no HIP C++ type ('Not available'); on AMD it appears as a CDNA3 matrix-core compute mode.",
+   "source": "published: NVIDIA Ampere architecture whitepaper (2020)",
+   "sources": [
+    {
+     "label": "Wikipedia: TensorFloat-32",
+     "url": "https://en.wikipedia.org/wiki/TensorFloat-32"
+    },
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    }
+   ],
+   "typical_use": "ML training GEMMs on tensor cores; transparent fp32 replacement in frameworks."
+  },
+  {
+   "aliases": [
+    "half",
+    "f16",
+    "float16",
+    "ROC_R_16F"
+   ],
+   "anatomy": {
+    "exponent": 5,
+    "mantissa": 10,
+    "sign": 1
+   },
+   "bits": 16,
+   "created_for": "Created to store high-dynamic-range images at half the bytes of FP32: SGI's s10e5 type (1997) was popularised by ILM's OpenEXR image format, then Nvidia/Microsoft's 'half' in the Cg language (2002); IEEE 754-2008 standardised it as binary16. ML later adopted it because halving bytes doubles effective bandwidth, at the cost of a narrow 5-bit exponent range that needs loss scaling in training.",
+   "domain": "both",
+   "hip_name": "half",
+   "kind": "float",
+   "name": "fp16",
+   "source": "published: IEEE 754-2008/2019",
+   "sources": [
+    {
+     "label": "Wikipedia: Half-precision floating-point format",
+     "url": "https://en.wikipedia.org/wiki/Half-precision_floating-point_format"
+    },
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    }
+   ],
+   "typical_use": "ML inference and training (with loss scaling), bandwidth-bound GEMMs."
+  },
+  {
+   "aliases": [
+    "bfloat16",
+    "brainfloat16",
+    "ROC_R_16B"
+   ],
+   "anatomy": {
+    "exponent": 8,
+    "mantissa": 7,
+    "sign": 1
+   },
+   "bits": 16,
+   "created_for": "Created by Google Brain for its TPUs (TPU v2, 2017) for ML training: keep FP32's full exponent range (8 bits) so no loss scaling is needed, trading mantissa precision (7 stored bits) that gradient noise already exceeds. Conversion from FP32 is a plain truncation of the low 16 bits.",
+   "domain": "both",
+   "hip_name": "bfloat16",
+   "kind": "float",
+   "name": "bf16",
+   "source": "published: Google Cloud TPU bfloat16 documentation",
+   "sources": [
+    {
+     "label": "Wikipedia: Bfloat16 floating-point format",
+     "url": "https://en.wikipedia.org/wiki/Bfloat16_floating-point_format"
+    },
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    }
+   ],
+   "typical_use": "ML training and inference; the default 16-bit training type on modern accelerators."
+  },
+  {
+   "aliases": [
+    "fp8e4m3",
+    "e4m3",
+    "ROC_R_8F_E4M3"
+   ],
+   "anatomy": {
+    "exponent": 4,
+    "mantissa": 3,
+    "sign": 1
+   },
+   "bits": 8,
+   "created_for": "Proposed in the 2022 'FP8 Formats for Deep Learning' paper by NVIDIA, Arm and Intel, then codified by the Open Compute Project (OFP8 rev 1.0, 2023): one byte per number for ML training and inference. E4M3 favours precision over range and drops infinity entirely (NaN only) to buy range, suiting weights and activations whose range is already known.",
+   "domain": "gpu",
+   "hip_name": "__hip_fp8_e4m3",
+   "kind": "float",
+   "name": "fp8_e4m3",
+   "source": "published: OCP 8-bit Floating Point (OFP8) specification v1.0 (2022)",
+   "sources": [
+    {
+     "label": "OCP 8-bit Floating Point Specification (OFP8) rev 1.1",
+     "url": "https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf"
+    },
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    },
+    {
+     "label": "Arm Community blog: Introduction to Arm FP8 formats, Part 1 (OFP8 E4M3/E5M2 added to the Armv9 ISA; FPMR register selects each operand's FP8 format)",
+     "url": "https://developer.arm.com/community/arm-community-blogs/b/architectures-and-processors-blog/posts/part-1-introduction-to-arm-fp8-8-bit-floating-point-formats"
+    },
+    {
+     "label": "Arm Community blog: FP8 Instructions for Arm Advanced SIMD, SVE, and SME, Part 2 (FEAT_FP8/FP8FMA/FP8DOT4/F8F32MM; SME F8F32/F8F16 FMOPA into ZA)",
+     "url": "https://developer.arm.com/community/arm-community-blogs/b/architectures-and-processors-blog/posts/part-2-fp8-instructions-for-arm-advanced-simd-sve-and-sme"
+    }
+   ],
+   "typical_use": "Quantised ML inference and forward-pass GEMMs."
+  },
+  {
+   "aliases": [
+    "fp8e5m2",
+    "e5m2",
+    "ROC_R_8F_E5M2"
+   ],
+   "anatomy": {
+    "exponent": 5,
+    "mantissa": 2,
+    "sign": 1
+   },
+   "bits": 8,
+   "created_for": "The second OFP8 encoding (2022 proposal; OCP rev 1.0, 2023): E5M2 mirrors FP16's 5-bit exponent and keeps IEEE-style infinities and NaNs, giving wide dynamic range for gradients, whose values span many orders of magnitude but tolerate a coarse 2-bit mantissa. It is effectively FP16 truncated to 8 bits, so conversion is trivial.",
+   "domain": "gpu",
+   "hip_name": "__hip_fp8_e5m2",
+   "kind": "float",
+   "name": "fp8_e5m2",
+   "source": "published: OCP 8-bit Floating Point (OFP8) specification v1.0 (2022)",
+   "sources": [
+    {
+     "label": "OCP 8-bit Floating Point Specification (OFP8) rev 1.1",
+     "url": "https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf"
+    },
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    },
+    {
+     "label": "Arm Community blog: Introduction to Arm FP8 formats, Part 1 (OFP8 E4M3/E5M2 added to the Armv9 ISA; FPMR register selects each operand's FP8 format)",
+     "url": "https://developer.arm.com/community/arm-community-blogs/b/architectures-and-processors-blog/posts/part-1-introduction-to-arm-fp8-8-bit-floating-point-formats"
+    },
+    {
+     "label": "Arm Community blog: FP8 Instructions for Arm Advanced SIMD, SVE, and SME, Part 2 (FEAT_FP8/FP8FMA/FP8DOT4/F8F32MM; SME F8F32/F8F16 FMOPA into ZA)",
+     "url": "https://developer.arm.com/community/arm-community-blogs/b/architectures-and-processors-blog/posts/part-2-fp8-instructions-for-arm-advanced-simd-sve-and-sme"
+    }
+   ],
+   "typical_use": "ML training gradients and range-heavy tensors in FP8 training recipes."
+  },
+  {
+   "aliases": [
+    "fp4",
+    "e2m1"
+   ],
+   "anatomy": {
+    "exponent": 2,
+    "mantissa": 1,
+    "sign": 1
+   },
+   "bits": 4,
+   "created_for": "Defined by the OCP Microscaling (MX) specification (2023) as the element type of MXFP4 blocks (32 elements sharing an E8M0 scale): pushes inference to 4 bits per weight where a shared scale restores usable range.",
+   "domain": "gpu",
+   "hip_name": "__hip_fp4_e2m1",
+   "kind": "float",
+   "name": "fp4_e2m1",
+   "notes": "Standalone FP4 has no infinities or NaNs and only 15 distinct values (0, 0.5, 1, 1.5, 2, 3, 4, 6 and negatives); it is only usable with an external scale, which is what MXFP4 and NVFP4 supply. The bare element entry stays separate from those block formats.",
+   "source": "published: OCP Microscaling Formats (MX) specification v1.0 (2023)",
+   "sources": [
+    {
+     "label": "OCP Microscaling Formats (MX) Specification v1.0 (Sep 2023)",
+     "url": "https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf"
+    },
+    {
+     "label": "Wikipedia: Minifloat",
+     "url": "https://en.wikipedia.org/wiki/Minifloat"
+    },
+    {
+     "label": "AMD ROCm docs (latest): Data types and precision support - FP4/FP6 HIP types",
+     "url": "https://rocmdocs.amd.com/en/latest/reference/precision-support.html"
+    }
+   ],
+   "typical_use": "Aggressively quantised LLM inference weights/activations (block-scaled)."
+  },
+  {
+   "aliases": [
+    "i4",
+    "s4"
+   ],
+   "anatomy": {
+    "signed": true
+   },
+   "bits": 4,
+   "created_for": "A packed quantisation element (two values per byte) popularised by weight-only LLM quantisation schemes (e.g. GPTQ/AWQ era, 2022-23): 4-bit weights with per-group scales give most of fp16 quality at a quarter of the bytes.",
+   "domain": "both",
+   "kind": "int",
+   "name": "int4",
+   "notes": "No standalone HIP/ROCm element type; in ROCm it appears inside block/quantisation schemes. GPTQ/AWQ practice per the entry source.",
+   "source": "published: GPTQ (arXiv:2210.17323) / AWQ (arXiv:2306.00978) quantisation practice",
+   "sources": [
+    {
+     "label": "Community roundup: TopNotchNote, GPU Data Types (cross-checked against IEEE/OCP specs)",
+     "url": "https://topnotchnote.com/gpu/data_types"
+    }
+   ],
+   "typical_use": "Weight-only quantised LLM inference (packed, group-scaled)."
+  },
+  {
+   "aliases": [
+    "i8",
+    "s8",
+    "ROC_R_8I"
+   ],
+   "anatomy": {
+    "signed": true
+   },
+   "bits": 8,
+   "created_for": "The classic signed byte; adopted as the workhorse quantised ML type because integer GEMM at 8 bits is fast everywhere and per-channel scales recover most fp32 accuracy for inference.",
+   "domain": "both",
+   "hip_name": "int8_t",
+   "kind": "int",
+   "name": "int8",
+   "source": "published: two's-complement convention; ML use per Jacob et al., CVPR 2018 (quantisation-aware training)",
+   "sources": [
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    },
+    {
+     "label": "Community roundup: TensorCore.si, BF16 vs FP16 vs FP8 vs FP4 (cross-checked against specs)",
+     "url": "https://tensorcore.si/fp16-bf16-fp8-fp4-precision-formats/"
+    }
+   ],
+   "typical_use": "Quantised inference GEMMs, DSP, general byte compute."
+  },
+  {
+   "aliases": [
+    "u8",
+    "ROC_R_8U"
+   ],
+   "anatomy": {
+    "signed": false
+   },
+   "bits": 8,
+   "created_for": "The unsigned byte: the native type of image pixels and byte data, and of asymmetric quantisation schemes whose zero-point maps real zero exactly.",
+   "domain": "both",
+   "hip_name": "uint8_t",
+   "kind": "int",
+   "name": "uint8",
+   "source": "published: two's-complement/unsigned binary convention",
+   "sources": [
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    },
+    {
+     "label": "Community roundup: TopNotchNote, GPU Data Types (cross-checked against IEEE/OCP specs)",
+     "url": "https://topnotchnote.com/gpu/data_types"
+    }
+   ],
+   "typical_use": "Image data, quantised inference with zero-points, byte buffers."
+  },
+  {
+   "aliases": [
+    "i16",
+    "s16",
+    "short"
+   ],
+   "anatomy": {
+    "signed": true
+   },
+   "bits": 16,
+   "created_for": "The classic 16-bit signed integer ('short'): audio samples and embedded/DSP work where 8 bits is too coarse and 32 is wasteful.",
+   "domain": "both",
+   "hip_name": "int16_t",
+   "kind": "int",
+   "name": "int16",
+   "source": "published: two's-complement convention",
+   "sources": [
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    }
+   ],
+   "typical_use": "Audio, DSP, embedded control, index arithmetic."
+  },
+  {
+   "aliases": [
+    "i32",
+    "s32",
+    "int",
+    "ROC_R_32I"
+   ],
+   "anatomy": {
+    "signed": true
+   },
+   "bits": 32,
+   "created_for": "The default machine integer; in GEMM land it is the natural accumulator for int8 products, whose worst-case dot products overflow 8/16 bits immediately.",
+   "domain": "both",
+   "hip_name": "int32_t",
+   "kind": "int",
+   "name": "int32",
+   "source": "published: two's-complement convention",
+   "sources": [
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    }
+   ],
+   "typical_use": "Accumulator for integer GEMMs, indices, general integer compute."
+  },
+  {
+   "aliases": [
+    "u32",
+    "ROC_R_32U"
+   ],
+   "anatomy": {
+    "signed": false
+   },
+   "bits": 32,
+   "created_for": "Unsigned counterpart of int32 for counts, masks and addresses that use the full 0..2^32-1 range.",
+   "domain": "both",
+   "hip_name": "uint32_t",
+   "kind": "int",
+   "name": "uint32",
+   "source": "published: two's-complement/unsigned binary convention",
+   "sources": [
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    }
+   ],
+   "typical_use": "Indices, bitmasks, counters, integer GEMM variants."
+  },
+  {
+   "aliases": [
+    "i64",
+    "s64",
+    "long"
+   ],
+   "anatomy": {
+    "signed": true
+   },
+   "bits": 64,
+   "created_for": "64-bit signed integer for counts and offsets beyond 2^31 (large tensors, files, timestamps).",
+   "domain": "both",
+   "hip_name": "int64_t",
+   "kind": "int",
+   "name": "int64",
+   "source": "published: two's-complement convention",
+   "sources": [
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    },
+    {
+     "label": "Community roundup: TopNotchNote, GPU Data Types (cross-checked against IEEE/OCP specs)",
+     "url": "https://topnotchnote.com/gpu/data_types"
+    }
+   ],
+   "typical_use": "Large tensor indexing, offsets, exact integer arithmetic."
+  },
+  {
+   "aliases": [
+    "c16",
+    "complex32_storage",
+    "ROC_C_16F"
+   ],
+   "anatomy": {
+    "component": "fp16",
+    "components": 2
+   },
+   "bits": 32,
+   "created_for": "Complex pair of fp16 halves for signal-processing transforms (FFT/radar/comms) on bandwidth-bound hardware, accepting fp16's narrow range per component.",
+   "domain": "both",
+   "kind": "complex",
+   "name": "complex_fp16",
+   "notes": "No standard HIP complex-half type exists (in practice a half2 pair); PyTorch exposes it as torch.complex32 with limited operator support, per the roundup source.",
+   "source": "published: composed of IEEE 754-2008 fp16 components",
+   "sources": [
+    {
+     "label": "Community roundup: TopNotchNote, GPU Data Types (cross-checked against IEEE/OCP specs)",
+     "url": "https://topnotchnote.com/gpu/data_types"
+    }
+   ],
+   "typical_use": "FFT and signal-chain GEMMs at half precision."
+  },
+  {
+   "aliases": [
+    "cfloat",
+    "complex64",
+    "ROC_C_32F"
+   ],
+   "anatomy": {
+    "component": "fp32",
+    "components": 2
+   },
+   "bits": 64,
+   "created_for": "Complex pair of fp32: the standard working type of FFTs, wireless and radar processing, where phase (a ratio of components) needs fp32 precision per component.",
+   "domain": "both",
+   "hip_name": "hipFloatComplex",
+   "kind": "complex",
+   "name": "complex_fp32",
+   "source": "published: composed of IEEE 754-2019 fp32 components",
+   "sources": [
+    {
+     "label": "Community roundup: TopNotchNote, GPU Data Types (cross-checked against IEEE/OCP specs)",
+     "url": "https://topnotchnote.com/gpu/data_types"
+    }
+   ],
+   "typical_use": "FFT, signal processing, scientific complex linear algebra."
+  },
+  {
+   "aliases": [
+    "cdouble",
+    "complex128",
+    "ROC_C_64F"
+   ],
+   "anatomy": {
+    "component": "fp64",
+    "components": 2
+   },
+   "bits": 128,
+   "created_for": "Complex pair of fp64 for high-precision scientific transforms and solvers where phase error must stay near machine epsilon.",
+   "domain": "both",
+   "hip_name": "hipDoubleComplex",
+   "kind": "complex",
+   "name": "complex_fp64",
+   "source": "published: composed of IEEE 754-2019 fp64 components",
+   "sources": [
+    {
+     "label": "Community roundup: TopNotchNote, GPU Data Types (cross-checked against IEEE/OCP specs)",
+     "url": "https://topnotchnote.com/gpu/data_types"
+    }
+   ],
+   "typical_use": "Reference FFTs, high-precision complex solvers."
+  },
+  {
+   "aliases": [
+    "x87_extended",
+    "long_double_x86",
+    "extended80"
+   ],
+   "anatomy": {
+    "exponent": 15,
+    "mantissa": 64,
+    "sign": 1
+   },
+   "bits": 80,
+   "created_for": "Created for Intel's 8087 coprocessor (1980) and kept as x87 extended precision: 64-bit significand (explicit integer bit) and 15-bit exponent give extra precision and range for intermediate results, so a chain of fp64 operations rounds less before the final store.",
+   "domain": "cpu",
+   "kind": "float",
+   "name": "fp80_x87",
+   "notes": "Anatomy: the 64-bit significand includes an explicit integer bit (no hidden bit), unlike the IEEE basic formats.",
+   "source": "published: Intel 64 and IA-32 Architectures Software Developer Manual, x87 extended-precision format; IEEE 754 extended format",
+   "sources": [
+    {
+     "label": "Wikipedia: Extended precision",
+     "url": "https://en.wikipedia.org/wiki/Extended_precision"
+    }
+   ],
+   "typical_use": "x86 long double intermediates, legacy x87 code, high-accuracy CPU reference accumulation."
+  },
+  {
+   "aliases": [
+    "quad",
+    "float128",
+    "binary128",
+    "__float128"
+   ],
+   "anatomy": {
+    "exponent": 15,
+    "mantissa": 112,
+    "sign": 1
+   },
+   "bits": 128,
+   "created_for": "Defined as IEEE 754 binary128 in the 2008 revision for computations needing more precision/range than fp64 (~34 decimal digits), e.g. ill-conditioned scientific problems and verifying fp64 results.",
+   "domain": "cpu",
+   "kind": "float",
+   "name": "fp128",
+   "notes": "Rare in hardware; on x86 it is normally software (__float128 / libquadmath). AArch64 long double is binary128.",
+   "source": "published: IEEE 754-2008/2019 binary128",
+   "sources": [
+    {
+     "label": "Wikipedia: Quadruple-precision floating-point format",
+     "url": "https://en.wikipedia.org/wiki/Quadruple-precision_floating-point_format"
+    },
+    {
+     "label": "Wikipedia: IEEE 754 (summary of the IEEE 754-2019 standard; the standard itself is paywalled)",
+     "url": "https://en.wikipedia.org/wiki/IEEE_754"
+    }
+   ],
+   "typical_use": "CPU software quad precision (libquadmath), verification anchors, specialised scientific computing."
+  },
+  {
+   "aliases": [
+    "_Decimal32",
+    "decimal_float32"
+   ],
+   "anatomy": {
+    "combination": 11,
+    "encoding": "decimal",
+    "sign": 1,
+    "trailing_significand": 20
+   },
+   "bits": 32,
+   "created_for": "Defined in IEEE 754-2008 for decimal arithmetic: values like 0.1 and monetary amounts are represented exactly in base 10, which binary floats cannot do, at small storage size.",
+   "domain": "cpu",
+   "kind": "float",
+   "name": "decimal32",
+   "notes": "Layout per the Wikipedia decimal table: 1 sign bit + 5-bit combination field + exponent-continuation field + coefficient-continuation (trailing significand) field; this registry's 'combination' number folds the combination and exponent-continuation fields together (decimal32 5+6=11, decimal64 5+8=13, decimal128 5+12=17). Values are base-10: the exponent is a power of ten, not two.",
+   "source": "published: IEEE 754-2008 decimal32 (sign/combination/trailing-significand layout)",
+   "sources": [
+    {
+     "label": "Wikipedia: Decimal floating point",
+     "url": "https://en.wikipedia.org/wiki/Decimal_floating_point"
+    },
+    {
+     "label": "Wikipedia: IEEE 754 (summary of the IEEE 754-2019 standard; the standard itself is paywalled)",
+     "url": "https://en.wikipedia.org/wiki/IEEE_754"
+    }
+   ],
+   "typical_use": "Financial and commercial CPU arithmetic where decimal exactness is legally/business critical."
+  },
+  {
+   "aliases": [
+    "_Decimal64",
+    "decimal_float64"
+   ],
+   "anatomy": {
+    "combination": 13,
+    "encoding": "decimal",
+    "sign": 1,
+    "trailing_significand": 50
+   },
+   "bits": 64,
+   "created_for": "Defined in IEEE 754-2008 as the main decimal working format (16 decimal digits): exact base-10 representation for money, tax and interest calculations where binary rounding errors are unacceptable.",
+   "domain": "cpu",
+   "kind": "float",
+   "name": "decimal64",
+   "notes": "Layout per the Wikipedia decimal table: 1 sign bit + 5-bit combination field + exponent-continuation field + coefficient-continuation (trailing significand) field; this registry's 'combination' number folds the combination and exponent-continuation fields together (decimal32 5+6=11, decimal64 5+8=13, decimal128 5+12=17). Values are base-10: the exponent is a power of ten, not two.",
+   "source": "published: IEEE 754-2008/2019 decimal64",
+   "sources": [
+    {
+     "label": "Wikipedia: Decimal floating point",
+     "url": "https://en.wikipedia.org/wiki/Decimal_floating_point"
+    },
+    {
+     "label": "Wikipedia: IEEE 754 (summary of the IEEE 754-2019 standard; the standard itself is paywalled)",
+     "url": "https://en.wikipedia.org/wiki/IEEE_754"
+    }
+   ],
+   "typical_use": "Banking/financial CPU software, IBM Power/Z decimal units, database DECIMAL arithmetic."
+  },
+  {
+   "aliases": [
+    "_Decimal128",
+    "decimal_float128"
+   ],
+   "anatomy": {
+    "combination": 17,
+    "encoding": "decimal",
+    "sign": 1,
+    "trailing_significand": 110
+   },
+   "bits": 128,
+   "created_for": "Defined in IEEE 754-2008 for decimal computations needing 34 decimal digits of exact base-10 precision, the decimal analogue of quad precision.",
+   "domain": "cpu",
+   "kind": "float",
+   "name": "decimal128",
+   "notes": "Layout per the Wikipedia decimal table: 1 sign bit + 5-bit combination field + exponent-continuation field + coefficient-continuation (trailing significand) field; this registry's 'combination' number folds the combination and exponent-continuation fields together (decimal32 5+6=11, decimal64 5+8=13, decimal128 5+12=17). Values are base-10: the exponent is a power of ten, not two.",
+   "source": "published: IEEE 754-2008/2019 decimal128",
+   "sources": [
+    {
+     "label": "Wikipedia: Decimal floating point",
+     "url": "https://en.wikipedia.org/wiki/Decimal_floating_point"
+    },
+    {
+     "label": "Wikipedia: IEEE 754 (summary of the IEEE 754-2019 standard; the standard itself is paywalled)",
+     "url": "https://en.wikipedia.org/wiki/IEEE_754"
+    }
+   ],
+   "typical_use": "High-precision financial CPU arithmetic and decimal verification anchors."
+  },
+  {
+   "aliases": [
+    "__m512h",
+    "avx512fp16_vector"
+   ],
+   "anatomy": {
+    "component": "fp16",
+    "components": 32
+   },
+   "bits": 512,
+   "created_for": "Intel AVX512-FP16 (Sapphire Rapids generation): a 512-bit CPU vector holding 32 fp16 values so CPUs can do half-precision ML/math without a GPU, using fp16's bandwidth saving with vector throughput.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "avx512_fp16_vector",
+   "notes": "Before AVX512-FP16 (Sapphire Rapids), x86 CPUs only converted FP16 (F16C, 2012) and computed in FP32; AVX512-FP16 added native binary16 arithmetic including FMA.",
+   "source": "published: Intel AVX512-FP16 instruction set documentation / Intel SDM",
+   "sources": [
+    {
+     "label": "Wikipedia: Half-precision floating-point format",
+     "url": "https://en.wikipedia.org/wiki/Half-precision_floating-point_format"
+    },
+    {
+     "label": "Intel: Tuning Guide for AI on 4th Gen Xeon Scalable (AMX / DL Boost)",
+     "url": "https://www.intel.com/content/www/us/en/developer/articles/technical/tuning-guide-for-ai-on-the-4th-generation.html"
+    }
+   ],
+   "typical_use": "CPU ML inference and vector math on Sapphire Rapids and later Xeon cores."
+  },
+  {
+   "aliases": [
+    "avx512_bf16_dot",
+    "__m512bh"
+   ],
+   "anatomy": {
+    "component": "bf16",
+    "components": 32
+   },
+   "bits": 512,
+   "created_for": "Intel AVX512_BF16 dot-product instructions (Cooper Lake generation): the VDPBF16PS instruction multiplies pairs of bf16 values and accumulates in fp32 across a 512-bit vector, bringing bf16 ML training/inference speed to CPUs while keeping fp32 accumulation.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "cpu_bf16_dot_vector",
+   "source": "published: Intel AVX512_BF16 instruction set documentation / Intel SDM",
+   "sources": [
+    {
+     "label": "Intel: Tuning Guide for AI on 4th Gen Xeon Scalable (AMX / DL Boost)",
+     "url": "https://www.intel.com/content/www/us/en/developer/articles/technical/tuning-guide-for-ai-on-the-4th-generation.html"
+    },
+    {
+     "label": "WikiChip: DL Boost (VNNI Cascade Lake, AVX512_BF16 Cooper Lake, AMX Sapphire Rapids)",
+     "url": "https://en.wikichip.org/wiki/DL_Boost"
+    },
+    {
+     "label": "Wikipedia: Bfloat16 floating-point format",
+     "url": "https://en.wikipedia.org/wiki/Bfloat16_floating-point_format"
+    }
+   ],
+   "typical_use": "CPU ML inference/training kernels using VPDPBF16S-class dot products."
+  },
+  {
+   "aliases": [
+    "avx512_vnni_vector",
+    "avx_vnni_vector"
+   ],
+   "anatomy": {
+    "component": "int8",
+    "components": 64
+   },
+   "bits": 512,
+   "created_for": "Intel AVX-512 VNNI / DL Boost (Cascade Lake generation): a 512-bit vector of int8 (or uint8) values with fused dot-product-and-accumulate into int32, created to make quantised neural-network inference fast on CPUs.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "cpu_int8_vnni_vector",
+   "source": "published: Intel AVX-512 VNNI / Deep Learning Boost documentation",
+   "sources": [
+    {
+     "label": "Intel: Tuning Guide for AI on 4th Gen Xeon Scalable (AMX / DL Boost)",
+     "url": "https://www.intel.com/content/www/us/en/developer/articles/technical/tuning-guide-for-ai-on-the-4th-generation.html"
+    },
+    {
+     "label": "WikiChip: DL Boost (VNNI Cascade Lake, AVX512_BF16 Cooper Lake, AMX Sapphire Rapids)",
+     "url": "https://en.wikichip.org/wiki/DL_Boost"
+    }
+   ],
+   "typical_use": "Quantised CPU ML inference using VPDPBUSD-class instructions."
+  },
+  {
+   "aliases": [
+    "amx_int8_tile"
+   ],
+   "anatomy": {
+    "component": "int8",
+    "components": 1024
+   },
+   "bits": 8192,
+   "created_for": "Intel AMX (Sapphire Rapids): a tile register holds up to 16 rows x 64 bytes (1024 int8 elements, 8192 bits max) so a CPU core can do matrix multiply as a tile operation instead of scalar/vector loops, for ML workloads on CPU.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "amx_tile_int8",
+   "source": "published: Intel AMX architecture documentation (tile palette: 16 rows x 64 bytes max per tile)",
+   "sources": [
+    {
+     "label": "Intel: Tuning Guide for AI on 4th Gen Xeon Scalable (AMX / DL Boost)",
+     "url": "https://www.intel.com/content/www/us/en/developer/articles/technical/tuning-guide-for-ai-on-the-4th-generation.html"
+    },
+    {
+     "label": "WikiChip: DL Boost (VNNI Cascade Lake, AVX512_BF16 Cooper Lake, AMX Sapphire Rapids)",
+     "url": "https://en.wikichip.org/wiki/DL_Boost"
+    }
+   ],
+   "typical_use": "CPU tile matrix multiply (TMUL) for quantised ML; max tile size, actual tiles are configurable smaller."
+  },
+  {
+   "aliases": [
+    "amx_bf16_tile"
+   ],
+   "anatomy": {
+    "component": "bf16",
+    "components": 512
+   },
+   "bits": 8192,
+   "created_for": "Intel AMX-BF16 (Sapphire Rapids): the bf16 form of the AMX tile (up to 512 bf16 elements in a max 16x64-byte tile, accumulating fp32), created for CPU ML training/inference matrix work with bf16 range and fp32 accumulation.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "amx_tile_bf16",
+   "source": "published: Intel AMX architecture documentation (tile palette: 16 rows x 64 bytes max per tile)",
+   "sources": [
+    {
+     "label": "Intel: Tuning Guide for AI on 4th Gen Xeon Scalable (AMX / DL Boost)",
+     "url": "https://www.intel.com/content/www/us/en/developer/articles/technical/tuning-guide-for-ai-on-the-4th-generation.html"
+    },
+    {
+     "label": "WikiChip: DL Boost (VNNI Cascade Lake, AVX512_BF16 Cooper Lake, AMX Sapphire Rapids)",
+     "url": "https://en.wikichip.org/wiki/DL_Boost"
+    }
+   ],
+   "typical_use": "CPU tile matrix multiply for bf16 ML workloads."
+  },
+  {
+   "aliases": [
+    "fp8e4m3fnuz",
+    "e4m3_fnuz",
+    "float8_e4m3_fnuz"
+   ],
+   "anatomy": {
+    "exponent": 4,
+    "mantissa": 3,
+    "sign": 1
+   },
+   "bits": 8,
+   "created_for": "AMD's FP8 variant for CDNA3 (MI300): FNUZ (finite, NaN, unsigned zero) drops infinities and signed zero, spends the negative-zero bit pattern on the single NaN, and shifts the exponent bias up by one (8 instead of 7). That buys a little more finite range for ML tensors that never need infinity - the largest value is 240, not the OCP format's 448.",
+   "domain": "gpu",
+   "hip_name": "__hip_fp8_e4m3_fnuz",
+   "kind": "float",
+   "name": "fp8_e4m3_fnuz",
+   "notes": "FNUZ per ROCm: expanded range with no infinity or signed zero (NaN represented as negative zero). Bias 8 vs OCP's 7 is why identical bytes decode to half the value. PyTorch spells it float8_e4m3fnuz.",
+   "source": "published: AMD ROCm precision-support page (FNUZ: no infinity or signed zero, NaN as negative zero) + TopNotchNote FNUZ table",
+   "sources": [
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    },
+    {
+     "label": "Community roundup: TopNotchNote, GPU Data Types (cross-checked against IEEE/OCP specs)",
+     "url": "https://topnotchnote.com/gpu/data_types"
+    }
+   ],
+   "typical_use": "FP8 GEMMs on MI300-class AMD hardware. Checkpoints are NOT byte-compatible with OCP E4M3: the same byte decodes to half the value, so OCP checkpoints must be converted and rescaled."
+  },
+  {
+   "aliases": [
+    "fp8e5m2fnuz",
+    "e5m2_fnuz",
+    "float8_e5m2_fnuz",
+    "bfloat8_fnuz"
+   ],
+   "anatomy": {
+    "exponent": 5,
+    "mantissa": 2,
+    "sign": 1
+   },
+   "bits": 8,
+   "created_for": "The E5M2 sibling of AMD's CDNA3 FNUZ family: same deal as E4M3 FNUZ (no infinities, no signed zero, the negative-zero pattern is the one NaN, bias one higher at 16) applied to the wide-range encoding, for gradients on MI300-class hardware. Largest value stays 57,344, but the smallest normal doubles to about 3.1e-5.",
+   "domain": "gpu",
+   "hip_name": "__hip_fp8_e5m2_fnuz",
+   "kind": "float",
+   "name": "fp8_e5m2_fnuz",
+   "notes": "FNUZ per ROCm: expanded range with no infinity or signed zero (NaN represented as negative zero). AMD documents sometimes call E5M2 'bfloat8'. PyTorch spells the FNUZ form float8_e5m2fnuz.",
+   "source": "published: AMD ROCm precision-support page (FNUZ definition) + TopNotchNote FNUZ table",
+   "sources": [
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    },
+    {
+     "label": "Community roundup: TopNotchNote, GPU Data Types (cross-checked against IEEE/OCP specs)",
+     "url": "https://topnotchnote.com/gpu/data_types"
+    }
+   ],
+   "typical_use": "FP8 gradient tensors on MI300-class AMD hardware; not byte-compatible with OCP E5M2."
+  },
+  {
+   "aliases": [
+    "fp6e3m2",
+    "float6_e3m2"
+   ],
+   "anatomy": {
+    "exponent": 3,
+    "mantissa": 2,
+    "sign": 1
+   },
+   "bits": 6,
+   "created_for": "Defined by the OCP Microscaling spec (v1.0, 2023) as one of the two MXFP6 element encodings: a 6-bit float that only makes sense inside a block of 32 values sharing a scale. E3M2 is the range-leaning split (largest value 28); it has no infinities and no NaNs - at 6 bits there are no codes to spare.",
+   "domain": "gpu",
+   "hip_name": "__hip_fp6_e3m2",
+   "kind": "float",
+   "name": "fp6_e3m2",
+   "source": "published: OCP Microscaling Formats (MX) specification v1.0, Table 1 + element encodings",
+   "sources": [
+    {
+     "label": "OCP Microscaling Formats (MX) Specification v1.0 (Sep 2023)",
+     "url": "https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf"
+    },
+    {
+     "label": "Community roundup: TopNotchNote, GPU Data Types (cross-checked against IEEE/OCP specs)",
+     "url": "https://topnotchnote.com/gpu/data_types"
+    },
+    {
+     "label": "AMD ROCm docs (latest): Data types and precision support - FP4/FP6 HIP types",
+     "url": "https://rocmdocs.amd.com/en/latest/reference/precision-support.html"
+    }
+   ],
+   "typical_use": "Element type of MXFP6 blocks in block-scaled GEMMs on Blackwell / MI350-class matrix units."
+  },
+  {
+   "aliases": [
+    "fp6e2m3",
+    "float6_e2m3"
+   ],
+   "anatomy": {
+    "exponent": 2,
+    "mantissa": 3,
+    "sign": 1
+   },
+   "bits": 6,
+   "created_for": "The precision-leaning MXFP6 element encoding from the OCP MX spec (2023): 2 exponent bits and 3 mantissa bits, largest value only 7.5, relying on the block's shared scale to supply the range. No infinities, no NaNs.",
+   "domain": "gpu",
+   "hip_name": "__hip_fp6_e2m3",
+   "kind": "float",
+   "name": "fp6_e2m3",
+   "source": "published: OCP Microscaling Formats (MX) specification v1.0, Table 1 + element encodings",
+   "sources": [
+    {
+     "label": "OCP Microscaling Formats (MX) Specification v1.0 (Sep 2023)",
+     "url": "https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf"
+    },
+    {
+     "label": "Community roundup: TopNotchNote, GPU Data Types (cross-checked against IEEE/OCP specs)",
+     "url": "https://topnotchnote.com/gpu/data_types"
+    },
+    {
+     "label": "AMD ROCm docs (latest): Data types and precision support - FP4/FP6 HIP types",
+     "url": "https://rocmdocs.amd.com/en/latest/reference/precision-support.html"
+    }
+   ],
+   "typical_use": "Element type of MXFP6 blocks where the block scale already centres the values and mantissa detail matters more than element range."
+  },
+  {
+   "aliases": [
+    "mx_fp8"
+   ],
+   "anatomy": {
+    "block_size": 32,
+    "element": "fp8_e4m3 or fp8_e5m2",
+    "element_bits": 8,
+    "scale_bits": 8,
+    "scale_type": "E8M0"
+   },
+   "bits": 8,
+   "created_for": "Created by the Microscaling Formats Alliance (AMD, Arm, Intel, Meta, Microsoft, NVIDIA, Qualcomm) and standardised as OCP MX v1.0 (September 2023), growing out of Microsoft's MSFP research: at 8 bits and below, one scale per whole tensor is too coarse, so every block of 32 elements shares a single power-of-two scale (an E8M0 byte), restoring usable range at 8.25 bits per value all-in.",
+   "domain": "gpu",
+   "kind": "block-scaled",
+   "name": "mxfp8",
+   "source": "published: OCP Microscaling Formats (MX) specification v1.0 (2023)",
+   "sources": [
+    {
+     "label": "OCP Microscaling Formats (MX) Specification v1.0 (Sep 2023)",
+     "url": "https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf"
+    },
+    {
+     "label": "Community roundup: TopNotchNote, GPU Data Types (cross-checked against IEEE/OCP specs)",
+     "url": "https://topnotchnote.com/gpu/data_types"
+    }
+   ],
+   "typical_use": "Block-scaled FP8 training and inference on Blackwell and MI350-class matrix units."
+  },
+  {
+   "aliases": [
+    "mx_fp6"
+   ],
+   "anatomy": {
+    "block_size": 32,
+    "element": "fp6_e3m2 or fp6_e2m3",
+    "element_bits": 6,
+    "scale_bits": 8,
+    "scale_type": "E8M0"
+   },
+   "bits": 6,
+   "created_for": "The 6-bit member of the OCP MX family (2023): the middle rung between MXFP8 and MXFP4, at 6.25 bits per value all-in, for hardware and models where 4 bits loses too much and 8 bits costs too much. On AMD's MI355X it runs at the FP4 rate, so it matters more there than on NVIDIA parts.",
+   "domain": "gpu",
+   "kind": "block-scaled",
+   "name": "mxfp6",
+   "source": "published: OCP Microscaling Formats (MX) specification v1.0 (2023)",
+   "sources": [
+    {
+     "label": "OCP Microscaling Formats (MX) Specification v1.0 (Sep 2023)",
+     "url": "https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf"
+    },
+    {
+     "label": "Community roundup: TopNotchNote, GPU Data Types (cross-checked against IEEE/OCP specs)",
+     "url": "https://topnotchnote.com/gpu/data_types"
+    }
+   ],
+   "typical_use": "Block-scaled GEMMs on MI350-series and Blackwell matrix units."
+  },
+  {
+   "aliases": [
+    "mx_fp4"
+   ],
+   "anatomy": {
+    "block_size": 32,
+    "element": "fp4_e2m1",
+    "element_bits": 4,
+    "scale_bits": 8,
+    "scale_type": "E8M0"
+   },
+   "bits": 4,
+   "created_for": "The 4-bit member of the OCP MX family (2023): FP4 elements alone have only eight magnitudes, so the shared per-block scale is what makes 4-bit weights survivable, at 4.25 bits per value all-in. OpenAI chose it as the shipping format for gpt-oss, whose weights fit a 117B model on one 80 GB card.",
+   "domain": "gpu",
+   "kind": "block-scaled",
+   "name": "mxfp4",
+   "source": "published: OCP Microscaling Formats (MX) specification v1.0 (2023)",
+   "sources": [
+    {
+     "label": "OCP Microscaling Formats (MX) Specification v1.0 (Sep 2023)",
+     "url": "https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf"
+    },
+    {
+     "label": "Community roundup: TopNotchNote, GPU Data Types (cross-checked against IEEE/OCP specs)",
+     "url": "https://topnotchnote.com/gpu/data_types"
+    }
+   ],
+   "typical_use": "Aggressively quantised LLM inference weights (gpt-oss ships in MXFP4)."
+  },
+  {
+   "aliases": [
+    "mx_int8"
+   ],
+   "anatomy": {
+    "block_size": 32,
+    "element": "int8",
+    "element_bits": 8,
+    "scale_bits": 8,
+    "scale_type": "E8M0"
+   },
+   "bits": 8,
+   "created_for": "The integer member of the OCP MX family (2023): plain INT8 elements under the same shared power-of-two block scale as the float MX formats, for hardware paths and models that quantise better as integers. The spec reads the elements in steps of 1/64, and the most negative code (-128, i.e. -2.0 after that step) may be left unused to keep the range symmetric.",
+   "domain": "gpu",
+   "kind": "block-scaled",
+   "name": "mxint8",
+   "source": "published: OCP Microscaling Formats (MX) specification v1.0 (2023)",
+   "sources": [
+    {
+     "label": "OCP Microscaling Formats (MX) Specification v1.0 (Sep 2023)",
+     "url": "https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf"
+    },
+    {
+     "label": "Community roundup: TopNotchNote, GPU Data Types (cross-checked against IEEE/OCP specs)",
+     "url": "https://topnotchnote.com/gpu/data_types"
+    }
+   ],
+   "typical_use": "Block-scaled integer GEMMs in MX pipelines; a fine-grained alternative to per-tensor INT8 quantisation."
+  },
+  {
+   "aliases": [
+    "nv_fp4"
+   ],
+   "anatomy": {
+    "block_size": 16,
+    "element": "fp4_e2m1",
+    "element_bits": 4,
+    "scale_bits": 8,
+    "scale_type": "FP8 E4M3 per block + FP32 per tensor"
+   },
+   "bits": 4,
+   "created_for": "NVIDIA's own 4-bit block format for Blackwell, deliberately not the OCP one: it halves the block to 16 elements and uses a real FP8 E4M3 scale per block (plus a second FP32 scale per tensor) instead of MX's bare power-of-two scale. That costs 4.5 bits per value instead of 4.25 and buys back accuracy, because one outlier in a block does less damage.",
+   "domain": "gpu",
+   "kind": "block-scaled",
+   "name": "nvfp4",
+   "notes": "NVIDIA-only; not an OCP format. Primary source is NVIDIA's 'Introducing NVFP4' developer blog, cited by the TensorCore.si roundup; the registry entry rests on the two fetched roundups, which agree.",
+   "source": "published: TensorCore.si / TopNotchNote roundups of NVIDIA's NVFP4 (Blackwell) format, cross-checked against the OCP MX spec it diverges from",
+   "sources": [
+    {
+     "label": "Community roundup: TensorCore.si, BF16 vs FP16 vs FP8 vs FP4 (cross-checked against specs)",
+     "url": "https://tensorcore.si/fp16-bf16-fp8-fp4-precision-formats/"
+    },
+    {
+     "label": "Community roundup: TopNotchNote, GPU Data Types (cross-checked against IEEE/OCP specs)",
+     "url": "https://topnotchnote.com/gpu/data_types"
+    }
+   ],
+   "typical_use": "Highest-throughput inference on Blackwell (B200) tensor cores; NVIDIA has also published NVFP4 pretraining work."
+  },
+  {
+   "aliases": [
+    "u16"
+   ],
+   "anatomy": {
+    "signed": false
+   },
+   "bits": 16,
+   "created_for": "Unsigned counterpart of int16 for counts, pixel depths and buffer sizes that use the full 0..65535 range.",
+   "domain": "both",
+   "hip_name": "uint16_t",
+   "kind": "int",
+   "name": "uint16",
+   "source": "published: AMD ROCm precision-support page, integral types table",
+   "sources": [
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    }
+   ],
+   "typical_use": "Indices, image data, small buffers."
+  },
+  {
+   "aliases": [
+    "u64"
+   ],
+   "anatomy": {
+    "signed": false
+   },
+   "bits": 64,
+   "created_for": "Unsigned counterpart of int64 for addresses, sizes and hashes that use the full 0..2^64-1 range.",
+   "domain": "both",
+   "hip_name": "uint64_t",
+   "kind": "int",
+   "name": "uint64",
+   "source": "published: AMD ROCm precision-support page, integral types table",
+   "sources": [
+    {
+     "label": "AMD ROCm docs: Data types and precision support (docs 6.4.3)",
+     "url": "https://rocm.docs.amd.com/en/docs-6.4.3/reference/precision-support.html"
+    }
+   ],
+   "typical_use": "Pointers/offsets, hashes, large counts."
+  },
+  {
+   "aliases": [
+    "int8x16_t",
+    "neon_vector_i8"
+   ],
+   "anatomy": {
+    "component": "int8",
+    "components": 16
+   },
+   "bits": 128,
+   "created_for": "Arm's Advanced SIMD (NEON), introduced with Armv7-A (Cortex-A8 generation), was created to give Arm application cores a fixed-width 128-bit SIMD engine for media and signal processing - audio/video codecs, graphics, DSP - where scalar cores were the bottleneck. The int8 view (16 lanes in one register) later became the base vector that quantised ML kernels are built from.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "neon_int8_vector",
+   "notes": "One 128-bit NEON register (int8x16_t) from the 32-register AArch64 file; the same bits are re-viewed as 8x16-bit, 4x32-bit or 2x64-bit lanes by other instructions. NEON is mandatory in AArch64.",
+   "source": "published: Wikipedia, ARM architecture family (Advanced SIMD/NEON)",
+   "sources": [
+    {
+     "label": "Wikipedia: ARM architecture family (Advanced SIMD/NEON section and AArch64 extensions list)",
+     "url": "https://en.wikipedia.org/wiki/ARM_architecture_family"
+    }
+   ],
+   "typical_use": "Byte-parallel CPU kernels: image processing, DSP, and the int8 base type of Arm Compute Library / CMSIS-NN NEON code."
+  },
+  {
+   "aliases": [
+    "float16x8_t"
+   ],
+   "anatomy": {
+    "component": "fp16",
+    "components": 8
+   },
+   "bits": 128,
+   "created_for": "The half-precision view of the NEON register: 8 binary16 lanes per 128-bit register. On Armv7 and Armv8.0 cores NEON fp16 was a storage and conversion format only; Armv8.2-A (FEAT_FP16) added native half-precision vector arithmetic, created so ML and graphics kernels could compute in half precision and halve their bandwidth at the same time.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "neon_fp16_vector",
+   "notes": "Native fp16 arithmetic needs FEAT_FP16 (Armv8.2-A); earlier cores convert to fp32 to compute. This is IEEE binary16 (see fp16), not the historical Arm alternative half format (see fp16_arm_alt).",
+   "source": "published: Wikipedia, Half-precision floating-point format (hardware support) + ARM architecture family",
+   "sources": [
+    {
+     "label": "Wikipedia: Half-precision floating-point format (ARM alternative half-precision section; Armv8.2-A native half arithmetic)",
+     "url": "https://en.wikipedia.org/wiki/Half-precision_floating-point_format"
+    },
+    {
+     "label": "Wikipedia: ARM architecture family (Advanced SIMD/NEON section and AArch64 extensions list)",
+     "url": "https://en.wikipedia.org/wiki/ARM_architecture_family"
+    }
+   ],
+   "typical_use": "Half-precision NEON kernels on Armv8.2-A and later cores; fp16 storage/conversion on earlier ones."
+  },
+  {
+   "aliases": [
+    "float32x4_t"
+   ],
+   "anatomy": {
+    "component": "fp32",
+    "components": 4
+   },
+   "bits": 128,
+   "created_for": "The original NEON floating-point view: 4 fp32 lanes in a 128-bit register, created for the media, graphics and signal-processing acceleration that defined Armv7-A/Armv8-A application processors - for two decades the standard Arm CPU vector type.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "neon_fp32_vector",
+   "source": "published: Wikipedia, ARM architecture family (Advanced SIMD/NEON)",
+   "sources": [
+    {
+     "label": "Wikipedia: ARM architecture family (Advanced SIMD/NEON section and AArch64 extensions list)",
+     "url": "https://en.wikipedia.org/wiki/ARM_architecture_family"
+    }
+   ],
+   "typical_use": "CPU vector math, DSP and graphics; the fp32 baseline of Arm BLAS and Arm Compute Library NEON kernels."
+  },
+  {
+   "aliases": [
+    "float64x2_t"
+   ],
+   "anatomy": {
+    "component": "fp64",
+    "components": 2
+   },
+   "bits": 128,
+   "created_for": "AArch64's Advanced SIMD added a double-precision view - 2 fp64 lanes per 128-bit register - so 64-bit Arm cores could vectorise double-precision code in the same register file instead of needing a separate vector unit. Armv7 NEON had no fp64 arithmetic at all.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "neon_fp64_vector",
+   "notes": "AArch64 only; in AArch32/Armv7, NEON vectors top out at fp32 elements.",
+   "source": "published: Wikipedia, ARM architecture family (Advanced SIMD in AArch64 supports two double-precision elements per 128-bit register)",
+   "sources": [
+    {
+     "label": "Wikipedia: ARM architecture family (Advanced SIMD/NEON section and AArch64 extensions list)",
+     "url": "https://en.wikipedia.org/wiki/ARM_architecture_family"
+    }
+   ],
+   "typical_use": "Double-precision vector loops on AArch64 desktops and servers (Neoverse, Apple silicon NEON code paths)."
+  },
+  {
+   "aliases": [
+    "arm_alternative_half",
+    "ahp_half"
+   ],
+   "anatomy": {
+    "exponent": 5,
+    "mantissa": 10,
+    "sign": 1
+   },
+   "bits": 16,
+   "created_for": "HISTORICAL: Arm's alternative half-precision format, selected by a bit in the floating-point control register on Armv7-era VFP/NEON hardware. It deletes the infinity and NaN encodings so the exponent-31 pattern instead encodes ordinary normalised numbers (65536 to 131008): created to buy extra finite range for graphics and media values, in an era when half precision served image pipelines and non-finite values were expendable.",
+   "domain": "cpu",
+   "kind": "float",
+   "name": "fp16_arm_alt",
+   "notes": "HISTORICAL format, kept for reading legacy Arm data. Same 1/5/10 field layout as IEEE binary16; only the exponent-31 interpretation differs (normal numbers up to 131008 instead of inf/NaN). Modern Arm FP16 is plain IEEE binary16 (the fp16 entry).",
+   "source": "published: Wikipedia, Half-precision floating-point format (ARM alternative half-precision section)",
+   "sources": [
+    {
+     "label": "Wikipedia: Half-precision floating-point format (ARM alternative half-precision section; Armv8.2-A native half arithmetic)",
+     "url": "https://en.wikipedia.org/wiki/Half-precision_floating-point_format"
+    }
+   ],
+   "typical_use": "Legacy Armv7 graphics/media pipelines with the alternative-half control bit set; today mostly a portability trap when decoding old Arm half-precision data."
+  },
+  {
+   "aliases": [
+    "udot_sdot_vector",
+    "arm_dotprod_i8_vector"
+   ],
+   "anatomy": {
+    "component": "int8",
+    "components": 16
+   },
+   "bits": 128,
+   "created_for": "FEAT_DotProd, Arm's dot-product extension (optional from Armv8.1, mainstream on Armv8.2-A cores): UDOT and SDOT take a 128-bit vector of 16 int8 (or uint8) values and accumulate each group of 4 products into one int32 lane. Created because quantised neural-network inference on CPUs was bottlenecked by widening-multiply-then-add sequences - the 4-way dot product is the inner loop of int8 GEMM and convolution, and this makes it one instruction.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "arm_int8_dot_vector",
+   "notes": "Accumulation is into the int32 lanes of a second 128-bit register (4 lanes), not into int8: the anatomy records the 16 int8 INPUT elements per instruction. Mixed-sign form (USDOT) arrived later with FEAT_I8MM.",
+   "source": "published: Arm feature descriptions (FEAT_DotProd) + Apache TVM dot-product RFC + community kernel reference",
+   "sources": [
+    {
+     "label": "Arm: Feature names in A-profile architecture (FEAT_DotProd definition: four-way vector dot product of 8-bit integers accumulating into 32-bit; optional from Armv8.1)",
+     "url": "https://developer.arm.com/documentation/109697/2026_03/Feature-descriptions/The-Armv8-4-architecture-extension"
+    },
+    {
+     "label": "Apache TVM RFC: Accelerate quantized convolution through dot-product (Armv8.2-A UDOT/SDOT semantics and ML use)",
+     "url": "https://discuss.tvm.apache.org/t/rfc-accelerate-quantized-convolution-through-dot-product/7873"
+    },
+    {
+     "label": "Community reference: Kernels - Where the Time Actually Goes (SDOT on Armv8.2-A: 16 int8 products accumulated in groups of four into int32 lanes)",
+     "url": "https://ai.usamah.me/kernels"
+    }
+   ],
+   "typical_use": "Quantised int8 inference on Armv8.2-A and later CPUs: llama.cpp's DOTPROD path, Arm Compute Library, TVM tensorised kernels."
+  },
+  {
+   "aliases": [
+    "bfloat16x8_t",
+    "bfdot_vector"
+   ],
+   "anatomy": {
+    "component": "bf16",
+    "components": 8
+   },
+   "bits": 128,
+   "created_for": "FEAT_BF16, Arm's bfloat16 extension (an optional Armv8.2-A-era extension, mandatory from Armv8.6-A): BFDOT multiplies adjacent pairs of bf16 elements and accumulates into fp32 lanes, and BFMMLA builds small matrix multiplies on top. Created to bring bf16 neural-network matrix multiplication - the dominant NN computation - to Arm CPUs while keeping fp32 accumulation accuracy.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "arm_bf16_dot_vector",
+   "notes": "The anatomy records the 8 bf16 input elements of a 128-bit NEON register; results land in its 4 fp32 lanes. BFDOT/BFMMLA round the pair sum with round-to-odd (sticky) rounding unless the fused FEAT_EBF16 mode is enabled; BFCVT conversion is full IEEE. SVE BFDOT is gated by the same feature.",
+   "source": "published: Arm A64 ISA documentation (BFDOT, FEAT_BF16) + Arm Architecture Registers (ID_AA64ISAR1_EL1 BF16 field)",
+   "sources": [
+    {
+     "label": "Arm A64 Instruction Set Architecture documentation: BFDOT (vector), BFloat16 dot product to single-precision (FEAT_BF16)",
+     "url": "https://developer.arm.com/documentation/ddi0602/2026-09/SIMD-FP-Instructions/BFDOT--vector---BFloat16-dot-product-to-single-precision--vector--"
+    },
+    {
+     "label": "Arm Architecture Registers: ID_AA64ISAR1_EL1, BF16 field (FEAT_BF16 instruction set; from Armv8.6 the only permitted value is implemented)",
+     "url": "https://support.arm.com/documentation/ddi0595/2020-12/AArch64-Registers/ID-AA64ISAR1-EL1--AArch64-Instruction-Set-Attribute-Register-1"
+    },
+    {
+     "label": "Arm Community blog (2019): BFloat16 processing for Neural Networks on Armv8-A (BFDOT/BFMMLA/BFMLAL/BFCVT design and rounding)",
+     "url": "https://developer.arm.com/community/arm-community-blogs/b/ai-blog/posts/bfloat16-processing-for-neural-networks-on-armv8_2d00_a"
+    }
+   ],
+   "typical_use": "bf16 GEMM and inference kernels on Armv8.6-A and later / Neoverse cores (Arm Compute Library bf16 paths)."
+  },
+  {
+   "aliases": [
+    "svfloat32_t"
+   ],
+   "anatomy": {
+    "component": "fp32",
+    "components": 4,
+    "vector_length_bits": "128..2048 in multiples of 128, chosen by the implementation"
+   },
+   "bits": 128,
+   "created_for": "Arm's Scalable Vector Extension (SVE, announced 2016 as an optional Armv8.2-A extension): created to break the fixed-width SIMD trap. The vector length is chosen by each implementation (128 to 2048 bits) and software is written vector-length-agnostically - per-lane predicates replace scalar tail loops - so one binary scales from small cores to HPC parts. Its design centre was HPC: the first implementation, Fujitsu's A64FX at 512 bits in the Fugaku supercomputer, drove the requirements.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "sve_fp32_vector",
+   "notes": "Registry records the architectural MINIMUM (128 bits = 4 fp32 lanes); shipping widths are 128 (Neoverse N2), 256 (Neoverse V1) and 512 bits (A64FX). In C the type is sizeless (svfloat32_t): no sizeof and no arrays of it. SVE2 (baseline in Armv9-A) extends the same model to integer, string and crypto domains.",
+   "source": "published: Stephens et al., Lattice QCD on upcoming Arm architectures (arXiv:1904.03927), SVE overview",
+   "sources": [
+    {
+     "label": "Lattice QCD on upcoming Arm architectures (arXiv:1904.03927): SVE vector-length-agnostic design, 128-2048 bits, Fujitsu A64FX 512-bit first implementation",
+     "url": "https://arxiv.org/pdf/1904.03927"
+    },
+    {
+     "label": "Wikipedia: ARM architecture family (Advanced SIMD/NEON section and AArch64 extensions list)",
+     "url": "https://en.wikipedia.org/wiki/ARM_architecture_family"
+    }
+   ],
+   "typical_use": "HPC and server vector kernels on SVE hardware (A64FX, Neoverse V/N series, Graviton); auto-vectorised loops that must run at any width."
+  },
+  {
+   "aliases": [
+    "svfloat64_t"
+   ],
+   "anatomy": {
+    "component": "fp64",
+    "components": 2,
+    "vector_length_bits": "128..2048 in multiples of 128, chosen by the implementation"
+   },
+   "bits": 128,
+   "created_for": "The double-precision view of SVE: HPC codes (weather, CFD, lattice QCD) are fp64 codes, and SVE's length-agnostic predication lets the same fp64 binary run unchanged at a 128-bit width or at the A64FX's 512 bits (8 fp64 lanes) - the portability HPC centres asked for after decades of per-ISA rewrites for each new vector width.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "sve_fp64_vector",
+   "notes": "Registry records the architectural MINIMUM (128 bits = 2 fp64 lanes); the A64FX implementation runs 512 bits = 8 lanes. Sizeless in C (svfloat64_t), like all SVE types.",
+   "source": "published: Stephens et al., Lattice QCD on upcoming Arm architectures (arXiv:1904.03927), SVE overview",
+   "sources": [
+    {
+     "label": "Lattice QCD on upcoming Arm architectures (arXiv:1904.03927): SVE vector-length-agnostic design, 128-2048 bits, Fujitsu A64FX 512-bit first implementation",
+     "url": "https://arxiv.org/pdf/1904.03927"
+    }
+   ],
+   "typical_use": "fp64 HPC kernels on A64FX/Fugaku-class systems and SVE-capable Neoverse servers."
+  },
+  {
+   "aliases": [
+    "za_tile_fp32",
+    "sme_za_tile"
+   ],
+   "anatomy": {
+    "component": "fp32",
+    "components": 64,
+    "tile_geometry": "ZA is a square array, streaming vector length (SVL) bytes per side; recorded at the 128-bit minimum SVL: 16x16 bytes = 64 fp32 elements"
+   },
+   "bits": 2048,
+   "created_for": "Arm's Scalable Matrix Extension (SME, optional from Armv9.2-A; extended by SME2): created to give the CPU core itself a matrix engine - a two-dimensional register array, ZA, that holds an output tile in place while outer-product instructions (FMOPA) accumulate into it in Streaming SVE mode - so GEMM-class work no longer has to be squeezed through vector FMAs or offloaded to another unit.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "sme_za_tile_fp32",
+   "notes": "ZA storage scales as (SVL/8)^2 bytes: 256 bytes at the 128-bit minimum SVL recorded here, 1024 bytes at 256-bit SVL, and a 512-bit SVL holds four 16x16 fp32 tiles. SME companion features add more element types to the same ZA model: FEAT_SME_F64F64 (fp64 accumulation), and the SME2-era FEAT_SME_F8F32 / FEAT_SME_F8F16 (FP8 outer products accumulating into FP32 / FP16 ZA tiles).",
+   "source": "published: Arm Learn, SME Insights + Arm Support feature descriptions (FEAT_SME)",
+   "sources": [
+    {
+     "label": "Arm Learn: SME Insights (ZA two-dimensional register array, Streaming SVE mode, outer-product accumulation)",
+     "url": "https://learn.arm.com/insights/sme"
+    },
+    {
+     "label": "Arm Community blog: Arm Scalable Matrix Extension introduction (ZA tile storage, streaming SVE mode, outer-product instructions)",
+     "url": "https://developer.arm.com/community/arm-community-blogs/b/architectures-and-processors-blog/posts/arm-scalable-matrix-extension-introduction"
+    },
+    {
+     "label": "Arm Support: Feature names in A-profile architecture (FEAT_SME and FEAT_SME_F64F64 definitions)",
+     "url": "https://support.arm.com/documentation/109697/2025_12/Feature-descriptions/The-Armv9-2-architecture-extension"
+    },
+    {
+     "label": "Arm Community blog: FP8 Instructions for Arm Advanced SIMD, SVE, and SME, Part 2 (FEAT_FP8/FP8FMA/FP8DOT4/F8F32MM; SME F8F32/F8F16 FMOPA into ZA)",
+     "url": "https://developer.arm.com/community/arm-community-blogs/b/architectures-and-processors-blog/posts/part-2-fp8-instructions-for-arm-advanced-simd-sve-and-sme"
+    }
+   ],
+   "typical_use": "CPU GEMM and ML kernels on SME/SME2 cores (Apple M4 family, Arm's SME2 server roadmap); Arm Compute Library SME2 kernels."
+  },
+  {
+   "aliases": [
+    "helium_int8_vector",
+    "mve_vector_i8"
+   ],
+   "anatomy": {
+    "component": "int8",
+    "components": 16
+   },
+   "bits": 128,
+   "created_for": "Arm Helium - the M-Profile Vector Extension (MVE) of Armv8.1-M: created to bring NEON-style 128-bit SIMD to Cortex-M microcontrollers for ML and DSP inside a microcontroller's area and power budget. The trick is reuse: the scalar FPU register file doubles as eight 128-bit vector registers (Q0-Q7), so no NEON-sized register bank is added - the lighter noble gas, hence the Helium name. This entry is the integer flavour, MVE-I.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "mve_int8_vector",
+   "notes": "MVE-I covers 8/16/32-bit integer vectors; execution is beat-based (a 128-bit vector processed in 32-bit beats) so very small cores can implement it cheaply. First cores: Cortex-M55 and Cortex-M85.",
+   "source": "published: Arm white paper, Powering Edge Through Armv8.1-M Features (MVE/Helium) + Arm Support Helium overview",
+   "sources": [
+    {
+     "label": "Arm white paper: Lighter Yet Better - Powering Edge Through Armv8.1-M Features (MVE/Helium: 128-bit vectors reusing the FPU register file, MVE-I and MVE-F)",
+     "url": "https://developer.arm.com/documentation/107564/0100/Introduction/M-Profile-Vector-Extension--Helium-"
+    },
+    {
+     "label": "Arm Support: Helium technology overview (M-Profile Vector Extension, 128-bit vectors as 4x32-bit / 8x16-bit / 16x8-bit lanes; Cortex-M55 and Cortex-M85)",
+     "url": "https://support.arm.com/architectures/helium"
+    }
+   ],
+   "typical_use": "Quantised ML inference and DSP on Cortex-M55/M85 microcontrollers (CMSIS-NN Helium paths, keyword spotting, sensor fusion)."
+  },
+  {
+   "aliases": [
+    "helium_fp16_vector"
+   ],
+   "anatomy": {
+    "component": "fp16",
+    "components": 8
+   },
+   "bits": 128,
+   "created_for": "The half-precision view of Helium's floating-point flavour (MVE-F): 8 fp16 lanes per 128-bit vector, created so Cortex-M microcontrollers can run half-precision DSP and small ML workloads - filtering, FFTs, tiny networks - without dropping to fixed point or stepping up to a much bigger core.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "mve_fp16_vector",
+   "notes": "MVE-F is optional on top of MVE-I and also covers fp32 vectors (see mve_fp32_vector). This is IEEE binary16, computed natively by the vector unit.",
+   "source": "published: Arm white paper, Powering Edge Through Armv8.1-M Features (MVE-F: half-precision and single-precision vector floating point)",
+   "sources": [
+    {
+     "label": "Arm white paper: Lighter Yet Better - Powering Edge Through Armv8.1-M Features (MVE/Helium: 128-bit vectors reusing the FPU register file, MVE-I and MVE-F)",
+     "url": "https://developer.arm.com/documentation/107564/0100/Introduction/M-Profile-Vector-Extension--Helium-"
+    },
+    {
+     "label": "Arm Support: Helium technology overview (M-Profile Vector Extension, 128-bit vectors as 4x32-bit / 8x16-bit / 16x8-bit lanes; Cortex-M55 and Cortex-M85)",
+     "url": "https://support.arm.com/architectures/helium"
+    }
+   ],
+   "typical_use": "fp16 DSP and tiny-ML kernels on Cortex-M55/M85 parts with MVE-F enabled."
+  },
+  {
+   "aliases": [
+    "helium_fp32_vector"
+   ],
+   "anatomy": {
+    "component": "fp32",
+    "components": 4
+   },
+   "bits": 128,
+   "created_for": "MVE-F's single-precision view: 4 fp32 lanes per Helium vector, created for floating-point DSP - audio processing, control loops, FFTs - on microcontrollers that previously had only a scalar FPU and got no vector speedup at all.",
+   "domain": "cpu",
+   "kind": "composite",
+   "name": "mve_fp32_vector",
+   "source": "published: Arm white paper, Powering Edge Through Armv8.1-M Features (MVE/Helium) + Arm Support Helium overview",
+   "sources": [
+    {
+     "label": "Arm white paper: Lighter Yet Better - Powering Edge Through Armv8.1-M Features (MVE/Helium: 128-bit vectors reusing the FPU register file, MVE-I and MVE-F)",
+     "url": "https://developer.arm.com/documentation/107564/0100/Introduction/M-Profile-Vector-Extension--Helium-"
+    },
+    {
+     "label": "Arm Support: Helium technology overview (M-Profile Vector Extension, 128-bit vectors as 4x32-bit / 8x16-bit / 16x8-bit lanes; Cortex-M55 and Cortex-M85)",
+     "url": "https://support.arm.com/architectures/helium"
+    }
+   ],
+   "typical_use": "fp32 vector DSP on Cortex-M55/M85 microcontrollers (CMSIS-DSP Helium paths)."
+  }
+ ]
+}
