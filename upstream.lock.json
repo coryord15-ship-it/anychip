@@ -1,0 +1,93 @@
+{
+ "schema_version": 1,
+ "generated": "2026-12-11",
+ "os_runtime": "linux-kfd",
+ "host": {
+  "os": "Ubuntu 24.04.5",
+  "kernel": "7.0.0-44-generic",
+  "cpu": "AMD Ryzen 9 9900X3D"
+ },
+ "rocm": {
+  "version": "7.2.4",
+  "path": "/opt/rocm-7.2.4",
+  "layout": "standalone-7.x",
+  "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)"
+ },
+ "devices": [
+  {
+   "gfx": "gfx1201",
+   "name": "AMD Radeon RX 9070 XT",
+   "cus": 64,
+   "vram_gb": 16,
+   "node_id": 0,
+   "link_type": "pcie"
+  },
+  {
+   "gfx": "gfx1010",
+   "name": "AMD Radeon RX 5700 XT",
+   "cus": 40,
+   "vram_gb": 8,
+   "node_id": 1,
+   "link_type": "pcie"
+  },
+  {
+   "gfx": "gfx1036",
+   "name": "AMD Radeon Graphics (9900X3D iGPU)",
+   "cus": 2,
+   "vram_gb": null,
+   "node_id": 2,
+   "link_type": "uma"
+  }
+ ],
+ "source_trees": {
+  "rocm-libraries-pristine": {
+   "commit": "a834f960",
+   "state": "git-clean",
+   "note": "box ~/src/rocm-libraries"
+  },
+  "rocm-libraries-fork-develop-base": {
+   "commit": "68a0b468"
+  },
+  "fork-branch-gfx1010-rocblas": {
+   "commit": "d8bdea70"
+  },
+  "fork-branch-gfx1310-rocblas": {
+   "commit": "c804f505",
+   "note": "PR #17721 head"
+  },
+  "staging-llvm": {
+   "repo": "amd-staging",
+   "commit": "b67459e7",
+   "clang": "24"
+  }
+ },
+ "side_installs": [
+  "~/rocblas-gfx1010-install",
+  "~/rocblas-gfx1036-install",
+  "~/rocblas-combo-install",
+  "~/rocblas-gfx1310-install"
+ ],
+ "tools": {
+  "gfx_target_check2.py": {
+   "sha256": "61b93f0e724499043840181ba81923fd472ce0a2ea84cb1c65f846689f3147f0",
+   "path": "~/workspace/amd-tools/gfx_target_check2.py"
+  },
+  "rocm_doctor.py": {
+   "sha256": "852705cc39b289c7cfee4e7fafb12365b9b2b89b5bb6306e19916099af832773",
+   "path": "~/workspace/amd-tools/rocm_doctor.py"
+  },
+  "gemm_predict.py": {
+   "sha256": "6155ec9e559b33851322f657254ab5437624ad6ad892609aaf52a58f584d210f",
+   "path": "~/workspace/amd-tools/gemm_predict.py"
+  },
+  "kernel_pick2.py": {
+   "sha256": "7d2b41e6a2dcb7ade698000005902812718b4f345efcb4b62a2b86c239d00151",
+   "path": "/home/hatch/workspace/goals/amd-tools-polish-readiness-checker-then-hipblaslt-tool/files/hipblaslt-kernel-pick/kernel_pick2.py"
+  }
+ },
+ "notes": [
+  "Live box is pinned to this manifest. ROCm 10.x / TheRock / monorepo layouts are verified to exist upstream (AMD docs, 2026-12-11) but are NOT adopted on the live box.",
+  "hipBLASLt stock table fingerprint is computed on-box by kernel_pick2.py --fingerprint and compared by the drift check."
+ ],
+ "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8"
+}
