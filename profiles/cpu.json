@@ -1,0 +1,319 @@
+{
+  "device": "9900X3D",
+  "kind": "cpu",
+  "source": "Created Dec 12, ~7:12 PM EST for the capability campaign; CPU session jobs 09d/09e/09f. Job09e cells promoted Dec 12, ~7:20 PM EST (job 20261212-191132-discovery-cpu-part2); candidate runs from the same job are recorded in profiles/candidates.json. Job09f ISA-emulation rows promoted Dec 12, ~7:20 PM EST (job 20261212-191655-discovery-cpu-isa) - CPU row complete at 52/52.",
+  "cells": {
+    "fp64": {
+      "status": "native",
+      "measured": 0.02713847775628981,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. native numpy/OpenBLAS dgemm - the anchor route itself (Cref was computed with this route; the cell verifies the anchor reproduces itself exactly)."
+    },
+    "fp32": {
+      "status": "native",
+      "measured": 0.05436096133029545,
+      "error": 2.7493594464351306e-07,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. native numpy/OpenBLAS sgemm."
+    },
+    "complex_fp64": {
+      "status": "native",
+      "measured": 0.020025766047338498,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. native numpy/OpenBLAS zgemm; complex flops counted 4x real (8MNK), same convention as the GPU cells."
+    },
+    "complex_fp32": {
+      "status": "native",
+      "measured": 0.04043170121216978,
+      "error": 3.008797579939466e-07,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. native numpy/OpenBLAS cgemm; complex flops counted 4x real."
+    },
+    "fp16": {
+      "status": "shimmed",
+      "measured": 0.0008185183524682837,
+      "error": 0.00034096821847442457,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. numpy float16 matmul: operands stored fp16, compute upconverted to fp32, result rounded back to fp16 (diag job 20261212-185334-discovery-cpu-diag: 20.7 s per 2048^3 matmul, 0.0008 TF) - a conversion shim, honestly labeled; avx512_fp16 was NOT among the cpuinfo flags in the recon and no FP16 library route is installed (torch absent)."
+    },
+    "fp4_e2m1": {
+      "status": "emulated",
+      "measured": 0.05486645156023283,
+      "error": 1.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier. Plain unscaled e2m1 degenerates on real weights (operand rel-RMS 1.000) - same verdict on every device."
+    },
+    "fp6_e3m2": {
+      "status": "emulated",
+      "measured": 0.054687038016422065,
+      "error": 0.9979275664049391,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier. Plain unscaled e3m2 degenerates on real weights (operand rel-RMS 0.977)."
+    },
+    "fp6_e2m3": {
+      "status": "emulated",
+      "measured": 0.05464337401499908,
+      "error": 1.0001478957843088,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier. Plain unscaled e3m3 degenerates on real weights (operand rel-RMS 1.000)."
+    },
+    "fp8_e4m3_fnuz": {
+      "status": "emulated",
+      "measured": 0.05433307963020701,
+      "error": 0.04059285296136803,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; kit registry layout (fnuz), vectorized quantizer."
+    },
+    "fp8_e5m2_fnuz": {
+      "status": "emulated",
+      "measured": 0.054161874581832206,
+      "error": 0.06884590327187338,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; kit registry layout (fnuz), vectorized quantizer."
+    },
+    "fp16_arm_alt": {
+      "status": "emulated",
+      "measured": 0.05404748537243128,
+      "error": 0.00027059792681495364,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; ARM alternate FP16 layout per kit registry."
+    },
+    "fp8_e4m3": {
+      "status": "emulated",
+      "measured": 0.053921866247391655,
+      "error": 0.03462461575453481,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; per-tensor scaled FP8 grid (the type's real usage) - error matches the GPUs' FP8 cells (3.46e-02)."
+    },
+    "fp8_e5m2": {
+      "status": "emulated",
+      "measured": 0.05403366127976132,
+      "error": 0.06903370883577062,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; per-tensor scaled FP8 grid - error matches the GPUs' FP8 cells (6.90e-02)."
+    },
+    "bf16": {
+      "status": "emulated",
+      "measured": 0.054187218312111464,
+      "error": 0.002044024483844499,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; operands rounded to the bf16 grid (RNE). avx512_bf16 IS present in silicon (recon flags) but no library route is installed (torch absent), so the CPU bf16 cell is an emulation here; the ISA row itself is measured separately in job09f."
+    },
+    "tf32": {
+      "status": "emulated",
+      "measured": 0.05405126193189467,
+      "error": 0.00027059792681495364,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; mantissa-rounded operands."
+    },
+    "fp80_x87": {
+      "status": "emulated",
+      "measured": 0.027033988721548722,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp64 carrier; operands rounded through x87 80-bit longdouble (native to this CPU's FPU)."
+    },
+    "fp128": {
+      "status": "emulated",
+      "measured": 0.0270002649081895,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp64 carrier; fp128-grid quantization is the identity on float64 data."
+    },
+    "decimal32": {
+      "status": "emulated",
+      "measured": 0.02689127654013829,
+      "error": 1.729126528836318e-07,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp64 carrier; decimal module, 7 significant digits."
+    },
+    "decimal64": {
+      "status": "emulated",
+      "measured": 0.02702969995448139,
+      "error": 1.6876494812136192e-16,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp64 carrier; decimal module, 16 significant digits."
+    },
+    "decimal128": {
+      "status": "emulated",
+      "measured": 0.027070678720663308,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp64 carrier; decimal module, 34 significant digits."
+    },
+    "complex_fp16": {
+      "status": "emulated",
+      "measured": 0.04039217757408132,
+      "error": 0.00025971189997877573,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. Components rounded to fp16, complex GEMM via numpy cgemm (fp32 carrier)."
+    },
+    "int4": {
+      "status": "emulated",
+      "measured": 0.05450402261377171,
+      "error": 0.9252277059231471,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit per-tensor symmetric int quantization."
+    },
+    "int8": {
+      "status": "emulated",
+      "measured": 0.05411858646936594,
+      "error": 0.07002849410622705,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit per-tensor symmetric int quantization. avx512_vnni is present in silicon (recon job09a) but no VNNI library route is installed (torch absent); the VNNI type's semantics are measured in job09f."
+    },
+    "uint8": {
+      "status": "emulated",
+      "measured": 0.05420322975085645,
+      "error": 6.403865164269885,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit per-tensor SYMMETRIC quantization of signed data into an unsigned grid saturates half the range (operand rel-RMS 0.711) - kit semantics measured as defined, same trap as the GPUs."
+    },
+    "int16": {
+      "status": "emulated",
+      "measured": 0.05388559059409123,
+      "error": 0.00026984532597667935,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit per-tensor symmetric int quantization."
+    },
+    "uint16": {
+      "status": "emulated",
+      "measured": 0.05405704586470097,
+      "error": 6.408535674489789,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; same unsigned-symmetric saturation as uint8 (operand rel-RMS 0.711)."
+    },
+    "int32": {
+      "status": "emulated",
+      "measured": 0.02687093576615822,
+      "error": 4.1156887211364775e-09,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp64 carrier; kit per-tensor symmetric int quantization."
+    },
+    "uint32": {
+      "status": "emulated",
+      "measured": 0.054276840313049884,
+      "error": 6.408536529780443,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; same unsigned-symmetric saturation as uint8."
+    },
+    "int64": {
+      "status": "emulated",
+      "measured": 0.026991476995112163,
+      "error": 2.6355605328368243e-17,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp64 carrier; kit per-tensor symmetric int quantization."
+    },
+    "uint64": {
+      "status": "emulated",
+      "measured": 0.05413554438218112,
+      "error": 6.40853652984594,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; same unsigned-symmetric saturation as uint8."
+    },
+    "mxfp4": {
+      "status": "emulated",
+      "measured": 0.05440248732562033,
+      "error": 0.15790209779567813,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit MXFP4 spec (e2m1 elements, block 32, E8M0 scales)."
+    },
+    "mxint8": {
+      "status": "emulated",
+      "measured": 0.054232108570507996,
+      "error": 0.01122358946320042,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit MXINT8 spec (int8 elements, block 32, E8M0 scales)."
+    },
+    "mxfp8": {
+      "status": "emulated",
+      "measured": 0.054238397801195506,
+      "error": 0.03471372898394353,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; e4m3 element variant, block 32, E8M0 scales."
+    },
+    "mxfp6": {
+      "status": "emulated",
+      "measured": 0.054214692543734525,
+      "error": 0.06885964941106702,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; e3m2 element variant, block 32, E8M0 scales."
+    },
+    "nvfp4": {
+      "status": "emulated",
+      "measured": 0.05414744997701313,
+      "error": 0.1793022874784475,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit block spec with FP8 E4M3 block scales (block 16); NVFP4's per-tensor FP32 scale is not expressible in the kit - error is an upper bound."
+    },
+    "cpu_int8_vnni_vector": {
+      "status": "emulated",
+      "measured": 0.05417493768195624,
+      "error": 0.07002849410622705,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. VNNI semantics: groups of 4 int8 multiply-accumulate into one int32. avx512_vnni IS present in this CPU's silicon (recon job09a flags) - the cell measures the type's semantics via the installed stack's fp32 carrier because no VNNI library route is installed (torch absent). int8-grid operands (kit per-tensor symmetric), fp32 carrier."
+    },
+    "amx_tile_int8": {
+      "status": "emulated",
+      "measured": 0.05402198372449184,
+      "error": 0.07002849410622705,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. AMX tile semantics: int8 tile outer products accumulate into int32 tiles. AMX is Intel-only - absent from this AMD CPU as an instruction; the type's semantics are what is measured (int8-grid operands, fp32 carrier)."
+    },
+    "neon_int8_vector": {
+      "status": "emulated",
+      "measured": 0.054099948839307764,
+      "error": 0.07002849410622705,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. NEON SDOT semantics: groups of 4 int8 dot into int32 lanes; int8-grid operands, fp32 carrier."
+    },
+    "arm_int8_dot_vector": {
+      "status": "emulated",
+      "measured": 0.05405428406307917,
+      "error": 0.07002849410622705,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. ARM int8 dot-product semantics: int8 elements accumulate into int32; int8-grid operands, fp32 carrier."
+    },
+    "mve_int8_vector": {
+      "status": "emulated",
+      "measured": 0.05422399722556044,
+      "error": 0.07002849410622705,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. MVE integer-vector semantics: int8 elements accumulate into int32; int8-grid operands, fp32 carrier."
+    },
+    "neon_fp32_vector": {
+      "status": "emulated",
+      "measured": 0.054140798638504066,
+      "error": 2.7493594464351306e-07,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. NEON fp32 vector semantics: fp32 elements with vector FMA accumulation, executed on the fp32 GEMM carrier."
+    },
+    "sve_fp32_vector": {
+      "status": "emulated",
+      "measured": 0.05407760275620249,
+      "error": 2.7493594464351306e-07,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. SVE fp32 vector semantics (predicated vector FMA), executed on the fp32 GEMM carrier."
+    },
+    "sme_za_tile_fp32": {
+      "status": "emulated",
+      "measured": 0.054124634167504855,
+      "error": 2.7493594464351306e-07,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. SME ZA tile semantics: fp32 outer-product accumulation into the ZA tile, executed on the fp32 GEMM carrier."
+    },
+    "mve_fp32_vector": {
+      "status": "emulated",
+      "measured": 0.05385578920897197,
+      "error": 2.7493594464351306e-07,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. MVE fp32 vector semantics, executed on the fp32 GEMM carrier."
+    },
+    "avx512_fp16_vector": {
+      "status": "emulated",
+      "measured": 0.05408799719895229,
+      "error": 0.00027059792681495364,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. AVX512-FP16 semantics: fp16 elements with fp32 accumulation; fp16-grid operands, fp32 carrier. avx512_fp16 was NOT among this CPU's cpuinfo flags in the recon - the semantics are measured via the carrier regardless."
+    },
+    "neon_fp16_vector": {
+      "status": "emulated",
+      "measured": 0.05419191021551166,
+      "error": 0.00027059792681495364,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. NEON fp16 vector semantics: fp16 elements, fp32 accumulation; fp16-grid operands, fp32 carrier."
+    },
+    "mve_fp16_vector": {
+      "status": "emulated",
+      "measured": 0.05406656567003587,
+      "error": 0.00027059792681495364,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. MVE fp16 vector semantics: fp16 elements, fp32 accumulation; fp16-grid operands, fp32 carrier."
+    },
+    "cpu_bf16_dot_vector": {
+      "status": "emulated",
+      "measured": 0.05420043883391978,
+      "error": 0.002044024483844499,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. AVX512-BF16 dot semantics: pairs of bf16 multiply-accumulate into fp32. avx512_bf16 IS present in silicon (recon flags); measured via the carrier (bf16-grid operands, fp32 GEMM) because no BF16 library route is installed."
+    },
+    "amx_tile_bf16": {
+      "status": "emulated",
+      "measured": 0.05412394835309983,
+      "error": 0.002044024483844499,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. AMX tile semantics: bf16 tile outer products accumulate into fp32 tiles (Intel-only as an instruction); bf16-grid operands, fp32 carrier."
+    },
+    "arm_bf16_dot_vector": {
+      "status": "emulated",
+      "measured": 0.054096272088612195,
+      "error": 0.002044024483844499,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. ARM bf16 dot-product semantics: bf16 elements accumulate into fp32; bf16-grid operands, fp32 carrier."
+    },
+    "neon_fp64_vector": {
+      "status": "emulated",
+      "measured": 0.027050501088508497,
+      "error": 0.0,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. NEON fp64 vector semantics, executed on the fp64 GEMM carrier."
+    },
+    "sve_fp64_vector": {
+      "status": "emulated",
+      "measured": 0.027004911906818318,
+      "error": 0.0,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. SVE fp64 vector semantics, executed on the fp64 GEMM carrier."
+    }
+  }
+}

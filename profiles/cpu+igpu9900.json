@@ -1,0 +1,319 @@
+{
+  "device": "cpu+igpu9900",
+  "kind": "cpu",
+  "source": "Combo profile created Dec 12, ~8:00 PM EST from job 20261212-195345-discovery-combo-session (60 cells: 52 registry + 8 candidate runs). The pair measured as its own device per the charter; concurrency exists only WITHIN the pair, which is the combo's definition - all other sessions were serial.",
+  "cells": {
+    "fp32": {
+      "status": "emulated",
+      "measured": 0.7850429976590161,
+      "error": 7.853589786547005e-07,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: emulated combo split-batch (fp32 carriers both sides). The pair's fp32: aggregate 0.785 TF."
+    },
+    "fp64": {
+      "status": "emulated",
+      "measured": 0.06345115628976972,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: emulated combo split-batch (fp64 carriers both sides). The pair's fp64: aggregate 0.0635 TF, error exactly 0.0 on both sides."
+    },
+    "fp16": {
+      "status": "emulated",
+      "measured": 1.1129873578878284,
+      "error": 0.00034096387848226367,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: emulated combo split-batch (fp16-grid operands; CPU fp32 carrier + iGPU fp16 carrier). fp16-grid operands executed by the pair; aggregate 1.11 TF."
+    },
+    "bf16": {
+      "status": "emulated",
+      "measured": 1.0753676788937476,
+      "error": 0.0020544687563568854,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: emulated combo split-batch (CPU fp32 carrier + iGPU fp16 carrier). bf16-grid operands executed by the pair; worst side is the iGPU's fp16-carrier emulation (2.05e-03)."
+    },
+    "complex_fp32": {
+      "status": "emulated",
+      "measured": 0.7947296846983465,
+      "error": 7.855015335866554e-07,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: emulated combo split-batch (CPU numpy complex + iGPU real decomposition). Complex pair: CPU side runs numpy complex matmul; iGPU side decomposes (torch complex is broken on gfx1036 - job10l)."
+    },
+    "complex_fp64": {
+      "status": "emulated",
+      "measured": 0.06608476164640628,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: emulated combo split-batch (CPU numpy complex + iGPU real decomposition). Complex pair at fp64; error exactly 0.0."
+    },
+    "complex_fp16": {
+      "status": "emulated",
+      "measured": 0.805467727454494,
+      "error": 0.00025971259628293324,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: emulated combo split-batch (CPU numpy complex + iGPU real decomposition). fp16 components; complex product decomposed on the iGPU side."
+    },
+    "fp4_e2m1": {
+      "status": "emulated",
+      "measured": 1.1569578622508454,
+      "error": 1.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. Plain unscaled e2m1 degenerates on real weights (operand rel-RMS 1.000) - same verdict on every device."
+    },
+    "fp6_e3m2": {
+      "status": "emulated",
+      "measured": 1.0700625472697254,
+      "error": 0.9979275664049384,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. Plain unscaled e3m2 degenerates on real weights (operand rel-RMS 0.977)."
+    },
+    "fp6_e2m3": {
+      "status": "emulated",
+      "measured": 1.3462997447707987,
+      "error": 1.0001478957843084,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. Plain unscaled e3m3 degenerates on real weights (operand rel-RMS 1.000)."
+    },
+    "fp8_e4m3_fnuz": {
+      "status": "emulated",
+      "measured": 0.9553851841245349,
+      "error": 0.04059346518932673,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. Kit registry layout (fnuz), vectorized quantizer."
+    },
+    "fp8_e5m2_fnuz": {
+      "status": "emulated",
+      "measured": 1.0090151720173246,
+      "error": 0.06884629249970588,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. Kit registry layout (fnuz), vectorized quantizer."
+    },
+    "fp16_arm_alt": {
+      "status": "emulated",
+      "measured": 0.8187134336760229,
+      "error": 0.000270598361175202,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: fp32 carriers both sides. ARM alternate FP16 layout per kit registry."
+    },
+    "fp8_e4m3": {
+      "status": "emulated",
+      "measured": 1.2606953854249654,
+      "error": 0.034624613444893544,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. Per-tensor scaled FP8 grid (the type's real usage)."
+    },
+    "fp8_e5m2": {
+      "status": "emulated",
+      "measured": 1.3384156524082846,
+      "error": 0.0690337053959374,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. Per-tensor scaled FP8 grid."
+    },
+    "tf32": {
+      "status": "emulated",
+      "measured": 0.776971562669846,
+      "error": 0.000270598361175202,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: fp32 carriers both sides. Mantissa-rounded operands (the stack reports HIPBLAS_TF32_TENSOR_OP_MATH unavailable)."
+    },
+    "fp80_x87": {
+      "status": "emulated",
+      "measured": 0.06509901531058042,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: fp64 carriers both sides. Operands rounded through x87 80-bit longdouble."
+    },
+    "fp128": {
+      "status": "emulated",
+      "measured": 0.0651210127798606,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: fp64 carriers both sides. fp128-grid quantization is the identity on float64 data."
+    },
+    "decimal32": {
+      "status": "emulated",
+      "measured": 0.06508349191750819,
+      "error": 1.7291265288391725e-07,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: fp64 carriers both sides. Decimal module, 7 significant digits."
+    },
+    "decimal64": {
+      "status": "emulated",
+      "measured": 0.06524772192272309,
+      "error": 1.7672100967232937e-16,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: fp64 carriers both sides. Decimal module, 16 significant digits; worst side is the iGPU fp64 GEMM's accumulation order (1.77e-16 vs the CPU side's 1.48e-16)."
+    },
+    "decimal128": {
+      "status": "emulated",
+      "measured": 0.06524554118466695,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: fp64 carriers both sides. Decimal module, 34 significant digits."
+    },
+    "int4": {
+      "status": "emulated",
+      "measured": 1.1219482959909055,
+      "error": 0.92522915671593,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. Kit per-tensor symmetric int quantization."
+    },
+    "int8": {
+      "status": "emulated",
+      "measured": 1.154417652431618,
+      "error": 0.07003199624730688,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. Kit per-tensor symmetric int quantization."
+    },
+    "uint8": {
+      "status": "emulated",
+      "measured": 1.226797195015659,
+      "error": 6.403921121798643,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. Kit per-tensor SYMMETRIC quantization of signed data into an unsigned grid saturates half the range (operand rel-RMS 0.711) - same trap on every device."
+    },
+    "int16": {
+      "status": "emulated",
+      "measured": 0.777144520555566,
+      "error": 0.00026984597003603034,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: fp32 carriers both sides. Kit per-tensor symmetric int quantization."
+    },
+    "uint16": {
+      "status": "emulated",
+      "measured": 1.206799205392226,
+      "error": 6.408542954732598,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. Same unsigned-symmetric saturation as uint8 (operand rel-RMS 0.711)."
+    },
+    "int32": {
+      "status": "emulated",
+      "measured": 0.06501025832827334,
+      "error": 4.115688720660827e-09,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: fp64 carriers both sides. Kit per-tensor symmetric int quantization."
+    },
+    "uint32": {
+      "status": "emulated",
+      "measured": 1.0417702214889197,
+      "error": 6.408536529986829,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. Same unsigned-symmetric saturation as uint8."
+    },
+    "int64": {
+      "status": "emulated",
+      "measured": 0.06501823515791483,
+      "error": 1.994529038041427e-17,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: fp64 carriers both sides. Kit per-tensor symmetric int quantization."
+    },
+    "uint64": {
+      "status": "emulated",
+      "measured": 1.3032574807708064,
+      "error": 6.408536530046696,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. Same unsigned-symmetric saturation as uint8."
+    },
+    "mxfp4": {
+      "status": "emulated",
+      "measured": 1.143750239990203,
+      "error": 0.1579022508260469,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. Kit MXFP4 spec (e2m1 elements, block 32, E8M0 scales)."
+    },
+    "mxint8": {
+      "status": "emulated",
+      "measured": 1.1366852736502553,
+      "error": 0.011225505157687712,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. Kit MXINT8 spec (int8 elements, block 32, E8M0 scales)."
+    },
+    "mxfp8": {
+      "status": "emulated",
+      "measured": 1.1241585062226305,
+      "error": 0.03471427943340767,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. e4m3 element variant, block 32, E8M0 scales."
+    },
+    "mxfp6": {
+      "status": "emulated",
+      "measured": 1.2578116286863594,
+      "error": 0.06886000215156912,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. e3m2 element variant, block 32, E8M0 scales."
+    },
+    "nvfp4": {
+      "status": "emulated",
+      "measured": 1.2316638371111275,
+      "error": 0.17930263081881756,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. Route: CPU fp32 carrier + iGPU fp16 carrier. Kit block spec with FP8 E4M3 block scales (block 16); NVFP4's per-tensor FP32 scale is not expressible in the kit - error is an upper bound."
+    },
+    "cpu_int8_vnni_vector": {
+      "status": "emulated",
+      "measured": 1.1211761598577508,
+      "error": 0.07003199624730688,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. VNNI semantics: groups of 4 int8 multiply-accumulate into one int32 - int8-grid operands on the pair's carriers (CPU fp32 + iGPU fp16)."
+    },
+    "amx_tile_int8": {
+      "status": "emulated",
+      "measured": 1.1613512600561353,
+      "error": 0.07003199624730688,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. AMX tile semantics: int8 tile outer products accumulate into int32 tiles - int8-grid operands on the pair's carriers."
+    },
+    "neon_int8_vector": {
+      "status": "emulated",
+      "measured": 1.146230210571942,
+      "error": 0.07003199624730688,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. NEON SDOT semantics: groups of 4 int8 dot into int32 lanes - int8-grid operands on the pair's carriers."
+    },
+    "arm_int8_dot_vector": {
+      "status": "emulated",
+      "measured": 1.2741716055299737,
+      "error": 0.07003199624730688,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. ARM int8 dot-product semantics - int8-grid operands on the pair's carriers."
+    },
+    "mve_int8_vector": {
+      "status": "emulated",
+      "measured": 1.1233872923085346,
+      "error": 0.07003199624730688,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. MVE integer-vector semantics - int8-grid operands on the pair's carriers."
+    },
+    "neon_fp32_vector": {
+      "status": "emulated",
+      "measured": 0.7923375297091678,
+      "error": 7.853589786547005e-07,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. NEON fp32 vector semantics, executed on the pair's fp32 carriers."
+    },
+    "sve_fp32_vector": {
+      "status": "emulated",
+      "measured": 0.8086740976985348,
+      "error": 7.853589786547005e-07,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. SVE fp32 vector semantics (predicated vector FMA), executed on the pair's fp32 carriers."
+    },
+    "sme_za_tile_fp32": {
+      "status": "emulated",
+      "measured": 0.8342429920903645,
+      "error": 7.853589786547005e-07,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. SME ZA tile semantics: fp32 outer-product accumulation, executed on the pair's fp32 carriers."
+    },
+    "mve_fp32_vector": {
+      "status": "emulated",
+      "measured": 0.7987618623684419,
+      "error": 7.853589786547005e-07,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. MVE fp32 vector semantics, executed on the pair's fp32 carriers."
+    },
+    "avx512_fp16_vector": {
+      "status": "emulated",
+      "measured": 0.7871503637954381,
+      "error": 0.000270598361175202,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. AVX512-FP16 semantics: fp16 elements with fp32 accumulation; fp16-grid operands on the pair's fp32 carriers."
+    },
+    "neon_fp16_vector": {
+      "status": "emulated",
+      "measured": 0.8418908671325124,
+      "error": 0.000270598361175202,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. NEON fp16 vector semantics: fp16 elements, fp32 accumulation; fp16-grid operands on the pair's fp32 carriers."
+    },
+    "mve_fp16_vector": {
+      "status": "emulated",
+      "measured": 0.8438673479743348,
+      "error": 0.000270598361175202,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. MVE fp16 vector semantics: fp16 elements, fp32 accumulation; fp16-grid operands on the pair's fp32 carriers."
+    },
+    "cpu_bf16_dot_vector": {
+      "status": "emulated",
+      "measured": 1.1532006264576942,
+      "error": 0.0020544687563568854,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. AVX512-BF16 dot semantics: pairs of bf16 multiply-accumulate into fp32; bf16-grid operands on the pair's carriers (CPU fp32 + iGPU fp16)."
+    },
+    "amx_tile_bf16": {
+      "status": "emulated",
+      "measured": 1.1030108372690226,
+      "error": 0.0020544687563568854,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. AMX tile semantics: bf16 tile outer products accumulate into fp32 tiles; bf16-grid operands on the pair's carriers."
+    },
+    "arm_bf16_dot_vector": {
+      "status": "emulated",
+      "measured": 1.102683757571211,
+      "error": 0.0020544687563568854,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. ARM bf16 dot-product semantics: bf16 elements accumulate into fp32; bf16-grid operands on the pair's carriers."
+    },
+    "neon_fp64_vector": {
+      "status": "emulated",
+      "measured": 0.06431352608054158,
+      "error": 0.0,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. NEON fp64 vector semantics, executed on the pair's fp64 carriers."
+    },
+    "sve_fp64_vector": {
+      "status": "emulated",
+      "measured": 0.06490880147213794,
+      "error": 0.0,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (job 20261212-195345-discovery-combo-session): per round one GEMM of the type's semantics runs on the CPU (numpy, venv-torch62 stack) and one concurrently on the iGPU (torch 2.5.1+rocm6.2, HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0); cell reports aggregate TF = 2 problems / joint wall and the worse side's error. The venv-stack numpy CPU sgemm runs ~0.55 TF (properly threaded), unlike the system-python stack measured in the CPU row (0.054 TF) - the pair's CPU side is the same silicon on a different library stack, stated here for honesty. SVE fp64 vector semantics, executed on the pair's fp64 carriers."
+    }
+  }
+}
