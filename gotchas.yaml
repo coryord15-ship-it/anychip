@@ -1,0 +1,41 @@
+# Gotcha knowledge base — declarative rules, each with a detector,
+# a verified fallback, and an auto-retire condition.
+# Provenance: every rule below was observed on the project owner's box, Dec 2026.
+schema_version: 1
+os_runtime: linux-kfd
+rules:
+  - id: gfx1010-hsa-override-aperture
+    title: Never apply HSA_OVERRIDE_GFX_VERSION to gfx1010 (5700 XT)
+    predicate: {gfx: gfx1010, env_set: HSA_OVERRIDE_GFX_VERSION}
+    severity: block
+    evidence: "Observed Dec 11, 2026: override on the 5700 XT faults with a memory aperture violation."
+    fallback: "Run gfx1010 native, no override. Use the from-source rocBLAS gfx1010 install for BLAS."
+    retire_when: "A probe on a future ROCm shows override + gfx1010 kernel execution passing; until then this rule is permanent."
+  - id: gfx1036-hsa-override-unlock
+    title: gfx1036 (iGPU) requires HSA_OVERRIDE_GFX_VERSION=10.3.0 for rocBLAS/PyTorch
+    predicate: {gfx: gfx1036, env_missing: HSA_OVERRIDE_GFX_VERSION}
+    severity: warn
+    evidence: "Observed Dec 11, 2026: stock rocBLAS ships no gfx1036 Tensile library; native SGEMM segfaults, override 10.3.0 runs exact (max err ~2e-5 in torch; from-source rocBLAS gfx1036 SGEMM exact 0)."
+    fallback: "Set HSA_OVERRIDE_GFX_VERSION=10.3.0 for gfx1036 workloads, or use the side install ~/rocblas-gfx1036-install."
+    retire_when: "gfx_target_check2 reports gfx1036 installed-rocblas PASS against the stock prefix with no override set."
+  - id: igpu-big-model-freeze
+    title: 35B-class model loads with iGPU placement can hard-freeze the box
+    predicate: {gfx: gfx1036, placement: model-offload, model_class: ">=20B"}
+    severity: block
+    evidence: "Three hard freezes Dec 2026 required power cycles; loads of the 35B onto the iGPU reset the graphics stack and killed the local model server."
+    fallback: "Keep big models on the 9070 XT alone (the verified champion config). iGPU placement experiments only with the project owner home and accepting the risk."
+    retire_when: "Never auto-retires; only the project owner can retire this rule."
+  - id: hipblaslt-api-7.2-heuristic
+    title: hipBLASLt heuristic API signature changed in ROCm 7.2
+    predicate: {library: hipblaslt, rocm_version: ">=7.0"}
+    severity: info
+    evidence: "Observed Dec 11, 2026: the pre-7.x AlgoGetHeuristic call form fails to compile against 7.2.4 headers; the preference-handle + HeuristicResult form is required."
+    fallback: "Use the version-probing adapter (lib_adapters.py) to select the call form; never hardcode one signature."
+    retire_when: "Adapter covers all installed versions present on the box; rule stays as documentation."
+  - id: rocsparse-spmv-null-temp-buffer
+    title: rocSPARSE staged SpMV rejects a null temp buffer even when the reported size is 0
+    predicate: {library: rocsparse, api: rocsparse_spmv-staged, temp_buffer: "null-when-bufsz-0"}
+    severity: warn
+    evidence: "Observed Dec 11, 2026 on ROCm 7.2.4: buffer_size stage reports bufsz=0 for a 4x4 CSR SpMV; passing nullptr to stage_preprocess/stage_compute returns invalid_pointer(3) for every algorithm. Passing any allocated buffer (4096 B dummy) makes all variants pass with maxerr 0. Preprocess is NOT required for alg_default."
+    fallback: "Always allocate max(bufsz, 4096) bytes and pass a non-null temp buffer to the staged SpMV calls."
+    retire_when: "A probe on a future ROCm shows stage_compute accepting a null buffer when bufsz==0."

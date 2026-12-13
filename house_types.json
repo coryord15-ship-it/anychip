@@ -1,0 +1,109 @@
+{
+ "candidates": [
+  {
+   "name": "f4_e1m2",
+   "exponent": 1,
+   "mantissa": 2,
+   "status": "experimental \u2014 house type, not published",
+   "selection": "Pareto-frontier candidate with the fewest true bits per value (ties: lowest RMS error)",
+   "scores": {
+    "rms_error": 0.14428072702937214,
+    "rel_rms_error": 0.4107746581799092,
+    "snr_db": 7.7279271414226125,
+    "exact_fraction": 0.0,
+    "bits_per_value": 4.0,
+    "overflow_count": 41,
+    "tensor_values": 65536
+   },
+   "dataset": "SYNTHETIC demo tensor: 65536 values, normal(0, 0.35) with 0.1% outliers x25 (numpy default_rng 20261212). Not real model data.",
+   "recorded": "2026-12-12",
+   "code": "F4-X1",
+   "final_code": null,
+   "real_world_tested": false
+  },
+  {
+   "kind": "block",
+   "name": "blk_f8_e3m4_b32_fp16",
+   "element": {
+    "name": "f8_e3m4",
+    "exponent": 3,
+    "mantissa": 4
+   },
+   "block_size": 32,
+   "scale": "fp16",
+   "status": "experimental \u2014 house type, not published",
+   "selection": "Class winner at 8 bits in the demo sweep: lowest rel-RMS error among 8-bit-class candidates, beating incumbents mxint8 and fp8_e4m3 (vs_incumbent: beats mxint8; fp8_e4m3 rel_rms 2.66e-2 vs this 9.6e-3)",
+   "scores": {
+    "rms_error": 0.004135214214094885,
+    "rel_rms_error": 0.00964160677510695,
+    "snr_db": 40.3170116966031,
+    "exact_fraction": 1.52587890625e-05,
+    "bits_per_value": 8.5,
+    "overflow_count": 0,
+    "tensor_values": 65536
+   },
+   "dataset": "SYNTHETIC demo tensor: 65536 values, normal(0, 0.35) with 0.1% outliers x25 (numpy default_rng 20261212). Not real model data.",
+   "recorded": "2026-12-12",
+   "code": "B8-X1",
+   "final_code": "B8-F1",
+   "real_world_tested": true
+  },
+  {
+   "kind": "block",
+   "name": "blk_int8el_b32_fp16",
+   "element": {
+    "kind": "int",
+    "name": "int8el",
+    "bits": 8,
+    "signed": true
+   },
+   "block_size": 32,
+   "scale": "fp16",
+   "status": "experimental \u2014 house type, not published",
+   "selection": "Class winner at 8 bits on REAL data (explicit amendment, build-state 2026-12-12): lowest rel-RMS error among candidates at <= B8-X1's 8.5 bits/value \u2014 6.41e-03 vs B8-X1's 1.118e-02 at identical bits/value and block structure; per-tensor median agrees (5.77e-03 vs 1.149e-02). Displaces B8-X1 as the 8-bit-class house type on real weights.",
+   "scores": {
+    "rms_error": 0.00017230891226151866,
+    "rel_rms_error": 0.006406347900682912,
+    "snr_db": 43.86778960802961,
+    "exact_fraction": 0.016434889573317308,
+    "bits_per_value": 8.5,
+    "overflow_count": 0,
+    "tensor_values": 425984
+   },
+   "dataset": "REAL model data: pooled samples (425,984 values) from 13 weight tensors of Qwen4-35B-A3B UD-Q4_K_M GGUF (Qwen4 GGUF files on the project owner's box), dequantized with ggml-quants.c-transcribed dequantizers cross-verified bit-exact vs gguf-py. Discovery-9070XT full-grid stage, Dec 12 2026.",
+   "recorded": "2026-12-12",
+   "code": "B8-X2",
+   "final_code": "B8-F2",
+   "real_world_tested": true
+  },
+  {
+   "kind": "block",
+   "name": "blk_int4el_b32_fp16",
+   "element": {
+    "kind": "int",
+    "name": "int4el",
+    "bits": 4,
+    "signed": true
+   },
+   "block_size": 32,
+   "scale": "fp16",
+   "status": "experimental \u2014 house type, not published",
+   "selection": "Class winner at 4 bits on REAL data (explicit amendment, build-state 2026-12-12): rel-RMS 1.152e-01 at 4.5 bits/value vs house incumbent F4-X1's 9.849e-01 at 4.0 bits/value (plain f4_e1m2 is degenerate on real weights \u2014 its grid collapses to {0, +/-0.5} at weight scale); also beats incumbent mxfp4 (1.281e-01 at 4.25 bpv). Per-tensor median agrees (1.060e-01).",
+   "scores": {
+    "rms_error": 0.003097232509200227,
+    "rel_rms_error": 0.11515335291030675,
+    "snr_db": 18.774468244008894,
+    "exact_fraction": 0.007080078125,
+    "bits_per_value": 4.5,
+    "overflow_count": 0,
+    "tensor_values": 425984
+   },
+   "dataset": "REAL model data: pooled samples (425,984 values) from 13 weight tensors of Qwen4-35B-A3B UD-Q4_K_M GGUF (Qwen4 GGUF files on the project owner's box), dequantized with ggml-quants.c-transcribed dequantizers cross-verified bit-exact vs gguf-py. Discovery-9070XT full-grid stage, Dec 12 2026.",
+   "recorded": "2026-12-12",
+   "code": "B4-X1",
+   "final_code": null,
+   "real_world_tested": false
+  }
+ ],
+ "note": "House types are experimental and NOT published. Written only by type_sweep.write_house_type (CLI --house) or by an explicit amendment recorded in the AMD tools build-state. The published registry (dtype_registry.json) is a different file and is never written by this kit. DESIGNATION SCHEME (the project owner, Dec 12 2026): every discovery carries a code <CLASS><bit-class>-<GRADE><seq>: CLASS F=plain float, B=block-scaled, I=integer, C=complex, D=device combo; GRADE X=experimental (simulated or synthetic evidence only), F=FINAL - awarded only after the real-world testing tool verifies the discovery on real data and real hardware. final_code is null until the F grade is earned."
+}
