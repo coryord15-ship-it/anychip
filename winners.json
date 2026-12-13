@@ -1,0 +1,309 @@
+{
+ "control": {
+  "ab_evening": {
+   "override_id": "9e4f0100",
+   "override_tf": 131.16,
+   "stock_id": "9e4f0100",
+   "stock_tf": 131.01
+  },
+  "hash": "1cd69c62528671b93a67247fdd50c197e0c4e7e533b13e87a9653f5c39100690",
+  "note": "healthy control; override does not change this shape",
+  "override_tf": 157.06,
+  "shape": [
+   2048,
+   4096,
+   4096
+  ],
+  "source": "kernel_pick2.py CONTROL (Dec 11, 2026 verified record)",
+  "status": "CONTROL-HEALTHY",
+  "stock_tf": 157.0,
+  "winner_id": "9e4f0100"
+ },
+ "control_key": "00a14029b8d209ae5d11b0943b7485bce542b6ee63eb7a3b66ac41f99d8a7f08",
+ "dtype": "FP16",
+ "entries": {
+  "058348034befa927e03c10357680e8c98009f3cc09ecb403ff084cfcd74a4675": {
+   "ab_evening": null,
+   "best_tf": 140.5,
+   "hash": "a363a75e4b071b3ede32d77a20526edcdc82d1130eef00eac446616f91a5a402",
+   "note": null,
+   "override_tf": 130.34,
+   "shape": [
+    896,
+    2048,
+    2048
+   ],
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "status": "BAD-PICK",
+   "stock_id": null,
+   "stock_tf": 85.7,
+   "winner_id": "a04f0100",
+   "winner_sol": 85920
+  },
+  "2bf5a26024c221a3845f9d13425356472e83f875160638277453cc5ea0f5e900": {
+   "ab_evening": null,
+   "best_tf": 144.1,
+   "hash": "1fce22901a6dd5d0a62ba6c63463969d890bb1fbe5d022329cd06e2914e32722",
+   "note": null,
+   "override_tf": null,
+   "shape": [
+    768,
+    2048,
+    2048
+   ],
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "status": "BAD-PICK",
+   "stock_id": null,
+   "stock_tf": 85.0,
+   "winner_id": "d84f0100",
+   "winner_sol": 85976
+  },
+  "40283434350377bee612e19641f5305d046b7388db799d5d8ebc17c1223f162b": {
+   "ab_evening": null,
+   "best_tf": 154.0,
+   "hash": "72db5b72b94a58d7f8ae8a4fe7d8221a0b75b2d560d6758eac2bfb01baeef38b",
+   "note": null,
+   "override_tf": null,
+   "shape": [
+    896,
+    4096,
+    4096
+   ],
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "status": "BAD-PICK",
+   "stock_id": null,
+   "stock_tf": 88.0,
+   "winner_id": "f74f0100",
+   "winner_sol": 86007
+  },
+  "544c70d352603092ee317c6073a9103e80add440dab360cbdc15656d9f4eb5fa": {
+   "ab_evening": null,
+   "best_tf": 123.0,
+   "hash": "701d71cb1bf584d0f04affd59e14fe3fd050429ed35669a77f21219b46240377",
+   "note": null,
+   "override_tf": 115.28,
+   "shape": [
+    640,
+    2048,
+    2048
+   ],
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "status": "BAD-PICK",
+   "stock_id": null,
+   "stock_tf": 73.0,
+   "winner_id": "cf4f0100",
+   "winner_sol": 85967
+  },
+  "5ea5e957fb17be524992d0c1f29caf3a98378f497f762ec78f0ea7bad159ccbd": {
+   "ab_evening": null,
+   "best_tf": 125.4,
+   "hash": "67c56f98d5fb0335bcb1488a5a5295882013ba5737dbe460b51fa63506d49cee",
+   "note": null,
+   "override_tf": null,
+   "shape": [
+    128,
+    4096,
+    4096
+   ],
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "status": "BAD-PICK",
+   "stock_id": null,
+   "stock_tf": 83.7,
+   "winner_id": "e24f0100",
+   "winner_sol": 85986
+  },
+  "63629df7ba90df48a1f912769614dad7f9bd7425c3827875c18c2ca4284cad25": {
+   "ab_evening": {
+    "override_id": "5c540100",
+    "override_tf": 38.64,
+    "stock_id": "9c4f0100",
+    "stock_tf": 51.25
+   },
+   "best_tf": 50.8,
+   "hash": "7ef8ec42033e841e4c3c5190d980763d156c3223b8f295a7c0ab557cd939ad9c",
+   "note": "smallest shape; warm speed is a wash vs stock -- pick is the sweep winner, no regression either way",
+   "override_tf": null,
+   "shape": [
+    128,
+    2048,
+    2048
+   ],
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "status": "BAD-PICK",
+   "stock_id": null,
+   "stock_tf": 33.4,
+   "winner_id": "5c540100",
+   "winner_sol": 87132
+  },
+  "805b9550c6b1532af33cd8f6165d99a9597b527f8c770068f43380454aa0469b": {
+   "ab_evening": {
+    "override_id": "f74f0100",
+    "override_tf": 113.87,
+    "stock_id": "a04f0100",
+    "stock_tf": 114.82
+   },
+   "best_tf": 150.7,
+   "hash": "b264c9f8430b367e9f675a864365a2f6d061b0ff639901bc0e2c4d357599e2e8",
+   "note": "lone bad pick outside the small-M band; see AB note below",
+   "override_tf": 145.0,
+   "shape": [
+    3712,
+    2048,
+    2048
+   ],
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "status": "BAD-PICK",
+   "stock_id": null,
+   "stock_tf": 70.3,
+   "winner_id": "f74f0100",
+   "winner_sol": 86007
+  },
+  "9486eefe069238bc88ec46203d5c91efe5b1a7da383e5522773fe8a14ce3793b": {
+   "ab_evening": {
+    "override_id": "a04f0100",
+    "override_tf": 115.95,
+    "stock_id": "a4500100",
+    "stock_tf": 34.36
+   },
+   "best_tf": 159.2,
+   "hash": "0da40d47c652da7732f0d7eac30d5d17da8a1632ddf2024d9af522fe5108d839",
+   "note": "worst shape in the sweep",
+   "override_tf": 150.5,
+   "shape": [
+    1024,
+    2048,
+    2048
+   ],
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "status": "BAD-PICK",
+   "stock_id": "a4500100",
+   "stock_tf": 45.6,
+   "winner_id": "a04f0100",
+   "winner_sol": 85920
+  },
+  "94c5915dd0c22365e6ef1274506f10522c5fab023050c36a76376b43a8894839": {
+   "ab_evening": null,
+   "best_tf": 105.7,
+   "hash": "d214f352590aede3a3e29ceea64a908737d296aa895f423c0b20247aa4724489",
+   "note": null,
+   "override_tf": null,
+   "shape": [
+    256,
+    2048,
+    2048
+   ],
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "status": "BAD-PICK",
+   "stock_id": null,
+   "stock_tf": 72.1,
+   "winner_id": "9c4f0100",
+   "winner_sol": 85916
+  },
+  "c0dc3ac5fbd838cc4b26238ad0fe069ec80d773a63d2829e84f67d55ae66eb49": {
+   "ab_evening": null,
+   "best_tf": 154.5,
+   "hash": "604a59b0a4325b0687a60335d15bd678429f04ed994dfa95e94bcd43c77330d1",
+   "note": null,
+   "override_tf": null,
+   "shape": [
+    640,
+    4096,
+    4096
+   ],
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "status": "BAD-PICK",
+   "stock_id": null,
+   "stock_tf": 83.4,
+   "winner_id": "e54f0100",
+   "winner_sol": 85989
+  },
+  "d77f53ab0305b1fb6fe030ef93cd38b8ac66119ac1188b429efadc2d1f1bb44d": {
+   "ab_evening": {
+    "override_id": "a04f0100",
+    "override_tf": 121.53,
+    "stock_id": "ba4f0100",
+    "stock_tf": 62.6
+   },
+   "best_tf": 164.3,
+   "hash": "620389cc9b6dad68f230d606b0cd412fade2148a118b3688d2b10d6ee3571556",
+   "note": null,
+   "override_tf": null,
+   "shape": [
+    256,
+    4096,
+    4096
+   ],
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "status": "BAD-PICK",
+   "stock_id": null,
+   "stock_tf": 84.0,
+   "winner_id": "a04f0100",
+   "winner_sol": 85920
+  },
+  "f202ff8a747efd7f7b4e70eed1b0b144b542c7b273d316e14ccf2556b1278f69": {
+   "ab_evening": {
+    "override_id": "fa4f0100",
+    "override_tf": 128.28,
+    "stock_id": "70500100",
+    "stock_tf": 65.88
+   },
+   "best_tf": 163.6,
+   "hash": "f5eac2933aa840a7b971faaeb910f5a912c82cb7a22d42dce3fec8dab5a91aaf",
+   "note": null,
+   "override_tf": 168.4,
+   "shape": [
+    1024,
+    4096,
+    4096
+   ],
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "status": "BAD-PICK",
+   "stock_id": null,
+   "stock_tf": 83.5,
+   "winner_id": "fa4f0100",
+   "winner_sol": 86010
+  },
+  "f5dea2114cf4b5d486f50e36faaf5dd500214c2d79a2bf86e34fa81cce8914bf": {
+   "ab_evening": null,
+   "best_tf": 171.6,
+   "hash": "33868b1259781095a2ed30944302ea6a39d2f191e1b84f7e34a12f342d4fac8d",
+   "note": null,
+   "override_tf": null,
+   "shape": [
+    768,
+    4096,
+    4096
+   ],
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "status": "BAD-PICK",
+   "stock_id": null,
+   "stock_tf": 89.5,
+   "winner_id": "f74f0100",
+   "winner_sol": 86007
+  },
+  "f662d13d5defae996a11488d0f8c1dd4a9fa9a5b3da78e89b1fb4d0812e8acda": {
+   "ab_evening": null,
+   "best_tf": 150.7,
+   "hash": "7b27066395618594f1093aac202d9b7d3e6d82e446a09bb8be81131bac358f31",
+   "note": null,
+   "override_tf": null,
+   "shape": [
+    512,
+    2048,
+    2048
+   ],
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "status": "BAD-PICK",
+   "stock_id": null,
+   "stock_tf": 108.4,
+   "winner_id": "a04f0100",
+   "winner_sol": 85920
+  }
+ },
+ "format": 1,
+ "source_files": [
+  "kernel_pick2.py",
+  "expected.json"
+ ],
+ "target": "gfx1201"
+}
