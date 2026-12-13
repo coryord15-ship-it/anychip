@@ -1,0 +1,320 @@
+{
+  "device": "gfx1201",
+  "kind": "gpu",
+  "detail": "RX 9070 XT (RDNA4), ROCm 7.2.4 stock",
+  "source": "Backfill of the verified Dec 11-12, 2026 record (parent order Dec 12, 6:13 PM): Dec 11 dtype probe matrix + framework gates, plus this stage's grid session job04/job04c. RETIRED 157 TF control figure NOT recorded anywhere (superseded by the panel review; never reproduced after the Dec 11 power cycle). Job05 emulated session cells + complex natives promoted Dec 12, ~6:35 PM EST (successor stage coordinator); ISA-composite rows labeled absent-with-reason the same drop. Dec 12, 6:58 PM EST charter correction: the 17 ISA-composite cells closed as absent-with-reason are REOPENED (removed - back to unknown/unmeasured); they will be measured as emulations of each type's semantics on this device's carrier pipes. Job11e ISA-emulation rows promoted Dec 12, ~7:26 PM EST (job 20261212-192349-discovery-isa-emu-1201b) - gfx1201 row complete at 52/52 again, this time with the ISA rows measured. (v1 job11 used probe1010 mode names against probe1201 and banked nothing; see Drop 11.)",
+  "cells": {
+    "fp16": {
+      "status": "native",
+      "measured": 35.99,
+      "error": 0.000271,
+      "evidence": "Grid protocol (2048^3, TT, stock pick): 35.99 TF, rel-RMS err 2.71e-04 vs CPU FP64 anchor - discovery stage job04 (20261212-175913-discovery-9070-natives). Dec 11 dtype matrix (job 20261211-232325-dtype-probes5, memory/2026-12-11.md): correctness PASS vs FP64 anchor at 64^3 all layouts; NN/TN ~110-120 TF at 2048x4096x2048, NT/TT collapse ~36-38 TF. Torch gate (job 20261211-232524-framework-gates): 104.2 TF at 2048^3. Orientation dependence is real and large on this card; the grid figure is the campaign's canonical TT number."
+    },
+    "bf16": {
+      "status": "native",
+      "measured": 36.51,
+      "error": 0.00204,
+      "evidence": "Grid protocol (2048^3, TT, stock pick): 36.51 TF, rel-RMS err 2.04e-03 vs CPU FP64 anchor - discovery stage job04 (20261212-175913-discovery-9070-natives). Dec 11 dtype matrix (job 20261211-232325-dtype-probes5): correctness PASS; bf16 tracked fp16's layout pattern (~110-120 TF NN/TN at 2048x4096x2048). Torch gate (job 20261211-232524): 102.6 TF at 2048^3."
+    },
+    "fp32": {
+      "status": "native",
+      "measured": 11.48,
+      "error": 7.86e-07,
+      "evidence": "Grid protocol (2048^3, TT, stock pick): 11.48 TF, rel-RMS err 7.86e-07 - discovery stage job04 (20261212-175913-discovery-9070-natives). Dec 11 dtype matrix (job 20261211-232325-dtype-probes5) read only 1.0-5.0 TF at 2048x4096x2048 (layout-dependent); torch gate (job 20261211-232524) 10.5 TF at 2048^3."
+    },
+    "fp64": {
+      "status": "native",
+      "measured": 0.634,
+      "error": 0.0,
+      "evidence": "rocBLAS dgemm (separate rocblas handle in the grid harness): 0.634 TF at 2048^3, error EXACTLY 0.0 vs the CPU FP64 anchor (max_abs_diff 0.000e+00; FP64 accumulation is exact on this data in any order) - discovery stage job04 (20261212-175913-discovery-9070-natives). No Dec 11 FP64 cell existed; this is the stage's own measurement."
+    },
+    "int8": {
+      "status": "native",
+      "measured": 76.47,
+      "error": 0.07,
+      "evidence": "Grid protocol (2048^3, TT, int32 accumulate): 76.47 TF, rel-RMS err 7.00e-02 (per-tensor scales, real weights) - discovery stage job04. Dec 11 dtype matrix (job 20261211-232325-dtype-probes5): TN 201.4 TF at 2048x4096x2048, 124.7 TF at 1024^3 - correct ONLY with int32 alpha/beta (COMPUTE_32I); a float alpha reads garbage (maxrel ~1.18e8), Joe's bug, fixed in-run."
+    },
+    "fp8_e4m3": {
+      "status": "native",
+      "measured": 82.64,
+      "error": 0.0346,
+      "evidence": "Grid protocol (2048^3, TT, per-tensor scales): 82.64 TF, rel-RMS err 3.46e-02 - discovery stage job04. ANOMALY NOTE: Dec 11 dtype matrix (job 20261211-232325-dtype-probes5) read FP8 E4M3 NN at only 49.6-49.7 TF at 1024^3, flagged suspect Dec 12. This stage's full orientation scan (job04c, 20261212-180713-discovery-9070-fp8scan) RESOLVED it: NN has no fast FP8 kernel on gfx1201 (46-52 TF across ALL 24 algos - not a pick artifact); TN reaches 119.8 TF, NT 88.2, TT ~58. Orientation property of the shipped library."
+    },
+    "fp8_e5m2": {
+      "status": "native",
+      "measured": 83.17,
+      "error": 0.069,
+      "evidence": "Grid protocol (2048^3, TT, per-tensor scales): 83.17 TF, rel-RMS err 6.90e-02 vs CPU FP64 anchor - discovery stage job04 (20261212-175913-discovery-9070-natives). No Dec 11 E5M2 cell existed."
+    },
+    "fp4_e2m1": {
+      "status": "emulated",
+      "measured": 36.69,
+      "error": 1.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier. Plain unscaled e2m1 grid degenerates on real weights (operand rel-RMS 1.000) - GEMM result is uncorrelated with the anchor (err 1.0), same disease as house F4-X1."
+    },
+    "fp6_e3m2": {
+      "status": "emulated",
+      "measured": 36.626,
+      "error": 0.9979275664049391,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier. Plain unscaled e3m2 degenerates on real weights (operand rel-RMS 0.977)."
+    },
+    "fp6_e2m3": {
+      "status": "emulated",
+      "measured": 36.694,
+      "error": 1.0001478957843088,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier. Plain unscaled e2m3 degenerates on real weights (operand rel-RMS 1.000)."
+    },
+    "fp8_e4m3_fnuz": {
+      "status": "emulated",
+      "measured": 35.973,
+      "error": 0.04059285296136803,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier; kit registry layout (fnuz: no inf, single NaN encoding), vectorized quantizer."
+    },
+    "fp8_e5m2_fnuz": {
+      "status": "emulated",
+      "measured": 35.994,
+      "error": 0.06884590328667922,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier; kit registry layout (fnuz), vectorized quantizer."
+    },
+    "fp16_arm_alt": {
+      "status": "emulated",
+      "measured": 11.618,
+      "error": 0.0002705991950477954,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp32 carrier; ARM alternate FP16 layout per kit registry."
+    },
+    "tf32": {
+      "status": "emulated",
+      "measured": 12.518,
+      "error": 0.0002705991950477954,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp32 carrier. No native TF32 path exists in this stack (ROCm 7.2.4 headers do not define the TF32 math mode - job04); mantissa-rounded (10-bit) operands + FP32 carrier GEMM."
+    },
+    "fp80_x87": {
+      "status": "emulated",
+      "measured": 0.634,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp64 carrier; operands rounded through x87 80-bit longdouble - error indistinguishable from FP64 at this anchor."
+    },
+    "fp128": {
+      "status": "emulated",
+      "measured": 0.634,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp64 carrier; fp128-grid quantization is the identity on float64 data (53-bit significands < 112-bit), so the cell measures the FP64-carrier execution, honestly labeled."
+    },
+    "decimal32": {
+      "status": "emulated",
+      "measured": 0.633,
+      "error": 1.7291265288231617e-07,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp64 carrier; decimal module, 7 significant digits."
+    },
+    "decimal64": {
+      "status": "emulated",
+      "measured": 0.632,
+      "error": 1.4814284975880615e-16,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp64 carrier; decimal module, 16 significant digits."
+    },
+    "decimal128": {
+      "status": "emulated",
+      "measured": 0.634,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp64 carrier; decimal module, 34 significant digits - error indistinguishable from FP64 at this anchor."
+    },
+    "int4": {
+      "status": "emulated",
+      "measured": 36.295,
+      "error": 0.9252281810949601,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier; kit per-tensor symmetric int quantization - per-tensor int4 on full-range weights is coarse (operand rel-RMS 0.408); block-scaled int4 (B4-X1) is the viable form, see stage report Drop 8."
+    },
+    "uint8": {
+      "status": "emulated",
+      "measured": 35.846,
+      "error": 6.403917135732272,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier; kit per-tensor SYMMETRIC quantization applied to an unsigned type on signed weight data saturates half the range (operand rel-RMS 0.711, err 6.40) - measured as the kit defines the route; the semantics, not the card, produce this error."
+    },
+    "int16": {
+      "status": "emulated",
+      "measured": 11.423,
+      "error": 0.00026984636523356536,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp32 carrier; kit per-tensor symmetric int quantization."
+    },
+    "uint16": {
+      "status": "emulated",
+      "measured": 35.822,
+      "error": 6.408538436326744,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier; same unsigned-symmetric saturation as uint8 (operand rel-RMS 0.711, err 6.41) - kit semantics measured as defined."
+    },
+    "int32": {
+      "status": "emulated",
+      "measured": 0.633,
+      "error": 4.1156887210052444e-09,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp64 carrier (operand rel-RMS 1.37e-09 forced the fp64 carrier); kit per-tensor symmetric int quantization."
+    },
+    "uint32": {
+      "status": "emulated",
+      "measured": 35.765,
+      "error": 6.408509452383715,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier; same unsigned-symmetric saturation as uint8 (operand rel-RMS 0.711)."
+    },
+    "int64": {
+      "status": "emulated",
+      "measured": 0.633,
+      "error": 1.8941792727917564e-17,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp64 carrier; kit per-tensor symmetric int quantization - error at the FP64 anchor's own noise floor."
+    },
+    "uint64": {
+      "status": "emulated",
+      "measured": 35.974,
+      "error": 6.408510456267619,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier; same unsigned-symmetric saturation as uint8 (operand rel-RMS 0.711)."
+    },
+    "mxfp4": {
+      "status": "emulated",
+      "measured": 36.096,
+      "error": 0.15790209779567813,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier; kit MXFP4 spec (e2m1 elements, block 32, E8M0 scales)."
+    },
+    "mxint8": {
+      "status": "emulated",
+      "measured": 35.719,
+      "error": 0.01122358946320042,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier; kit MXINT8 spec (int8 elements, block 32, E8M0 scales)."
+    },
+    "mxfp8": {
+      "status": "emulated",
+      "measured": 35.782,
+      "error": 0.03471372897848685,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier; e4m3 element variant (registry allows e4m3 or e5m2), block 32, E8M0 scales."
+    },
+    "mxfp6": {
+      "status": "emulated",
+      "measured": 35.983,
+      "error": 0.06885964941106702,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier; e3m2 element variant (registry allows e3m2 or e2m3), block 32, E8M0 scales."
+    },
+    "nvfp4": {
+      "status": "emulated",
+      "measured": 35.787,
+      "error": 0.1793022874784475,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier; kit block spec with FP8 E4M3 block scales (block 16). NVFP4's extra per-tensor FP32 scale is not expressible in the kit, so this error is an upper bound."
+    },
+    "complex_fp16": {
+      "status": "emulated",
+      "measured": 8.578,
+      "error": 0.0002597133878585021,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). Components rounded to fp16, complex GEMM in the fp32 carrier (rocBLAS cgemm) - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked)."
+    },
+    "complex_fp32": {
+      "status": "native",
+      "measured": 8.59,
+      "error": 1.1131391875166305e-06,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). rocBLAS cgemm at 2048^3; operands composed from the two real operand matrices (A+iB, B+iA), graded vs the FP64 complex anchor."
+    },
+    "complex_fp64": {
+      "status": "native",
+      "measured": 0.636,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). rocBLAS zgemm at 2048^3; operands composed from the two real operand matrices, graded vs the FP64 complex anchor - error exactly 0.0 (exact accumulation on this data, same as the real fp64 cell)."
+    },
+    "cpu_int8_vnni_vector": {
+      "status": "emulated",
+      "measured": 76.16,
+      "error": 0.07002849408544025,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. VNNI semantics: groups of 4 int8 multiply-accumulate into one int32 per group - executed on the card's int8 GEMM pipe (grid/int8, int32 accumulation, per-tensor symmetric quantization)."
+    },
+    "amx_tile_int8": {
+      "status": "emulated",
+      "measured": 76.003,
+      "error": 0.07002849408544025,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. AMX tile semantics: int8 tile outer products accumulate into int32 tiles - executed on the card's int8 GEMM pipe (int32 accumulation)."
+    },
+    "neon_int8_vector": {
+      "status": "emulated",
+      "measured": 76.246,
+      "error": 0.07002849408544025,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. NEON SDOT semantics: groups of 4 int8 dot into int32 lanes - executed on the card's int8 GEMM pipe (int32 accumulation)."
+    },
+    "arm_int8_dot_vector": {
+      "status": "emulated",
+      "measured": 75.918,
+      "error": 0.07002849408544025,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. ARM int8 dot-product semantics: int8 elements accumulate into int32 - executed on the card's int8 GEMM pipe."
+    },
+    "mve_int8_vector": {
+      "status": "emulated",
+      "measured": 75.915,
+      "error": 0.07002849408544025,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. MVE integer-vector semantics: int8 elements accumulate into int32 - executed on the card's int8 GEMM pipe."
+    },
+    "neon_fp32_vector": {
+      "status": "emulated",
+      "measured": 11.485,
+      "error": 7.862485990349401e-07,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. NEON fp32 vector semantics: fp32 elements with vector FMA accumulation, executed on the card's fp32 GEMM carrier."
+    },
+    "sve_fp32_vector": {
+      "status": "emulated",
+      "measured": 11.383,
+      "error": 7.862485990349401e-07,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. SVE fp32 vector semantics (predicated vector FMA), executed on the fp32 GEMM carrier."
+    },
+    "sme_za_tile_fp32": {
+      "status": "emulated",
+      "measured": 11.448,
+      "error": 7.862485990349401e-07,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. SME ZA tile semantics: fp32 outer-product accumulation into the ZA tile, executed on the fp32 GEMM carrier."
+    },
+    "mve_fp32_vector": {
+      "status": "emulated",
+      "measured": 11.599,
+      "error": 7.862485990349401e-07,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. MVE fp32 vector semantics, executed on the fp32 GEMM carrier."
+    },
+    "avx512_fp16_vector": {
+      "status": "emulated",
+      "measured": 11.515,
+      "error": 0.0002705991950477954,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. AVX512-FP16 semantics: fp16 elements with fp32 accumulation; fp16-grid operands on the fp32 GEMM carrier."
+    },
+    "neon_fp16_vector": {
+      "status": "emulated",
+      "measured": 11.63,
+      "error": 0.0002705991950477954,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. NEON fp16 vector semantics: fp16 elements, fp32 accumulation; fp16-grid operands on the fp32 carrier."
+    },
+    "mve_fp16_vector": {
+      "status": "emulated",
+      "measured": 11.566,
+      "error": 0.0002705991950477954,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. MVE fp16 vector semantics: fp16 elements, fp32 accumulation; fp16-grid operands on the fp32 carrier."
+    },
+    "cpu_bf16_dot_vector": {
+      "status": "emulated",
+      "measured": 11.505,
+      "error": 0.002044024482602023,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. AVX512-BF16 dot semantics: pairs of bf16 multiply-accumulate into fp32; bf16-grid operands on the fp32 carrier."
+    },
+    "amx_tile_bf16": {
+      "status": "emulated",
+      "measured": 11.492,
+      "error": 0.002044024482602023,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. AMX tile semantics: bf16 tile outer products accumulate into fp32 tiles; bf16-grid operands on the fp32 carrier."
+    },
+    "arm_bf16_dot_vector": {
+      "status": "emulated",
+      "measured": 11.476,
+      "error": 0.002044024482602023,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. ARM bf16 dot-product semantics: bf16 elements accumulate into fp32; bf16-grid operands on the fp32 carrier."
+    },
+    "neon_fp64_vector": {
+      "status": "emulated",
+      "measured": 0.634,
+      "error": 0.0,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. NEON fp64 vector semantics, executed on the card's fp64 GEMM carrier (rocBLAS dgemm)."
+    },
+    "sve_fp64_vector": {
+      "status": "emulated",
+      "measured": 0.634,
+      "error": 0.0,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. SVE fp64 vector semantics, executed on the card's fp64 GEMM carrier (rocBLAS dgemm)."
+    }
+  }
+}
