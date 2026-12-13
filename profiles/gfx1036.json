@@ -1,0 +1,320 @@
+{
+  "device": "gfx1036",
+  "kind": "gpu",
+  "detail": "Radeon iGPU (RDNA2, 2 CU), ROCm via HSA_OVERRIDE_GFX_VERSION=10.3.0 + from-source rocBLAS gfx1036",
+  "source": "Backfill of the banked record from the CLOSED iGPU/Manager project (Dec 11, 2026) plus the Dec 11 framework gates (parent order Dec 12, 6:13 PM). The override is NEVER applied to gfx1010 (aperture violation). Job10l + job10m promoted Dec 12, ~7:55 PM EST (job 20261212-194448-discovery-igpu-torch; job 20261212-195102-discovery-igpu-complex) - iGPU row complete at 52/52. The three backfilled cells were all superseded by in-session measurements.",
+  "cells": {
+    "fp32": {
+      "status": "shimmed",
+      "measured": 0.5172032514494912,
+      "error": 7.853589786547005e-07,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): torch fp32 matmul at 0.517 TF - supersedes the Dec iGPU-project backfill cell (0.5 TF, same route class) with a grid-protocol measurement. The HSA override is the shim."
+    },
+    "fp16": {
+      "status": "shimmed",
+      "measured": 0.9882935611958588,
+      "error": 0.00034096387848226367,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): torch fp16 matmul measured sane at 0.988 TF, rel-RMS err 3.41e-04 (fp16 output rounding on top of the format's 2.71e-04 grid error - the same signature as the CPU's numpy fp16 cell). SUPERSEDES the backfilled absent verdict, which rested on the closed project's torch gate reporting maxerr 84.5625 - that gate does not reproduce in this session's stack (venv-torch62); the in-session measurement stands."
+    },
+    "bf16": {
+      "status": "shimmed",
+      "measured": 0.2975828457695316,
+      "error": 0.00263232729712448,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): torch bf16 matmul at 0.298 TF, err 2.63e-03 - a library conversion path (RDNA2 has no bf16 hardware; rocBLAS converts), hence shimmed. SUPERSEDES the backfilled absent (closed project's gate: maxerr 5.957 - does not reproduce here). Alternate route measured in the same session: bf16-grid operands on the fp16 carrier, 0.989 TF, err 2.05e-03."
+    },
+    "fp64": {
+      "status": "native",
+      "measured": 0.03346830835513671,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): torch fp64 matmul at 0.0335 TF, error exactly 0.0 - direct dgemm-class measurement on gfx1036."
+    },
+    "complex_fp32": {
+      "status": "emulated",
+      "measured": 0.5054913263136402,
+      "error": 7.855015335866554e-07,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). Native torch complex matmul on this arch is broken in this stack (job 20261212-194448-discovery-igpu-torch verbatim: complex64 err 0.7837907074776698, complex128 err 0.7837907074773967 - identical deterministic error across precisions); measured via real/imag decomposition into four real GEMMs (job 20261212-195102-discovery-igpu-complex)."
+    },
+    "complex_fp64": {
+      "status": "emulated",
+      "measured": 0.03345799955297217,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). Native torch complex matmul on this arch is broken in this stack (job 20261212-194448-discovery-igpu-torch verbatim: complex64 err 0.7837907074776698, complex128 err 0.7837907074773967 - identical deterministic error across precisions); measured via real/imag decomposition into four real GEMMs (job 20261212-195102-discovery-igpu-complex)."
+    },
+    "complex_fp16": {
+      "status": "emulated",
+      "measured": 0.5053963416604332,
+      "error": 0.00025971259628293324,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). Components rounded to fp16, complex product via real decomposition in the fp32 carrier (job 20261212-195102-discovery-igpu-complex). Native torch complex matmul on this arch is broken in this stack (job 20261212-194448-discovery-igpu-torch verbatim: complex64 err 0.7837907074776698, complex128 err 0.7837907074773967 - identical deterministic error across precisions); measured via real/imag decomposition into four real GEMMs (job 20261212-195102-discovery-igpu-complex)."
+    },
+    "fp4_e2m1": {
+      "status": "emulated",
+      "measured": 0.9891989354198774,
+      "error": 1.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier. Plain unscaled e2m1 degenerates on real weights (operand rel-RMS 1.000) - same verdict on every device."
+    },
+    "fp6_e3m2": {
+      "status": "emulated",
+      "measured": 0.9891215937621773,
+      "error": 0.9979275664049384,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier. Plain unscaled e3m2 degenerates on real weights (operand rel-RMS 0.977)."
+    },
+    "fp6_e2m3": {
+      "status": "emulated",
+      "measured": 0.989052412304374,
+      "error": 1.0001478957843084,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier. Plain unscaled e3m3 degenerates on real weights (operand rel-RMS 1.000)."
+    },
+    "fp8_e4m3_fnuz": {
+      "status": "emulated",
+      "measured": 0.9890000301376664,
+      "error": 0.04059346518932673,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier; kit registry layout (fnuz), vectorized quantizer."
+    },
+    "fp8_e5m2_fnuz": {
+      "status": "emulated",
+      "measured": 0.9890928472547061,
+      "error": 0.06884629249970588,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier; kit registry layout (fnuz), vectorized quantizer."
+    },
+    "fp16_arm_alt": {
+      "status": "emulated",
+      "measured": 0.516488200654004,
+      "error": 0.000270598361175202,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp32 carrier; ARM alternate FP16 layout per kit registry."
+    },
+    "fp8_e4m3": {
+      "status": "emulated",
+      "measured": 0.9890293065758762,
+      "error": 0.034621108314758176,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier; per-tensor scaled FP8 grid (the type's real usage) - error matches the other devices' FP8 cells (3.46e-02)."
+    },
+    "fp8_e5m2": {
+      "status": "emulated",
+      "measured": 0.9892115970995347,
+      "error": 0.06902564212597008,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier; per-tensor scaled FP8 grid - error matches the other devices (6.90e-02)."
+    },
+    "tf32": {
+      "status": "emulated",
+      "measured": 0.5164385857989586,
+      "error": 0.000270598361175202,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp32 carrier; mantissa-rounded operands (the stack reports HIPBLAS_TF32_TENSOR_OP_MATH unavailable)."
+    },
+    "fp80_x87": {
+      "status": "emulated",
+      "measured": 0.033510790622503006,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp64 carrier; operands rounded through x87 80-bit longdouble."
+    },
+    "fp128": {
+      "status": "emulated",
+      "measured": 0.03351563520407055,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp64 carrier; fp128-grid quantization is the identity on float64 data."
+    },
+    "decimal32": {
+      "status": "emulated",
+      "measured": 0.03352039914461481,
+      "error": 1.7291265288348076e-07,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp64 carrier; decimal module, 7 significant digits."
+    },
+    "decimal64": {
+      "status": "emulated",
+      "measured": 0.03352037197624528,
+      "error": 1.4813290771782153e-16,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp64 carrier; decimal module, 16 significant digits."
+    },
+    "decimal128": {
+      "status": "emulated",
+      "measured": 0.03351567971790408,
+      "error": 0.0,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp64 carrier; decimal module, 34 significant digits."
+    },
+    "int4": {
+      "status": "emulated",
+      "measured": 0.9889665369744911,
+      "error": 0.92522915671593,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier; kit per-tensor symmetric int quantization."
+    },
+    "int8": {
+      "status": "emulated",
+      "measured": 0.9889029044246679,
+      "error": 0.07003199624730688,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier; kit per-tensor symmetric int quantization; no int8 GEMM route in torch ROCm for this arch."
+    },
+    "uint8": {
+      "status": "emulated",
+      "measured": 0.9892045172342806,
+      "error": 6.403921121798643,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier; kit per-tensor SYMMETRIC quantization of signed data into an unsigned grid saturates half the range (operand rel-RMS 0.711) - same trap on every device."
+    },
+    "int16": {
+      "status": "emulated",
+      "measured": 0.5164693913674633,
+      "error": 0.00026984597003603034,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp32 carrier; kit per-tensor symmetric int quantization."
+    },
+    "uint16": {
+      "status": "emulated",
+      "measured": 0.9890213866973226,
+      "error": 6.408542954732598,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier; same unsigned-symmetric saturation as uint8 (operand rel-RMS 0.711)."
+    },
+    "int32": {
+      "status": "emulated",
+      "measured": 0.03351889308292286,
+      "error": 4.1156887202899425e-09,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp64 carrier; kit per-tensor symmetric int quantization."
+    },
+    "uint32": {
+      "status": "emulated",
+      "measured": 0.9889254918967031,
+      "error": 6.408514861216123,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier; same unsigned-symmetric saturation as uint8."
+    },
+    "int64": {
+      "status": "emulated",
+      "measured": 0.033522222892375324,
+      "error": 1.8932399909496398e-17,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp64 carrier; kit per-tensor symmetric int quantization."
+    },
+    "uint64": {
+      "status": "emulated",
+      "measured": 0.9890677409325702,
+      "error": 6.408515581699603,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier; same unsigned-symmetric saturation as uint8."
+    },
+    "mxfp4": {
+      "status": "emulated",
+      "measured": 0.988744302633039,
+      "error": 0.1579022508260469,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier; kit MXFP4 spec (e2m1 elements, block 32, E8M0 scales)."
+    },
+    "mxint8": {
+      "status": "emulated",
+      "measured": 0.9889732889273251,
+      "error": 0.011225505157687712,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier; kit MXINT8 spec (int8 elements, block 32, E8M0 scales)."
+    },
+    "mxfp8": {
+      "status": "emulated",
+      "measured": 0.9890860139536346,
+      "error": 0.03471427943340767,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier; e4m3 element variant, block 32, E8M0 scales."
+    },
+    "mxfp6": {
+      "status": "emulated",
+      "measured": 0.9890949484828989,
+      "error": 0.06886000215156912,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier; e3m2 element variant, block 32, E8M0 scales."
+    },
+    "nvfp4": {
+      "status": "emulated",
+      "measured": 0.9889697535041483,
+      "error": 0.17930263081881756,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): fp16 carrier; kit block spec with FP8 E4M3 block scales (block 16); NVFP4's per-tensor FP32 scale is not expressible in the kit - error is an upper bound."
+    },
+    "cpu_int8_vnni_vector": {
+      "status": "emulated",
+      "measured": 0.5164897611912993,
+      "error": 0.07002849292139754,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): VNNI semantics: groups of 4 int8 multiply-accumulate into one int32 - emulated on the iGPU's fp32 carrier over int8-grid operands (no int8 GEMM route in torch ROCm for this arch)."
+    },
+    "amx_tile_int8": {
+      "status": "emulated",
+      "measured": 0.5165137679099094,
+      "error": 0.07002849292139754,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): AMX tile semantics: int8 tile outer products accumulate into int32 tiles - fp32 carrier over int8-grid operands."
+    },
+    "neon_int8_vector": {
+      "status": "emulated",
+      "measured": 0.516695538460555,
+      "error": 0.07002849292139754,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): NEON SDOT semantics: groups of 4 int8 dot into int32 lanes - fp32 carrier over int8-grid operands."
+    },
+    "arm_int8_dot_vector": {
+      "status": "emulated",
+      "measured": 0.5166696968166659,
+      "error": 0.07002849292139754,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): ARM int8 dot-product semantics - fp32 carrier over int8-grid operands."
+    },
+    "mve_int8_vector": {
+      "status": "emulated",
+      "measured": 0.5167083763173268,
+      "error": 0.07002849292139754,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): MVE integer-vector semantics - fp32 carrier over int8-grid operands."
+    },
+    "neon_fp32_vector": {
+      "status": "emulated",
+      "measured": 0.51666064117927,
+      "error": 7.853589786547005e-07,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): NEON fp32 vector semantics, executed on the iGPU's fp32 GEMM carrier (torch)."
+    },
+    "sve_fp32_vector": {
+      "status": "emulated",
+      "measured": 0.5166459894179578,
+      "error": 7.853589786547005e-07,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): SVE fp32 vector semantics (predicated vector FMA), executed on the fp32 carrier."
+    },
+    "sme_za_tile_fp32": {
+      "status": "emulated",
+      "measured": 0.5165117879754136,
+      "error": 7.853589786547005e-07,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): SME ZA tile semantics: fp32 outer-product accumulation, executed on the fp32 carrier."
+    },
+    "mve_fp32_vector": {
+      "status": "emulated",
+      "measured": 0.5166654455354894,
+      "error": 7.853589786547005e-07,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): MVE fp32 vector semantics, executed on the fp32 carrier."
+    },
+    "avx512_fp16_vector": {
+      "status": "emulated",
+      "measured": 0.5165216040048854,
+      "error": 0.000270598361175202,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): AVX512-FP16 semantics: fp16 elements with fp32 accumulation; fp16-grid operands on the fp32 carrier."
+    },
+    "neon_fp16_vector": {
+      "status": "emulated",
+      "measured": 0.5165092428066849,
+      "error": 0.000270598361175202,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): NEON fp16 vector semantics: fp16 elements, fp32 accumulation; fp16-grid operands on the fp32 carrier."
+    },
+    "mve_fp16_vector": {
+      "status": "emulated",
+      "measured": 0.5166568220148602,
+      "error": 0.000270598361175202,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): MVE fp16 vector semantics: fp16 elements, fp32 accumulation; fp16-grid operands on the fp32 carrier."
+    },
+    "cpu_bf16_dot_vector": {
+      "status": "emulated",
+      "measured": 0.5167640103008716,
+      "error": 0.0020440243683165758,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): AVX512-BF16 dot semantics: pairs of bf16 multiply-accumulate into fp32; bf16-grid operands on the fp32 carrier."
+    },
+    "amx_tile_bf16": {
+      "status": "emulated",
+      "measured": 0.5167467883664649,
+      "error": 0.0020440243683165758,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): AMX tile semantics: bf16 tile outer products accumulate into fp32 tiles; bf16-grid operands on the fp32 carrier."
+    },
+    "arm_bf16_dot_vector": {
+      "status": "emulated",
+      "measured": 0.516801256600682,
+      "error": 0.0020440243683165758,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): ARM bf16 dot-product semantics: bf16 elements accumulate into fp32; bf16-grid operands on the fp32 carrier."
+    },
+    "neon_fp64_vector": {
+      "status": "emulated",
+      "measured": 0.033512159473997286,
+      "error": 0.0,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): NEON fp64 vector semantics, executed on the iGPU's fp64 GEMM carrier (torch)."
+    },
+    "sve_fp64_vector": {
+      "status": "emulated",
+      "measured": 0.03352219985490309,
+      "error": 0.0,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) - Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), measured via torch 2.5.1+rocm6.2 (venv-torch62) under HIP_VISIBLE_DEVICES=2 + HSA_OVERRIDE_GFX_VERSION=10.3.0 - the proven December route: torch's bundled hipBLAS/rocBLAS carries genuine gfx1030 tensile data. The direct rocBLAS-under-override route is walled (Drop 13: stock hipblasLt has no gfx1030 library; the from-source installs lack the gfx1030 tensile set; symlink sweep died at tensile_host.cpp:1175 hipErrorFileNotFound). (job 20261212-194448-discovery-igpu-torch): SVE fp64 vector semantics, executed on the fp64 carrier."
+    }
+  }
+}
