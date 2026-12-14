@@ -82,7 +82,7 @@
   },
   "kernel_pick2.py": {
    "sha256": "7d2b41e6a2dcb7ade698000005902812718b4f345efcb4b62a2b86c239d00151",
-   "path": "/home/hatch/workspace/goals/amd-tools-polish-readiness-checker-then-hipblaslt-tool/files/hipblaslt-kernel-pick/kernel_pick2.py"
+   "path": "kernel_pick2.py"
   }
  },
  "notes": [

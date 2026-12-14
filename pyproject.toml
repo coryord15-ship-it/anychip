@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anychip"
+version = "0.1.0"
+description = "ROCm bring-up toolkit: target-readiness checker, rocm-doctor, kernel-pick winner registry, roofline predictor, dtype/capability tables"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7",
+]
+
+[project.scripts]
+anychip-doctor = "rocm_doctor:main"
+anychip-check = "gfx_target_check2:main"
+anychip-predict = "gemm_predict:main"
+
+# The tools are a flat module set with flat cross-imports (conductor imports
+# detector, detector imports gemm_predict, ...). They are shipped as
+# top-level py-modules so those imports keep working unchanged after
+# `pip install -e .`.
+[tool.setuptools]
+py-modules = [
+    "answers",
+    "authkit",
+    "capability_table",
+    "ccob_extract",
+    "conductor",
+    "detector",
+    "dtype_registry",
+    "format_simulator",
+    "gemm_predict",
+    "gen_ships_matrix",
+    "gen_upstream_draft_16604",
+    "gen_upstream_draft_checker_corpus",
+    "gen_upstream_draft_pr17721",
+    "gfx_target_check",
+    "gfx_target_check2",
+    "grid_progress",
+    "isa_diff",
+    "kernel_pick2",
+    "lib_adapters",
+    "lib_build",
+    "playbook",
+    "profile_from_doctor",
+    "rocm_doctor",
+    "rocm_drift",
+    "ships_matrix",
+    "type_profiler",
+    "type_sweep",
+    "winner_registry",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "gpu: test requires an AMD GPU / ROCm device; skipped when none is present",
+]
