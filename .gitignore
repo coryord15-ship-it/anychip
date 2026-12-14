@@ -1,1 +1,14 @@
-X19weWNhY2hlX18vCioucHlbY29kXQoqJHB5LmNsYXNzCiouc28KLlB5dGhvbgpidWlsZC8KZGlzdC8KKi5lZ2ctaW5mby8KLmVnZ3MvCi5weXRlc3RfY2FjaGUvCi52ZW52Lwp2ZW52LwplbnYvCi5tdXNlLWdpdGh1Yi1zbmFwc2hvdC1zeW5jLmpzb24K
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.venv/
+venv/
+env/
+.muse-github-snapshot-sync.json

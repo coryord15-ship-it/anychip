@@ -19,64 +19,74 @@ def expect(cond, msg):
     if not cond:
         fails.append(msg)
 
-tmp = tempfile.mkdtemp()
 
-# 1. no answers anywhere -> empty, no behavior change
-expect(answers.load_answers(os.path.join(tmp, "nope.json")) == {},
-       "missing answers file -> {}")
-expect(answers.answer_for({}, "rocblas") is None, "no answer -> None")
-expect(answers.install_root(None) is None, "install_root(None) -> None")
+def test_answers_end_to_end():
+    tmp = tempfile.mkdtemp()
 
-# 2. fixture: empty stock install + side install carrying gfx1036 rocBLAS
-stock = os.path.join(tmp, "stock"); os.makedirs(stock)
-side = os.path.join(tmp, "side")
-os.makedirs(os.path.join(side, "lib", "rocblas", "library"))
-open(os.path.join(side, "lib", "rocblas", "library",
-                  "Kernels.so-000-gfx1036.hsaco"), "w").close()
-os.makedirs(os.path.join(side, "lib", "rocsparse", "library"))
-open(os.path.join(side, "lib", "rocsparse", "library",
-                  "rocsparse_gfx1036.dat"), "w").close()
+    # 1. no answers anywhere -> empty, no behavior change
+    expect(answers.load_answers(os.path.join(tmp, "nope.json")) == {},
+           "missing answers file -> {}")
+    expect(answers.answer_for({}, "rocblas") is None, "no answer -> None")
+    expect(answers.install_root(None) is None, "install_root(None) -> None")
 
-ans = {"libraries": {"rocblas": {"install": side},
-                     "rocsparse": {"install": side}}}
+    # 2. fixture: empty stock install + side install carrying gfx1036 rocBLAS
+    stock = os.path.join(tmp, "stock"); os.makedirs(stock)
+    side = os.path.join(tmp, "side")
+    os.makedirs(os.path.join(side, "lib", "rocblas", "library"))
+    open(os.path.join(side, "lib", "rocblas", "library",
+                      "Kernels.so-000-gfx1036.hsaco"), "w").close()
+    os.makedirs(os.path.join(side, "lib", "rocsparse", "library"))
+    open(os.path.join(side, "lib", "rocsparse", "library",
+                      "rocsparse_gfx1036.dat"), "w").close()
 
-st, ev = chk.check_installed(stock, "gfx1036")
-expect(st == chk.UNKNOWN, "no answer: installed-rocblas UNKNOWN on empty stock")
-st, ev = chk.check_installed(stock, "gfx1036", ans)
-expect(st == chk.PASS and "user-supplied config" in ev,
-       "answer: installed-rocblas PASS via config root, provenance marked")
+    ans = {"libraries": {"rocblas": {"install": side},
+                         "rocsparse": {"install": side}}}
 
-stale = {"libraries": {"rocblas": {"install": os.path.join(tmp, "gone")}}}
-st, ev = chk.check_installed(stock, "gfx1036", stale)
-expect(st == chk.UNKNOWN and "stale" in ev,
-       "stale answer: stays UNKNOWN and says the answer is stale")
+    st, ev = chk.check_installed(stock, "gfx1036")
+    expect(st == chk.UNKNOWN, "no answer: installed-rocblas UNKNOWN on empty stock")
+    st, ev = chk.check_installed(stock, "gfx1036", ans)
+    expect(st == chk.PASS and "user-supplied config" in ev,
+           "answer: installed-rocblas PASS via config root, provenance marked")
 
-st, ev = chk.check_libraries(stock, "gfx1036", ans)
-expect(st == chk.PASS and "user-supplied config" in ev and "rocsparse" in ev,
-       "answer: libraries layer finds rocsparse via config root")
+    stale = {"libraries": {"rocblas": {"install": os.path.join(tmp, "gone")}}}
+    st, ev = chk.check_installed(stock, "gfx1036", stale)
+    expect(st == chk.UNKNOWN and "stale" in ev,
+           "stale answer: stays UNKNOWN and says the answer is stale")
 
-# 3. explicit answers file loads through the standard loader
-afile = os.path.join(tmp, "library_answers.json")
-with open(afile, "w") as f:
-    json.dump(ans, f)
-loaded = answers.load_answers(afile)
-expect(answers.answer_for(loaded, "rocblas") == {"install": side},
-       "explicit answers file loads")
+    st, ev = chk.check_libraries(stock, "gfx1036", ans)
+    expect(st == chk.PASS and "user-supplied config" in ev and "rocsparse" in ev,
+           "answer: libraries layer finds rocsparse via config root")
 
-# 4. doctor adapter probe: stock .so missing, config supplies a real file
-rocm = os.path.join(tmp, "rocm"); os.makedirs(os.path.join(rocm, "lib"))
-os.makedirs(os.path.join(rocm, ".info"))
-with open(os.path.join(rocm, ".info", "version"), "w") as f:
-    f.write("7.2.4\n")
-some_so = "/lib/x86_64-linux-gnu/libc.so.6"
-doc._ANSWERS = {"libraries": {"rocsparse": {"path": some_so}}}
-v = doc.probe_library(rocm, "rocsparse")
-expect("user-supplied config" in v.get("evidence", ""),
-       "doctor probe retries at config-supplied .so, provenance in evidence")
-doc._ANSWERS = {}
-v = doc.probe_library(rocm, "rocsparse")
-expect("user-supplied config" not in v.get("evidence", ""),
-       "no answer: doctor probe evidence carries no config provenance")
+    # 3. explicit answers file loads through the standard loader
+    afile = os.path.join(tmp, "library_answers.json")
+    with open(afile, "w") as f:
+        json.dump(ans, f)
+    loaded = answers.load_answers(afile)
+    expect(answers.answer_for(loaded, "rocblas") == {"install": side},
+           "explicit answers file loads")
 
-print("RESULT:", "ALL PASS" if not fails else f"{len(fails)} FAILURES")
-sys.exit(1 if fails else 0)
+    # 4. doctor adapter probe: stock .so missing, config supplies a real file
+    rocm = os.path.join(tmp, "rocm"); os.makedirs(os.path.join(rocm, "lib"))
+    os.makedirs(os.path.join(rocm, ".info"))
+    with open(os.path.join(rocm, ".info", "version"), "w") as f:
+        f.write("7.2.4\n")
+    some_so = "/lib/x86_64-linux-gnu/libc.so.6"
+    doc._ANSWERS = {"libraries": {"rocsparse": {"path": some_so}}}
+    v = doc.probe_library(rocm, "rocsparse")
+    expect("user-supplied config" in v.get("evidence", ""),
+           "doctor probe retries at config-supplied .so, provenance in evidence")
+    doc._ANSWERS = {}
+    v = doc.probe_library(rocm, "rocsparse")
+    expect("user-supplied config" not in v.get("evidence", ""),
+           "no answer: doctor probe evidence carries no config provenance")
+
+    print("RESULT:", "ALL PASS" if not fails else f"{len(fails)} FAILURES")
+    assert not fails, f"{len(fails)} check(s) failed: {fails}"
+
+
+if __name__ == "__main__":
+    try:
+        test_answers_end_to_end()
+    except AssertionError:
+        sys.exit(1)
+    sys.exit(0)
