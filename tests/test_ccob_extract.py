@@ -147,7 +147,18 @@ def test_ccob_extract_end_to_end():
         ccob.decompress_ccob(raw_z)
         expect(zstd_available(), "zstd payload decompressed only when a decoder exists")
     except ValueError as e:
-        expect(not zstd_available() and "zstd" in str(e),
+        # The payload above is malformed (magic + zero padding), so a
+        # decoder being present does NOT make it decodable: with a decoder
+        # the tool must still refuse it, with a precise error naming zstd
+        # ("zstd CLI failed ..." / module error). With no decoder the
+        # refusal must be the no-decoder error. Either way the contract is
+        # a precise error naming zstd -- availability only decides WHICH
+        # precise error. (CI runners ship /usr/bin/zstd, the dev box does
+        # not; the old check assumed the no-decoder branch whenever a
+        # ValueError surfaced and failed wherever a decoder exists.)
+        expect("zstd" in str(e),
+               "zstd payload refused -> precise error naming zstd")
+        expect(zstd_available() or "no zstd decoder is available" in str(e),
                "zstd payload with no decoder -> precise error naming zstd")
 
     # CLI
