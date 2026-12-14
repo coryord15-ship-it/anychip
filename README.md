@@ -11,9 +11,9 @@ It was built in December 2026 to answer one question honestly: *what can this
 hardware really do?* — including an RX 5700 XT (gfx1010) that stock ROCm 7.2.4
 ships no working FP16 library for at all.
 
-**Status:** experimental — every measurement in this repo was made on one
-rig (Ryzen 9 9900X3D, RX 9070 XT / gfx1201, RX 5700 XT / gfx1010, Radeon
-iGPU / gfx1036, ROCm 7.2.4, Linux). On your hardware the tools start from
+**Status:** Experimental, measured on one rig (Ryzen 9 9900X3D,
+RX 9070 XT, RX 5700 XT, ROCm 7.2.4). These numbers are from that machine
+and aren't promises about yours. On your hardware the tools start from
 *unknown* and measure — that is the point of the suite.
 
 ## 60-second quickstart
