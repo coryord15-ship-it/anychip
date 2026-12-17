@@ -1,120 +1,121 @@
 {
  "9900X3D": [
   {
+   "correction_20261217": "CORRECTION Dec 17, 2026: this Dec 12 tf was measured on the system stack at its default, effectively single-threaded - system BLAS is BLIS-OpenMP (OMP_NUM_THREADS), not OpenBLAS, and Dec 12 only tried OPENBLAS_NUM_THREADS. The speed understates the 9900X3D and was not re-measured for candidates; error/ppl verdicts are unaffected. See ../CORRECTION-CPU-ROW.md",
    "err": 0.006377100460484297,
-   "name": "blk_int8el_b16_fp16",
-   "route": "emulated dequant->fp32 GEMM (numpy/OpenBLAS) (job09e)",
-   "spec": "blk_int8el_b16_fp16",
-   "tf": 0.05397960358478899,
    "live_test": {
-    "phase": "per-device",
     "beds": {
-     "small": {
-      "verdict": "AUTHENTICATED",
-      "ppl": 16.884991543057335,
-      "ppl_baseline": 16.920519274852463,
-      "ppl_delta_pct": -0.21,
-      "agreement": 1.0,
-      "carrier": "fp32",
-      "vram_peak_bytes": null
-     },
      "big": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.8568,
+      "carrier": "fp32",
       "ppl": 14.312314646258228,
       "ppl_baseline": 14.311258214417661,
       "ppl_delta_pct": 0.007,
-      "agreement": 0.8568,
+      "verdict": "AUTHENTICATED",
+      "vram_peak_bytes": null
+     },
+     "small": {
+      "agreement": 1.0,
       "carrier": "fp32",
+      "ppl": 16.884991543057335,
+      "ppl_baseline": 16.920519274852463,
+      "ppl_delta_pct": -0.21,
+      "verdict": "AUTHENTICATED",
       "vram_peak_bytes": null
      }
     },
+    "phase": "per-device",
     "verdict": "AUTHENTICATED"
    },
+   "name": "blk_int8el_b16_fp16",
+   "route": "emulated dequant->fp32 GEMM (numpy/OpenBLAS) (job09e)",
+   "spec": "blk_int8el_b16_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.787,
       "ppl": 5.2682,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": -0.86,
-      "agreement": 0.787
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.943,
       "ppl": 5.2869,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -0.61,
-      "agreement": 0.943
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.793,
       "ppl": 5.2928,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.11,
-      "agreement": 0.793
+      "verdict": "AUTHENTICATED"
      },
      "C4": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.787,
       "ppl": 5.2928,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.11,
-      "agreement": 0.787
+      "verdict": "AUTHENTICATED"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED"
-   }
+   },
+   "tf": 0.05397960358478899,
+   "tf_dec12_single_threaded": 0.05397960358478899
   },
   {
+   "correction_20261217": "CORRECTION Dec 17, 2026: this Dec 12 tf was measured on the system stack at its default, effectively single-threaded - system BLAS is BLIS-OpenMP (OMP_NUM_THREADS), not OpenBLAS, and Dec 12 only tried OPENBLAS_NUM_THREADS. The speed understates the 9900X3D and was not re-measured for candidates; error/ppl verdicts are unaffected. See ../CORRECTION-CPU-ROW.md",
    "err": 0.007451022185856026,
-   "name": "B8-X2",
-   "route": "emulated dequant->fp32 GEMM (numpy/OpenBLAS) (job09e)",
-   "spec": "blk_int8el_b32_fp16",
-   "tf": 0.053955231078716824,
    "live_test": {
-    "phase": "per-device",
     "beds": {
-     "small": {
-      "verdict": "AUTHENTICATED",
-      "ppl": 16.976341065987413,
-      "ppl_baseline": 16.920519274852463,
-      "ppl_delta_pct": 0.33,
-      "agreement": 0.8073,
-      "carrier": "fp32",
-      "vram_peak_bytes": null
-     },
      "big": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.7109,
+      "carrier": "fp32",
       "ppl": 14.315308720786017,
       "ppl_baseline": 14.311258214417661,
       "ppl_delta_pct": 0.028,
-      "agreement": 0.7109,
+      "verdict": "AUTHENTICATED",
+      "vram_peak_bytes": null
+     },
+     "small": {
+      "agreement": 0.8073,
       "carrier": "fp32",
+      "ppl": 16.976341065987413,
+      "ppl_baseline": 16.920519274852463,
+      "ppl_delta_pct": 0.33,
+      "verdict": "AUTHENTICATED",
       "vram_peak_bytes": null
      }
     },
+    "phase": "per-device",
     "verdict": "AUTHENTICATED"
    },
+   "name": "B8-X2",
+   "route": "emulated dequant->fp32 GEMM (numpy/OpenBLAS) (job09e)",
+   "spec": "blk_int8el_b32_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.772,
+      "pp_tps": 128.79,
       "ppl": 5.3247,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": 0.2,
-      "agreement": 0.772,
-      "pp_tps": 128.79,
-      "tg_tps": 14.66
+      "tg_tps": 14.66,
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.772,
+      "pp_tps": 247.87,
       "ppl": 5.2749,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -0.84,
-      "agreement": 0.772,
-      "pp_tps": 247.87,
-      "tg_tps": 28.21
+      "tg_tps": 28.21,
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -123,138 +124,142 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
-   }
+   },
+   "tf": 0.053955231078716824,
+   "tf_dec12_single_threaded": 0.053955231078716824
   },
   {
+   "correction_20261217": "CORRECTION Dec 17, 2026: this Dec 12 tf was measured on the system stack at its default, effectively single-threaded - system BLAS is BLIS-OpenMP (OMP_NUM_THREADS), not OpenBLAS, and Dec 12 only tried OPENBLAS_NUM_THREADS. The speed understates the 9900X3D and was not re-measured for candidates; error/ppl verdicts are unaffected. See ../CORRECTION-CPU-ROW.md",
    "err": 0.015012474694757218,
-   "name": "B8-X1",
-   "route": "emulated dequant->fp32 GEMM (numpy/OpenBLAS) (job09e) - house type",
-   "spec": "blk_f8_e3m4_b32_fp16",
-   "tf": 0.053837868204593145,
    "live_test": {
-    "phase": "per-device",
     "beds": {
-     "small": {
-      "verdict": "AUTHENTICATED",
-      "ppl": 16.84070612261216,
-      "ppl_baseline": 16.920519274852463,
-      "ppl_delta_pct": -0.472,
-      "agreement": 0.8342,
-      "carrier": "fp32",
-      "vram_peak_bytes": null
-     },
      "big": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.7708,
+      "carrier": "fp32",
       "ppl": 14.334402168292089,
       "ppl_baseline": 14.311258214417661,
       "ppl_delta_pct": 0.162,
-      "agreement": 0.7708,
+      "verdict": "AUTHENTICATED",
+      "vram_peak_bytes": null
+     },
+     "small": {
+      "agreement": 0.8342,
       "carrier": "fp32",
+      "ppl": 16.84070612261216,
+      "ppl_baseline": 16.920519274852463,
+      "ppl_delta_pct": -0.472,
+      "verdict": "AUTHENTICATED",
       "vram_peak_bytes": null
      }
     },
+    "phase": "per-device",
     "verdict": "AUTHENTICATED"
    },
+   "name": "B8-X1",
+   "route": "emulated dequant->fp32 GEMM (numpy/OpenBLAS) (job09e) - house type",
+   "spec": "blk_f8_e3m4_b32_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.717,
+      "network_watch": "first-version parser captured process column, not destinations \u2014 no valid destination evidence for this run; fixed parser from C2 onward",
+      "pp_tps": 191.29,
       "ppl": 5.317,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": 0.05,
-      "agreement": 0.717,
-      "pp_tps": 191.29,
       "tg_tps": 25.34,
-      "network_watch": "first-version parser captured process column, not destinations \u2014 no valid destination evidence for this run; fixed parser from C2 onward"
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.717,
+      "network_watch_destinations": [],
+      "pp_tps": 228.28,
       "ppl": 5.3184,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -0.02,
-      "agreement": 0.717,
-      "pp_tps": 228.28,
       "tg_tps": 28.53,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.642,
+      "network_watch_destinations": [],
+      "pp_tps": 150.0,
       "ppl": 5.2662,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.61,
-      "agreement": 0.642,
-      "pp_tps": 150.0,
       "tg_tps": 21.23,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C4": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.642,
+      "network_watch_destinations": [],
+      "pp_tps": 162.14,
       "ppl": 5.2662,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.61,
-      "agreement": 0.642,
-      "pp_tps": 162.14,
       "tg_tps": 28.39,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (all four configs)"
-   }
+   },
+   "tf": 0.053837868204593145,
+   "tf_dec12_single_threaded": 0.053837868204593145
   },
   {
+   "correction_20261217": "CORRECTION Dec 17, 2026: this Dec 12 tf was measured on the system stack at its default, effectively single-threaded - system BLAS is BLIS-OpenMP (OMP_NUM_THREADS), not OpenBLAS, and Dec 12 only tried OPENBLAS_NUM_THREADS. The speed understates the 9900X3D and was not re-measured for candidates; error/ppl verdicts are unaffected. See ../CORRECTION-CPU-ROW.md",
    "err": 0.03034036945910635,
-   "name": "blk_f8_e4m3_b32_fp16",
-   "route": "emulated dequant->fp32 GEMM (numpy/OpenBLAS) (job09e)",
-   "spec": "blk_f8_e4m3_b32_fp16",
-   "tf": 0.053814852283907595,
    "live_test": {
-    "phase": "per-device",
     "beds": {
-     "small": {
-      "verdict": "AUTHENTICATED",
-      "ppl": 16.742174655183966,
-      "ppl_baseline": 16.920519274852463,
-      "ppl_delta_pct": -1.054,
-      "agreement": 0.7509,
-      "carrier": "fp32",
-      "vram_peak_bytes": null
-     },
      "big": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.6913,
+      "carrier": "fp32",
       "ppl": 14.345795407065125,
       "ppl_baseline": 14.311258214417661,
       "ppl_delta_pct": 0.241,
-      "agreement": 0.6913,
+      "verdict": "AUTHENTICATED",
+      "vram_peak_bytes": null
+     },
+     "small": {
+      "agreement": 0.7509,
       "carrier": "fp32",
+      "ppl": 16.742174655183966,
+      "ppl_baseline": 16.920519274852463,
+      "ppl_delta_pct": -1.054,
+      "verdict": "AUTHENTICATED",
       "vram_peak_bytes": null
      }
     },
+    "phase": "per-device",
     "verdict": "AUTHENTICATED"
    },
+   "name": "blk_f8_e4m3_b32_fp16",
+   "route": "emulated dequant->fp32 GEMM (numpy/OpenBLAS) (job09e)",
+   "spec": "blk_f8_e4m3_b32_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.673,
+      "network_watch_destinations": [],
+      "pp_tps": 162.34,
       "ppl": 5.2859,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": -0.53,
-      "agreement": 0.673,
-      "pp_tps": 162.34,
       "tg_tps": 25.3,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.672,
+      "network_watch_destinations": [],
+      "pp_tps": 308.04,
       "ppl": 5.228,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -1.72,
-      "agreement": 0.672,
-      "pp_tps": 308.04,
       "tg_tps": 28.93,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -263,116 +268,122 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
-   }
+   },
+   "tf": 0.053814852283907595,
+   "tf_dec12_single_threaded": 0.053814852283907595
   },
   {
+   "correction_20261217": "CORRECTION Dec 17, 2026: this Dec 12 tf was measured on the system stack at its default, effectively single-threaded - system BLAS is BLIS-OpenMP (OMP_NUM_THREADS), not OpenBLAS, and Dec 12 only tried OPENBLAS_NUM_THREADS. The speed understates the 9900X3D and was not re-measured for candidates; error/ppl verdicts are unaffected. See ../CORRECTION-CPU-ROW.md",
    "err": 0.115992346751351,
+   "live_test": {
+    "beds": {
+     "big": {
+      "agreement": 0.3594,
+      "carrier": "fp32",
+      "ppl": 14.954382922305188,
+      "ppl_baseline": 14.311258214417661,
+      "ppl_delta_pct": 4.494,
+      "verdict": "FAILED",
+      "vram_peak_bytes": null
+     },
+     "small": {
+      "agreement": 0.1103,
+      "carrier": "fp32",
+      "ppl": 17.814752213766464,
+      "ppl_baseline": 16.920519274852463,
+      "ppl_delta_pct": 5.285,
+      "verdict": "FAILED",
+      "vram_peak_bytes": null
+     }
+    },
+    "phase": "per-device",
+    "verdict": "FAILED"
+   },
    "name": "blk_int4el_b16_fp16",
    "route": "emulated dequant->fp32 GEMM (numpy/OpenBLAS) (job09e)",
    "spec": "blk_int4el_b16_fp16",
    "tf": 0.05390591948378509,
+   "tf_dec12_single_threaded": 0.05390591948378509
+  },
+  {
+   "correction_20261217": "CORRECTION Dec 17, 2026: this Dec 12 tf was measured on the system stack at its default, effectively single-threaded - system BLAS is BLIS-OpenMP (OMP_NUM_THREADS), not OpenBLAS, and Dec 12 only tried OPENBLAS_NUM_THREADS. The speed understates the 9900X3D and was not re-measured for candidates; error/ppl verdicts are unaffected. See ../CORRECTION-CPU-ROW.md",
+   "err": 0.13539450551657645,
    "live_test": {
-    "phase": "per-device",
     "beds": {
-     "small": {
-      "verdict": "FAILED",
-      "ppl": 17.814752213766464,
-      "ppl_baseline": 16.920519274852463,
-      "ppl_delta_pct": 5.285,
-      "agreement": 0.1103,
+     "big": {
+      "agreement": 0.4193,
       "carrier": "fp32",
+      "ppl": 15.398227296791704,
+      "ppl_baseline": 14.311258214417661,
+      "ppl_delta_pct": 7.595,
+      "verdict": "FAILED",
       "vram_peak_bytes": null
      },
-     "big": {
-      "verdict": "FAILED",
-      "ppl": 14.954382922305188,
-      "ppl_baseline": 14.311258214417661,
-      "ppl_delta_pct": 4.494,
-      "agreement": 0.3594,
+     "small": {
+      "agreement": 0.2201,
       "carrier": "fp32",
+      "ppl": 18.202038637674203,
+      "ppl_baseline": 16.920519274852463,
+      "ppl_delta_pct": 7.574,
+      "verdict": "FAILED",
       "vram_peak_bytes": null
      }
     },
+    "phase": "per-device",
     "verdict": "FAILED"
-   }
-  },
-  {
-   "err": 0.13539450551657645,
+   },
    "name": "B4-X1",
    "route": "emulated dequant->fp32 GEMM (numpy/OpenBLAS) (job09e)",
    "spec": "blk_int4el_b32_fp16",
    "tf": 0.05410458568485907,
-   "live_test": {
-    "phase": "per-device",
-    "beds": {
-     "small": {
-      "verdict": "FAILED",
-      "ppl": 18.202038637674203,
-      "ppl_baseline": 16.920519274852463,
-      "ppl_delta_pct": 7.574,
-      "agreement": 0.2201,
-      "carrier": "fp32",
-      "vram_peak_bytes": null
-     },
-     "big": {
-      "verdict": "FAILED",
-      "ppl": 15.398227296791704,
-      "ppl_baseline": 14.311258214417661,
-      "ppl_delta_pct": 7.595,
-      "agreement": 0.4193,
-      "carrier": "fp32",
-      "vram_peak_bytes": null
-     }
-    },
-    "verdict": "FAILED"
-   }
+   "tf_dec12_single_threaded": 0.05410458568485907
   },
   {
+   "correction_20261217": "CORRECTION Dec 17, 2026: this Dec 12 tf was measured on the system stack at its default, effectively single-threaded - system BLAS is BLIS-OpenMP (OMP_NUM_THREADS), not OpenBLAS, and Dec 12 only tried OPENBLAS_NUM_THREADS. The speed understates the 9900X3D and was not re-measured for candidates; error/ppl verdicts are unaffected. See ../CORRECTION-CPU-ROW.md",
    "err": 1.0,
-   "name": "F4-X1",
-   "route": "emulated dequant->fp32 GEMM (numpy/OpenBLAS) (job09e) - house type, degenerate on real weights",
-   "spec": "f4_e1m2",
-   "tf": 0.05448763352385765,
    "live_test": {
-    "phase": "per-device",
     "beds": {
-     "small": {
-      "verdict": "FAILED",
-      "ppl": 9619904.227461198,
-      "ppl_baseline": 16.920519274852463,
-      "ppl_delta_pct": 56853381.097,
-      "agreement": 0.0,
-      "carrier": "fp32",
-      "vram_peak_bytes": null
-     },
      "big": {
-      "verdict": "FAILED",
+      "agreement": 0.0312,
+      "carrier": "fp32",
       "ppl": 1803795.3132851496,
       "ppl_baseline": 14.311258214417661,
       "ppl_delta_pct": 12603930.242,
-      "agreement": 0.0312,
+      "verdict": "FAILED",
+      "vram_peak_bytes": null
+     },
+     "small": {
+      "agreement": 0.0,
       "carrier": "fp32",
+      "ppl": 9619904.227461198,
+      "ppl_baseline": 16.920519274852463,
+      "ppl_delta_pct": 56853381.097,
+      "verdict": "FAILED",
       "vram_peak_bytes": null
      }
     },
+    "phase": "per-device",
     "verdict": "FAILED"
    },
+   "name": "F4-X1",
+   "route": "emulated dequant->fp32 GEMM (numpy/OpenBLAS) (job09e) - house type, degenerate on real weights",
+   "spec": "f4_e1m2",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      },
      "C2": {
-      "verdict": "FAILED (falsification control, as designed)",
+      "agreement": 0.092,
+      "network_watch_destinations": [],
+      "pp_tps": 213.78,
       "ppl": 2857464.1911,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": 53715671.7,
-      "agreement": 0.092,
-      "pp_tps": 213.78,
       "tg_tps": 28.26,
-      "network_watch_destinations": []
+      "verdict": "FAILED (falsification control, as designed)"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -381,59 +392,61 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling (control shrunk to C2 only)"
      }
     },
+    "phase": "spillover",
     "verdict": "FAILED on C2 control, as designed"
-   }
+   },
+   "tf": 0.05448763352385765,
+   "tf_dec12_single_threaded": 0.05448763352385765
   },
   {
+   "correction_20261217": "CORRECTION Dec 17, 2026: this Dec 12 tf was measured on the system stack at its default, effectively single-threaded - system BLAS is BLIS-OpenMP (OMP_NUM_THREADS), not OpenBLAS, and Dec 12 only tried OPENBLAS_NUM_THREADS. The speed understates the 9900X3D and was not re-measured for candidates; error/ppl verdicts are unaffected. See ../CORRECTION-CPU-ROW.md",
    "err": 0.00024129908849781275,
-   "name": "f16_e4m11",
-   "route": "emulated dequant->fp32 GEMM (numpy/OpenBLAS) (job09e)",
-   "spec": "f16_e4m11",
-   "tf": 0.053786110942739905,
    "live_test": {
-    "phase": "per-device",
     "beds": {
-     "small": {
-      "verdict": "AUTHENTICATED",
-      "ppl": 16.92105131947157,
-      "ppl_baseline": 16.920519274852463,
-      "ppl_delta_pct": 0.003,
+     "big": {
       "agreement": 1.0,
       "carrier": "fp32",
-      "vram_peak_bytes": null
-     },
-     "big": {
-      "verdict": "AUTHENTICATED",
       "ppl": 14.311199668493519,
       "ppl_baseline": 14.311258214417661,
       "ppl_delta_pct": -0.0,
+      "verdict": "AUTHENTICATED",
+      "vram_peak_bytes": null
+     },
+     "small": {
       "agreement": 1.0,
       "carrier": "fp32",
+      "ppl": 16.92105131947157,
+      "ppl_baseline": 16.920519274852463,
+      "ppl_delta_pct": 0.003,
+      "verdict": "AUTHENTICATED",
       "vram_peak_bytes": null
      }
     },
+    "phase": "per-device",
     "verdict": "AUTHENTICATED"
    },
+   "name": "f16_e4m11",
+   "route": "emulated dequant->fp32 GEMM (numpy/OpenBLAS) (job09e)",
+   "spec": "f16_e4m11",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.731,
+      "pp_tps": 141.17,
       "ppl": 5.4072,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": 1.75,
-      "agreement": 0.731,
-      "pp_tps": 141.17,
-      "tg_tps": 25.19
+      "tg_tps": 25.19,
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.731,
+      "pp_tps": 225.61,
       "ppl": 5.4249,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": 1.98,
-      "agreement": 0.731,
-      "pp_tps": 225.61,
-      "tg_tps": 27.31
+      "tg_tps": 27.31,
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -442,42 +455,43 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
-   }
+   },
+   "tf": 0.053786110942739905,
+   "tf_dec12_single_threaded": 0.053786110942739905
   }
  ],
  "cpu+igpu9900": [
   {
-   "name": "B8-X2",
-   "spec": "blk_int8el_b32_fp16",
-   "tf": 1.3156429709620379,
    "err": 0.007459458207252387,
-   "route": "emulated combo split-batch (CPU fp32 carrier + iGPU fp16 carrier) (job13)",
    "live_test": {
+    "note": "the project owner, Dec 12 8:03 PM EST: combo exempt from the per-device phase; returns as spill partner in Phase 2",
     "phase": "per-device",
-    "verdict": "EXEMPT-BY-RULING",
-    "note": "the project owner, Dec 12 8:03 PM EST: combo exempt from the per-device phase; returns as spill partner in Phase 2"
+    "verdict": "EXEMPT-BY-RULING"
    },
+   "name": "B8-X2",
+   "route": "emulated combo split-batch (CPU fp32 carrier + iGPU fp16 carrier) (job13)",
+   "spec": "blk_int8el_b32_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.772,
+      "pp_tps": 128.79,
       "ppl": 5.3247,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": 0.2,
-      "agreement": 0.772,
-      "pp_tps": 128.79,
-      "tg_tps": 14.66
+      "tg_tps": 14.66,
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.772,
+      "pp_tps": 247.87,
       "ppl": 5.2749,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -0.84,
-      "agreement": 0.772,
-      "pp_tps": 247.87,
-      "tg_tps": 28.21
+      "tg_tps": 28.21,
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -486,146 +500,146 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
-   }
+   },
+   "tf": 1.3156429709620379
   },
   {
-   "name": "blk_int8el_b16_fp16",
-   "spec": "blk_int8el_b16_fp16",
-   "tf": 1.1426839839831437,
    "err": 0.006386407633175293,
-   "route": "emulated combo split-batch (CPU fp32 carrier + iGPU fp16 carrier) (job13)",
    "live_test": {
+    "note": "the project owner, Dec 12 8:03 PM EST: combo exempt from the per-device phase; returns as spill partner in Phase 2",
     "phase": "per-device",
-    "verdict": "EXEMPT-BY-RULING",
-    "note": "the project owner, Dec 12 8:03 PM EST: combo exempt from the per-device phase; returns as spill partner in Phase 2"
+    "verdict": "EXEMPT-BY-RULING"
    },
+   "name": "blk_int8el_b16_fp16",
+   "route": "emulated combo split-batch (CPU fp32 carrier + iGPU fp16 carrier) (job13)",
+   "spec": "blk_int8el_b16_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.787,
       "ppl": 5.2682,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": -0.86,
-      "agreement": 0.787
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.943,
       "ppl": 5.2869,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -0.61,
-      "agreement": 0.943
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.793,
       "ppl": 5.2928,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.11,
-      "agreement": 0.793
+      "verdict": "AUTHENTICATED"
      },
      "C4": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.787,
       "ppl": 5.2928,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.11,
-      "agreement": 0.787
+      "verdict": "AUTHENTICATED"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED"
-   }
+   },
+   "tf": 1.1426839839831437
   },
   {
-   "name": "B8-X1",
-   "spec": "blk_f8_e3m4_b32_fp16",
-   "tf": 1.181254393616937,
    "err": 0.015015872796796085,
-   "route": "emulated combo split-batch (CPU fp32 carrier + iGPU fp16 carrier) (job13) - house type",
    "live_test": {
+    "note": "the project owner, Dec 12 8:03 PM EST: combo exempt from the per-device phase; returns as spill partner in Phase 2",
     "phase": "per-device",
-    "verdict": "EXEMPT-BY-RULING",
-    "note": "the project owner, Dec 12 8:03 PM EST: combo exempt from the per-device phase; returns as spill partner in Phase 2"
+    "verdict": "EXEMPT-BY-RULING"
    },
+   "name": "B8-X1",
+   "route": "emulated combo split-batch (CPU fp32 carrier + iGPU fp16 carrier) (job13) - house type",
+   "spec": "blk_f8_e3m4_b32_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.717,
+      "network_watch": "first-version parser captured process column, not destinations \u2014 no valid destination evidence for this run; fixed parser from C2 onward",
+      "pp_tps": 191.29,
       "ppl": 5.317,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": 0.05,
-      "agreement": 0.717,
-      "pp_tps": 191.29,
       "tg_tps": 25.34,
-      "network_watch": "first-version parser captured process column, not destinations \u2014 no valid destination evidence for this run; fixed parser from C2 onward"
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.717,
+      "network_watch_destinations": [],
+      "pp_tps": 228.28,
       "ppl": 5.3184,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -0.02,
-      "agreement": 0.717,
-      "pp_tps": 228.28,
       "tg_tps": 28.53,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.642,
+      "network_watch_destinations": [],
+      "pp_tps": 150.0,
       "ppl": 5.2662,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.61,
-      "agreement": 0.642,
-      "pp_tps": 150.0,
       "tg_tps": 21.23,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C4": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.642,
+      "network_watch_destinations": [],
+      "pp_tps": 162.14,
       "ppl": 5.2662,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.61,
-      "agreement": 0.642,
-      "pp_tps": 162.14,
       "tg_tps": 28.39,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (all four configs)"
-   }
+   },
+   "tf": 1.181254393616937
   },
   {
-   "name": "blk_f8_e4m3_b32_fp16",
-   "spec": "blk_f8_e4m3_b32_fp16",
-   "tf": 1.1722339862659543,
    "err": 0.030342259862685916,
-   "route": "emulated combo split-batch (CPU fp32 carrier + iGPU fp16 carrier) (job13)",
    "live_test": {
+    "note": "the project owner, Dec 12 8:03 PM EST: combo exempt from the per-device phase; returns as spill partner in Phase 2",
     "phase": "per-device",
-    "verdict": "EXEMPT-BY-RULING",
-    "note": "the project owner, Dec 12 8:03 PM EST: combo exempt from the per-device phase; returns as spill partner in Phase 2"
+    "verdict": "EXEMPT-BY-RULING"
    },
+   "name": "blk_f8_e4m3_b32_fp16",
+   "route": "emulated combo split-batch (CPU fp32 carrier + iGPU fp16 carrier) (job13)",
+   "spec": "blk_f8_e4m3_b32_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.673,
+      "network_watch_destinations": [],
+      "pp_tps": 162.34,
       "ppl": 5.2859,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": -0.53,
-      "agreement": 0.673,
-      "pp_tps": 162.34,
       "tg_tps": 25.3,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.672,
+      "network_watch_destinations": [],
+      "pp_tps": 308.04,
       "ppl": 5.228,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -1.72,
-      "agreement": 0.672,
-      "pp_tps": 308.04,
       "tg_tps": 28.93,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -634,59 +648,59 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      }
     },
-    "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
-   }
-  },
-  {
-   "name": "blk_int4el_b16_fp16",
-   "spec": "blk_int4el_b16_fp16",
-   "tf": 1.1267011804562983,
-   "err": 0.11599234652406076,
-   "route": "emulated combo split-batch (CPU fp32 carrier + iGPU fp16 carrier) (job13)",
-   "live_test": {
-    "phase": "per-device",
-    "verdict": "EXEMPT-BY-RULING",
-    "note": "the project owner, Dec 12 8:03 PM EST: combo exempt from the per-device phase; returns as spill partner in Phase 2"
-   }
-  },
-  {
-   "name": "B4-X1",
-   "spec": "blk_int4el_b32_fp16",
-   "tf": 1.1318295818135649,
-   "err": 0.13539490462067705,
-   "route": "emulated combo split-batch (CPU fp32 carrier + iGPU fp16 carrier) (job13)",
-   "live_test": {
-    "phase": "per-device",
-    "verdict": "EXEMPT-BY-RULING",
-    "note": "the project owner, Dec 12 8:03 PM EST: combo exempt from the per-device phase; returns as spill partner in Phase 2"
-   }
-  },
-  {
-   "name": "F4-X1",
-   "spec": "f4_e1m2",
-   "tf": 1.188287462274108,
-   "err": 1.0,
-   "route": "emulated combo split-batch (CPU fp32 carrier + iGPU fp16 carrier) (job13) - house type, degenerate on real weights",
-   "live_test": {
-    "phase": "per-device",
-    "verdict": "EXEMPT-BY-RULING",
-    "note": "the project owner, Dec 12 8:03 PM EST: combo exempt from the per-device phase; returns as spill partner in Phase 2"
-   },
-   "spillover": {
     "phase": "spillover",
+    "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
+   },
+   "tf": 1.1722339862659543
+  },
+  {
+   "err": 0.11599234652406076,
+   "live_test": {
+    "note": "the project owner, Dec 12 8:03 PM EST: combo exempt from the per-device phase; returns as spill partner in Phase 2",
+    "phase": "per-device",
+    "verdict": "EXEMPT-BY-RULING"
+   },
+   "name": "blk_int4el_b16_fp16",
+   "route": "emulated combo split-batch (CPU fp32 carrier + iGPU fp16 carrier) (job13)",
+   "spec": "blk_int4el_b16_fp16",
+   "tf": 1.1267011804562983
+  },
+  {
+   "err": 0.13539490462067705,
+   "live_test": {
+    "note": "the project owner, Dec 12 8:03 PM EST: combo exempt from the per-device phase; returns as spill partner in Phase 2",
+    "phase": "per-device",
+    "verdict": "EXEMPT-BY-RULING"
+   },
+   "name": "B4-X1",
+   "route": "emulated combo split-batch (CPU fp32 carrier + iGPU fp16 carrier) (job13)",
+   "spec": "blk_int4el_b32_fp16",
+   "tf": 1.1318295818135649
+  },
+  {
+   "err": 1.0,
+   "live_test": {
+    "note": "the project owner, Dec 12 8:03 PM EST: combo exempt from the per-device phase; returns as spill partner in Phase 2",
+    "phase": "per-device",
+    "verdict": "EXEMPT-BY-RULING"
+   },
+   "name": "F4-X1",
+   "route": "emulated combo split-batch (CPU fp32 carrier + iGPU fp16 carrier) (job13) - house type, degenerate on real weights",
+   "spec": "f4_e1m2",
+   "spillover": {
     "configs": {
      "C1": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      },
      "C2": {
-      "verdict": "FAILED (falsification control, as designed)",
+      "agreement": 0.092,
+      "network_watch_destinations": [],
+      "pp_tps": 213.78,
       "ppl": 2857464.1911,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": 53715671.7,
-      "agreement": 0.092,
-      "pp_tps": 213.78,
       "tg_tps": 28.26,
-      "network_watch_destinations": []
+      "verdict": "FAILED (falsification control, as designed)"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -695,40 +709,40 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling (control shrunk to C2 only)"
      }
     },
+    "phase": "spillover",
     "verdict": "FAILED on C2 control, as designed"
-   }
+   },
+   "tf": 1.188287462274108
   },
   {
-   "name": "f16_e4m11",
-   "spec": "f16_e4m11",
-   "tf": 0.7797064724073695,
    "err": 0.00024130004099429215,
-   "route": "emulated combo split-batch (fp32 carriers both sides) (job13)",
    "live_test": {
+    "note": "the project owner, Dec 12 8:03 PM EST: combo exempt from the per-device phase; returns as spill partner in Phase 2",
     "phase": "per-device",
-    "verdict": "EXEMPT-BY-RULING",
-    "note": "the project owner, Dec 12 8:03 PM EST: combo exempt from the per-device phase; returns as spill partner in Phase 2"
+    "verdict": "EXEMPT-BY-RULING"
    },
+   "name": "f16_e4m11",
+   "route": "emulated combo split-batch (fp32 carriers both sides) (job13)",
+   "spec": "f16_e4m11",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.731,
+      "pp_tps": 141.17,
       "ppl": 5.4072,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": 1.75,
-      "agreement": 0.731,
-      "pp_tps": 141.17,
-      "tg_tps": 25.19
+      "tg_tps": 25.19,
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.731,
+      "pp_tps": 225.61,
       "ppl": 5.4249,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": 1.98,
-      "agreement": 0.731,
-      "pp_tps": 225.61,
-      "tg_tps": 27.31
+      "tg_tps": 27.31,
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -737,108 +751,108 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
-   }
+   },
+   "tf": 0.7797064724073695
   }
  ],
  "gfx1010": [
   {
    "err": 0.006383086100798808,
-   "name": "blk_int8el_b16_fp16",
-   "route": "emulated dequant->fp16 GEMM (job07)",
-   "spec": "blk_int8el_b16_fp16",
-   "tf": 2.828,
    "live_test": {
-    "phase": "per-device",
     "beds": {
      "small": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.9557,
+      "carrier": "fp16",
       "ppl": 16.890604185184973,
       "ppl_baseline": 16.918564546109575,
       "ppl_delta_pct": -0.165,
-      "agreement": 0.9557,
-      "carrier": "fp16",
+      "verdict": "AUTHENTICATED",
       "vram_peak_bytes": 7406483456
      }
     },
+    "phase": "per-device",
     "verdict": "AUTHENTICATED"
    },
+   "name": "blk_int8el_b16_fp16",
+   "route": "emulated dequant->fp16 GEMM (job07)",
+   "spec": "blk_int8el_b16_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.787,
       "ppl": 5.2682,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": -0.86,
-      "agreement": 0.787
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.943,
       "ppl": 5.2869,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -0.61,
-      "agreement": 0.943
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.793,
       "ppl": 5.2928,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.11,
-      "agreement": 0.793
+      "verdict": "AUTHENTICATED"
      },
      "C4": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.787,
       "ppl": 5.2928,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.11,
-      "agreement": 0.787
+      "verdict": "AUTHENTICATED"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED"
-   }
+   },
+   "tf": 2.828
   },
   {
    "err": 0.007456476125695704,
-   "name": "B8-X2",
-   "route": "emulated dequant->fp16 GEMM (job07)",
-   "spec": "blk_int8el_b32_fp16",
-   "tf": 2.867,
    "live_test": {
-    "phase": "per-device",
     "beds": {
      "small": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.8828,
+      "carrier": "fp16",
       "ppl": 16.978321735451924,
       "ppl_baseline": 16.918564546109575,
       "ppl_delta_pct": 0.353,
-      "agreement": 0.8828,
-      "carrier": "fp16",
+      "verdict": "AUTHENTICATED",
       "vram_peak_bytes": 7406483456
      }
     },
+    "phase": "per-device",
     "verdict": "AUTHENTICATED"
    },
+   "name": "B8-X2",
+   "route": "emulated dequant->fp16 GEMM (job07)",
+   "spec": "blk_int8el_b32_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.772,
+      "pp_tps": 128.79,
       "ppl": 5.3247,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": 0.2,
-      "agreement": 0.772,
-      "pp_tps": 128.79,
-      "tg_tps": 14.66
+      "tg_tps": 14.66,
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.772,
+      "pp_tps": 247.87,
       "ppl": 5.2749,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -0.84,
-      "agreement": 0.772,
-      "pp_tps": 247.87,
-      "tg_tps": 28.21
+      "tg_tps": 28.21,
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -847,120 +861,120 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
-   }
+   },
+   "tf": 2.867
   },
   {
    "err": 0.015014412743793202,
-   "name": "B8-X1",
-   "route": "emulated dequant->fp16 GEMM (job07) - house type",
-   "spec": "blk_f8_e3m4_b32_fp16",
-   "tf": 2.853,
    "live_test": {
-    "phase": "per-device",
     "beds": {
      "small": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.8342,
+      "carrier": "fp16",
       "ppl": 16.83945803477731,
       "ppl_baseline": 16.918564546109575,
       "ppl_delta_pct": -0.468,
-      "agreement": 0.8342,
-      "carrier": "fp16",
+      "verdict": "AUTHENTICATED",
       "vram_peak_bytes": 7406483456
      }
     },
+    "phase": "per-device",
     "verdict": "AUTHENTICATED"
    },
+   "name": "B8-X1",
+   "route": "emulated dequant->fp16 GEMM (job07) - house type",
+   "spec": "blk_f8_e3m4_b32_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.717,
+      "network_watch": "first-version parser captured process column, not destinations \u2014 no valid destination evidence for this run; fixed parser from C2 onward",
+      "pp_tps": 191.29,
       "ppl": 5.317,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": 0.05,
-      "agreement": 0.717,
-      "pp_tps": 191.29,
       "tg_tps": 25.34,
-      "network_watch": "first-version parser captured process column, not destinations \u2014 no valid destination evidence for this run; fixed parser from C2 onward"
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.717,
+      "network_watch_destinations": [],
+      "pp_tps": 228.28,
       "ppl": 5.3184,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -0.02,
-      "agreement": 0.717,
-      "pp_tps": 228.28,
       "tg_tps": 28.53,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.642,
+      "network_watch_destinations": [],
+      "pp_tps": 150.0,
       "ppl": 5.2662,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.61,
-      "agreement": 0.642,
-      "pp_tps": 150.0,
       "tg_tps": 21.23,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C4": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.642,
+      "network_watch_destinations": [],
+      "pp_tps": 162.14,
       "ppl": 5.2662,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.61,
-      "agreement": 0.642,
-      "pp_tps": 162.14,
       "tg_tps": 28.39,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (all four configs)"
-   }
+   },
+   "tf": 2.853
   },
   {
    "err": 0.03034149780290295,
-   "name": "blk_f8_e4m3_b32_fp16",
-   "route": "emulated dequant->fp16 GEMM (job07)",
-   "spec": "blk_f8_e4m3_b32_fp16",
-   "tf": 2.869,
    "live_test": {
-    "phase": "per-device",
     "beds": {
      "small": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.7462,
+      "carrier": "fp16",
       "ppl": 16.744829505193348,
       "ppl_baseline": 16.918564546109575,
       "ppl_delta_pct": -1.027,
-      "agreement": 0.7462,
-      "carrier": "fp16",
+      "verdict": "AUTHENTICATED",
       "vram_peak_bytes": 7406483456
      }
     },
+    "phase": "per-device",
     "verdict": "AUTHENTICATED"
    },
+   "name": "blk_f8_e4m3_b32_fp16",
+   "route": "emulated dequant->fp16 GEMM (job07)",
+   "spec": "blk_f8_e4m3_b32_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.673,
+      "network_watch_destinations": [],
+      "pp_tps": 162.34,
       "ppl": 5.2859,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": -0.53,
-      "agreement": 0.673,
-      "pp_tps": 162.34,
       "tg_tps": 25.3,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.672,
+      "network_watch_destinations": [],
+      "pp_tps": 308.04,
       "ppl": 5.228,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -1.72,
-      "agreement": 0.672,
-      "pp_tps": 308.04,
       "tg_tps": 28.93,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -969,89 +983,89 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
-   }
+   },
+   "tf": 2.869
   },
   {
    "err": 0.1159918245643732,
-   "name": "blk_int4el_b16_fp16",
-   "route": "emulated dequant->fp16 GEMM (job07)",
-   "spec": "blk_int4el_b16_fp16",
-   "tf": 2.832,
    "live_test": {
-    "phase": "per-device",
     "beds": {
      "small": {
-      "verdict": "FAILED",
+      "agreement": 0.1155,
+      "carrier": "fp16",
       "ppl": 17.810043926374785,
       "ppl_baseline": 16.918564546109575,
       "ppl_delta_pct": 5.269,
-      "agreement": 0.1155,
-      "carrier": "fp16",
+      "verdict": "FAILED",
       "vram_peak_bytes": 7406483456
      }
     },
+    "phase": "per-device",
     "verdict": "FAILED"
-   }
+   },
+   "name": "blk_int4el_b16_fp16",
+   "route": "emulated dequant->fp16 GEMM (job07)",
+   "spec": "blk_int4el_b16_fp16",
+   "tf": 2.832
   },
   {
    "err": 0.13539467906996783,
-   "name": "B4-X1",
-   "route": "emulated dequant->fp16 GEMM (job07)",
-   "spec": "blk_int4el_b32_fp16",
-   "tf": 2.87,
    "live_test": {
-    "phase": "per-device",
     "beds": {
      "small": {
-      "verdict": "FAILED",
+      "agreement": 0.2149,
+      "carrier": "fp16",
       "ppl": 18.211640900960276,
       "ppl_baseline": 16.918564546109575,
       "ppl_delta_pct": 7.643,
-      "agreement": 0.2149,
-      "carrier": "fp16",
+      "verdict": "FAILED",
       "vram_peak_bytes": 7406483456
      }
     },
+    "phase": "per-device",
     "verdict": "FAILED"
-   }
+   },
+   "name": "B4-X1",
+   "route": "emulated dequant->fp16 GEMM (job07)",
+   "spec": "blk_int4el_b32_fp16",
+   "tf": 2.87
   },
   {
    "err": 1.0,
-   "name": "F4-X1",
-   "route": "emulated dequant->fp16 GEMM (job07) - house type, degenerate on real weights",
-   "spec": "f4_e1m2",
-   "tf": 2.888,
    "live_test": {
-    "phase": "per-device",
     "beds": {
      "small": {
-      "verdict": "FAILED",
+      "agreement": 0.0,
+      "carrier": "fp16",
       "ppl": 9664570.28259198,
       "ppl_baseline": 16.918564546109575,
       "ppl_delta_pct": 57123955.982,
-      "agreement": 0.0,
-      "carrier": "fp16",
+      "verdict": "FAILED",
       "vram_peak_bytes": 7406483456
      }
     },
+    "phase": "per-device",
     "verdict": "FAILED"
    },
+   "name": "F4-X1",
+   "route": "emulated dequant->fp16 GEMM (job07) - house type, degenerate on real weights",
+   "spec": "f4_e1m2",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      },
      "C2": {
-      "verdict": "FAILED (falsification control, as designed)",
+      "agreement": 0.092,
+      "network_watch_destinations": [],
+      "pp_tps": 213.78,
       "ppl": 2857464.1911,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": 53715671.7,
-      "agreement": 0.092,
-      "pp_tps": 213.78,
       "tg_tps": 28.26,
-      "network_watch_destinations": []
+      "verdict": "FAILED (falsification control, as designed)"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -1060,50 +1074,50 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling (control shrunk to C2 only)"
      }
     },
+    "phase": "spillover",
     "verdict": "FAILED on C2 control, as designed"
-   }
+   },
+   "tf": 2.888
   },
   {
    "err": 0.00024129988040181603,
-   "name": "f16_e4m11",
-   "route": "emulated dequant->fp32 GEMM (job07)",
-   "spec": "f16_e4m11",
-   "tf": 5.576,
    "live_test": {
-    "phase": "per-device",
     "beds": {
      "small": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 1.0,
+      "carrier": "fp16",
       "ppl": 16.91721622308894,
       "ppl_baseline": 16.918564546109575,
       "ppl_delta_pct": -0.008,
-      "agreement": 1.0,
-      "carrier": "fp16",
+      "verdict": "AUTHENTICATED",
       "vram_peak_bytes": 7406483456
      }
     },
+    "phase": "per-device",
     "verdict": "AUTHENTICATED"
    },
+   "name": "f16_e4m11",
+   "route": "emulated dequant->fp32 GEMM (job07)",
+   "spec": "f16_e4m11",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.731,
+      "pp_tps": 141.17,
       "ppl": 5.4072,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": 1.75,
-      "agreement": 0.731,
-      "pp_tps": 141.17,
-      "tg_tps": 25.19
+      "tg_tps": 25.19,
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.731,
+      "pp_tps": 225.61,
       "ppl": 5.4249,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": 1.98,
-      "agreement": 0.731,
-      "pp_tps": 225.61,
-      "tg_tps": 27.31
+      "tg_tps": 27.31,
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -1112,88 +1126,88 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
-   }
+   },
+   "tf": 5.576
   }
  ],
  "gfx1036": [
   {
-   "name": "blk_int8el_b16_fp16",
-   "spec": "blk_int8el_b16_fp16",
-   "tf": 0.9893078777603741,
    "err": 0.006386407633175293,
-   "route": "emulated dequant->fp16 GEMM (torch on gfx1036) (job10l)",
    "live_test": {
+    "note": "the project owner, Dec 12 8:03 PM EST: iGPU exempt from the per-device live test",
     "phase": "per-device",
-    "verdict": "EXEMPT-BY-RULING",
-    "note": "the project owner, Dec 12 8:03 PM EST: iGPU exempt from the per-device live test"
+    "verdict": "EXEMPT-BY-RULING"
    },
+   "name": "blk_int8el_b16_fp16",
+   "route": "emulated dequant->fp16 GEMM (torch on gfx1036) (job10l)",
+   "spec": "blk_int8el_b16_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.787,
       "ppl": 5.2682,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": -0.86,
-      "agreement": 0.787
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.943,
       "ppl": 5.2869,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -0.61,
-      "agreement": 0.943
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.793,
       "ppl": 5.2928,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.11,
-      "agreement": 0.793
+      "verdict": "AUTHENTICATED"
      },
      "C4": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.787,
       "ppl": 5.2928,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.11,
-      "agreement": 0.787
+      "verdict": "AUTHENTICATED"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED"
-   }
+   },
+   "tf": 0.9893078777603741
   },
   {
-   "name": "B8-X2",
-   "spec": "blk_int8el_b32_fp16",
-   "tf": 0.9891833180293355,
    "err": 0.007459458207252387,
-   "route": "emulated dequant->fp16 GEMM (torch on gfx1036) (job10l)",
    "live_test": {
+    "note": "the project owner, Dec 12 8:03 PM EST: iGPU exempt from the per-device live test",
     "phase": "per-device",
-    "verdict": "EXEMPT-BY-RULING",
-    "note": "the project owner, Dec 12 8:03 PM EST: iGPU exempt from the per-device live test"
+    "verdict": "EXEMPT-BY-RULING"
    },
+   "name": "B8-X2",
+   "route": "emulated dequant->fp16 GEMM (torch on gfx1036) (job10l)",
+   "spec": "blk_int8el_b32_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.772,
+      "pp_tps": 128.79,
       "ppl": 5.3247,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": 0.2,
-      "agreement": 0.772,
-      "pp_tps": 128.79,
-      "tg_tps": 14.66
+      "tg_tps": 14.66,
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.772,
+      "pp_tps": 247.87,
       "ppl": 5.2749,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -0.84,
-      "agreement": 0.772,
-      "pp_tps": 247.87,
-      "tg_tps": 28.21
+      "tg_tps": 28.21,
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -1202,100 +1216,100 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
-   }
+   },
+   "tf": 0.9891833180293355
   },
   {
-   "name": "B8-X1",
-   "spec": "blk_f8_e3m4_b32_fp16",
-   "tf": 0.9887992072935734,
    "err": 0.015015872796796085,
-   "route": "emulated dequant->fp16 GEMM (torch on gfx1036) (job10l) - house type",
    "live_test": {
+    "note": "the project owner, Dec 12 8:03 PM EST: iGPU exempt from the per-device live test",
     "phase": "per-device",
-    "verdict": "EXEMPT-BY-RULING",
-    "note": "the project owner, Dec 12 8:03 PM EST: iGPU exempt from the per-device live test"
+    "verdict": "EXEMPT-BY-RULING"
    },
+   "name": "B8-X1",
+   "route": "emulated dequant->fp16 GEMM (torch on gfx1036) (job10l) - house type",
+   "spec": "blk_f8_e3m4_b32_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.717,
+      "network_watch": "first-version parser captured process column, not destinations \u2014 no valid destination evidence for this run; fixed parser from C2 onward",
+      "pp_tps": 191.29,
       "ppl": 5.317,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": 0.05,
-      "agreement": 0.717,
-      "pp_tps": 191.29,
       "tg_tps": 25.34,
-      "network_watch": "first-version parser captured process column, not destinations \u2014 no valid destination evidence for this run; fixed parser from C2 onward"
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.717,
+      "network_watch_destinations": [],
+      "pp_tps": 228.28,
       "ppl": 5.3184,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -0.02,
-      "agreement": 0.717,
-      "pp_tps": 228.28,
       "tg_tps": 28.53,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.642,
+      "network_watch_destinations": [],
+      "pp_tps": 150.0,
       "ppl": 5.2662,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.61,
-      "agreement": 0.642,
-      "pp_tps": 150.0,
       "tg_tps": 21.23,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C4": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.642,
+      "network_watch_destinations": [],
+      "pp_tps": 162.14,
       "ppl": 5.2662,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.61,
-      "agreement": 0.642,
-      "pp_tps": 162.14,
       "tg_tps": 28.39,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (all four configs)"
-   }
+   },
+   "tf": 0.9887992072935734
   },
   {
-   "name": "blk_f8_e4m3_b32_fp16",
-   "spec": "blk_f8_e4m3_b32_fp16",
-   "tf": 0.9889595288794862,
    "err": 0.030342259862685916,
-   "route": "emulated dequant->fp16 GEMM (torch on gfx1036) (job10l)",
    "live_test": {
+    "note": "the project owner, Dec 12 8:03 PM EST: iGPU exempt from the per-device live test",
     "phase": "per-device",
-    "verdict": "EXEMPT-BY-RULING",
-    "note": "the project owner, Dec 12 8:03 PM EST: iGPU exempt from the per-device live test"
+    "verdict": "EXEMPT-BY-RULING"
    },
+   "name": "blk_f8_e4m3_b32_fp16",
+   "route": "emulated dequant->fp16 GEMM (torch on gfx1036) (job10l)",
+   "spec": "blk_f8_e4m3_b32_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.673,
+      "network_watch_destinations": [],
+      "pp_tps": 162.34,
       "ppl": 5.2859,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": -0.53,
-      "agreement": 0.673,
-      "pp_tps": 162.34,
       "tg_tps": 25.3,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.672,
+      "network_watch_destinations": [],
+      "pp_tps": 308.04,
       "ppl": 5.228,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -1.72,
-      "agreement": 0.672,
-      "pp_tps": 308.04,
       "tg_tps": 28.93,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -1304,59 +1318,59 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      }
     },
-    "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
-   }
-  },
-  {
-   "name": "blk_int4el_b16_fp16",
-   "spec": "blk_int4el_b16_fp16",
-   "tf": 0.9891725194436094,
-   "err": 0.1159920104304888,
-   "route": "emulated dequant->fp16 GEMM (torch on gfx1036) (job10l)",
-   "live_test": {
-    "phase": "per-device",
-    "verdict": "EXEMPT-BY-RULING",
-    "note": "the project owner, Dec 12 8:03 PM EST: iGPU exempt from the per-device live test"
-   }
-  },
-  {
-   "name": "B4-X1",
-   "spec": "blk_int4el_b32_fp16",
-   "tf": 0.9886389092823119,
-   "err": 0.13539490462067705,
-   "route": "emulated dequant->fp16 GEMM (torch on gfx1036) (job10l)",
-   "live_test": {
-    "phase": "per-device",
-    "verdict": "EXEMPT-BY-RULING",
-    "note": "the project owner, Dec 12 8:03 PM EST: iGPU exempt from the per-device live test"
-   }
-  },
-  {
-   "name": "F4-X1",
-   "spec": "f4_e1m2",
-   "tf": 0.9888398775494048,
-   "err": 1.0,
-   "route": "emulated dequant->fp16 GEMM (torch on gfx1036) (job10l) - house type, degenerate on real weights",
-   "live_test": {
-    "phase": "per-device",
-    "verdict": "EXEMPT-BY-RULING",
-    "note": "the project owner, Dec 12 8:03 PM EST: iGPU exempt from the per-device live test"
-   },
-   "spillover": {
     "phase": "spillover",
+    "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
+   },
+   "tf": 0.9889595288794862
+  },
+  {
+   "err": 0.1159920104304888,
+   "live_test": {
+    "note": "the project owner, Dec 12 8:03 PM EST: iGPU exempt from the per-device live test",
+    "phase": "per-device",
+    "verdict": "EXEMPT-BY-RULING"
+   },
+   "name": "blk_int4el_b16_fp16",
+   "route": "emulated dequant->fp16 GEMM (torch on gfx1036) (job10l)",
+   "spec": "blk_int4el_b16_fp16",
+   "tf": 0.9891725194436094
+  },
+  {
+   "err": 0.13539490462067705,
+   "live_test": {
+    "note": "the project owner, Dec 12 8:03 PM EST: iGPU exempt from the per-device live test",
+    "phase": "per-device",
+    "verdict": "EXEMPT-BY-RULING"
+   },
+   "name": "B4-X1",
+   "route": "emulated dequant->fp16 GEMM (torch on gfx1036) (job10l)",
+   "spec": "blk_int4el_b32_fp16",
+   "tf": 0.9886389092823119
+  },
+  {
+   "err": 1.0,
+   "live_test": {
+    "note": "the project owner, Dec 12 8:03 PM EST: iGPU exempt from the per-device live test",
+    "phase": "per-device",
+    "verdict": "EXEMPT-BY-RULING"
+   },
+   "name": "F4-X1",
+   "route": "emulated dequant->fp16 GEMM (torch on gfx1036) (job10l) - house type, degenerate on real weights",
+   "spec": "f4_e1m2",
+   "spillover": {
     "configs": {
      "C1": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      },
      "C2": {
-      "verdict": "FAILED (falsification control, as designed)",
+      "agreement": 0.092,
+      "network_watch_destinations": [],
+      "pp_tps": 213.78,
       "ppl": 2857464.1911,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": 53715671.7,
-      "agreement": 0.092,
-      "pp_tps": 213.78,
       "tg_tps": 28.26,
-      "network_watch_destinations": []
+      "verdict": "FAILED (falsification control, as designed)"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -1365,40 +1379,40 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling (control shrunk to C2 only)"
      }
     },
+    "phase": "spillover",
     "verdict": "FAILED on C2 control, as designed"
-   }
+   },
+   "tf": 0.9888398775494048
   },
   {
-   "name": "f16_e4m11",
-   "spec": "f16_e4m11",
-   "tf": 0.5164891400843956,
    "err": 0.00024130004099429215,
-   "route": "emulated dequant->fp32 GEMM (torch on gfx1036) (job10l)",
    "live_test": {
+    "note": "the project owner, Dec 12 8:03 PM EST: iGPU exempt from the per-device live test",
     "phase": "per-device",
-    "verdict": "EXEMPT-BY-RULING",
-    "note": "the project owner, Dec 12 8:03 PM EST: iGPU exempt from the per-device live test"
+    "verdict": "EXEMPT-BY-RULING"
    },
+   "name": "f16_e4m11",
+   "route": "emulated dequant->fp32 GEMM (torch on gfx1036) (job10l)",
+   "spec": "f16_e4m11",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.731,
+      "pp_tps": 141.17,
       "ppl": 5.4072,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": 1.75,
-      "agreement": 0.731,
-      "pp_tps": 141.17,
-      "tg_tps": 25.19
+      "tg_tps": 25.19,
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.731,
+      "pp_tps": 225.61,
       "ppl": 5.4249,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": 1.98,
-      "agreement": 0.731,
-      "pp_tps": 225.61,
-      "tg_tps": 27.31
+      "tg_tps": 27.31,
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -1407,126 +1421,126 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
-   }
+   },
+   "tf": 0.5164891400843956
   }
  ],
  "gfx1201": [
   {
    "err": 0.00638,
-   "name": "blk_int8el_b16_fp16",
-   "route": "emulated dequant->fp16 GEMM (job05)",
-   "spec": "blk_int8el_b16_fp16",
-   "tf": 35.48,
    "live_test": {
-    "phase": "per-device",
     "beds": {
-     "small": {
-      "verdict": "AUTHENTICATED",
-      "ppl": 16.883748239720816,
-      "ppl_baseline": 16.916356969502495,
-      "ppl_delta_pct": -0.193,
-      "agreement": 0.9531,
-      "carrier": "fp16",
-      "vram_peak_bytes": 7406465024
-     },
      "big": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.7682,
+      "carrier": "fp16",
       "ppl": 14.312179596416918,
       "ppl_baseline": 14.308291049579243,
       "ppl_delta_pct": 0.027,
-      "agreement": 0.7682,
-      "carrier": "fp16",
+      "verdict": "AUTHENTICATED",
       "vram_peak_bytes": 9222525952
+     },
+     "small": {
+      "agreement": 0.9531,
+      "carrier": "fp16",
+      "ppl": 16.883748239720816,
+      "ppl_baseline": 16.916356969502495,
+      "ppl_delta_pct": -0.193,
+      "verdict": "AUTHENTICATED",
+      "vram_peak_bytes": 7406465024
      }
     },
+    "phase": "per-device",
     "verdict": "AUTHENTICATED"
    },
+   "name": "blk_int8el_b16_fp16",
+   "route": "emulated dequant->fp16 GEMM (job05)",
+   "spec": "blk_int8el_b16_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.787,
       "ppl": 5.2682,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": -0.86,
-      "agreement": 0.787
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.943,
       "ppl": 5.2869,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -0.61,
-      "agreement": 0.943
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.793,
       "ppl": 5.2928,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.11,
-      "agreement": 0.793
+      "verdict": "AUTHENTICATED"
      },
      "C4": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.787,
       "ppl": 5.2928,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.11,
-      "agreement": 0.787
+      "verdict": "AUTHENTICATED"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED"
-   }
+   },
+   "tf": 35.48
   },
   {
    "err": 0.00746,
-   "name": "B8-X2",
-   "route": "emulated dequant->fp16 GEMM (job05)",
-   "spec": "blk_int8el_b32_fp16",
-   "tf": 35.42,
    "live_test": {
-    "phase": "per-device",
     "beds": {
-     "small": {
-      "verdict": "AUTHENTICATED",
-      "ppl": 16.984348812276025,
-      "ppl_baseline": 16.916356969502495,
-      "ppl_delta_pct": 0.402,
-      "agreement": 0.9349,
-      "carrier": "fp16",
-      "vram_peak_bytes": 7406465024
-     },
      "big": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.8047,
+      "carrier": "fp16",
       "ppl": 14.314426034144894,
       "ppl_baseline": 14.308291049579243,
       "ppl_delta_pct": 0.043,
-      "agreement": 0.8047,
-      "carrier": "fp16",
+      "verdict": "AUTHENTICATED",
       "vram_peak_bytes": 9222525952
+     },
+     "small": {
+      "agreement": 0.9349,
+      "carrier": "fp16",
+      "ppl": 16.984348812276025,
+      "ppl_baseline": 16.916356969502495,
+      "ppl_delta_pct": 0.402,
+      "verdict": "AUTHENTICATED",
+      "vram_peak_bytes": 7406465024
      }
     },
+    "phase": "per-device",
     "verdict": "AUTHENTICATED"
    },
+   "name": "B8-X2",
+   "route": "emulated dequant->fp16 GEMM (job05)",
+   "spec": "blk_int8el_b32_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.772,
+      "pp_tps": 128.79,
       "ppl": 5.3247,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": 0.2,
-      "agreement": 0.772,
-      "pp_tps": 128.79,
-      "tg_tps": 14.66
+      "tg_tps": 14.66,
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.772,
+      "pp_tps": 247.87,
       "ppl": 5.2749,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -0.84,
-      "agreement": 0.772,
-      "pp_tps": 247.87,
-      "tg_tps": 28.21
+      "tg_tps": 28.21,
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -1535,138 +1549,138 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
-   }
+   },
+   "tf": 35.42
   },
   {
    "err": 0.015,
-   "name": "B8-X1",
-   "route": "emulated dequant->fp16 GEMM (job05) - house type",
-   "spec": "blk_f8_e3m4_b32_fp16",
-   "tf": 35.27,
    "live_test": {
-    "phase": "per-device",
     "beds": {
-     "small": {
-      "verdict": "AUTHENTICATED",
-      "ppl": 16.845563583284566,
-      "ppl_baseline": 16.916356969502495,
-      "ppl_delta_pct": -0.418,
-      "agreement": 0.7899,
-      "carrier": "fp16",
-      "vram_peak_bytes": 7406465024
-     },
      "big": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.7708,
+      "carrier": "fp16",
       "ppl": 14.333019683594626,
       "ppl_baseline": 14.308291049579243,
       "ppl_delta_pct": 0.173,
-      "agreement": 0.7708,
-      "carrier": "fp16",
+      "verdict": "AUTHENTICATED",
       "vram_peak_bytes": 9222525952
+     },
+     "small": {
+      "agreement": 0.7899,
+      "carrier": "fp16",
+      "ppl": 16.845563583284566,
+      "ppl_baseline": 16.916356969502495,
+      "ppl_delta_pct": -0.418,
+      "verdict": "AUTHENTICATED",
+      "vram_peak_bytes": 7406465024
      }
     },
+    "phase": "per-device",
     "verdict": "AUTHENTICATED"
    },
+   "name": "B8-X1",
+   "route": "emulated dequant->fp16 GEMM (job05) - house type",
+   "spec": "blk_f8_e3m4_b32_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.717,
+      "network_watch": "first-version parser captured process column, not destinations \u2014 no valid destination evidence for this run; fixed parser from C2 onward",
+      "pp_tps": 191.29,
       "ppl": 5.317,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": 0.05,
-      "agreement": 0.717,
-      "pp_tps": 191.29,
       "tg_tps": 25.34,
-      "network_watch": "first-version parser captured process column, not destinations \u2014 no valid destination evidence for this run; fixed parser from C2 onward"
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.717,
+      "network_watch_destinations": [],
+      "pp_tps": 228.28,
       "ppl": 5.3184,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -0.02,
-      "agreement": 0.717,
-      "pp_tps": 228.28,
       "tg_tps": 28.53,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.642,
+      "network_watch_destinations": [],
+      "pp_tps": 150.0,
       "ppl": 5.2662,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.61,
-      "agreement": 0.642,
-      "pp_tps": 150.0,
       "tg_tps": 21.23,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C4": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.642,
+      "network_watch_destinations": [],
+      "pp_tps": 162.14,
       "ppl": 5.2662,
       "ppl_baseline": 5.3521,
       "ppl_delta_pct": -1.61,
-      "agreement": 0.642,
-      "pp_tps": 162.14,
       "tg_tps": 28.39,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (all four configs)"
-   }
+   },
+   "tf": 35.27
   },
   {
    "err": 0.0303,
-   "name": "blk_f8_e4m3_b32_fp16",
-   "route": "emulated dequant->fp16 GEMM (job05)",
-   "spec": "blk_f8_e4m3_b32_fp16",
-   "tf": 35.31,
    "live_test": {
-    "phase": "per-device",
     "beds": {
-     "small": {
-      "verdict": "AUTHENTICATED",
-      "ppl": 16.741526755697777,
-      "ppl_baseline": 16.916356969502495,
-      "ppl_delta_pct": -1.033,
-      "agreement": 0.7462,
-      "carrier": "fp16",
-      "vram_peak_bytes": 7406465024
-     },
      "big": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.6458,
+      "carrier": "fp16",
       "ppl": 14.34515285942198,
       "ppl_baseline": 14.308291049579243,
       "ppl_delta_pct": 0.258,
-      "agreement": 0.6458,
-      "carrier": "fp16",
+      "verdict": "AUTHENTICATED",
       "vram_peak_bytes": 9222525952
+     },
+     "small": {
+      "agreement": 0.7462,
+      "carrier": "fp16",
+      "ppl": 16.741526755697777,
+      "ppl_baseline": 16.916356969502495,
+      "ppl_delta_pct": -1.033,
+      "verdict": "AUTHENTICATED",
+      "vram_peak_bytes": 7406465024
      }
     },
+    "phase": "per-device",
     "verdict": "AUTHENTICATED"
    },
+   "name": "blk_f8_e4m3_b32_fp16",
+   "route": "emulated dequant->fp16 GEMM (job05)",
+   "spec": "blk_f8_e4m3_b32_fp16",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.673,
+      "network_watch_destinations": [],
+      "pp_tps": 162.34,
       "ppl": 5.2859,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": -0.53,
-      "agreement": 0.673,
-      "pp_tps": 162.34,
       "tg_tps": 25.3,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.672,
+      "network_watch_destinations": [],
+      "pp_tps": 308.04,
       "ppl": 5.228,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": -1.72,
-      "agreement": 0.672,
-      "pp_tps": 308.04,
       "tg_tps": 28.93,
-      "network_watch_destinations": []
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -1675,116 +1689,116 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
-   }
+   },
+   "tf": 35.31
   },
   {
    "err": 0.116,
-   "name": "blk_int4el_b16_fp16",
-   "route": "emulated dequant->fp16 GEMM (job05)",
-   "spec": "blk_int4el_b16_fp16",
-   "tf": 35.31,
    "live_test": {
-    "phase": "per-device",
     "beds": {
-     "small": {
-      "verdict": "FAILED",
-      "ppl": 17.807511050790133,
-      "ppl_baseline": 16.916356969502495,
-      "ppl_delta_pct": 5.268,
-      "agreement": 0.1101,
-      "carrier": "fp16",
-      "vram_peak_bytes": 7406465024
-     },
      "big": {
-      "verdict": "FAILED",
+      "agreement": 0.3594,
+      "carrier": "fp16",
       "ppl": 14.955435025232903,
       "ppl_baseline": 14.308291049579243,
       "ppl_delta_pct": 4.523,
-      "agreement": 0.3594,
-      "carrier": "fp16",
+      "verdict": "FAILED",
       "vram_peak_bytes": 9222525952
+     },
+     "small": {
+      "agreement": 0.1101,
+      "carrier": "fp16",
+      "ppl": 17.807511050790133,
+      "ppl_baseline": 16.916356969502495,
+      "ppl_delta_pct": 5.268,
+      "verdict": "FAILED",
+      "vram_peak_bytes": 7406465024
      }
     },
+    "phase": "per-device",
     "verdict": "FAILED"
-   }
+   },
+   "name": "blk_int4el_b16_fp16",
+   "route": "emulated dequant->fp16 GEMM (job05)",
+   "spec": "blk_int4el_b16_fp16",
+   "tf": 35.31
   },
   {
    "err": 0.135,
-   "name": "B4-X1",
-   "route": "emulated dequant->fp16 GEMM (job05)",
-   "spec": "blk_int4el_b32_fp16",
-   "tf": 35.54,
    "live_test": {
-    "phase": "per-device",
     "beds": {
-     "small": {
-      "verdict": "FAILED",
-      "ppl": 18.213457865229223,
-      "ppl_baseline": 16.916356969502495,
-      "ppl_delta_pct": 7.668,
-      "agreement": 0.2143,
-      "carrier": "fp16",
-      "vram_peak_bytes": 7406465024
-     },
      "big": {
-      "verdict": "FAILED",
+      "agreement": 0.4193,
+      "carrier": "fp16",
       "ppl": 15.394916166165517,
       "ppl_baseline": 14.308291049579243,
       "ppl_delta_pct": 7.594,
-      "agreement": 0.4193,
-      "carrier": "fp16",
+      "verdict": "FAILED",
       "vram_peak_bytes": 9222525952
+     },
+     "small": {
+      "agreement": 0.2143,
+      "carrier": "fp16",
+      "ppl": 18.213457865229223,
+      "ppl_baseline": 16.916356969502495,
+      "ppl_delta_pct": 7.668,
+      "verdict": "FAILED",
+      "vram_peak_bytes": 7406465024
      }
     },
+    "phase": "per-device",
     "verdict": "FAILED"
-   }
+   },
+   "name": "B4-X1",
+   "route": "emulated dequant->fp16 GEMM (job05)",
+   "spec": "blk_int4el_b32_fp16",
+   "tf": 35.54
   },
   {
    "err": 1.0,
-   "name": "F4-X1",
-   "route": "emulated dequant->fp16 GEMM (job05) - house type, degenerate on real weights",
-   "spec": "f4_e1m2",
-   "tf": 36.7,
    "live_test": {
-    "phase": "per-device",
     "beds": {
-     "small": {
-      "verdict": "FAILED",
-      "ppl": 9664447.921082672,
-      "ppl_baseline": 16.916356969502495,
-      "ppl_delta_pct": 57130687.311,
-      "agreement": 0.0,
-      "carrier": "fp16",
-      "vram_peak_bytes": 7406465024
-     },
      "big": {
-      "verdict": "FAILED",
+      "agreement": 0.0312,
+      "carrier": "fp16",
       "ppl": 1820029.6968101643,
       "ppl_baseline": 14.308291049579243,
       "ppl_delta_pct": 12720005.361,
-      "agreement": 0.0312,
-      "carrier": "fp16",
+      "verdict": "FAILED",
       "vram_peak_bytes": 9222525952
+     },
+     "small": {
+      "agreement": 0.0,
+      "carrier": "fp16",
+      "ppl": 9664447.921082672,
+      "ppl_baseline": 16.916356969502495,
+      "ppl_delta_pct": 57130687.311,
+      "verdict": "FAILED",
+      "vram_peak_bytes": 7406465024
      }
     },
+    "phase": "per-device",
     "verdict": "FAILED"
    },
+   "name": "F4-X1",
+   "route": "emulated dequant->fp16 GEMM (job05) - house type, degenerate on real weights",
+   "spec": "f4_e1m2",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      },
      "C2": {
-      "verdict": "FAILED (falsification control, as designed)",
+      "agreement": 0.092,
+      "network_watch_destinations": [],
+      "pp_tps": 213.78,
       "ppl": 2857464.1911,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": 53715671.7,
-      "agreement": 0.092,
-      "pp_tps": 213.78,
       "tg_tps": 28.26,
-      "network_watch_destinations": []
+      "verdict": "FAILED (falsification control, as designed)"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -1793,59 +1807,59 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling (control shrunk to C2 only)"
      }
     },
+    "phase": "spillover",
     "verdict": "FAILED on C2 control, as designed"
-   }
+   },
+   "tf": 36.7
   },
   {
    "err": 0.000241,
-   "name": "f16_e4m11",
-   "route": "emulated dequant->fp32 GEMM (job05)",
-   "spec": "f16_e4m11",
-   "tf": 11.46,
    "live_test": {
-    "phase": "per-device",
     "beds": {
-     "small": {
-      "verdict": "AUTHENTICATED",
-      "ppl": 16.913986544961574,
-      "ppl_baseline": 16.916356969502495,
-      "ppl_delta_pct": -0.014,
+     "big": {
       "agreement": 1.0,
       "carrier": "fp16",
-      "vram_peak_bytes": 7406465024
-     },
-     "big": {
-      "verdict": "AUTHENTICATED",
       "ppl": 14.310509528389401,
       "ppl_baseline": 14.308291049579243,
       "ppl_delta_pct": 0.016,
+      "verdict": "AUTHENTICATED",
+      "vram_peak_bytes": 9222525952
+     },
+     "small": {
       "agreement": 1.0,
       "carrier": "fp16",
-      "vram_peak_bytes": 9222525952
+      "ppl": 16.913986544961574,
+      "ppl_baseline": 16.916356969502495,
+      "ppl_delta_pct": -0.014,
+      "verdict": "AUTHENTICATED",
+      "vram_peak_bytes": 7406465024
      }
     },
+    "phase": "per-device",
     "verdict": "AUTHENTICATED"
    },
+   "name": "f16_e4m11",
+   "route": "emulated dequant->fp32 GEMM (job05)",
+   "spec": "f16_e4m11",
    "spillover": {
-    "phase": "spillover",
     "configs": {
      "C1": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.731,
+      "pp_tps": 141.17,
       "ppl": 5.4072,
       "ppl_baseline": 5.3141,
       "ppl_delta_pct": 1.75,
-      "agreement": 0.731,
-      "pp_tps": 141.17,
-      "tg_tps": 25.19
+      "tg_tps": 25.19,
+      "verdict": "AUTHENTICATED"
      },
      "C2": {
-      "verdict": "AUTHENTICATED",
+      "agreement": 0.731,
+      "pp_tps": 225.61,
       "ppl": 5.4249,
       "ppl_baseline": 5.3196,
       "ppl_delta_pct": 1.98,
-      "agreement": 0.731,
-      "pp_tps": 225.61,
-      "tg_tps": 27.31
+      "tg_tps": 27.31,
+      "verdict": "AUTHENTICATED"
      },
      "C3": {
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
@@ -1854,8 +1868,10 @@
       "verdict": "NOT RUN \u2014 trimmed by the project owner's Dec 13 ruling"
      }
     },
+    "phase": "spillover",
     "verdict": "AUTHENTICATED (C1/C2; C3/C4 trimmed)"
-   }
+   },
+   "tf": 11.46
   }
  ]
 }
