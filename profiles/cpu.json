@@ -1,31 +1,95 @@
 {
   "device": "9900X3D",
   "kind": "cpu",
-  "source": "Created Dec 12, ~7:12 PM EST for the capability campaign; CPU session jobs 09d/09e/09f. Job09e cells promoted Dec 12, ~7:20 PM EST (job 20261212-191132-discovery-cpu-part2); candidate runs from the same job are recorded in profiles/candidates.json. Job09f ISA-emulation rows promoted Dec 12, ~7:20 PM EST (job 20261212-191655-discovery-cpu-isa) - CPU row complete at 52/52.",
+  "source": "Created Dec 12, ~7:12 PM EST for the capability campaign; CPU session jobs 09d/09e/09f. Job09e cells promoted Dec 12, ~7:20 PM EST (job 20261212-191132-discovery-cpu-part2); candidate runs from the same job are recorded in profiles/candidates.json. Job09f ISA-emulation rows promoted Dec 12, ~7:20 PM EST (job 20261212-191655-discovery-cpu-isa) - CPU row complete at 52/52. CPU row refreshed Dec 17, 2026 (51/52 cells; fp16 left as the labeled conversion shim): threaded venv-torch62 stack, 8-core cap, same-session A/B against the system stack; record in cpu-refresh-20261217/RECORD.md, Dec 12 values kept per cell in history_dec12.",
   "cells": {
     "fp64": {
       "status": "native",
-      "measured": 0.02713847775628981,
+      "measured": 0.8630053120506092,
       "error": 0.0,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. native numpy/OpenBLAS dgemm - the anchor route itself (Cref was computed with this route; the cell verifies the anchor reproduces itself exactly)."
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. native numpy/OpenBLAS dgemm - the anchor route itself (Cref was computed with this route; the cell verifies the anchor reproduces itself exactly). | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 0.8630 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.2007 TF for the system stack in the same session with the same 8-thread environment (4.30x same-session); Dec 12 value 0.0271 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 0.0e+00. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.02713847775628981,
+        "error": 0.0,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "dgemm",
+        "threaded_tf": 0.8630053120506092,
+        "old_stack_same_session_tf": 0.20066371119024973,
+        "same_session_ratio": 4.300754266586806,
+        "carrier_error_vs_fp64_anchor": 0.0,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "fp32": {
       "status": "native",
-      "measured": 0.05436096133029545,
+      "measured": 1.948495383610839,
       "error": 2.7493594464351306e-07,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. native numpy/OpenBLAS sgemm."
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. native numpy/OpenBLAS sgemm. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9485 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3969 TF for the system stack in the same session with the same 8-thread environment (4.91x same-session); Dec 12 value 0.0544 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.4e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05436096133029545,
+        "error": 2.7493594464351306e-07,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "sgemm",
+        "threaded_tf": 1.948495383610839,
+        "old_stack_same_session_tf": 0.3969013042433607,
+        "same_session_ratio": 4.909269288810691,
+        "carrier_error_vs_fp64_anchor": 3.424170426323335e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "complex_fp64": {
       "status": "native",
-      "measured": 0.020025766047338498,
+      "measured": 0.8553793531494556,
       "error": 0.0,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. native numpy/OpenBLAS zgemm; complex flops counted 4x real (8MNK), same convention as the GPU cells."
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. native numpy/OpenBLAS zgemm; complex flops counted 4x real (8MNK), same convention as the GPU cells. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 0.8554 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.1528 TF for the system stack in the same session with the same 8-thread environment (5.60x same-session); Dec 12 value 0.0200 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 0.0e+00. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.020025766047338498,
+        "error": 0.0,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "zgemm",
+        "threaded_tf": 0.8553793531494556,
+        "old_stack_same_session_tf": 0.15276852314729172,
+        "same_session_ratio": 5.599185850116139,
+        "carrier_error_vs_fp64_anchor": 0.0,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "complex_fp32": {
       "status": "native",
-      "measured": 0.04043170121216978,
+      "measured": 1.997289737962475,
       "error": 3.008797579939466e-07,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. native numpy/OpenBLAS cgemm; complex flops counted 4x real."
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. native numpy/OpenBLAS cgemm; complex flops counted 4x real. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9973 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3097 TF for the system stack in the same session with the same 8-thread environment (6.45x same-session); Dec 12 value 0.0404 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.0e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.04043170121216978,
+        "error": 3.008797579939466e-07,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "cgemm",
+        "threaded_tf": 1.997289737962475,
+        "old_stack_same_session_tf": 0.30968034667794286,
+        "same_session_ratio": 6.449520479385116,
+        "carrier_error_vs_fp64_anchor": 3.008797579939466e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "fp16": {
       "status": "shimmed",
@@ -35,285 +99,1038 @@
     },
     "fp4_e2m1": {
       "status": "emulated",
-      "measured": 0.05486645156023283,
+      "measured": 1.98271060673541,
       "error": 1.0,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier. Plain unscaled e2m1 degenerates on real weights (operand rel-RMS 1.000) - same verdict on every device."
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier. Plain unscaled e2m1 degenerates on real weights (operand rel-RMS 1.000) - same verdict on every device. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9827 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.4019 TF for the system stack in the same session with the same 8-thread environment (4.93x same-session); Dec 12 value 0.0549 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 0.0e+00. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05486645156023283,
+        "error": 1.0,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.98271060673541,
+        "old_stack_same_session_tf": 0.4018878435602426,
+        "same_session_ratio": 4.933492362373991,
+        "carrier_error_vs_fp64_anchor": 0.0,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "fp6_e3m2": {
       "status": "emulated",
-      "measured": 0.054687038016422065,
-      "error": 0.9979275664049391,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier. Plain unscaled e3m2 degenerates on real weights (operand rel-RMS 0.977)."
+      "measured": 1.9805973980673446,
+      "error": 0.9979275664049384,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier. Plain unscaled e3m2 degenerates on real weights (operand rel-RMS 0.977). | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9806 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.4035 TF for the system stack in the same session with the same 8-thread environment (4.91x same-session); Dec 12 value 0.0547 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 0.0e+00. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.054687038016422065,
+        "error": 0.9979275664049391,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9805973980673446,
+        "old_stack_same_session_tf": 0.40347287067132553,
+        "same_session_ratio": 4.908873785669634,
+        "carrier_error_vs_fp64_anchor": 0.0,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "fp6_e2m3": {
       "status": "emulated",
-      "measured": 0.05464337401499908,
-      "error": 1.0001478957843088,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier. Plain unscaled e3m3 degenerates on real weights (operand rel-RMS 1.000)."
+      "measured": 1.969692212431407,
+      "error": 1.0001478957843084,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier. Plain unscaled e3m3 degenerates on real weights (operand rel-RMS 1.000). | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9697 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3993 TF for the system stack in the same session with the same 8-thread environment (4.93x same-session); Dec 12 value 0.0546 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 0.0e+00. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05464337401499908,
+        "error": 1.0001478957843088,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.969692212431407,
+        "old_stack_same_session_tf": 0.39931432661038346,
+        "same_session_ratio": 4.932686060005213,
+        "carrier_error_vs_fp64_anchor": 0.0,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "fp8_e4m3_fnuz": {
       "status": "emulated",
-      "measured": 0.05433307963020701,
-      "error": 0.04059285296136803,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; kit registry layout (fnuz), vectorized quantizer."
+      "measured": 1.946934213371673,
+      "error": 0.040592852961368,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; kit registry layout (fnuz), vectorized quantizer. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9469 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3963 TF for the system stack in the same session with the same 8-thread environment (4.91x same-session); Dec 12 value 0.0543 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 0.0e+00. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05433307963020701,
+        "error": 0.04059285296136803,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.946934213371673,
+        "old_stack_same_session_tf": 0.396289182219827,
+        "same_session_ratio": 4.912912844266544,
+        "carrier_error_vs_fp64_anchor": 0.0,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "fp8_e5m2_fnuz": {
       "status": "emulated",
-      "measured": 0.054161874581832206,
-      "error": 0.06884590327187338,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; kit registry layout (fnuz), vectorized quantizer."
+      "measured": 1.895060206705434,
+      "error": 0.06884590326995776,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; kit registry layout (fnuz), vectorized quantizer. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.8951 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3972 TF for the system stack in the same session with the same 8-thread environment (4.77x same-session); Dec 12 value 0.0542 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 1.4e-08. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.054161874581832206,
+        "error": 0.06884590327187338,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.895060206705434,
+        "old_stack_same_session_tf": 0.39723893221377504,
+        "same_session_ratio": 4.7705802554257275,
+        "carrier_error_vs_fp64_anchor": 1.3763983328782922e-08,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "fp16_arm_alt": {
       "status": "emulated",
-      "measured": 0.05404748537243128,
-      "error": 0.00027059792681495364,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; ARM alternate FP16 layout per kit registry."
+      "measured": 1.981616409754747,
+      "error": 0.0002705978938523167,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; ARM alternate FP16 layout per kit registry. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9816 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3987 TF for the system stack in the same session with the same 8-thread environment (4.97x same-session); Dec 12 value 0.0540 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.3e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05404748537243128,
+        "error": 0.00027059792681495364,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.981616409754747,
+        "old_stack_same_session_tf": 0.39871320910310526,
+        "same_session_ratio": 4.97002949616929,
+        "carrier_error_vs_fp64_anchor": 3.2985286791808925e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "fp8_e4m3": {
       "status": "emulated",
-      "measured": 0.053921866247391655,
-      "error": 0.03462461575453481,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; per-tensor scaled FP8 grid (the type's real usage) - error matches the GPUs' FP8 cells (3.46e-02)."
+      "measured": 1.8879287284566546,
+      "error": 0.03462461468662912,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; per-tensor scaled FP8 grid (the type's real usage) - error matches the GPUs' FP8 cells (3.46e-02). | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.8879 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3943 TF for the system stack in the same session with the same 8-thread environment (4.79x same-session); Dec 12 value 0.0539 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.4e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.053921866247391655,
+        "error": 0.03462461575453481,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.8879287284566546,
+        "old_stack_same_session_tf": 0.3943123110890206,
+        "same_session_ratio": 4.787902064844313,
+        "carrier_error_vs_fp64_anchor": 3.405748353752148e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "fp8_e5m2": {
       "status": "emulated",
-      "measured": 0.05403366127976132,
-      "error": 0.06903370883577062,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; per-tensor scaled FP8 grid - error matches the GPUs' FP8 cells (6.90e-02)."
+      "measured": 1.9333271835222234,
+      "error": 0.06903370569543539,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; per-tensor scaled FP8 grid - error matches the GPUs' FP8 cells (6.90e-02). | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9333 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3987 TF for the system stack in the same session with the same 8-thread environment (4.85x same-session); Dec 12 value 0.0540 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.3e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05403366127976132,
+        "error": 0.06903370883577062,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9333271835222234,
+        "old_stack_same_session_tf": 0.3986609804882341,
+        "same_session_ratio": 4.84955207092128,
+        "carrier_error_vs_fp64_anchor": 3.329840697880556e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "bf16": {
       "status": "emulated",
-      "measured": 0.054187218312111464,
-      "error": 0.002044024483844499,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; operands rounded to the bf16 grid (RNE). avx512_bf16 IS present in silicon (recon flags) but no library route is installed (torch absent), so the CPU bf16 cell is an emulation here; the ISA row itself is measured separately in job09f."
+      "measured": 1.9230650783872876,
+      "error": 0.00204402445589358,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; operands rounded to the bf16 grid (RNE). avx512_bf16 IS present in silicon (recon flags) but no library route is installed (torch absent), so the CPU bf16 cell is an emulation here; the ISA row itself is measured separately in job09f. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9231 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.4016 TF for the system stack in the same session with the same 8-thread environment (4.79x same-session); Dec 12 value 0.0542 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 1.4e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.054187218312111464,
+        "error": 0.002044024483844499,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9230650783872876,
+        "old_stack_same_session_tf": 0.4015851088051981,
+        "same_session_ratio": 4.788686224219864,
+        "carrier_error_vs_fp64_anchor": 1.4110686899107047e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "tf32": {
       "status": "emulated",
-      "measured": 0.05405126193189467,
-      "error": 0.00027059792681495364,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; mantissa-rounded operands."
+      "measured": 1.9577143228343874,
+      "error": 0.0002705978938523167,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp32 carrier; mantissa-rounded operands. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9577 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.4033 TF for the system stack in the same session with the same 8-thread environment (4.85x same-session); Dec 12 value 0.0541 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.3e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05405126193189467,
+        "error": 0.00027059792681495364,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9577143228343874,
+        "old_stack_same_session_tf": 0.4033254314045792,
+        "same_session_ratio": 4.853932260151945,
+        "carrier_error_vs_fp64_anchor": 3.2985286791808925e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "fp80_x87": {
       "status": "emulated",
-      "measured": 0.027033988721548722,
+      "measured": 0.8496151942827121,
       "error": 0.0,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp64 carrier; operands rounded through x87 80-bit longdouble (native to this CPU's FPU)."
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp64 carrier; operands rounded through x87 80-bit longdouble (native to this CPU's FPU). | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 0.8496 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.2009 TF for the system stack in the same session with the same 8-thread environment (4.23x same-session); Dec 12 value 0.0270 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 0.0e+00. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.027033988721548722,
+        "error": 0.0,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp64",
+        "threaded_tf": 0.8496151942827121,
+        "old_stack_same_session_tf": 0.20089153705663407,
+        "same_session_ratio": 4.229223424395395,
+        "carrier_error_vs_fp64_anchor": 0.0,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "fp128": {
       "status": "emulated",
-      "measured": 0.0270002649081895,
+      "measured": 0.8391163451513253,
       "error": 0.0,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp64 carrier; fp128-grid quantization is the identity on float64 data."
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp64 carrier; fp128-grid quantization is the identity on float64 data. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 0.8391 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.2012 TF for the system stack in the same session with the same 8-thread environment (4.17x same-session); Dec 12 value 0.0270 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 0.0e+00. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.0270002649081895,
+        "error": 0.0,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp64",
+        "threaded_tf": 0.8391163451513253,
+        "old_stack_same_session_tf": 0.20120070402732634,
+        "same_session_ratio": 4.170543782179607,
+        "carrier_error_vs_fp64_anchor": 0.0,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "decimal32": {
       "status": "emulated",
-      "measured": 0.02689127654013829,
-      "error": 1.729126528836318e-07,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp64 carrier; decimal module, 7 significant digits."
+      "measured": 0.857629099828793,
+      "error": 1.7291265288391725e-07,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp64 carrier; decimal module, 7 significant digits. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 0.8576 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.1985 TF for the system stack in the same session with the same 8-thread environment (4.32x same-session); Dec 12 value 0.0269 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 5.9e-16. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.02689127654013829,
+        "error": 1.729126528836318e-07,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp64",
+        "threaded_tf": 0.857629099828793,
+        "old_stack_same_session_tf": 0.19851643293894264,
+        "same_session_ratio": 4.320191971677088,
+        "carrier_error_vs_fp64_anchor": 5.90607360732212e-16,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "decimal64": {
       "status": "emulated",
-      "measured": 0.02702969995448139,
-      "error": 1.6876494812136192e-16,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp64 carrier; decimal module, 16 significant digits."
+      "measured": 0.8331365660299683,
+      "error": 1.7672100967232937e-16,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp64 carrier; decimal module, 16 significant digits. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 0.8331 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.2003 TF for the system stack in the same session with the same 8-thread environment (4.16x same-session); Dec 12 value 0.0270 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 1.7e-16. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.02702969995448139,
+        "error": 1.6876494812136192e-16,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp64",
+        "threaded_tf": 0.8331365660299683,
+        "old_stack_same_session_tf": 0.2002725590989422,
+        "same_session_ratio": 4.160013582381835,
+        "carrier_error_vs_fp64_anchor": 1.690077306737485e-16,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "decimal128": {
       "status": "emulated",
-      "measured": 0.027070678720663308,
+      "measured": 0.8612828353539173,
       "error": 0.0,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp64 carrier; decimal module, 34 significant digits."
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. fp64 carrier; decimal module, 34 significant digits. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 0.8613 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.1998 TF for the system stack in the same session with the same 8-thread environment (4.31x same-session); Dec 12 value 0.0271 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 0.0e+00. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.027070678720663308,
+        "error": 0.0,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp64",
+        "threaded_tf": 0.8612828353539173,
+        "old_stack_same_session_tf": 0.19976592306963226,
+        "same_session_ratio": 4.311460243665786,
+        "carrier_error_vs_fp64_anchor": 0.0,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "complex_fp16": {
       "status": "emulated",
-      "measured": 0.04039217757408132,
-      "error": 0.00025971189997877573,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. Components rounded to fp16, complex GEMM via numpy cgemm (fp32 carrier)."
+      "measured": 2.0180090097721393,
+      "error": 0.00025971155803567754,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: OpenBLAS runs effectively single-threaded here, 0.054 TF sgemm regardless of OPENBLAS_NUM_THREADS; system BLIS is installed but all three ctypes call conventions segfault, rc=-11, diag job 20261212-190706-discovery-blis-diag - the numpy route is this stack's honest route) - job 20261212-190808-discovery-cpu-part1c. Components rounded to fp16, complex GEMM via numpy cgemm (fp32 carrier). | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 2.0180 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3097 TF for the system stack in the same session with the same 8-thread environment (6.52x same-session); Dec 12 value 0.0404 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.0e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.04039217757408132,
+        "error": 0.00025971189997877573,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 2.0180090097721393,
+        "old_stack_same_session_tf": 0.3096927418141199,
+        "same_session_ratio": 6.516165015528084,
+        "carrier_error_vs_fp64_anchor": 2.9680056938985624e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "int4": {
       "status": "emulated",
-      "measured": 0.05450402261377171,
-      "error": 0.9252277059231471,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit per-tensor symmetric int quantization."
+      "measured": 1.944065722773813,
+      "error": 0.925227704427198,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit per-tensor symmetric int quantization. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9441 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3998 TF for the system stack in the same session with the same 8-thread environment (4.86x same-session); Dec 12 value 0.0545 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 5.8e-08. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05450402261377171,
+        "error": 0.9252277059231471,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.944065722773813,
+        "old_stack_same_session_tf": 0.3998057177354716,
+        "same_session_ratio": 4.862526063371833,
+        "carrier_error_vs_fp64_anchor": 5.7638830018133364e-08,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "int8": {
       "status": "emulated",
-      "measured": 0.05411858646936594,
-      "error": 0.07002849410622705,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit per-tensor symmetric int quantization. avx512_vnni is present in silicon (recon job09a) but no VNNI library route is installed (torch absent); the VNNI type's semantics are measured in job09f."
+      "measured": 1.8873356600600166,
+      "error": 0.07002849408544018,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit per-tensor symmetric int quantization. avx512_vnni is present in silicon (recon job09a) but no VNNI library route is installed (torch absent); the VNNI type's semantics are measured in job09f. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.8873 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3923 TF for the system stack in the same session with the same 8-thread environment (4.81x same-session); Dec 12 value 0.0541 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.2e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05411858646936594,
+        "error": 0.07002849410622705,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.8873356600600166,
+        "old_stack_same_session_tf": 0.39225019995708404,
+        "same_session_ratio": 4.811560734109274,
+        "carrier_error_vs_fp64_anchor": 3.2451557370949495e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "uint8": {
       "status": "emulated",
-      "measured": 0.05420322975085645,
-      "error": 6.403865164269885,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit per-tensor SYMMETRIC quantization of signed data into an unsigned grid saturates half the range (operand rel-RMS 0.711) - kit semantics measured as defined, same trap as the GPUs."
+      "measured": 1.9303631562419659,
+      "error": 6.403865172945302,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit per-tensor SYMMETRIC quantization of signed data into an unsigned grid saturates half the range (operand rel-RMS 0.711) - kit semantics measured as defined, same trap as the GPUs. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9304 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.4007 TF for the system stack in the same session with the same 8-thread environment (4.82x same-session); Dec 12 value 0.0542 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 8.2e-08. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05420322975085645,
+        "error": 6.403865164269885,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9303631562419659,
+        "old_stack_same_session_tf": 0.4007259629400328,
+        "same_session_ratio": 4.817165182109345,
+        "carrier_error_vs_fp64_anchor": 8.213997697786895e-08,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "int16": {
       "status": "emulated",
-      "measured": 0.05388559059409123,
-      "error": 0.00026984532597667935,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit per-tensor symmetric int quantization."
+      "measured": 1.9259550065273285,
+      "error": 0.00026984525340936717,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit per-tensor symmetric int quantization. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9260 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3987 TF for the system stack in the same session with the same 8-thread environment (4.83x same-session); Dec 12 value 0.0539 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.4e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05388559059409123,
+        "error": 0.00026984532597667935,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9259550065273285,
+        "old_stack_same_session_tf": 0.39869983837239753,
+        "same_session_ratio": 4.830588882076318,
+        "carrier_error_vs_fp64_anchor": 3.439213789579659e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "uint16": {
       "status": "emulated",
-      "measured": 0.05405704586470097,
-      "error": 6.408535674489789,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; same unsigned-symmetric saturation as uint8 (operand rel-RMS 0.711)."
+      "measured": 1.9607640119005207,
+      "error": 6.408535671605182,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; same unsigned-symmetric saturation as uint8 (operand rel-RMS 0.711). | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9608 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3964 TF for the system stack in the same session with the same 8-thread environment (4.95x same-session); Dec 12 value 0.0541 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 8.0e-08. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05405704586470097,
+        "error": 6.408535674489789,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9607640119005207,
+        "old_stack_same_session_tf": 0.3963671676714745,
+        "same_session_ratio": 4.946837608723644,
+        "carrier_error_vs_fp64_anchor": 8.038309665451108e-08,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "int32": {
       "status": "emulated",
-      "measured": 0.02687093576615822,
-      "error": 4.1156887211364775e-09,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp64 carrier; kit per-tensor symmetric int quantization."
+      "measured": 0.8359394202690307,
+      "error": 4.115688720660827e-09,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp64 carrier; kit per-tensor symmetric int quantization. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 0.8359 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.1982 TF for the system stack in the same session with the same 8-thread environment (4.22x same-session); Dec 12 value 0.0269 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 5.9e-16. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.02687093576615822,
+        "error": 4.1156887211364775e-09,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp64",
+        "threaded_tf": 0.8359394202690307,
+        "old_stack_same_session_tf": 0.1981568091048914,
+        "same_session_ratio": 4.218575299254735,
+        "carrier_error_vs_fp64_anchor": 5.907587894490127e-16,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "uint32": {
       "status": "emulated",
-      "measured": 0.054276840313049884,
-      "error": 6.408536529780443,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; same unsigned-symmetric saturation as uint8."
+      "measured": 1.9626716189029152,
+      "error": 6.408536528947436,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; same unsigned-symmetric saturation as uint8. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9627 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.4000 TF for the system stack in the same session with the same 8-thread environment (4.91x same-session); Dec 12 value 0.0543 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 8.0e-08. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.054276840313049884,
+        "error": 6.408536529780443,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9626716189029152,
+        "old_stack_same_session_tf": 0.3999643750759045,
+        "same_session_ratio": 4.9071160863525485,
+        "carrier_error_vs_fp64_anchor": 8.027800659993263e-08,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "int64": {
       "status": "emulated",
-      "measured": 0.026991476995112163,
-      "error": 2.6355605328368243e-17,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp64 carrier; kit per-tensor symmetric int quantization."
+      "measured": 0.8384746021279974,
+      "error": 1.994529038041427e-17,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp64 carrier; kit per-tensor symmetric int quantization. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 0.8385 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.1994 TF for the system stack in the same session with the same 8-thread environment (4.20x same-session); Dec 12 value 0.0270 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 2.8e-17. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.026991476995112163,
+        "error": 2.6355605328368243e-17,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp64",
+        "threaded_tf": 0.8384746021279974,
+        "old_stack_same_session_tf": 0.19940622669147745,
+        "same_session_ratio": 4.204856668920828,
+        "carrier_error_vs_fp64_anchor": 2.7584309113941102e-17,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "uint64": {
       "status": "emulated",
-      "measured": 0.05413554438218112,
-      "error": 6.40853652984594,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; same unsigned-symmetric saturation as uint8."
+      "measured": 1.9288310038513101,
+      "error": 6.408536529464607,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; same unsigned-symmetric saturation as uint8. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9288 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3987 TF for the system stack in the same session with the same 8-thread environment (4.84x same-session); Dec 12 value 0.0541 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 8.0e-08. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05413554438218112,
+        "error": 6.40853652984594,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9288310038513101,
+        "old_stack_same_session_tf": 0.3986544540092709,
+        "same_session_ratio": 4.838353076086425,
+        "carrier_error_vs_fp64_anchor": 8.027882974816369e-08,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "mxfp4": {
       "status": "emulated",
-      "measured": 0.05440248732562033,
-      "error": 0.15790209779567813,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit MXFP4 spec (e2m1 elements, block 32, E8M0 scales)."
+      "measured": 1.8992029797889216,
+      "error": 0.15790209779567796,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit MXFP4 spec (e2m1 elements, block 32, E8M0 scales). | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.8992 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.4032 TF for the system stack in the same session with the same 8-thread environment (4.71x same-session); Dec 12 value 0.0544 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 0.0e+00. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05440248732562033,
+        "error": 0.15790209779567813,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.8992029797889216,
+        "old_stack_same_session_tf": 0.40320762281252104,
+        "same_session_ratio": 4.710235799961529,
+        "carrier_error_vs_fp64_anchor": 0.0,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "mxint8": {
       "status": "emulated",
-      "measured": 0.054232108570507996,
-      "error": 0.01122358946320042,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit MXINT8 spec (int8 elements, block 32, E8M0 scales)."
+      "measured": 1.9503755279379156,
+      "error": 0.011223589463200408,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit MXINT8 spec (int8 elements, block 32, E8M0 scales). | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9504 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3997 TF for the system stack in the same session with the same 8-thread environment (4.88x same-session); Dec 12 value 0.0542 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 0.0e+00. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.054232108570507996,
+        "error": 0.01122358946320042,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9503755279379156,
+        "old_stack_same_session_tf": 0.3996826147857375,
+        "same_session_ratio": 4.879810769311234,
+        "carrier_error_vs_fp64_anchor": 0.0,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "mxfp8": {
       "status": "emulated",
-      "measured": 0.054238397801195506,
-      "error": 0.03471372898394353,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; e4m3 element variant, block 32, E8M0 scales."
+      "measured": 1.9096305679733614,
+      "error": 0.03471372897392686,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; e4m3 element variant, block 32, E8M0 scales. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9096 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3974 TF for the system stack in the same session with the same 8-thread environment (4.81x same-session); Dec 12 value 0.0542 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.6e-08. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.054238397801195506,
+        "error": 0.03471372898394353,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9096305679733614,
+        "old_stack_same_session_tf": 0.39737109461505143,
+        "same_session_ratio": 4.805660486763119,
+        "carrier_error_vs_fp64_anchor": 3.600795133838283e-08,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "mxfp6": {
       "status": "emulated",
-      "measured": 0.054214692543734525,
-      "error": 0.06885964941106702,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; e3m2 element variant, block 32, E8M0 scales."
+      "measured": 1.9401313797856543,
+      "error": 0.06885964941106697,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; e3m2 element variant, block 32, E8M0 scales. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9401 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3970 TF for the system stack in the same session with the same 8-thread environment (4.89x same-session); Dec 12 value 0.0542 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 0.0e+00. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.054214692543734525,
+        "error": 0.06885964941106702,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9401313797856543,
+        "old_stack_same_session_tf": 0.396980030762928,
+        "same_session_ratio": 4.887226634692562,
+        "carrier_error_vs_fp64_anchor": 0.0,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "nvfp4": {
       "status": "emulated",
-      "measured": 0.05414744997701313,
-      "error": 0.1793022874784475,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit block spec with FP8 E4M3 block scales (block 16); NVFP4's per-tensor FP32 scale is not expressible in the kit - error is an upper bound."
+      "measured": 1.9385890462693682,
+      "error": 0.1793022874784473,
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D via the installed stack's carriers (numpy/OpenBLAS; see the fp64 cell for the stack note) - job 20261212-191132-discovery-cpu-part2. fp32 carrier; kit block spec with FP8 E4M3 block scales (block 16); NVFP4's per-tensor FP32 scale is not expressible in the kit - error is an upper bound. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9386 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.4004 TF for the system stack in the same session with the same 8-thread environment (4.84x same-session); Dec 12 value 0.0541 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 0.0e+00. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05414744997701313,
+        "error": 0.1793022874784475,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9385890462693682,
+        "old_stack_same_session_tf": 0.40038890655457526,
+        "same_session_ratio": 4.841765130186312,
+        "carrier_error_vs_fp64_anchor": 0.0,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "cpu_int8_vnni_vector": {
       "status": "emulated",
-      "measured": 0.05417493768195624,
-      "error": 0.07002849410622705,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. VNNI semantics: groups of 4 int8 multiply-accumulate into one int32. avx512_vnni IS present in this CPU's silicon (recon job09a flags) - the cell measures the type's semantics via the installed stack's fp32 carrier because no VNNI library route is installed (torch absent). int8-grid operands (kit per-tensor symmetric), fp32 carrier."
+      "measured": 1.9125100356540363,
+      "error": 0.07002849408544018,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. VNNI semantics: groups of 4 int8 multiply-accumulate into one int32. avx512_vnni IS present in this CPU's silicon (recon job09a flags) - the cell measures the type's semantics via the installed stack's fp32 carrier because no VNNI library route is installed (torch absent). int8-grid operands (kit per-tensor symmetric), fp32 carrier. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9125 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3992 TF for the system stack in the same session with the same 8-thread environment (4.79x same-session); Dec 12 value 0.0542 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.2e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05417493768195624,
+        "error": 0.07002849410622705,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9125100356540363,
+        "old_stack_same_session_tf": 0.3991693029437171,
+        "same_session_ratio": 4.791225230873278,
+        "carrier_error_vs_fp64_anchor": 3.2451557370949495e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "amx_tile_int8": {
       "status": "emulated",
-      "measured": 0.05402198372449184,
-      "error": 0.07002849410622705,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. AMX tile semantics: int8 tile outer products accumulate into int32 tiles. AMX is Intel-only - absent from this AMD CPU as an instruction; the type's semantics are what is measured (int8-grid operands, fp32 carrier)."
+      "measured": 1.923964219548155,
+      "error": 0.07002849408544018,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. AMX tile semantics: int8 tile outer products accumulate into int32 tiles. AMX is Intel-only - absent from this AMD CPU as an instruction; the type's semantics are what is measured (int8-grid operands, fp32 carrier). | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9240 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3987 TF for the system stack in the same session with the same 8-thread environment (4.83x same-session); Dec 12 value 0.0540 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.2e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05402198372449184,
+        "error": 0.07002849410622705,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.923964219548155,
+        "old_stack_same_session_tf": 0.398718793581483,
+        "same_session_ratio": 4.825366274476775,
+        "carrier_error_vs_fp64_anchor": 3.2451557370949495e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "neon_int8_vector": {
       "status": "emulated",
-      "measured": 0.054099948839307764,
-      "error": 0.07002849410622705,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. NEON SDOT semantics: groups of 4 int8 dot into int32 lanes; int8-grid operands, fp32 carrier."
+      "measured": 1.9031035091504889,
+      "error": 0.07002849408544018,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. NEON SDOT semantics: groups of 4 int8 dot into int32 lanes; int8-grid operands, fp32 carrier. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9031 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3969 TF for the system stack in the same session with the same 8-thread environment (4.79x same-session); Dec 12 value 0.0541 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.2e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.054099948839307764,
+        "error": 0.07002849410622705,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9031035091504889,
+        "old_stack_same_session_tf": 0.396931556724048,
+        "same_session_ratio": 4.7945381940835485,
+        "carrier_error_vs_fp64_anchor": 3.2451557370949495e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "arm_int8_dot_vector": {
       "status": "emulated",
-      "measured": 0.05405428406307917,
-      "error": 0.07002849410622705,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. ARM int8 dot-product semantics: int8 elements accumulate into int32; int8-grid operands, fp32 carrier."
+      "measured": 1.939182044912443,
+      "error": 0.07002849408544018,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. ARM int8 dot-product semantics: int8 elements accumulate into int32; int8-grid operands, fp32 carrier. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9392 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3963 TF for the system stack in the same session with the same 8-thread environment (4.89x same-session); Dec 12 value 0.0541 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.2e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05405428406307917,
+        "error": 0.07002849410622705,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.939182044912443,
+        "old_stack_same_session_tf": 0.3962828108824628,
+        "same_session_ratio": 4.893429620614059,
+        "carrier_error_vs_fp64_anchor": 3.2451557370949495e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "mve_int8_vector": {
       "status": "emulated",
-      "measured": 0.05422399722556044,
-      "error": 0.07002849410622705,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. MVE integer-vector semantics: int8 elements accumulate into int32; int8-grid operands, fp32 carrier."
+      "measured": 1.9048865796586572,
+      "error": 0.07002849408544018,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. MVE integer-vector semantics: int8 elements accumulate into int32; int8-grid operands, fp32 carrier. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9049 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3997 TF for the system stack in the same session with the same 8-thread environment (4.77x same-session); Dec 12 value 0.0542 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.2e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05422399722556044,
+        "error": 0.07002849410622705,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9048865796586572,
+        "old_stack_same_session_tf": 0.3997335303124217,
+        "same_session_ratio": 4.765391029793887,
+        "carrier_error_vs_fp64_anchor": 3.2451557370949495e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "neon_fp32_vector": {
       "status": "emulated",
-      "measured": 0.054140798638504066,
-      "error": 2.7493594464351306e-07,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. NEON fp32 vector semantics: fp32 elements with vector FMA accumulation, executed on the fp32 GEMM carrier."
+      "measured": 1.9592647939068906,
+      "error": 0.0,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. NEON fp32 vector semantics: fp32 elements with vector FMA accumulation, executed on the fp32 GEMM carrier. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9593 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3981 TF for the system stack in the same session with the same 8-thread environment (4.92x same-session); Dec 12 value 0.0541 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.4e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.054140798638504066,
+        "error": 2.7493594464351306e-07,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9592647939068906,
+        "old_stack_same_session_tf": 0.3980590461736995,
+        "same_session_ratio": 4.922045643077619,
+        "carrier_error_vs_fp64_anchor": 3.424170426323335e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "sve_fp32_vector": {
       "status": "emulated",
-      "measured": 0.05407760275620249,
-      "error": 2.7493594464351306e-07,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. SVE fp32 vector semantics (predicated vector FMA), executed on the fp32 GEMM carrier."
+      "measured": 1.9213069173234838,
+      "error": 0.0,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. SVE fp32 vector semantics (predicated vector FMA), executed on the fp32 GEMM carrier. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9213 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3962 TF for the system stack in the same session with the same 8-thread environment (4.85x same-session); Dec 12 value 0.0541 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.4e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05407760275620249,
+        "error": 2.7493594464351306e-07,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9213069173234838,
+        "old_stack_same_session_tf": 0.3961671295804557,
+        "same_session_ratio": 4.8497383398722755,
+        "carrier_error_vs_fp64_anchor": 3.424170426323335e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "sme_za_tile_fp32": {
       "status": "emulated",
-      "measured": 0.054124634167504855,
-      "error": 2.7493594464351306e-07,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. SME ZA tile semantics: fp32 outer-product accumulation into the ZA tile, executed on the fp32 GEMM carrier."
+      "measured": 1.9452234473176382,
+      "error": 0.0,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. SME ZA tile semantics: fp32 outer-product accumulation into the ZA tile, executed on the fp32 GEMM carrier. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9452 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.4001 TF for the system stack in the same session with the same 8-thread environment (4.86x same-session); Dec 12 value 0.0541 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.4e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.054124634167504855,
+        "error": 2.7493594464351306e-07,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9452234473176382,
+        "old_stack_same_session_tf": 0.40009393622892064,
+        "same_session_ratio": 4.861916842960212,
+        "carrier_error_vs_fp64_anchor": 3.424170426323335e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "mve_fp32_vector": {
       "status": "emulated",
-      "measured": 0.05385578920897197,
-      "error": 2.7493594464351306e-07,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. MVE fp32 vector semantics, executed on the fp32 GEMM carrier."
+      "measured": 1.9181845822575516,
+      "error": 0.0,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. MVE fp32 vector semantics, executed on the fp32 GEMM carrier. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9182 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3987 TF for the system stack in the same session with the same 8-thread environment (4.81x same-session); Dec 12 value 0.0539 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.4e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05385578920897197,
+        "error": 2.7493594464351306e-07,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9181845822575516,
+        "old_stack_same_session_tf": 0.39869908429069506,
+        "same_session_ratio": 4.811108572446548,
+        "carrier_error_vs_fp64_anchor": 3.424170426323335e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "avx512_fp16_vector": {
       "status": "emulated",
-      "measured": 0.05408799719895229,
-      "error": 0.00027059792681495364,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. AVX512-FP16 semantics: fp16 elements with fp32 accumulation; fp16-grid operands, fp32 carrier. avx512_fp16 was NOT among this CPU's cpuinfo flags in the recon - the semantics are measured via the carrier regardless."
+      "measured": 1.9742950325652149,
+      "error": 0.0002705978938523167,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. AVX512-FP16 semantics: fp16 elements with fp32 accumulation; fp16-grid operands, fp32 carrier. avx512_fp16 was NOT among this CPU's cpuinfo flags in the recon - the semantics are measured via the carrier regardless. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9743 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.4007 TF for the system stack in the same session with the same 8-thread environment (4.93x same-session); Dec 12 value 0.0541 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.3e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05408799719895229,
+        "error": 0.00027059792681495364,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9742950325652149,
+        "old_stack_same_session_tf": 0.4007114240649155,
+        "same_session_ratio": 4.926974660561157,
+        "carrier_error_vs_fp64_anchor": 3.2985286791808925e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "neon_fp16_vector": {
       "status": "emulated",
-      "measured": 0.05419191021551166,
-      "error": 0.00027059792681495364,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. NEON fp16 vector semantics: fp16 elements, fp32 accumulation; fp16-grid operands, fp32 carrier."
+      "measured": 1.9663487620762736,
+      "error": 0.0002705978938523167,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. NEON fp16 vector semantics: fp16 elements, fp32 accumulation; fp16-grid operands, fp32 carrier. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9663 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3962 TF for the system stack in the same session with the same 8-thread environment (4.96x same-session); Dec 12 value 0.0542 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.3e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05419191021551166,
+        "error": 0.00027059792681495364,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9663487620762736,
+        "old_stack_same_session_tf": 0.39617923002464167,
+        "same_session_ratio": 4.963280790752131,
+        "carrier_error_vs_fp64_anchor": 3.2985286791808925e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "mve_fp16_vector": {
       "status": "emulated",
-      "measured": 0.05406656567003587,
-      "error": 0.00027059792681495364,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. MVE fp16 vector semantics: fp16 elements, fp32 accumulation; fp16-grid operands, fp32 carrier."
+      "measured": 1.965752642368498,
+      "error": 0.0002705978938523167,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. MVE fp16 vector semantics: fp16 elements, fp32 accumulation; fp16-grid operands, fp32 carrier. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9658 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3980 TF for the system stack in the same session with the same 8-thread environment (4.94x same-session); Dec 12 value 0.0541 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 3.3e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05406656567003587,
+        "error": 0.00027059792681495364,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.965752642368498,
+        "old_stack_same_session_tf": 0.3980082750576489,
+        "same_session_ratio": 4.938974301686997,
+        "carrier_error_vs_fp64_anchor": 3.2985286791808925e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "cpu_bf16_dot_vector": {
       "status": "emulated",
-      "measured": 0.05420043883391978,
-      "error": 0.002044024483844499,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. AVX512-BF16 dot semantics: pairs of bf16 multiply-accumulate into fp32. avx512_bf16 IS present in silicon (recon flags); measured via the carrier (bf16-grid operands, fp32 GEMM) because no BF16 library route is installed."
+      "measured": 1.9019108244985945,
+      "error": 0.00204402445589358,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. AVX512-BF16 dot semantics: pairs of bf16 multiply-accumulate into fp32. avx512_bf16 IS present in silicon (recon flags); measured via the carrier (bf16-grid operands, fp32 GEMM) because no BF16 library route is installed. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9019 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3968 TF for the system stack in the same session with the same 8-thread environment (4.79x same-session); Dec 12 value 0.0542 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 1.4e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05420043883391978,
+        "error": 0.002044024483844499,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9019108244985945,
+        "old_stack_same_session_tf": 0.39679646510597616,
+        "same_session_ratio": 4.793164737469708,
+        "carrier_error_vs_fp64_anchor": 1.4110686899107047e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "amx_tile_bf16": {
       "status": "emulated",
-      "measured": 0.05412394835309983,
-      "error": 0.002044024483844499,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. AMX tile semantics: bf16 tile outer products accumulate into fp32 tiles (Intel-only as an instruction); bf16-grid operands, fp32 carrier."
+      "measured": 1.9790893663453153,
+      "error": 0.00204402445589358,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. AMX tile semantics: bf16 tile outer products accumulate into fp32 tiles (Intel-only as an instruction); bf16-grid operands, fp32 carrier. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9791 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.4006 TF for the system stack in the same session with the same 8-thread environment (4.94x same-session); Dec 12 value 0.0541 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 1.4e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.05412394835309983,
+        "error": 0.002044024483844499,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.9790893663453153,
+        "old_stack_same_session_tf": 0.4005771102108257,
+        "same_session_ratio": 4.940595245953297,
+        "carrier_error_vs_fp64_anchor": 1.4110686899107047e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "arm_bf16_dot_vector": {
       "status": "emulated",
-      "measured": 0.054096272088612195,
-      "error": 0.002044024483844499,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. ARM bf16 dot-product semantics: bf16 elements accumulate into fp32; bf16-grid operands, fp32 carrier."
+      "measured": 1.902907470182906,
+      "error": 0.00204402445589358,
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. ARM bf16 dot-product semantics: bf16 elements accumulate into fp32; bf16-grid operands, fp32 carrier. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 1.9029 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.3961 TF for the system stack in the same session with the same 8-thread environment (4.80x same-session); Dec 12 value 0.0541 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 1.4e-07. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.054096272088612195,
+        "error": 0.002044024483844499,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp32",
+        "threaded_tf": 1.902907470182906,
+        "old_stack_same_session_tf": 0.3960827756851643,
+        "same_session_ratio": 4.804317650246616,
+        "carrier_error_vs_fp64_anchor": 1.4110686899107047e-07,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "neon_fp64_vector": {
       "status": "emulated",
-      "measured": 0.027050501088508497,
+      "measured": 0.835308982849493,
       "error": 0.0,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. NEON fp64 vector semantics, executed on the fp64 GEMM carrier."
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. NEON fp64 vector semantics, executed on the fp64 GEMM carrier. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 0.8353 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.2003 TF for the system stack in the same session with the same 8-thread environment (4.17x same-session); Dec 12 value 0.0271 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 0.0e+00. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.027050501088508497,
+        "error": 0.0,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp64",
+        "threaded_tf": 0.835308982849493,
+        "old_stack_same_session_tf": 0.20026457720488058,
+        "same_session_ratio": 4.1710271207620035,
+        "carrier_error_vs_fp64_anchor": 0.0,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     },
     "sve_fp64_vector": {
       "status": "emulated",
-      "measured": 0.027004911906818318,
+      "measured": 0.8493606477723886,
       "error": 0.0,
-      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. SVE fp64 vector semantics, executed on the fp64 GEMM carrier."
+      "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on the 9900X3D's carrier pipes (numpy/OpenBLAS), grid protocol, CPU FP64 anchor - job 20261212-191655-discovery-cpu-isa. SVE fp64 vector semantics, executed on the fp64 GEMM carrier. | REFRESHED Dec 17, 2026 (session cpu-refresh-20261217-101647, job 20261217-101647-cpu-row-refresh-s2): 0.8494 TF threaded (venv-torch62 numpy 2.4.6/scipy-openblas, 8 of 12 cores, affinity 0-7, nice 10, performance governor - the cap understates the full chip) vs 0.1986 TF for the system stack in the same session with the same 8-thread environment (4.28x same-session); Dec 12 value 0.0270 TF kept in history_dec12. Carrier error vs the fp64 anchor of the same quantized operands 0.0e+00. The system BLAS is BLIS-OpenMP, which threads on OMP_NUM_THREADS - Dec 12 only tried OPENBLAS_NUM_THREADS, which is why it ran single-threaded; a Dec 17 probe reproduced 0.054 TF sgemm at the default and 0.397 TF at OMP=8.",
+      "history_dec12": {
+        "measured_tf": 0.027004911906818318,
+        "error": 0.0,
+        "note": "Dec 12, 2026 system stack at its default thread setting (effectively single-threaded)"
+      },
+      "refresh_20261217": {
+        "session_id": "cpu-refresh-20261217-101647",
+        "carrier": "fp64",
+        "threaded_tf": 0.8493606477723886,
+        "old_stack_same_session_tf": 0.19860958342156354,
+        "same_session_ratio": 4.276534058125271,
+        "carrier_error_vs_fp64_anchor": 0.0,
+        "thread_cap": "8 of 12 cores, affinity 0-7, nice 10 - understates the full chip by design",
+        "stack": "venv-torch62 numpy 2.4.6 / scipy-openblas 0.3.31.188.0",
+        "old_stack": "system numpy 1.26.4 / BLIS-OpenMP libblas, given the same 8-thread env in-session"
+      }
     }
-  }
+  },
+  "correction_20261217": "CORRECTION Dec 17, 2026: the Dec 12 CPU row was wrong about why it was slow, and its speeds understated the 9900X3D by about 31-50x. The system BLAS is BLIS-OpenMP, not OpenBLAS; BLIS threads on OMP_NUM_THREADS, and Dec 12 only tried OPENBLAS_NUM_THREADS, which BLIS ignores, so the measurement ran on one core. The old claim that OpenBLAS ran 'effectively single-threaded here regardless of OPENBLAS_NUM_THREADS' is withdrawn. 51 of 52 cells were re-measured Dec 17 (fp16 stays the labeled conversion shim): fp32 0.054 -> 1.949 TF, fp64 0.027 -> 0.863 TF, at 8 of 12 cores, so still a floor. Dec 12 values stay in each cell's history_dec12 - nothing was erased. GPU and iGPU rows are unaffected; they never used this stack. The CPU+iGPU combo row was not re-measured: its CPU side already used the properly threaded venv stack, but its aggregate is bound by the joint wall with the iGPU, so don't compare it directly against the refreshed CPU row. Full record: CORRECTION-CPU-ROW.md."
 }
