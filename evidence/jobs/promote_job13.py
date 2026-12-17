@@ -1,7 +1,24 @@
 #!/usr/bin/env python3
 """Create profiles/cpu+igpu9900.json from job13 and record its candidate
-runs into profiles/candidates.json."""
-import json
+runs into profiles/candidates.json.
+
+SUPERSEDED Dec 17, 2026: the "CPU row (0.054 TF)" comparison below is
+stale — the Dec 12 CPU row was single-core because the system BLAS is
+BLIS-OpenMP and threads on OMP_NUM_THREADS, not OPENBLAS_NUM_THREADS;
+the refreshed fp32 row is 1.949 TF at 8 of 12 cores. The combo
+measurements themselves stand (properly threaded venv stack, bound by
+the joint wall with the iGPU) and were not re-measured. See
+../CORRECTION-CPU-ROW.md. Kept as evidence of what ran; the guard below
+refuses to overwrite the corrected combo profile or the candidates file.
+"""
+import json, os, sys
+
+for _P in ("/home/hatch/workspace/amd-tools/profiles/cpu+igpu9900.json",
+           "/home/hatch/workspace/amd-tools/profiles/candidates.json"):
+    if os.path.exists(_P) and "correction_20261217" in open(_P).read():
+        sys.exit("refusing: %s holds the Dec 17 CPU-row correction; "
+                 "this Dec 12 promotion script would clobber it. "
+                 "See ../CORRECTION-CPU-ROW.md" % os.path.basename(_P))
 
 J13 = "job 20261212-195345-discovery-combo-session"
 BASE = ("Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor), combo measured as its own device (" + J13 + "): "

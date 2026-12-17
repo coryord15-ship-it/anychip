@@ -1,8 +1,20 @@
 #!/usr/bin/env python3
-"""Create profiles/cpu.json and promote job09d (CPU session part 1)."""
-import json, os
+"""Create profiles/cpu.json and promote job09d (CPU session part 1).
+
+SUPERSEDED Dec 17, 2026: the Dec 12 numbers and the OpenBLAS explanation
+below were wrong (system BLAS is BLIS-OpenMP, which threads on
+OMP_NUM_THREADS). See ../CORRECTION-CPU-ROW.md. Kept as evidence of what
+ran; the guard below refuses to overwrite the corrected cpu.json.
+"""
+import json, os, sys
 
 P = "/home/hatch/workspace/amd-tools/profiles/cpu.json"
+if os.path.exists(P):
+    _existing = open(P).read()
+    if "correction_20261217" in _existing or "history_dec12" in _existing:
+        sys.exit("refusing: cpu.json holds the Dec 17 corrected CPU row; "
+                 "this Dec 12 promotion script would clobber it. "
+                 "See ../CORRECTION-CPU-ROW.md")
 JOB = "job 20261212-190808-discovery-cpu-part1c"
 BASE = ("Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): measured on the 9900X3D in the box's "
         "installed Python stack (numpy 1.26.4/OpenBLAS - recon job 20261212-184548-discovery-cpu-recon: "
