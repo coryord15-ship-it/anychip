@@ -56,6 +56,25 @@ def validate(data):
             if low in seen and seen[low] is not entry:
                 errors.append(f"name/alias collision: {key}")
             seen[low] = entry
+        if entry.get("status") == "candidate_unmeasured":
+            # Candidate entries (registry v4, owner-ordered Dec 26 2026) are
+            # not yet held to the published-entry rules below: their kinds
+            # may be new, their sources unverified, their anatomy
+            # provisional. What a candidate MUST carry instead is the
+            # candidate markings themselves, a stated grading route, and
+            # the purpose fields. Promotion to a published entry means
+            # passing every published rule like any other entry.
+            if entry.get("grading_route") not in ("emulation_simulation", "device_probe"):
+                errors.append(f"{name}: candidate must state a grading_route")
+            if not str(entry.get("source", "")).startswith("candidate"):
+                errors.append(f"{name}: candidate source must be labeled candidate")
+            if not isinstance(entry.get("bits"), int) or entry["bits"] <= 0:
+                errors.append(f"{name}: bits must be a positive int")
+            if not entry.get("created_for"):
+                errors.append(f"{name}: created_for (purpose) is required")
+            if not entry.get("typical_use"):
+                errors.append(f"{name}: typical_use is required")
+            continue
         if entry.get("kind") not in ("float", "int", "complex", "composite", "block-scaled"):
             errors.append(f"{name}: kind must be float/int/complex/composite/block-scaled")
         if entry.get("domain") not in ("gpu", "cpu", "both"):

@@ -28,10 +28,17 @@ def test_dtype_registry_end_to_end():
     check("working set >= 15 types", len(types) >= 15)
     check("shipped registry validates clean", dr.validate(data) == [])
 
-    # Every entry carries the first-class fields the project owner required
+    # Every entry carries the first-class fields the project owner required.
+    # v4 (Dec 26 2026): candidate entries are labeled candidate, never
+    # published - the label must match the entry's actual status.
     for name, e in types.items():
         check(f"{name} has purpose", bool(e.get("created_for")))
-        check(f"{name} source labeled published", e.get("source", "").startswith("published"))
+        if e.get("status") == "candidate_unmeasured":
+            check(f"{name} source labeled candidate", e.get("source", "").startswith("candidate"))
+            check(f"{name} candidate states grading route",
+                  e.get("grading_route") in ("emulation_simulation", "device_probe"))
+        else:
+            check(f"{name} source labeled published", e.get("source", "").startswith("published"))
 
     # Anatomy sums to bits for plain floats
     for name in ("fp64", "fp32", "fp16", "bf16", "fp8_e4m3", "fp8_e5m2", "fp4_e2m1"):
@@ -97,11 +104,16 @@ def test_dtype_registry_end_to_end():
     check("decimal layout mismatch refused", dr.validate(bad5) != [])
 
     # v2: every entry carries domain + fetched source URLs (+ hip_name where ROCm gives one)
+    # v4: candidates are exempt from the fetched-URL rule until promotion;
+    # their traceability is the candidate label plus the grading route.
     for name, e in types.items():
         check(f"{name} has domain", e.get("domain") in ("gpu", "cpu", "both"))
-        check(f"{name} has source urls",
-              isinstance(e.get("sources"), list) and e["sources"]
-              and all(s.get("label") and str(s.get("url", "")).startswith("http") for s in e["sources"]))
+        if e.get("status") == "candidate_unmeasured":
+            check(f"{name} candidate sources pending", isinstance(e.get("sources"), list))
+        else:
+            check(f"{name} has source urls",
+                  isinstance(e.get("sources"), list) and e["sources"]
+                  and all(s.get("label") and str(s.get("url", "")).startswith("http") for s in e["sources"]))
     check("registry grew to >= 39 types", len(types) >= 39)
     check("fp8_e4m3 hip_name", types["fp8_e4m3"].get("hip_name") == "__hip_fp8_e4m3")
     check("bf16 hip_name", types["bf16"].get("hip_name") == "bfloat16")

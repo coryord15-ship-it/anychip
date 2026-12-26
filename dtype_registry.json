@@ -1,5 +1,5 @@
 {
- "note": "Data-type registry v3 (the project owner, Dec 12 2026): v3 (same day) added the ARM family - 13 entries researched from fetched Arm documentation, Arm Community blogs and Wikipedia: NEON register views (int8/fp16/fp32/fp64), the historical Arm alternative half format, the FEAT_DotProd (UDOT/SDOT) and FEAT_BF16 (BFDOT) dot-product vectors, SVE length-agnostic views (recorded at the 128-bit architectural minimum; implementations run to 2048 bits), the SME ZA matrix tile, and Helium/MVE microcontroller views - and enriched the fp8_e4m3 and fp8_e5m2 entries with Arm's FP8 sources (Armv9 FEAT_FP8: the FPMR register selects each operand's E4M3/E5M2 interpretation at run time, with FP8 FMA/dot/outer-product instructions across NEON, SVE and SME2). The CPU family is no longer x86-only. Prior version: Data-type registry v2 (the project owner, Dec 12 2026): every type the capability table may reference, with what it was CREATED FOR as a first-class field. v1 was seeded by the 1-minute check-in watch from the project owner's design notes; v2 (same day) verified every v1 entry against fetched sources (IEEE 754 summaries, OCP OFP8 + MX specs, Wikipedia per-type articles, TopNotchNote + TensorCore.si roundups, AMD ROCm precision-support page), corrected what the sources contradicted (BF16 = Google Brain TPU v2 2017; FP8 = 2022 NVIDIA/Arm/Intel proposal codified as OFP8 rev 1.0 in 2023; FP16's OpenEXR/SGI origin), added domain/sources/hip_name fields, and added the FNUZ FP8 variants, FP6 elements, the MX block formats, NVFP4, uint16/uint64. The box-side header harvest (HIP/rocBLAS/hipBLASLt enums + Tensile ProblemType tables) will extend/verify rows, not redesign the schema.",
+ "note": "Data-type registry v3 (the project owner, Dec 12 2026): v3 (same day) added the ARM family - 13 entries researched from fetched Arm documentation, Arm Community blogs and Wikipedia: NEON register views (int8/fp16/fp32/fp64), the historical Arm alternative half format, the FEAT_DotProd (UDOT/SDOT) and FEAT_BF16 (BFDOT) dot-product vectors, SVE length-agnostic views (recorded at the 128-bit architectural minimum; implementations run to 2048 bits), the SME ZA matrix tile, and Helium/MVE microcontroller views - and enriched the fp8_e4m3 and fp8_e5m2 entries with Arm's FP8 sources (Armv9 FEAT_FP8: the FPMR register selects each operand's E4M3/E5M2 interpretation at run time, with FP8 FMA/dot/outer-product instructions across NEON, SVE and SME2). The CPU family is no longer x86-only. Prior version: Data-type registry v2 (the project owner, Dec 12 2026): every type the capability table may reference, with what it was CREATED FOR as a first-class field. v1 was seeded by the 1-minute check-in watch from the project owner's design notes; v2 (same day) verified every v1 entry against fetched sources (IEEE 754 summaries, OCP OFP8 + MX specs, Wikipedia per-type articles, TopNotchNote + TensorCore.si roundups, AMD ROCm precision-support page), corrected what the sources contradicted (BF16 = Google Brain TPU v2 2017; FP8 = 2022 NVIDIA/Arm/Intel proposal codified as OFP8 rev 1.0 in 2023; FP16's OpenEXR/SGI origin), added domain/sources/hip_name fields, and added the FNUZ FP8 variants, FP6 elements, the MX block formats, NVFP4, uint16/uint64. The box-side header harvest (HIP/rocBLAS/hipBLASLt enums + Tensile ProblemType tables) will extend/verify rows, not redesign the schema. v4 (the project owner, Dec 26 2026): 29 candidate types added on the owner's order - the sub-4-bit family (ternary, int2, int1_binary), split-float emulation (split_fp32_bf16, split_fp64_int8_ozaki, fp64_double_single, fp32_double_half), accumulation views (acc_fp16_in_fp32, acc_fp16_in_fp16, quire_exact_dot), structured sparsity (sparsity_2_4, sparsity_1_4), the exotic shelf (posit8, posit16, hif8, q15_fixed, q31_fixed, gf2_matrix), and 11 more (int128, uint128, complex_int16, quat_fp32, fp4_e1m2, fp8_e3m4, lns16, bfp_block32, sat_int8, int256_mod, bf16_stochastic). Candidates are NOT source-verified like the v2/v3 entries and carry status=candidate_unmeasured with grading_route=emulation_simulation: their first grading route is emulation/simulation (format_simulator), and every device cell - CPU, GPU, iGPU, and the combined CPU+iGPU device - stays unknown until measured on that device. v4.1 (the project owner, Dec 26 2026): one more candidate - cross_processor_split, the workload-sharing/substitution type; 30 candidates in v4 total.",
  "schema": 1,
  "types": [
   {
@@ -1477,6 +1477,609 @@
     }
    ],
    "typical_use": "fp32 vector DSP on Cortex-M55/M85 microcontrollers (CMSIS-DSP Helium paths)."
+  },
+  {
+   "aliases": [
+    "trits",
+    "1.58-bit",
+    "bitnet_ternary"
+   ],
+   "bits": 2,
+   "created_for": "Ternary weights {-1, 0, +1} (~1.58 bits of information per weight), popularized by BitNet (2023-2024): an LLM weight needs no multiplier at all, only add, subtract, or skip - the extreme low end of weight quantization for local inference.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "ternary",
+   "name": "ternary",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "BitNet-style 1.58-bit LLM inference; multiplier-free edge accelerators."
+  },
+  {
+   "aliases": [
+    "int2_quant",
+    "2-bit int"
+   ],
+   "anatomy": {
+    "magnitude": 1,
+    "sign": 1
+   },
+   "bits": 2,
+   "created_for": "Two-bit integer quantization for neural-network weights and activations, below int4: four levels, survivable only with per-group scales, but the smallest conventional integer format anyone ships research models in.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "int",
+   "name": "int2",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Aggressive LLM weight quantization experiments; tiny NPU inference."
+  },
+  {
+   "aliases": [
+    "binary",
+    "1-bit",
+    "binarized"
+   ],
+   "anatomy": {
+    "magnitude": 1,
+    "sign": 0
+   },
+   "bits": 1,
+   "created_for": "Binarized neural networks (2016 onward): weights and activations reduced to a single bit so multiply-accumulate becomes XNOR plus popcount - the absolute floor of numeric formats.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "int",
+   "name": "int1_binary",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Binarized network research; ultra-low-power keyword/vision inference."
+  },
+  {
+   "aliases": [
+    "bf16x3",
+    "3xbf16",
+    "split_bf16_fp32"
+   ],
+   "bits": 32,
+   "created_for": "Emulating fp32 matrix multiply on fast bf16 tensor cores by splitting each fp32 operand into a sum of bf16 pieces (the 3xBF16 scheme): three cheap products reconstruct one fp32-grade product on hardware whose fp32 path is slow or absent.",
+   "domain": "gpu",
+   "grading_route": "emulation_simulation",
+   "kind": "split-float",
+   "name": "split_fp32_bf16",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "fp32 GEMM on tensor-core GPUs (Blackwell-class FP32 emulation); HPC on AI silicon."
+  },
+  {
+   "aliases": [
+    "ozaki_scheme",
+    "fp64_via_int8",
+    "ozaki_int8"
+   ],
+   "bits": 64,
+   "created_for": "The Ozaki scheme (2019): split fp64 operands into slices that fit int8 (or fp16) matrix units exactly, multiply the slices on the fastest low-precision cores, and recombine - error-free fp64 GEMM built out of integer tensor cores.",
+   "domain": "gpu",
+   "grading_route": "emulation_simulation",
+   "kind": "split-float",
+   "name": "split_fp64_int8_ozaki",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "fp64 HPC GEMM on AI accelerators with no native fp64 units (Ozaki-II on modern tensor cores)."
+  },
+  {
+   "aliases": [
+    "double_single",
+    "df64",
+    "two_float_64"
+   ],
+   "bits": 64,
+   "created_for": "Double-single arithmetic: an unevaluated pair of fp32 values (hi + lo) giving ~48 bits of mantissa - the classic way to fake near-fp64 precision on GPUs from the era when consumer cards had crippled or no fp64 units.",
+   "domain": "gpu",
+   "grading_route": "emulation_simulation",
+   "kind": "split-float",
+   "name": "fp64_double_single",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Legacy GPU HPC, geospatial and astronomy code on fp64-poor cards."
+  },
+  {
+   "aliases": [
+    "double_half",
+    "two_half_32"
+   ],
+   "bits": 32,
+   "created_for": "The double-single trick one rung down: a pair of fp16 values (hi + lo) reconstructing roughly fp32-grade precision out of fp16 units, for hardware whose fp16 path is many times faster than its fp32 path.",
+   "domain": "gpu",
+   "grading_route": "emulation_simulation",
+   "kind": "split-float",
+   "name": "fp32_double_half",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Precision recovery on fp16-first mobile and edge GPUs."
+  },
+  {
+   "aliases": [
+    "fp16_acc32",
+    "fp16_with_fp32_accum"
+   ],
+   "anatomy": {
+    "accumulate": "fp32",
+    "element": "fp16"
+   },
+   "bits": 16,
+   "created_for": "Not a storage format but a compute contract: fp16 inputs whose dot products accumulate in fp32. The accumulation width, not the input width, is what decides whether long sums survive - and chips differ silently on it.",
+   "domain": "gpu",
+   "grading_route": "emulation_simulation",
+   "kind": "accumulation-view",
+   "name": "acc_fp16_in_fp32",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Standard mixed-precision GEMM; the accumulation grade is the number that matters for long reductions."
+  },
+  {
+   "aliases": [
+    "fp16_acc16",
+    "fp16_pure_accum"
+   ],
+   "anatomy": {
+    "accumulate": "fp16",
+    "element": "fp16"
+   },
+   "bits": 16,
+   "created_for": "The risky twin of fp32 accumulation: fp16 inputs accumulated in fp16. Fast and small, but partial sums round early and long dot products drift - a real, measurable behavioral difference between chips that spec sheets rarely state.",
+   "domain": "gpu",
+   "grading_route": "emulation_simulation",
+   "kind": "accumulation-view",
+   "name": "acc_fp16_in_fp16",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Cheap inference silicon; the probe exists to catch where fp16 accumulation quietly costs accuracy."
+  },
+  {
+   "aliases": [
+    "quire",
+    "superaccumulator",
+    "exact_dot_product"
+   ],
+   "anatomy": {
+    "component": "fixed-point superaccumulator",
+    "components": 1
+   },
+   "bits": 512,
+   "created_for": "The quire (Kulisch superaccumulator): a very wide fixed-point register that accumulates a dot product EXACTLY, rounding once at the end. Standard companion of the posit format; the concept dates to Kulisch's work in the 1970s-80s on error-free scalar products.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "accumulator",
+   "name": "quire_exact_dot",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Reproducible summation, exact dot products in posit and interval-arithmetic processors."
+  },
+  {
+   "aliases": [
+    "2:4_sparsity",
+    "structured_sparsity_2_4"
+   ],
+   "anatomy": {
+    "kept": 2,
+    "window": 4
+   },
+   "bits": 4,
+   "created_for": "Structured 2:4 sparsity (NVIDIA Ampere, 2020): in every group of 4 weights exactly 2 are zero, in a pattern the tensor cores can skip - a guaranteed 2x matrix throughput for pruned networks, at the price of forcing the pruning into the pattern.",
+   "domain": "gpu",
+   "grading_route": "emulation_simulation",
+   "kind": "sparsity",
+   "name": "sparsity_2_4",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Sparse tensor-core GEMM for pruned LLM and vision models."
+  },
+  {
+   "aliases": [
+    "1:4_sparsity",
+    "structured_sparsity_1_4"
+   ],
+   "anatomy": {
+    "kept": 1,
+    "window": 4
+   },
+   "bits": 4,
+   "created_for": "The harsher sibling of 2:4: one survivor in every 4 weights, a theoretical 4x skip rate. Appears in NPU and research accelerators willing to trade more accuracy for throughput than 2:4 dares.",
+   "domain": "gpu",
+   "grading_route": "emulation_simulation",
+   "kind": "sparsity",
+   "name": "sparsity_1_4",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Aggressively pruned edge inference; sparsity research."
+  },
+  {
+   "aliases": [
+    "posit<8,0>",
+    "p8"
+   ],
+   "anatomy": {
+    "es": 0,
+    "regime": "variable",
+    "sign": 1
+   },
+   "bits": 8,
+   "created_for": "Posits (Gustafson, 2017): tapered precision - values near 1 get more fraction bits, extremes get fewer - with no infinity and one NaN. posit<8,0> is the 8-bit member aimed at the same jobs as fp8, claiming better accuracy per bit in the working range.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "posit",
+   "name": "posit8",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "fp8 alternative research; posit-native processors (PERC, Callipepla-class cores)."
+  },
+  {
+   "aliases": [
+    "posit<16,1>",
+    "p16"
+   ],
+   "anatomy": {
+    "es": 1,
+    "regime": "variable",
+    "sign": 1
+   },
+   "bits": 16,
+   "created_for": "posit<16,1>, the standard 16-bit posit configuration: tapered accuracy pitched as a drop-in rival to fp16 and bf16, with a wider useful dynamic range than fp16 and exact dot products when paired with a quire.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "posit",
+   "name": "posit16",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "fp16/bf16 replacement studies; reproducible scientific computing."
+  },
+  {
+   "aliases": [
+    "HiFloat8",
+    "huawei_fp8"
+   ],
+   "anatomy": {
+    "exponent": "tapered",
+    "mantissa": "tapered",
+    "sign": 1
+   },
+   "bits": 8,
+   "created_for": "HiFloat8 (Huawei, 2023): an 8-bit float with a tapered exponent/mantissa split - big values spend bits on range, small values on precision - designed so one format serves both weights and activations in Ascend NPU training.",
+   "domain": "gpu",
+   "grading_route": "emulation_simulation",
+   "kind": "float",
+   "name": "hif8",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Ascend NPU training and inference; fp8 format comparisons."
+  },
+  {
+   "aliases": [
+    "Q15",
+    "q1.15",
+    "fixed_q15"
+   ],
+   "anatomy": {
+    "fraction": 15,
+    "integer": 0,
+    "sign": 1
+   },
+   "bits": 16,
+   "created_for": "Q1.15 fixed point: a signed fraction in [-1, 1) with 15 fraction bits - the native tongue of decades of DSP chips and audio codecs, where every value is a fraction of full scale and arithmetic is integer hardware with an implied point.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "fixed-point",
+   "name": "q15_fixed",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Audio DSP, motor control, legacy signal-processing silicon."
+  },
+  {
+   "aliases": [
+    "Q31",
+    "q1.31",
+    "fixed_q31"
+   ],
+   "anatomy": {
+    "fraction": 31,
+    "integer": 0,
+    "sign": 1
+   },
+   "bits": 32,
+   "created_for": "Q1.31, the 32-bit sibling of Q15: signed fractions with 31 bits of fraction, standard in ARM CMSIS-DSP and audio pipelines that need more headroom than Q15 without floating point.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "fixed-point",
+   "name": "q31_fixed",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "ARM DSP libraries, high-quality audio, control systems."
+  },
+  {
+   "aliases": [
+    "boolean_matrix",
+    "bmma_gf2",
+    "binary_matrix_multiply"
+   ],
+   "anatomy": {
+    "algebra": "GF(2)",
+    "component": "bit"
+   },
+   "bits": 1,
+   "created_for": "Matrix multiply over GF(2): AND for multiply, XOR for add. The arithmetic of error-correcting codes, network coding, and parts of cryptography - a few accelerators give it real matrix hardware instead of emulating it with integer units.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "boolean-matrix",
+   "name": "gf2_matrix",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "LDPC/CRC and erasure coding, network coding, crypto research accelerators."
+  },
+  {
+   "aliases": [
+    "__int128",
+    "i128"
+   ],
+   "anatomy": {
+    "magnitude": 127,
+    "sign": 1
+   },
+   "bits": 128,
+   "created_for": "128-bit integers: native on almost no hardware (x86-64 builds them from instruction pairs), but the working width for hash values, UUID arithmetic, wide accumulators, and the inner loops of bignum cryptography.",
+   "domain": "cpu",
+   "grading_route": "emulation_simulation",
+   "kind": "int",
+   "name": "int128",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Hashing, cryptography, wide counters and accumulators on CPU."
+  },
+  {
+   "aliases": [
+    "unsigned __int128",
+    "u128"
+   ],
+   "anatomy": {
+    "magnitude": 128,
+    "sign": 0
+   },
+   "bits": 128,
+   "created_for": "The unsigned 128-bit integer: IPv6 address arithmetic, 128-bit hashes and fingerprints, and exact wide products (64x64->128) whose full result no 64-bit register can hold.",
+   "domain": "cpu",
+   "grading_route": "emulation_simulation",
+   "kind": "int",
+   "name": "uint128",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Hash/fingerprint math, IPv6, exact wide multiplication on CPU."
+  },
+  {
+   "aliases": [
+    "complex_int16",
+    "ci16",
+    "iq16"
+   ],
+   "anatomy": {
+    "component": "int16",
+    "components": 2
+   },
+   "bits": 32,
+   "created_for": "Complex numbers with int16 I/Q components: the native sample format of software-defined radio and radar, where the signal arrives as integer in-phase/quadrature pairs and the FFT pipeline is fixed-point.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "complex",
+   "name": "complex_int16",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "SDR and radar sample processing, fixed-point FFT pipelines."
+  },
+  {
+   "aliases": [
+    "quaternion",
+    "quat"
+   ],
+   "anatomy": {
+    "component": "fp32",
+    "components": 4
+   },
+   "bits": 128,
+   "created_for": "Quaternions (x, y, z, w of fp32): the standard rotation representation of graphics and robotics. A few GPUs and DSPs have given quaternion operations dedicated paths; everywhere else it is four floats and a prayer.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "composite",
+   "name": "quat_fp32",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Rotation math in game engines, robotics, and IMU fusion."
+  },
+  {
+   "aliases": [
+    "e1m2",
+    "float4_e1m2"
+   ],
+   "anatomy": {
+    "exponent": 1,
+    "mantissa": 2,
+    "sign": 1
+   },
+   "bits": 4,
+   "created_for": "The other 4-bit float split: 1 exponent bit and 2 mantissa bits, trading the range of E2M1 for finer steps near zero. Appears in NPU format menus where weights cluster tightly around zero.",
+   "domain": "gpu",
+   "grading_route": "emulation_simulation",
+   "kind": "float",
+   "name": "fp4_e1m2",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "NPU weight formats; 4-bit format shootouts against E2M1."
+  },
+  {
+   "aliases": [
+    "e3m4",
+    "float8_e3m4"
+   ],
+   "anatomy": {
+    "exponent": 3,
+    "mantissa": 4,
+    "sign": 1
+   },
+   "bits": 8,
+   "created_for": "An 8-bit float with 3 exponent and 4 mantissa bits: more precision, less range than E4M3 - the split some NPU vendors pick for weights, whose distribution is narrow enough that range is cheap to give up.",
+   "domain": "gpu",
+   "grading_route": "emulation_simulation",
+   "kind": "float",
+   "name": "fp8_e3m4",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Weight-only fp8 on NPUs; format comparisons."
+  },
+  {
+   "aliases": [
+    "logarithmic_number_system",
+    "LNS",
+    "log16"
+   ],
+   "anatomy": {
+    "log_magnitude": 15,
+    "sign": 1
+   },
+   "bits": 16,
+   "created_for": "The logarithmic number system: store the log of the magnitude, so multiplication becomes addition and division subtraction - at the price of addition becoming a table lookup. A recurring research format since the 1970s, revived periodically for neural-network arithmetic.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "logarithmic",
+   "name": "lns16",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Multiplication-heavy DSP research; NN accelerator experiments."
+  },
+  {
+   "aliases": [
+    "block_floating_point",
+    "BFP",
+    "shared_exponent_block"
+   ],
+   "anatomy": {
+    "block_size": 32,
+    "element": "int8 mantissa",
+    "scale_type": "shared exponent"
+   },
+   "bits": 8,
+   "created_for": "Classic block floating point, older than the MX formats by decades: a block of values shares one exponent while each keeps a small integer mantissa. Radio astronomy and DSP ran on it long before microscaling gave the idea a standards body.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "block-float",
+   "name": "bfp_block32",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "DSP and radio-astronomy pipelines; the conceptual ancestor of MX block formats."
+  },
+  {
+   "aliases": [
+    "saturating_int8",
+    "int8_sat"
+   ],
+   "anatomy": {
+    "magnitude": 7,
+    "sign": 1
+   },
+   "bits": 8,
+   "created_for": "Saturating int8: overflow clamps to -128/127 instead of wrapping. The default arithmetic contract of DSP and audio silicon, where a wrapped sample is a click and a clamped one is merely loud - a behavioral difference chips genuinely differ on.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "int-saturating",
+   "name": "sat_int8",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Audio and DSP kernels; SIMD saturating adds (SSAT/paddusb class)."
+  },
+  {
+   "aliases": [
+    "modular_int256",
+    "montgomery_256",
+    "bigint256"
+   ],
+   "anatomy": {
+    "magnitude": 256,
+    "sign": 0
+   },
+   "bits": 256,
+   "created_for": "256-bit modular arithmetic (usually Montgomery representation): the inner operation of elliptic-curve cryptography - secp256k1, the curve under Bitcoin and Ethereum. A handful of accelerators give it dedicated units; CPUs fake it from 64-bit limbs.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "int-modular",
+   "name": "int256_mod",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "ECC signing/verification, zero-knowledge proof acceleration."
+  },
+  {
+   "aliases": [
+    "bf16_sr",
+    "stochastic_rounding_bf16"
+   ],
+   "anatomy": {
+    "exponent": 8,
+    "mantissa": 7,
+    "sign": 1
+   },
+   "bits": 16,
+   "created_for": "bf16 with stochastic rounding: when a value falls between two representable ones, round up or down with probability proportional to the distance - unbiased rounding that keeps low-precision training from stalling when updates are smaller than one ulp. A rounding-mode capability, not a storage change.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "float-stochastic",
+   "name": "bf16_stochastic",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Low-precision training (TPU-class hardware offers it); quantization research."
+  },
+  {
+   "aliases": [
+    "workload_sharing",
+    "processor_substitution",
+    "hetero_split"
+   ],
+   "anatomy": {
+    "element": "fp64",
+    "split_across": "2+ processors"
+   },
+   "bits": 64,
+   "created_for": "Not a number format but a system capability (the project owner, Dec 26 2026): one workload divided between two different processors - or one processor subbing in for a capability the other lacks - graded against the same workload run whole on either processor alone. The matrix already keeps a combined CPU+iGPU device column; this type makes the split itself the thing measured: what the sharing gains, what the handoff costs, and where the break-even size sits. The owner's own example (Dec 26 2026): force the SAME task onto each pairing in turn - CPU+GPU on one task together, both GPUs, iGPU+5700 XT, iGPU+9070 XT, CPU+iGPU - and grade every pairing against the task run whole on a single processor. Scope, per the owner (Dec 26 2026): every combination in between and more - all singles, pairs, triples, and the full set together; if a subset of the processors can be named, it is a row in this test.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "cooperation",
+   "name": "cross_processor_split",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Heterogeneous scheduling on the owner's box: same-task pairings CPU+9070 XT, CPU+5700 XT, 9070 XT+5700 XT, iGPU+5700 XT, iGPU+9070 XT, CPU+iGPU - plus fallback substitution when a type is absent on the fast device."
   }
  ]
 }
