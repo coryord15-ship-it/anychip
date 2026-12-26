@@ -2080,6 +2080,32 @@
    "sources": [],
    "status": "candidate_unmeasured",
    "typical_use": "Heterogeneous scheduling on the owner's box: same-task pairings CPU+9070 XT, CPU+5700 XT, 9070 XT+5700 XT, iGPU+5700 XT, iGPU+9070 XT, CPU+iGPU - plus fallback substitution when a type is absent on the fast device."
+  },
+  {
+   "aliases": [
+    "pstate_hold",
+    "clock_hold",
+    "force_p2_check"
+   ],
+   "anatomy": {
+    "quantities": [
+     "core_clock_mhz",
+     "mem_clock_mhz",
+     "power_w",
+     "activity_pct"
+    ],
+    "reference": "each card's own stated maximum clocks (driver-reported range first, spec sheet second, both labeled)"
+   },
+   "bits": 32,
+   "created_for": "Not a number format but a device-behavior probe (the project owner, Dec 26 2026): under a sustained real compute load, does the card HOLD its top clocks, or does the driver quietly hold it a step under maximum? Prompted by NVIDIA's 'CUDA - Force P2 State' profile flag, which keeps compute workloads out of the top power state - the memory clock pinned below max while every capability check still passes. A card can report full support for everything and still be capped; capability grades alone cannot see it. This probe measures core/memory clocks, power and activity during a >= 60 s GEMV burn and grades the sustained clocks against the card's own stated maximums; the memory-clock percentage is the P2-signature number.",
+   "domain": "gpu",
+   "grading_route": "device_probe",
+   "kind": "power-behavior",
+   "name": "power_state_hold",
+   "source": "candidate: added Dec 26 2026 on the project owner's order; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Pre-flight truth check on any card before its throughput numbers are trusted: RX 9070 XT, RX 5700 XT and the iGPU on the owner's box graded for a compute-state clock cap of the NVIDIA P2 kind."
   }
  ]
 }
