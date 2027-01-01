@@ -1,0 +1,152 @@
+"""Per-device report cards plus a system summary card."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from inventory.stamp import stamp_record
+
+
+SKU_FOR_ARCH = {
+    "gfx1201": "gfx1201",
+    "gfx1010": "gfx1010",
+    "gfx1036": None,
+}
+
+
+def _safe_stem(stable_id):
+    text = str(stable_id or "device")
+    for ch in (":", "/", "\\", " "):
+        text = text.replace(ch, "-")
+    return text
+
+
+def device_card(device):
+    rec = stamp_record({
+        "kind": "device_card",
+        "stable_id": device.get("stable_id"),
+        "class": device.get("class"),
+        "status": device.get("status"),
+        "status_reason": device.get("status_reason"),
+        "vendor": device.get("vendor"),
+        "name": device.get("name"),
+        "arch": device.get("arch"),
+        "pci": device.get("pci"),
+        "drm_card": device.get("drm_card"),
+        "hwmon": device.get("hwmon"),
+        "hip_index": device.get("hip_index"),
+        "vulkan_index": device.get("vulkan_index"),
+        "memory": device.get("memory"),
+        "driver": device.get("driver"),
+        "driver_version": device.get("driver_version"),
+        "adapters": device.get("adapters"),
+        "aliases": device.get("aliases"),
+        "classification_evidence": device.get("classification_evidence"),
+        "walls": device.get("walls") or [],
+        "sku_hint": SKU_FOR_ARCH.get(device.get("arch") or ""),
+    }, sclk_stamp=device.get("sclk_stamp"))
+    rec["card_stem"] = _safe_stem(device.get("stable_id"))
+    return rec
+
+
+def system_card(inventory, device_cards):
+    rows = []
+    for card in device_cards:
+        rows.append({
+            "stable_id": card.get("stable_id"),
+            "class": card.get("class"),
+            "status": card.get("status"),
+            "name": card.get("name"),
+            "arch": card.get("arch"),
+            "card": f"{card.get('card_stem')}.md",
+        })
+    rec = stamp_record({
+        "kind": "system_card",
+        "n_devices": len(rows),
+        "devices": rows,
+        "fixture": inventory.get("fixture"),
+        "label": inventory.get("label"),
+    }, sclk_stamp=inventory.get("sclk_stamp"))
+    rec["card_stem"] = "system"
+    return rec
+
+
+def render_device_markdown(card):
+    lines = [
+        f"# Device card: {card.get('name') or card.get('stable_id')}",
+        "",
+        f"- stable_id: `{card.get('stable_id')}`",
+        f"- class: {card.get('class')}",
+        f"- status: {card.get('status')}",
+        f"- vendor: {card.get('vendor')}",
+        f"- arch/ISA: {card.get('arch')}",
+        f"- PCI: {card.get('pci')}",
+        f"- DRM: {card.get('drm_card')} / {card.get('drm_render')}",
+        f"- hwmon: {card.get('hwmon')}",
+        f"- HIP index: {card.get('hip_index')}",
+        f"- Vulkan index: {card.get('vulkan_index')}",
+        f"- memory: {(card.get('memory') or {}).get('kind')}",
+        f"- driver: {card.get('driver')} {card.get('driver_version') or ''}".rstrip(),
+        f"- adapters: {', '.join(card.get('adapters') or [])}",
+        f"- aliases: {', '.join(card.get('aliases') or [])}",
+        f"- counting_basis: {card.get('counting_basis')}",
+        f"- sclk_stamp: {card.get('sclk_stamp')}",
+        "",
+        "Classification evidence (name strings are not used):",
+    ]
+    for item in card.get("classification_evidence") or []:
+        lines.append(f"- {item}")
+    if card.get("status") != "available":
+        lines.append("")
+        lines.append(
+            f"Wall: {card.get('status')} — {card.get('status_reason') or ''}".rstrip())
+    if card.get("fixture"):
+        lines.append("")
+        lines.append("FIXTURE DATA - not a real measurement")
+    lines.append("")
+    lines.append("BLOCKED is not a status.")
+    return "\n".join(lines) + "\n"
+
+
+def render_system_markdown(card):
+    lines = [
+        "# System summary",
+        "",
+        f"Devices: {card.get('n_devices')}",
+        "",
+        "| Chip | Class | Status | Card |",
+        "| --- | --- | --- | --- |",
+    ]
+    for row in card.get("devices") or []:
+        name = row.get("name") or row.get("stable_id")
+        link = row.get("card")
+        lines.append(
+            f"| {name} | {row.get('class')} | {row.get('status')} | "
+            f"[`{link}`]({link}) |")
+    lines.append("")
+    if card.get("fixture"):
+        lines.append("FIXTURE DATA - not a real measurement")
+        lines.append("")
+    lines.append(f"counting_basis: {card.get('counting_basis')}")
+    lines.append("BLOCKED is not a status.")
+    return "\n".join(lines) + "\n"
+
+
+def write_cards(inventory, out_dir):
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    device_cards = [device_card(d) for d in inventory.get("devices") or []]
+    written = []
+    for card in device_cards:
+        path = out / f"{card['card_stem']}.md"
+        path.write_text(render_device_markdown(card), encoding="utf-8")
+        written.append(str(path))
+        (out / f"{card['card_stem']}.json").write_text(
+            json.dumps(card, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    summary = system_card(inventory, device_cards)
+    sys_md = out / "system.md"
+    sys_md.write_text(render_system_markdown(summary), encoding="utf-8")
+    (out / "system.json").write_text(
+        json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    written.append(str(sys_md))
+    return {"written": written, "system": summary, "devices": device_cards}

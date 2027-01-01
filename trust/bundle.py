@@ -137,6 +137,15 @@ def export_bundle(*, records=None, samples=None, records_path=None,
         raise ValueError(
             "refuse to sign: attribution mismatch: "
             + str(mismatch.get("detail") or mismatch.get("reason")))
+    system_inventory = None
+    try:
+        from inventory.collect import collect_inventory
+        system_inventory = collect_inventory()
+    except Exception as exc:
+        system_inventory = {
+            "status": "wall",
+            "reason": f"system inventory unread: {exc}",
+        }
     bundle = {
         "schema": SCHEMA_ID,
         "schema_version": SCHEMA_VERSION,
@@ -152,6 +161,7 @@ def export_bundle(*, records=None, samples=None, records_path=None,
         "label": label,
         "attribution": attribution,
         "attribution_wall": mismatch,
+        "system_inventory": system_inventory,
     }
     if private:
         bundle = redact_obj(bundle, private=True)

@@ -1,0 +1,60 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "note": "ROCm + Vulkan + sysfs see the same RX 9070 XT. Merge to one record.",
+  "sightings": [
+    {
+      "source": "sysfs",
+      "adapter": "sysfs",
+      "kind": "gpu",
+      "name": "AMD Radeon RX 9070 XT",
+      "vendor": "amd",
+      "pci": "0000:03:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:rx-9070-xt",
+      "drm_card": "card1",
+      "drm_render": "renderD128",
+      "hwmon": "hwmon2",
+      "driver": "amdgpu",
+      "class_signals": {
+        "kind": "gpu",
+        "memory_kind": "dedicated",
+        "vulkan_device_type": "DISCRETE_GPU"
+      },
+      "status_signals": {"driver": "amdgpu", "hardware_present": true}
+    },
+    {
+      "source": "rocm",
+      "adapter": "rocm",
+      "kind": "gpu",
+      "name": "AMD Radeon RX 9070 XT",
+      "vendor": "amd",
+      "arch": "gfx1201",
+      "pci": "0000:03:00.0",
+      "hip_index": 0,
+      "class_signals": {"kind": "gpu", "memory_kind": "dedicated"}
+    },
+    {
+      "source": "vulkan",
+      "adapter": "vulkan",
+      "kind": "gpu",
+      "name": "AMD Radeon RX 9070 XT",
+      "vendor": "amd",
+      "pci": "0000:03:00.0",
+      "vulkan_index": 0,
+      "class_signals": {"kind": "gpu", "vulkan_device_type": "DISCRETE_GPU"}
+    }
+  ],
+  "attribution_inventory": {
+    "fixture": true,
+    "label": "FIXTURE DATA - not a real measurement",
+    "devices": [
+      {
+        "drm_card": "card1",
+        "pci": "0000:03:00.0",
+        "hwmon": "hwmon2",
+        "hip_index": 0
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 """Vendor adapter layer: one way to talk to any chip.
 
-Adapters: rocm, vulkan, cpu, cuda (stub), intel (stub). Fake adapters
+Adapters: rocm, vulkan, cpu, cuda (stub), intel (stub), NPU stubs
+(amdxdna, intel_vpu, apple_ane), and Metal (stub). Fake adapters
 load from a fixture so CI can run with no GPU.
 """
 from __future__ import annotations
@@ -12,10 +13,19 @@ from adapters.cpu import CpuAdapter
 from adapters.cuda import CudaAdapter
 from adapters.fake import FakeAdapter, adapters_from_fixture, default_fixture_path
 from adapters.intel import IntelAdapter
+from adapters.npu import (
+    AmdXdnaAdapter,
+    AppleAneAdapter,
+    IntelVpuAdapter,
+    MetalAdapter,
+)
 from adapters.rocm import RocmAdapter
 from adapters.vulkan import VulkanAdapter
 
-ADAPTER_ORDER = ("rocm", "vulkan", "cpu", "cuda", "intel")
+ADAPTER_ORDER = (
+    "rocm", "vulkan", "cpu", "cuda", "intel",
+    "amdxdna", "intel_vpu", "apple_ane", "metal",
+)
 
 _LIVE = {
     "rocm": RocmAdapter,
@@ -23,6 +33,10 @@ _LIVE = {
     "cpu": CpuAdapter,
     "cuda": CudaAdapter,
     "intel": IntelAdapter,
+    "amdxdna": AmdXdnaAdapter,
+    "intel_vpu": IntelVpuAdapter,
+    "apple_ane": AppleAneAdapter,
+    "metal": MetalAdapter,
 }
 
 
@@ -99,7 +113,11 @@ __all__ = [
     "CpuAdapter",
     "CudaAdapter",
     "FakeAdapter",
+    "AmdXdnaAdapter",
+    "AppleAneAdapter",
     "IntelAdapter",
+    "IntelVpuAdapter",
+    "MetalAdapter",
     "RocmAdapter",
     "VulkanAdapter",
     "adapters_from_fixture",

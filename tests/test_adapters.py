@@ -119,7 +119,10 @@ def test_live_detect_does_not_crash_without_gpu():
     report = detect_all()
     assert report["adapters"]
     names = [a["adapter"] for a in report["adapters"]]
-    assert names == ["rocm", "vulkan", "cpu", "cuda", "intel"]
+    assert names == [
+        "rocm", "vulkan", "cpu", "cuda", "intel",
+        "amdxdna", "intel_vpu", "apple_ane", "metal",
+    ]
     dumped = json.dumps(report)
     assert "BLOCKED" not in dumped
     cpu = [d for d in report["devices"] if d.get("adapter") == "cpu"]

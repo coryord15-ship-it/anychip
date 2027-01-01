@@ -645,7 +645,27 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--compare-mitigations", nargs=2, metavar=("A", "B"),
                     help="compare two recorded cpu-probes.json files")
+    ap.add_argument("--device", default=None,
+                    help="inventory stable id or alias (cpu)")
+    ap.add_argument("--class", dest="device_class", default=None)
+    ap.add_argument("--system", action="store_true")
+    ap.add_argument("--fixtures", default=None,
+                    help="inventory fixture JSON")
+    ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
+    if args.device or args.device_class or args.system or args.dry_run:
+        from inventory.collect import collect_inventory
+        from inventory.run import plan_runs
+        from inventory.select import resolve_selection
+        inventory = collect_inventory(fixtures=args.fixtures)
+        selection = resolve_selection(
+            inventory,
+            device=args.device or (None if args.system or args.device_class else "cpu"),
+            device_class=args.device_class,
+            system=args.system)
+        plan = plan_runs(inventory, selection, dry_run=True)
+        print(json.dumps(plan, indent=2, sort_keys=True, default=str))
+        return 0
     if args.list_families:
         for name in CPU_PROBE_FAMILIES:
             print(name)

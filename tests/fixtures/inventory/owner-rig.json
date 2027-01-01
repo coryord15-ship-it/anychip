@@ -1,0 +1,209 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "note": "Owner rig: Ryzen 9 9900X3D + Radeon iGPU + RX 9070 XT + RX 5700 XT. PCI device IDs are fixture-labelled.",
+  "sclk_stamp": null,
+  "sightings": [
+    {
+      "source": "cpu",
+      "adapter": "cpu",
+      "kind": "cpu",
+      "name": "AMD Ryzen 9 9900X3D",
+      "vendor": "amd",
+      "arch": "x86_64",
+      "isa": ["x86_64"],
+      "cpu_package": 0,
+      "ccds": [0, 1],
+      "driver": "kernel",
+      "class_signals": {"kind": "cpu", "cpu_package": 0},
+      "status_signals": {"driver": "kernel", "hardware_present": true}
+    },
+    {
+      "source": "sysfs",
+      "adapter": "sysfs",
+      "kind": "gpu",
+      "name": "AMD Radeon Graphics",
+      "vendor": "amd",
+      "arch": "gfx1036",
+      "pci": "0000:0c:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:igpu-9900x3d",
+      "drm_card": "card3",
+      "drm_render": "renderD130",
+      "hwmon": "hwmon4",
+      "driver": "amdgpu",
+      "driver_version": "fixture",
+      "memory_kind": "shared",
+      "class_signals": {
+        "kind": "gpu",
+        "vulkan_device_type": "INTEGRATED_GPU",
+        "memory_kind": "shared",
+        "kfd_apu": true,
+        "pci_integrated": true,
+        "uses_system_memory": true
+      },
+      "status_signals": {"driver": "amdgpu", "hardware_present": true, "enabled": true}
+    },
+    {
+      "source": "rocm",
+      "adapter": "rocm",
+      "kind": "gpu",
+      "name": "AMD Radeon Graphics",
+      "vendor": "amd",
+      "arch": "gfx1036",
+      "pci": "0000:0c:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:igpu-9900x3d",
+      "hip_index": 2,
+      "class_signals": {"kind": "gpu", "kfd_apu": true, "memory_kind": "shared"}
+    },
+    {
+      "source": "vulkan",
+      "adapter": "vulkan",
+      "kind": "gpu",
+      "name": "AMD Radeon Graphics",
+      "vendor": "amd",
+      "arch": "gfx1036",
+      "pci": "0000:0c:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:igpu-9900x3d",
+      "vulkan_index": 2,
+      "class_signals": {"kind": "gpu", "vulkan_device_type": "INTEGRATED_GPU"}
+    },
+    {
+      "source": "sysfs",
+      "adapter": "sysfs",
+      "kind": "gpu",
+      "name": "AMD Radeon RX 9070 XT",
+      "vendor": "amd",
+      "arch": "gfx1201",
+      "pci": "0000:03:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:rx-9070-xt",
+      "drm_card": "card1",
+      "drm_render": "renderD128",
+      "hwmon": "hwmon2",
+      "driver": "amdgpu",
+      "driver_version": "fixture",
+      "memory_kind": "dedicated",
+      "class_signals": {
+        "kind": "gpu",
+        "vulkan_device_type": "DISCRETE_GPU",
+        "memory_kind": "dedicated",
+        "kfd_apu": false,
+        "pci_integrated": false
+      },
+      "status_signals": {"driver": "amdgpu", "hardware_present": true}
+    },
+    {
+      "source": "rocm",
+      "adapter": "rocm",
+      "kind": "gpu",
+      "name": "AMD Radeon RX 9070 XT",
+      "vendor": "amd",
+      "arch": "gfx1201",
+      "pci": "0000:03:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:rx-9070-xt",
+      "hip_index": 0,
+      "class_signals": {"kind": "gpu", "memory_kind": "dedicated"}
+    },
+    {
+      "source": "vulkan",
+      "adapter": "vulkan",
+      "kind": "gpu",
+      "name": "AMD Radeon RX 9070 XT",
+      "vendor": "amd",
+      "arch": "gfx1201",
+      "pci": "0000:03:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:rx-9070-xt",
+      "vulkan_index": 0,
+      "class_signals": {"kind": "gpu", "vulkan_device_type": "DISCRETE_GPU"}
+    },
+    {
+      "source": "sysfs",
+      "adapter": "sysfs",
+      "kind": "gpu",
+      "name": "AMD Radeon RX 5700 XT",
+      "vendor": "amd",
+      "arch": "gfx1010",
+      "pci": "0000:04:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:rx-5700-xt",
+      "drm_card": "card2",
+      "drm_render": "renderD129",
+      "hwmon": "hwmon3",
+      "driver": "amdgpu",
+      "driver_version": "fixture",
+      "memory_kind": "dedicated",
+      "class_signals": {
+        "kind": "gpu",
+        "vulkan_device_type": "DISCRETE_GPU",
+        "memory_kind": "dedicated",
+        "kfd_apu": false,
+        "pci_integrated": false
+      },
+      "status_signals": {"driver": "amdgpu", "hardware_present": true}
+    },
+    {
+      "source": "rocm",
+      "adapter": "rocm",
+      "kind": "gpu",
+      "name": "AMD Radeon RX 5700 XT",
+      "vendor": "amd",
+      "arch": "gfx1010",
+      "pci": "0000:04:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:rx-5700-xt",
+      "hip_index": 1,
+      "class_signals": {"kind": "gpu", "memory_kind": "dedicated"}
+    },
+    {
+      "source": "vulkan",
+      "adapter": "vulkan",
+      "kind": "gpu",
+      "name": "AMD Radeon RX 5700 XT",
+      "vendor": "amd",
+      "arch": "gfx1010",
+      "pci": "0000:04:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:rx-5700-xt",
+      "vulkan_index": 1,
+      "class_signals": {"kind": "gpu", "vulkan_device_type": "DISCRETE_GPU"}
+    }
+  ],
+  "attribution_inventory": {
+    "fixture": true,
+    "label": "FIXTURE DATA - not a real measurement",
+    "devices": [
+      {
+        "drm_card": "card1",
+        "pci": "0000:03:00.0",
+        "hwmon": "hwmon2",
+        "hip_index": 0,
+        "sku_id": "rx-9070-xt",
+        "kind": "dgpu",
+        "name": "AMD Radeon RX 9070 XT"
+      },
+      {
+        "drm_card": "card2",
+        "pci": "0000:04:00.0",
+        "hwmon": "hwmon3",
+        "hip_index": 1,
+        "sku_id": "rx-5700-xt",
+        "kind": "dgpu",
+        "name": "AMD Radeon RX 5700 XT"
+      },
+      {
+        "drm_card": "card3",
+        "pci": "0000:0c:00.0",
+        "hwmon": "hwmon4",
+        "hip_index": 2,
+        "sku_id": "radeon-graphics-9900x3d",
+        "kind": "igpu",
+        "name": "AMD Radeon Graphics"
+      }
+    ]
+  }
+}

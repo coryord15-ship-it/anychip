@@ -1,0 +1,107 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "note": "Owner rig with the iGPU disabled in firmware/OS. Diff against owner-rig.json.",
+  "previous": "owner-rig.json",
+  "sightings": [
+    {
+      "source": "cpu",
+      "adapter": "cpu",
+      "kind": "cpu",
+      "name": "AMD Ryzen 9 9900X3D",
+      "vendor": "amd",
+      "arch": "x86_64",
+      "cpu_package": 0,
+      "ccds": [0, 1],
+      "driver": "kernel",
+      "class_signals": {"kind": "cpu", "cpu_package": 0},
+      "status_signals": {"driver": "kernel", "hardware_present": true}
+    },
+    {
+      "source": "sysfs",
+      "adapter": "sysfs",
+      "kind": "gpu",
+      "name": "AMD Radeon Graphics",
+      "vendor": "amd",
+      "arch": "gfx1036",
+      "pci": "0000:0c:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:igpu-9900x3d",
+      "driver": null,
+      "memory_kind": "shared",
+      "class_signals": {
+        "kind": "gpu",
+        "memory_kind": "shared",
+        "kfd_apu": true,
+        "pci_integrated": true
+      },
+      "status_signals": {
+        "disabled": true,
+        "enabled": false,
+        "hardware_present": true
+      }
+    },
+    {
+      "source": "sysfs",
+      "adapter": "sysfs",
+      "kind": "gpu",
+      "name": "AMD Radeon RX 9070 XT",
+      "vendor": "amd",
+      "arch": "gfx1201",
+      "pci": "0000:03:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:rx-9070-xt",
+      "drm_card": "card1",
+      "hwmon": "hwmon2",
+      "hip_index": 0,
+      "driver": "amdgpu",
+      "memory_kind": "dedicated",
+      "class_signals": {
+        "kind": "gpu",
+        "vulkan_device_type": "DISCRETE_GPU",
+        "memory_kind": "dedicated"
+      },
+      "status_signals": {"driver": "amdgpu", "hardware_present": true}
+    },
+    {
+      "source": "sysfs",
+      "adapter": "sysfs",
+      "kind": "gpu",
+      "name": "AMD Radeon RX 5700 XT",
+      "vendor": "amd",
+      "arch": "gfx1010",
+      "pci": "0000:04:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:rx-5700-xt",
+      "drm_card": "card2",
+      "hwmon": "hwmon3",
+      "hip_index": 1,
+      "driver": "amdgpu",
+      "memory_kind": "dedicated",
+      "class_signals": {
+        "kind": "gpu",
+        "vulkan_device_type": "DISCRETE_GPU",
+        "memory_kind": "dedicated"
+      },
+      "status_signals": {"driver": "amdgpu", "hardware_present": true}
+    }
+  ],
+  "attribution_inventory": {
+    "fixture": true,
+    "label": "FIXTURE DATA - not a real measurement",
+    "devices": [
+      {
+        "drm_card": "card1",
+        "pci": "0000:03:00.0",
+        "hwmon": "hwmon2",
+        "hip_index": 0
+      },
+      {
+        "drm_card": "card2",
+        "pci": "0000:04:00.0",
+        "hwmon": "hwmon3",
+        "hip_index": 1
+      }
+    ]
+  }
+}

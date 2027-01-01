@@ -44,12 +44,15 @@ def _walk_raw_serials(obj, path, problems):
 
 
 def result_payload(bundle):
-    return {
+    payload = {
         "boundary": bundle.get("boundary"),
         "records": bundle.get("records"),
         "samples": bundle.get("samples"),
         "sku_id": bundle.get("sku_id"),
     }
+    if "system_inventory" in bundle:
+        payload["system_inventory"] = bundle.get("system_inventory")
+    return payload
 
 
 def compute_result_hash(bundle):

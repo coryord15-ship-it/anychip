@@ -25,6 +25,7 @@ pip install -e .[dev]
 
 anychip detect        # list devices via every vendor adapter
                       # (ROCm, Vulkan, CPU; CUDA and Intel record a wall)
+anychip inventory     # every chip, merged across adapters; --device/--class/--system
 anychip report gfx1201
                       # silicon report card: claimed vs measured,
                       # Markdown + HTML (also gfx1010, 9900x3d)

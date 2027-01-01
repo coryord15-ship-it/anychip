@@ -1154,7 +1154,55 @@ def main(argv=None):
                     help="order and run Phase 7 CPU probe families")
     ap.add_argument("--cpu-probes-live", action="store_true",
                     help="with --cpu-probes, use live iteration counts")
+    ap.add_argument("--device", default=None,
+                    help="inventory stable id or alias (gpu0, igpu, npu0, cpu)")
+    ap.add_argument("--class", dest="device_class", default=None,
+                    help="run every device of this class (gpu, npu, cpu, ...)")
+    ap.add_argument("--system", action="store_true",
+                    help="whole-system run: each device's applicable families")
+    ap.add_argument("--concurrent", action="store_true",
+                    help="with --system, run devices together and record interference")
+    ap.add_argument("--fixtures", default=None,
+                    help="inventory fixture JSON labelled FIXTURE DATA")
     args = ap.parse_args(argv)
+
+    if args.device or args.device_class or args.system:
+        from inventory.collect import collect_inventory, write_inventory
+        from inventory.run import plan_runs
+        from inventory.select import resolve_selection
+        inventory = collect_inventory(fixtures=args.fixtures)
+        selection = resolve_selection(
+            inventory, device=args.device, device_class=args.device_class,
+            system=args.system)
+        if selection.get("missing"):
+            print(f"battery_scheduler: unknown device {args.device!r}",
+                  file=sys.stderr)
+            return 2
+        plan = plan_runs(
+            inventory, selection, concurrent=args.concurrent,
+            dry_run=True if (args.dry_run or args.plan_only or args.catalog == "fake"
+                             or not args.dry_run) else False)
+        # Selection dry-run is the CI path; live multi-device runs stay
+        # the owner step and still record walls rather than BLOCKED.
+        if not args.dry_run and not args.plan_only:
+            plan["dry_run"] = False
+            plan["note"] = (
+                "per-chip/system live execution is the owner step; "
+                "this invocation records the plan")
+        os.makedirs(args.out, exist_ok=True)
+        write_inventory(plan, os.path.join(args.out, "device-plan.json"))
+        write_inventory(inventory, os.path.join(args.out, "inventory.json"))
+        print(
+            f"planned {plan['n_devices']} device(s) mode={plan['mode']} "
+            f"serial={plan['serial']} concurrent={plan['concurrent']}; "
+            f"wrote {args.out}/device-plan.json")
+        for dev in plan.get("devices") or []:
+            print(f"  {dev.get('stable_id')} class={dev.get('class')} "
+                  f"families={len(dev.get('families') or [])} "
+                  f"status={dev.get('status')}")
+        if plan.get("interference"):
+            print("  interference family recorded")
+        return 0
 
     try:
         import gpu_probes  # noqa: F401  registers the gpu-probes catalog

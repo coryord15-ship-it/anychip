@@ -4,6 +4,7 @@ Phase 3 adds `gaps`. Phase 4 adds `fixpack`. Phase 5 adds `regress`.
 Phase 6 adds `gpu-probes`. Phase 7 adds `cpu-probe`.
 Phase 8 adds `platform-probes`. Phase 9 adds `samples` and `census`.
 Phase 10 adds `export`, `verify`, `import`, `keygen`, and `--private`.
+System inventory adds `inventory` and `--device` / `--class` / `--system`.
 
 Existing tools keep their own entry points (anychip-doctor,
 anychip-check, anychip-predict, anychip-battery). This command is the
@@ -34,6 +35,10 @@ Usage:
   anychip verify bundle.json
   anychip import bundle.json
   anychip --private export --sign --out bundle.json
+  anychip inventory
+  anychip inventory --fixtures tests/fixtures/inventory/owner-rig.json
+  anychip inventory --device igpu --dry-run --fixtures ...
+  anychip inventory --system --concurrent --dry-run --fixtures ...
 """
 from __future__ import annotations
 
@@ -50,6 +55,7 @@ import regress
 import report_card
 import unit_variation.cli as unit_variation_cli
 import trust.cli as trust_cli
+import inventory.cli as inventory_cli
 from fixpacks.generate import main as fixpack_main
 from trust.private import enable_private
 
@@ -151,6 +157,21 @@ def main(argv=None):
                     help="fully local; redact serials, hostnames, usernames")
     sub = ap.add_subparsers(dest="command")
 
+    inv = sub.add_parser(
+        "inventory",
+        help="enumerate every chip; merge adapter duplicates; per-chip or system")
+    inv.add_argument("--json", action="store_true")
+    inv.add_argument("--out", default=None)
+    inv.add_argument("--fixtures", default=None,
+                     help="inventory fixture JSON labelled FIXTURE DATA")
+    inv.add_argument("--diff", default=None)
+    inv.add_argument("--device", default=None)
+    inv.add_argument("--class", dest="device_class", default=None)
+    inv.add_argument("--system", action="store_true")
+    inv.add_argument("--concurrent", action="store_true")
+    inv.add_argument("--dry-run", action="store_true")
+    inv.add_argument("--cards", action="store_true")
+
     det = sub.add_parser("detect", help="list devices via all adapters")
     det.add_argument("--json", action="store_true",
                      help="machine-readable detect report")
@@ -160,7 +181,8 @@ def main(argv=None):
                      help="load fake adapters from a JSON fixture")
 
     rep = sub.add_parser("report", help="silicon report card for one device")
-    rep.add_argument("device", help="gfx1201, gfx1010, 9900x3d, or SKU slug")
+    rep.add_argument("device", nargs="?", default=None,
+                     help="gfx1201, gfx1010, 9900x3d, SKU slug, or inventory id")
     rep.add_argument("--format", default="both",
                      help="md, html, or both (default both)")
     rep.add_argument("--out", default=None,
@@ -169,6 +191,10 @@ def main(argv=None):
                      help="adapter fixture JSON (CI / no GPU)")
     rep.add_argument("--json", action="store_true",
                      help="print the report object as JSON")
+    rep.add_argument("--system", action="store_true",
+                     help="system summary card plus one card per inventoried chip")
+    rep.add_argument("--inventory-fixtures", default=None,
+                     help="inventory fixture JSON for --system cards")
 
     gaps = sub.add_parser(
         "gaps", help="ranked exposure-gap table for one device")
@@ -276,6 +302,29 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.private:
         enable_private()
+    if args.command == "inventory":
+        argv_inv = []
+        if args.json:
+            argv_inv.append("--json")
+        if args.out:
+            argv_inv.extend(["--out", args.out])
+        if args.fixtures:
+            argv_inv.extend(["--fixtures", args.fixtures])
+        if args.diff:
+            argv_inv.extend(["--diff", args.diff])
+        if args.device:
+            argv_inv.extend(["--device", args.device])
+        if args.device_class:
+            argv_inv.extend(["--class", args.device_class])
+        if args.system:
+            argv_inv.append("--system")
+        if args.concurrent:
+            argv_inv.append("--concurrent")
+        if args.dry_run:
+            argv_inv.append("--dry-run")
+        if args.cards:
+            argv_inv.append("--cards")
+        return inventory_cli.main(argv_inv)
     if args.command == "detect":
         return cmd_detect(args)
     if args.command == "gaps":
@@ -396,14 +445,25 @@ def main(argv=None):
             argv_im.append("--allow-unsigned")
         return trust_cli.main(argv_im)
     if args.command == "report":
-        return report_card.main([
-            args.device,
-            "--format", args.format,
-            *(["--out", args.out] if args.out else []),
-            *(["--fixtures", args.fixtures] if args.fixtures else []),
-            *(["--json"] if args.json else []),
-            *(["--private"] if args.private else []),
-        ])
+        argv_rp = []
+        if getattr(args, "system", False):
+            argv_rp.append("--system")
+            if args.inventory_fixtures:
+                argv_rp.extend(["--inventory-fixtures", args.inventory_fixtures])
+            elif args.fixtures:
+                argv_rp.extend(["--inventory-fixtures", args.fixtures])
+        elif args.device:
+            argv_rp.append(args.device)
+        argv_rp.extend(["--format", args.format])
+        if args.out:
+            argv_rp.extend(["--out", args.out])
+        if args.fixtures and not getattr(args, "system", False):
+            argv_rp.extend(["--fixtures", args.fixtures])
+        if args.json:
+            argv_rp.append("--json")
+        if args.private:
+            argv_rp.append("--private")
+        return report_card.main(argv_rp)
     ap.print_help()
     return 2
 

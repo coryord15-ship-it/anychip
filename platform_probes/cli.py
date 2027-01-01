@@ -68,6 +68,21 @@ def cmd_score(args):
 
 
 def cmd_live(args, *, smoke=False):
+    if getattr(args, "dry_run", False) or getattr(args, "system", False) or getattr(
+            args, "device_class", None) or getattr(args, "fixtures", None):
+        from inventory.collect import collect_inventory
+        from inventory.run import plan_runs
+        from inventory.select import resolve_selection
+        inventory = collect_inventory(fixtures=getattr(args, "fixtures", None))
+        selection = resolve_selection(
+            inventory, device=None if args.system else args.device,
+            device_class=getattr(args, "device_class", None),
+            system=getattr(args, "system", False))
+        plan = plan_runs(
+            inventory, selection,
+            concurrent=getattr(args, "concurrent", False), dry_run=True)
+        print(json.dumps(plan, indent=2, sort_keys=True, default=str))
+        return 0
     if args.allow_destructive:
         print(DESTRUCTIVE_WARNING, file=sys.stderr)
     bundle = run_live(
@@ -118,6 +133,11 @@ def main(argv=None):
     lv.add_argument("--family", default="all",
                     choices=("all",) + FAMILIES)
     lv.add_argument("--device", default="gfx1201")
+    lv.add_argument("--class", dest="device_class", default=None)
+    lv.add_argument("--system", action="store_true")
+    lv.add_argument("--concurrent", action="store_true")
+    lv.add_argument("--fixtures", default=None)
+    lv.add_argument("--dry-run", action="store_true")
     lv.add_argument("--out", default=None)
     lv.add_argument("--json", action="store_true")
     lv.add_argument("--allow-destructive", action="store_true",

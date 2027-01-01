@@ -1719,7 +1719,12 @@ def parse_formats(value):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="AnyChip silicon report card")
-    ap.add_argument("device", help="gfx1201, gfx1010, 9900x3d, or SKU slug")
+    ap.add_argument("device", nargs="?", default=None,
+                    help="gfx1201, gfx1010, 9900x3d, or SKU slug")
+    ap.add_argument("--system", action="store_true",
+                    help="system summary plus one card per inventoried chip")
+    ap.add_argument("--inventory-fixtures", default=None,
+                    help="inventory fixture JSON labelled FIXTURE DATA")
     ap.add_argument("--format", default="both",
                     help="md, html, or both (default both)")
     ap.add_argument("--out", default=None,
@@ -1739,6 +1744,25 @@ def main(argv=None):
     if args.imported:
         import os
         os.environ["ANYCHIP_IMPORTED_BUNDLE"] = args.imported
+    if args.system:
+        from inventory.cards import write_cards
+        from inventory.collect import collect_inventory
+        inventory = collect_inventory(
+            fixtures=args.inventory_fixtures or args.fixtures)
+        out_dir = args.out or "reports/system"
+        written = write_cards(inventory, out_dir)
+        if args.json:
+            print(json.dumps(written["system"], indent=2, sort_keys=True,
+                             default=str))
+        else:
+            print(f"wrote system cards under {out_dir}")
+            for path in written["written"]:
+                print(f"  {path}")
+        return 0
+    if not args.device:
+        print("anychip report: device is required unless --system",
+              file=sys.stderr)
+        return 2
     try:
         formats = parse_formats(args.format)
         report = build_report(args.device, fixtures=args.fixtures)

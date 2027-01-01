@@ -105,6 +105,19 @@ def cmd_validate(args):
 
 
 def cmd_live(args, *, smoke=False):
+    if getattr(args, "dry_run", False) or getattr(args, "system", False) or getattr(
+            args, "device_class", None) or getattr(args, "fixtures", None):
+        from inventory.collect import collect_inventory
+        from inventory.run import plan_runs
+        from inventory.select import resolve_selection
+        inventory = collect_inventory(fixtures=getattr(args, "fixtures", None))
+        selection = resolve_selection(
+            inventory, device=None if getattr(args, "system", False) else args.device,
+            device_class=getattr(args, "device_class", None),
+            system=getattr(args, "system", False))
+        plan = plan_runs(inventory, selection, dry_run=True)
+        print(json.dumps(plan, indent=2, sort_keys=True, default=str))
+        return 0
     bundle = run_live(args.device, out_dir=args.out, smoke=smoke)
     if args.json or not args.out:
         print(json.dumps(bundle, indent=2, sort_keys=True, default=str))
@@ -156,6 +169,10 @@ def main(argv=None):
 
     lv = sub.add_parser("live", help="owner-rig read-only sample + census")
     lv.add_argument("--device", default="gfx1201")
+    lv.add_argument("--class", dest="device_class", default=None)
+    lv.add_argument("--system", action="store_true")
+    lv.add_argument("--fixtures", default=None)
+    lv.add_argument("--dry-run", action="store_true")
     lv.add_argument("--out", default=None)
     lv.add_argument("--json", action="store_true")
 
