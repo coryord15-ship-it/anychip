@@ -667,6 +667,12 @@ def main(argv=None):
         print(json.dumps(plan, indent=2, sort_keys=True, default=str))
         return 0
     if args.list_families:
+        if args.json:
+            print(json.dumps({
+                "schema": "anychip.cpu-probe.families.v1",
+                "families": list(CPU_PROBE_FAMILIES),
+            }, indent=2, sort_keys=True))
+            return 0
         for name in CPU_PROBE_FAMILIES:
             print(name)
         return 0

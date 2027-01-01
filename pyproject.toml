@@ -18,6 +18,9 @@ dependencies = [
 dev = [
     "pytest>=7",
 ]
+mcp = [
+    "mcp>=1.0",
+]
 
 [project.scripts]
 anychip = "anychip_cli:main"
@@ -25,13 +28,14 @@ anychip-doctor = "rocm_doctor:main"
 anychip-check = "gfx_target_check2:main"
 anychip-predict = "gemm_predict:main"
 anychip-battery = "battery_scheduler:main"
+anychip-mcp = "driver.server:main"
 
 # The tools are a flat module set with flat cross-imports (conductor imports
 # detector, detector imports gemm_predict, ...). They are shipped as
 # top-level py-modules so those imports keep working unchanged after
 # `pip install -e .`.
 [tool.setuptools]
-packages = ["adapters", "fixpacks", "gpu_probes", "platform_probes", "unit_variation", "trust", "inventory", "questions", "dtype_matrix", "ids", "ai_boxes"]
+packages = ["adapters", "fixpacks", "gpu_probes", "platform_probes", "unit_variation", "trust", "inventory", "questions", "dtype_matrix", "ids", "ai_boxes", "driver"]
 py-modules = [
     "answers",
     "anychip_cli",
@@ -81,6 +85,7 @@ questions = ["LIVE.md", "fixtures/*"]
 dtype_matrix = ["LIVE.md", "live/*"]
 ids = ["LIVE.md", "allowlist.json", "known-devices.json"]
 ai_boxes = ["LIVE.md"]
+driver = ["JSON.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -14,14 +14,28 @@ from ai_boxes.report import all_report_cards, render_html, render_markdown, repo
 from ai_boxes.scheduler import cell_counts
 
 
-def cmd_list(_args):
+def cmd_list(args):
+    counts = cell_counts()
+    payload = {
+        "families": [
+            {"id": family, "title": FAMILY_TITLES[family]}
+            for family in FAMILIES
+        ],
+        "boxes": [{"id": box["id"], "title": box["title"]} for box in all_boxes()],
+        "n_cells": counts["n_cells"],
+        "verification": "UNVERIFIED",
+        "blocked_is_not_a_status": True,
+        "kernel_vs_workload": "kernel TF/TOPS stay separate from tok/s",
+    }
+    if getattr(args, "json", False):
+        print(json.dumps(payload, indent=2, sort_keys=True))
+        return 0
     print("Phase 11 AI-box families")
     for family in FAMILIES:
         print(f"  {family}: {FAMILY_TITLES[family]}")
     print("boxes:")
     for box in all_boxes():
         print(f"  {box['id']}: {box['title']}")
-    counts = cell_counts()
     print(f"scheduler catalog ai-boxes: {counts['n_cells']} cells")
     print("BLOCKED is not a status. Every row stays UNVERIFIED until a live run.")
     return 0
@@ -69,6 +83,20 @@ def cmd_report(args):
 
 
 def cmd_live(args):
+    payload = {
+        "live": False,
+        "dry_run": True,
+        "family": args.family,
+        "box": args.box,
+        "recorded": False,
+        "verification": "UNVERIFIED",
+        "note": "Live AI-box runs are the owner's step. CI has no AI box.",
+        "live_md": "ai_boxes/LIVE.md",
+        "kernel_vs_workload": "kernel TF/TOPS stay separate from tok/s",
+    }
+    if getattr(args, "json", False):
+        print(json.dumps(payload, indent=2, sort_keys=True))
+        return 0
     print("Live AI-box runs are the owner's step. CI has no AI box.")
     print(f"family: {args.family}")
     print(f"box: {args.box}")
@@ -90,11 +118,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="anychip ai-boxes")
     sub = ap.add_subparsers(dest="command")
 
-    sub.add_parser("list", help="list Phase 11 families and boxes")
+    ls = sub.add_parser("list", help="list Phase 11 families and boxes")
+    ls.add_argument("--json", action="store_true")
 
     h = sub.add_parser("harness", help="CPU fixture harness")
     h.add_argument("--family", default="all")
     h.add_argument("--box", default="strix-halo", choices=BOXES)
+    h.add_argument("--json", action="store_true")
 
     rp = sub.add_parser("report", help="AI-box report card from fixture data")
     rp.add_argument("--box", default="all")
@@ -105,6 +135,7 @@ def main(argv=None):
     lv.add_argument("--family", default="all")
     lv.add_argument("--box", default="strix-halo")
     lv.add_argument("--out", default=None)
+    lv.add_argument("--json", action="store_true")
 
     cm = sub.add_parser("community", help="Phase 10 signing / matrix path")
     cm.add_argument("--json", action="store_true")

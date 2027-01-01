@@ -85,6 +85,14 @@ def cmd_live(args, *, smoke=False):
         return 0
     if args.allow_destructive:
         print(DESTRUCTIVE_WARNING, file=sys.stderr)
+        from driver.safety import SafetyError, gate_destructive
+        try:
+            gate_destructive(
+                allow_destructive=True,
+                confirmation_token=getattr(args, "confirm_token", None))
+        except SafetyError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
     bundle = run_live(
         args.family, device=args.device, out_dir=args.out,
         smoke=smoke, allow_destructive=args.allow_destructive)
@@ -120,6 +128,7 @@ def main(argv=None):
     sc = sub.add_parser("score", help="score a fixture or live dump")
     sc.add_argument("--family", required=True, choices=FAMILIES)
     sc.add_argument("--fixture", required=True)
+    sc.add_argument("--json", action="store_true")
 
     sm = sub.add_parser("smoke", help="CPU-testable host census (CI)")
     sm.add_argument("--family", default="all", choices=("all",) + FAMILIES)
@@ -128,6 +137,8 @@ def main(argv=None):
     sm.add_argument("--json", action="store_true")
     sm.add_argument("--allow-destructive", action="store_true",
                     help="opt-in hang/reset tests (default off)")
+    sm.add_argument("--confirm-token", default=None,
+                    help="one-time human code from `anychip confirm`")
 
     lv = sub.add_parser("live", help="run live probes (owner rig step)")
     lv.add_argument("--family", default="all",
@@ -142,10 +153,13 @@ def main(argv=None):
     lv.add_argument("--json", action="store_true")
     lv.add_argument("--allow-destructive", action="store_true",
                     help="opt-in hang/reset tests (default off)")
+    lv.add_argument("--confirm-token", default=None,
+                    help="one-time human code from `anychip confirm`")
 
     rd = sub.add_parser("records", help="print recorded probe JSON")
     rd.add_argument("--device", default="gfx1201")
     rd.add_argument("--path", default=None)
+    rd.add_argument("--json", action="store_true")
 
     args = ap.parse_args(argv)
     if args.command == "list":
