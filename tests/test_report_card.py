@@ -85,6 +85,8 @@ def test_gfx1201_report_int4_and_swmmac_rows():
     assert exposure["measured"] == "NONE"
     assert exposure["library_exposure"] == "NONE"
     assert exposure["compiler"] == "HAS"
+    assert rows["v_mfma"]["silicon"] == "ABSENT (not in RDNA4 ISA)"
+    assert "ABSENT (not in RDNA4 ISA)" in report_card.render_markdown(report)
     iu4 = rows["v_wmma_iu4"]
     assert iu4["library_exposure"] == "NONE"
     assert iu4["silicon"] == "HAS"

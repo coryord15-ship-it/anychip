@@ -1039,7 +1039,7 @@ def build_report(device, *, root=None, fixtures=None):
 def _evidence_link(path, html_mode=False, prefix=""):
     if not path:
         return "—"
-    href = prefix + path
+    href = path if str(path).startswith(("http://", "https://")) else prefix + path
     if html_mode:
         return f'<a href="{html.escape(href)}">{html.escape(path)}</a>'
     return f"[`{path}`]({href})"

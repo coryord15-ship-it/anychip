@@ -264,7 +264,7 @@ EXPOSURE_SUBFAMILIES = (
     "v_swmmac_fp8",
 )
 EXPOSURE_FAMILIES = ISA_FAMILIES + EXPOSURE_SUBFAMILIES
-EXPOSURE_STATUSES = ("HAS", "NONE", "PARTIAL", "UNVERIFIED")
+EXPOSURE_STATUSES = ("HAS", "NONE", "PARTIAL", "ABSENT", "UNVERIFIED")
 COMPILER_PASS = "device"
 
 # Host-pass vs device-pass markers in a __has_builtin probe dump.

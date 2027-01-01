@@ -4,7 +4,7 @@
   "device_query": "gfx1201",
   "generated": "2027-01-01",
   "mix_rule": "Left-on-the-table = raw / library only when both numbers exist and share kind and unit. Kernel microbench is never mixed with library GEMM or workload tok/s. Otherwise UNVERIFIED.",
-  "rank_rule": "Rank by measured left-on-the-table ratio (highest first), then UNVERIFIED rows.",
+  "rank_rule": "Rank by measured left-on-the-table ratio (highest first), then UNVERIFIED rows. Families ABSENT from the arch ISA rank below real gaps.",
   "rows": [
     {
       "boundary": {
@@ -70,7 +70,7 @@
       "label": "SWMMAC 2:4 sparse (11 _w32 variants)",
       "left_on_table": {
         "ratio": null,
-        "reason": "library-path throughput missing from repo evidence",
+        "reason": "roll-up row; throughput lives on the variant rows",
         "status": "UNVERIFIED"
       },
       "library": {
@@ -103,33 +103,20 @@
       },
       "library_path": null,
       "rank": 1,
-      "raw": {
-        "boundary": {
-          "accumulator": "per-variant",
-          "clang": null,
-          "date": "2027-01-01",
-          "device": "gfx1201 (RX 9070 XT)",
-          "driver": "in-tree amdgpu",
-          "job_id": "why2 swmmac jobs, Jan 1, 2027 (see campaigns/fp8-2000/WHY-PHASE-LOG.md)",
-          "layout": "wave32, 2:4 sparsity metadata index",
-          "rocm": "7.2.4",
-          "shape": "16x16x32 / 16x16x64 sparse WMMA tiles",
-          "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
-          "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
-        },
-        "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
-        "kind": "kernel_microbench",
-        "label": "iu4 sparse K=64 effective, 2:4 sparse (fastest recorded variant)",
-        "measured_label": "effective, 2:4 sparse",
-        "unit": "TOPS",
-        "value": 416.1
+      "raw": null,
+      "rollup": {
+        "best_variant": "v_swmmac_i32_16x16x64_iu4",
+        "best_variant_row": "v_swmmac_iu4",
+        "variant_count": 11
       },
       "silicon": {
+        "best_variant": "v_swmmac_i32_16x16x64_iu4",
+        "best_variant_row": "v_swmmac_iu4",
         "evidence": [
           "campaigns/fp8-2000/WHY-PHASE-LOG.md",
           "profiles/gfx1201.json"
         ],
-        "note": "all 11 v_swmmac_* variants present in gfx1201 assembly",
+        "note": "roll-up: all 11 v_swmmac_* variants present in gfx1201 assembly; best variant v_swmmac_i32_16x16x64_iu4 (throughput lives on the v_swmmac_iu4 row)",
         "status": "HAS",
         "variant_count": 11,
         "variants": [
@@ -147,13 +134,7 @@
         ]
       },
       "upstream": null,
-      "variants_measured": {
-        "f16_eff_tops": 97.3,
-        "fp8_fp8_eff_tops": 192.8,
-        "iu4_k32_eff_tops": 236.3,
-        "iu4_k64_eff_tops": 416.1,
-        "iu8_eff_tops": 211.5
-      }
+      "variants_measured": null
     },
     {
       "boundary": {
@@ -270,6 +251,7 @@
         "unit": "TOPS",
         "value": 97.3
       },
+      "rollup": null,
       "silicon": {
         "evidence": [
           "campaigns/fp8-2000/WHY-PHASE-LOG.md"
@@ -395,6 +377,7 @@
         "unit": "TOPS",
         "value": 192.8
       },
+      "rollup": null,
       "silicon": {
         "evidence": [
           "campaigns/fp8-2000/WHY-PHASE-LOG.md"
@@ -521,6 +504,7 @@
         "unit": "TOPS",
         "value": 416.1
       },
+      "rollup": null,
       "silicon": {
         "evidence": [
           "campaigns/fp8-2000/WHY-PHASE-LOG.md"
@@ -646,6 +630,7 @@
         "unit": "TOPS",
         "value": 211.5
       },
+      "rollup": null,
       "silicon": {
         "evidence": [
           "campaigns/fp8-2000/WHY-PHASE-LOG.md"
@@ -786,6 +771,7 @@
         "unit": "TOPS",
         "value": 370.4
       },
+      "rollup": null,
       "silicon": {
         "evidence": [
           "profiles/gfx1201.json",
@@ -854,6 +840,7 @@
       "library_path": null,
       "rank": 7,
       "raw": null,
+      "rollup": null,
       "silicon": {
         "evidence": [
           "profiles/gfx1201.json",
@@ -861,147 +848,6 @@
         ],
         "note": "IU4 and IU8 WMMA instructions confirmed on gfx1201",
         "status": "HAS"
-      },
-      "upstream": null,
-      "variants_measured": null
-    },
-    {
-      "boundary": {
-        "clang": null,
-        "date": null,
-        "device": "gfx1201 (RX 9070 XT)",
-        "driver": null,
-        "rocm": "7.2.4",
-        "shape": null,
-        "source_record": null
-      },
-      "compiler": {
-        "note": "No in-repo silicon / device-pass compiler / library-header census for this family on gfx1201",
-        "pass_checked": "device",
-        "status": "UNVERIFIED"
-      },
-      "counterpart_raw": null,
-      "duplicate_search": {
-        "matches": [],
-        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
-        "queries": [
-          "v_mfma library exposure"
-        ],
-        "status": "placeholder"
-      },
-      "evidence": [],
-      "family": "v_mfma",
-      "id": "v_mfma",
-      "label": "MFMA (v_mfma)",
-      "left_on_table": {
-        "ratio": null,
-        "reason": "raw-path throughput missing from repo evidence",
-        "status": "UNVERIFIED"
-      },
-      "library": {
-        "note": "No in-repo silicon / device-pass compiler / library-header census for this family on gfx1201",
-        "status": "UNVERIFIED"
-      },
-      "library_path": null,
-      "rank": 8,
-      "raw": null,
-      "silicon": {
-        "note": "No in-repo silicon / device-pass compiler / library-header census for this family on gfx1201",
-        "status": "UNVERIFIED"
-      },
-      "upstream": null,
-      "variants_measured": null
-    },
-    {
-      "boundary": {
-        "clang": null,
-        "date": null,
-        "device": "gfx1201 (RX 9070 XT)",
-        "driver": null,
-        "rocm": "7.2.4",
-        "shape": null,
-        "source_record": null
-      },
-      "compiler": {
-        "note": "No in-repo silicon / device-pass compiler / library-header census for this family on gfx1201",
-        "pass_checked": "device",
-        "status": "UNVERIFIED"
-      },
-      "counterpart_raw": null,
-      "duplicate_search": {
-        "matches": [],
-        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
-        "queries": [
-          "v_mmac library exposure"
-        ],
-        "status": "placeholder"
-      },
-      "evidence": [],
-      "family": "v_mmac",
-      "id": "v_mmac",
-      "label": "MMAC (v_mmac)",
-      "left_on_table": {
-        "ratio": null,
-        "reason": "raw-path throughput missing from repo evidence",
-        "status": "UNVERIFIED"
-      },
-      "library": {
-        "note": "No in-repo silicon / device-pass compiler / library-header census for this family on gfx1201",
-        "status": "UNVERIFIED"
-      },
-      "library_path": null,
-      "rank": 9,
-      "raw": null,
-      "silicon": {
-        "note": "No in-repo silicon / device-pass compiler / library-header census for this family on gfx1201",
-        "status": "UNVERIFIED"
-      },
-      "upstream": null,
-      "variants_measured": null
-    },
-    {
-      "boundary": {
-        "clang": null,
-        "date": null,
-        "device": "gfx1201 (RX 9070 XT)",
-        "driver": null,
-        "rocm": "7.2.4",
-        "shape": null,
-        "source_record": null
-      },
-      "compiler": {
-        "note": "No in-repo silicon / device-pass compiler / library-header census for this family on gfx1201",
-        "pass_checked": "device",
-        "status": "UNVERIFIED"
-      },
-      "counterpart_raw": null,
-      "duplicate_search": {
-        "matches": [],
-        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
-        "queries": [
-          "v_smfmac library exposure"
-        ],
-        "status": "placeholder"
-      },
-      "evidence": [],
-      "family": "v_smfmac",
-      "id": "v_smfmac",
-      "label": "Sparse MFMA (v_smfmac)",
-      "left_on_table": {
-        "ratio": null,
-        "reason": "raw-path throughput missing from repo evidence",
-        "status": "UNVERIFIED"
-      },
-      "library": {
-        "note": "No in-repo silicon / device-pass compiler / library-header census for this family on gfx1201",
-        "status": "UNVERIFIED"
-      },
-      "library_path": null,
-      "rank": 10,
-      "raw": null,
-      "silicon": {
-        "note": "No in-repo silicon / device-pass compiler / library-header census for this family on gfx1201",
-        "status": "UNVERIFIED"
       },
       "upstream": null,
       "variants_measured": null
@@ -1077,7 +923,7 @@
         "unit": "TFLOPS",
         "value": 35.99
       },
-      "rank": 11,
+      "rank": 8,
       "raw": {
         "boundary": {
           "clang": null,
@@ -1095,6 +941,7 @@
         "unit": "TOPS",
         "value": 49.9
       },
+      "rollup": null,
       "silicon": {
         "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
         "instruction": "dense f16 WMMA 16x16x16",
@@ -1180,7 +1027,7 @@
         "unit": "TOPS",
         "value": 76.47
       },
-      "rank": 12,
+      "rank": 9,
       "raw": {
         "boundary": {
           "accumulator": "int32",
@@ -1201,6 +1048,7 @@
         "unit": "TOPS",
         "value": 186.1
       },
+      "rollup": null,
       "silicon": {
         "evidence": [
           "profiles/gfx1201.json",
@@ -1208,6 +1056,315 @@
         ],
         "instruction": "v_wmma_i32_16x16x16_iu8",
         "status": "HAS"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1201 (RX 9070 XT)",
+        "driver": null,
+        "rocm": "7.2.4",
+        "shape": null,
+        "source_record": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+      },
+      "compiler": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "pass_checked": "device",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_mfma library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [
+        "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture",
+        "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf",
+        "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+      ],
+      "family": "v_mfma",
+      "id": "v_mfma",
+      "label": "MFMA (v_mfma)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "family ABSENT from this arch ISA; no throughput gap",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "library_path": null,
+      "rank": 10,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1201 (RX 9070 XT)",
+        "driver": null,
+        "rocm": "7.2.4",
+        "shape": null,
+        "source_record": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+      },
+      "compiler": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "pass_checked": "device",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_mmac library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [
+        "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture",
+        "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf",
+        "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+      ],
+      "family": "v_mmac",
+      "id": "v_mmac",
+      "label": "MMAC (v_mmac)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "family ABSENT from this arch ISA; no throughput gap",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "library_path": null,
+      "rank": 11,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1201 (RX 9070 XT)",
+        "driver": null,
+        "rocm": "7.2.4",
+        "shape": null,
+        "source_record": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+      },
+      "compiler": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "pass_checked": "device",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_smfmac library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [
+        "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture",
+        "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf",
+        "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+      ],
+      "family": "v_smfmac",
+      "id": "v_smfmac",
+      "label": "Sparse MFMA (v_smfmac)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "family ABSENT from this arch ISA; no throughput gap",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "library_path": null,
+      "rank": 12,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
       },
       "upstream": null,
       "variants_measured": null

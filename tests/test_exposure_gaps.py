@@ -99,6 +99,16 @@ def test_gfx1201_gaps_seed_numbers_from_repo_evidence():
     assert sw["compiler"]["status"] == "HAS"
     assert sw["library"]["status"] == "NONE"
     assert sw["silicon"]["variant_count"] == 11
+    assert sw["raw"] is None
+    assert sw["rollup"]["variant_count"] == 11
+    assert sw["rollup"]["best_variant"] == "v_swmmac_i32_16x16x64_iu4"
+    assert sw["rollup"]["best_variant_row"] == "v_swmmac_iu4"
+    # 416.1 lives on the iu4 variant row only.
+    measured_4161 = [
+        r["id"] for r in report["rows"]
+        if (r.get("raw") or {}).get("value") == 416.1
+    ]
+    assert measured_4161 == ["v_swmmac_iu4"]
     assert rows["v_swmmac_iu4"]["raw"]["value"] == 416.1
     assert rows["v_swmmac_iu8"]["raw"]["value"] == 211.5
     assert rows["v_swmmac_f16"]["raw"]["value"] == 97.3
@@ -122,6 +132,15 @@ def test_gfx1201_gaps_seed_numbers_from_repo_evidence():
         # Ledger currently has no INT4/SWMMAC finding.
         if row["id"].startswith(("v_wmma_iu4", "v_swmmac")):
             assert row["upstream"] is None
+    for fam in ("v_mfma", "v_mmac", "v_smfmac"):
+        rec = rows[fam]
+        assert rec["silicon"]["status"] == "ABSENT"
+        assert rec["silicon"]["display"] == "ABSENT (not in RDNA4 ISA)"
+        assert rec["silicon"]["llvm_target"] == "gfx1201"
+        urls = [s["url"] for s in rec["silicon"]["sources"]]
+        assert any("rdna4-instruction-set-architecture" in u for u in urls)
+        assert rec["rank"] > rows["v_wmma_iu4"]["rank"]
+        assert rec["rank"] > rows["v_swmmac"]["rank"]
 
 
 def test_cli_gaps_prints_table_and_writes_json(tmp_path):
@@ -171,5 +190,7 @@ def test_cpu_and_gfx1010_gaps_from_repo():
     assert rows["stock_fp16_library"]["library"]["status"] == "NONE"
     assert rows["stock_fp16_library"]["library_path"]["value"] == 2.866
     assert rows["stock_fp16_library"]["upstream"] is None
+    # Per-arch: gfx1010 has no RDNA4 ABSENT map yet.
+    assert rows["v_mfma"]["silicon"]["status"] == "UNVERIFIED"
     blob = json.dumps(cpu) + json.dumps(gfx1010)
     assert "BLOCKED" not in blob

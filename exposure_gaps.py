@@ -54,6 +54,44 @@ KIND_MICROBENCH = "kernel_microbench"
 KIND_LIBRARY_GEMM = "library_gemm"
 KIND_WORKLOAD = "workload_tok_s"
 
+# Per-arch matrix ISA. CDNA targets can later mark MFMA/SMFMAC present
+# without changing the gfx1201 ABSENT verdict.
+RDNA4_ISA_DOC = "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+RDNA4_ISA_PDF = "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+LLVM_GFX1201_SPEC = "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+ARCH_MATRIX_ISA = {
+    "gfx1201": {
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "present": (
+            "v_wmma", "v_wmma_iu4", "v_wmma_iu8", "v_wmma_f16",
+            "v_swmmac", "v_swmmac_iu4", "v_swmmac_iu8",
+            "v_swmmac_f16", "v_swmmac_fp8",
+        ),
+        "absent": ("v_mfma", "v_mmac", "v_smfmac"),
+        "sources": (
+            {
+                "url": RDNA4_ISA_DOC,
+                "claims": (
+                    "AMD RDNA4 ISA Reference Guide documents V_WMMA and "
+                    "V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed"
+                ),
+            },
+            {
+                "url": RDNA4_ISA_PDF,
+                "claims": (
+                    "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC "
+                    "matrix instructions only"
+                ),
+            },
+            {
+                "url": LLVM_GFX1201_SPEC,
+                "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            },
+        ),
+    },
+}
+
 SWMMAC_VARIANTS = (
     "v_swmmac_f32_16x16x32_f16",
     "v_swmmac_f32_16x16x32_bf16",
@@ -381,8 +419,6 @@ def _gfx1201_family_evidence(root):
     f16_dense = _grab(
         r"dense f16 16x16x16 measured today in the same rig: .*?(\d+\.\d+) TOPS",
         why, WHY_REL)
-    iu4_k32 = _grab(
-        r"iu4 sparse K=32 \*\*(\d+\.\d+) effective TOPS\*\*", why, WHY_REL)
 
     lib_none_iu4 = {
         "status": "NONE",
@@ -598,25 +634,26 @@ def _gfx1201_family_evidence(root):
         "silicon": {
             "status": "HAS",
             "evidence": [WHY_REL, PROFILE_GFX1201],
-            "note": "all 11 v_swmmac_* variants present in gfx1201 assembly",
+            "note": (
+                "roll-up: all 11 v_swmmac_* variants present in gfx1201 "
+                "assembly; best variant v_swmmac_i32_16x16x64_iu4 "
+                "(throughput lives on the v_swmmac_iu4 row)"
+            ),
             "variants": list(SWMMAC_VARIANTS),
             "variant_count": 11,
+            "best_variant": "v_swmmac_i32_16x16x64_iu4",
+            "best_variant_row": "v_swmmac_iu4",
         },
         "compiler": compiler_sw,
         "library": lib_none_sw,
-        "raw": _throughput(
-            416.1, "TOPS", KIND_MICROBENCH, WHY_REL, sw_boundary,
-            label="iu4 sparse K=64 effective, 2:4 sparse (fastest recorded variant)",
-            measured_label="effective, 2:4 sparse"),
+        "raw": None,
         "library_path": None,
         "boundary": sw_boundary,
         "evidence": [WHY_REL, CAMP_REL, PROFILE_GFX1201],
-        "variants_measured": {
-            "iu4_k64_eff_tops": 416.1,
-            "iu4_k32_eff_tops": iu4_k32,
-            "iu8_eff_tops": 211.5,
-            "f16_eff_tops": 97.3,
-            "fp8_fp8_eff_tops": 192.8,
+        "rollup": {
+            "variant_count": 11,
+            "best_variant": "v_swmmac_i32_16x16x64_iu4",
+            "best_variant_row": "v_swmmac_iu4",
         },
     }
     for fam, (value, label) in sparse_raw.items():
@@ -638,25 +675,37 @@ def _gfx1201_family_evidence(root):
             "evidence": [WHY_REL, CAMP_REL],
         }
 
-    missing_note = (
-        "No in-repo silicon / device-pass compiler / library-header "
-        "census for this family on gfx1201"
+    arch_isa = ARCH_MATRIX_ISA["gfx1201"]
+    absent_note = (
+        "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is "
+        "RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does "
+        "not list this family"
     )
-    for fam in ("v_mfma", "v_mmac", "v_smfmac"):
+    for fam in arch_isa["absent"]:
+        sources = [dict(src) for src in arch_isa["sources"]]
+        level = {
+            "status": "ABSENT",
+            "display": "ABSENT (not in RDNA4 ISA)",
+            "isa": arch_isa["isa"],
+            "llvm_target": arch_isa["llvm_target"],
+            "sources": sources,
+            "note": absent_note,
+        }
         ev[fam] = {
             "label": FAMILY_LABELS[fam],
-            "silicon": _unverified_level(missing_note),
-            "compiler": _unverified_level(
-                missing_note, evidence=None),
-            "library": _unverified_level(missing_note),
+            "silicon": dict(level),
+            "compiler": {
+                **level,
+                "pass_checked": isa_diff.COMPILER_PASS,
+            },
+            "library": dict(level),
             "raw": None,
             "library_path": None,
             "boundary": _boundary(
                 device="gfx1201 (RX 9070 XT)", rocm="7.2.4",
-                source_record=None),
-            "evidence": [],
+                source_record=RDNA4_ISA_DOC),
+            "evidence": [RDNA4_ISA_DOC, RDNA4_ISA_PDF, LLVM_GFX1201_SPEC],
         }
-        ev[fam]["compiler"]["pass_checked"] = isa_diff.COMPILER_PASS
     return ev
 
 
@@ -752,7 +801,9 @@ def _rank_key(row):
     # families so the seed exposures surface first.
     lib = (row.get("library") or {}).get("status")
     silicon = (row.get("silicon") or {}).get("status")
-    if lib == "NONE" and silicon == "HAS":
+    if silicon == "ABSENT":
+        bucket = 4
+    elif lib == "NONE" and silicon == "HAS":
         bucket = 0
     elif lib == "NONE":
         bucket = 1
@@ -766,7 +817,25 @@ def _rank_key(row):
 def _row_from_family(family, ev, census_row, ledger):
     raw = ev.get("raw")
     library_path = ev.get("library_path")
-    lot = left_on_table(raw, library_path)
+    silicon_status = ((census_row or {}).get("silicon") or ev.get("silicon") or {}).get("status")
+    if silicon_status == "ABSENT":
+        lot = {
+            "status": "UNVERIFIED",
+            "ratio": None,
+            "reason": (
+                "family ABSENT from this arch ISA; no throughput gap"
+            ),
+        }
+    elif ev.get("rollup") and not raw:
+        lot = {
+            "status": "UNVERIFIED",
+            "ratio": None,
+            "reason": (
+                "roll-up row; throughput lives on the variant rows"
+            ),
+        }
+    else:
+        lot = left_on_table(raw, library_path)
     row = {
         "id": family,
         "family": family,
@@ -783,6 +852,7 @@ def _row_from_family(family, ev, census_row, ledger):
         "boundary": ev.get("boundary"),
         "evidence": ev.get("evidence") or [],
         "variants_measured": ev.get("variants_measured"),
+        "rollup": ev.get("rollup"),
     }
     blob = json.dumps(row)
     if "BLOCKED" in blob:
@@ -849,7 +919,8 @@ def build_gaps(device, *, root=None):
         ),
         "rank_rule": (
             "Rank by measured left-on-the-table ratio (highest first), "
-            "then UNVERIFIED rows."
+            "then UNVERIFIED rows. Families ABSENT from the arch ISA "
+            "rank below real gaps."
         ),
         "upstream_rule": (
             "upstream points at findings-ledger.json when a matching "
@@ -876,7 +947,7 @@ def build_gaps(device, *, root=None):
 def _fmt_level(level):
     if not level:
         return "UNVERIFIED"
-    return level.get("status") or "UNVERIFIED"
+    return level.get("display") or level.get("status") or "UNVERIFIED"
 
 
 def _fmt_thr(rec):
@@ -910,8 +981,8 @@ def render_table(report):
         report["mix_rule"],
         report["rank_rule"],
         "",
-        f"{'Rk':<3} {'Family':<22} {'Silicon':<11} {'Compiler':<11} "
-        f"{'Library':<11} {'Left-on-table':<14} {'Raw':<28} Library path",
+        f"{'Rk':<3} {'Family':<22} {'Silicon':<28} {'Compiler':<28} "
+        f"{'Library':<28} {'Left-on-table':<14} {'Raw':<28} Library path",
         "-" * 140,
     ]
     for row in report["rows"]:
@@ -919,12 +990,28 @@ def render_table(report):
         libp = _fmt_thr(row.get("library_path"))
         lines.append(
             f"{row['rank']:<3} {row['id']:<22} "
-            f"{_fmt_level(row.get('silicon')):<11} "
-            f"{_fmt_level(row.get('compiler')):<11} "
-            f"{_fmt_level(row.get('library')):<11} "
+            f"{_fmt_level(row.get('silicon')):<28} "
+            f"{_fmt_level(row.get('compiler')):<28} "
+            f"{_fmt_level(row.get('library')):<28} "
             f"{_fmt_lot(row.get('left_on_table')):<14} "
             f"{raw:<28} {libp}"
         )
+        rollup = row.get("rollup") or {}
+        if rollup:
+            lines.append(
+                f"    roll-up: variant_count={rollup.get('variant_count')}; "
+                f"best variant {rollup.get('best_variant')} "
+                f"(row {rollup.get('best_variant_row')})"
+            )
+        silicon = row.get("silicon") or {}
+        if silicon.get("status") == "ABSENT":
+            srcs = silicon.get("sources") or []
+            urls = ", ".join(s.get("url") for s in srcs if s.get("url"))
+            lines.append(
+                f"    silicon: {silicon.get('display')}; "
+                f"isa={silicon.get('isa')}; llvm_target={silicon.get('llvm_target')}; "
+                f"sources: {urls}"
+            )
         lot = row.get("left_on_table") or {}
         if lot.get("status") != "measured" and lot.get("reason"):
             lines.append(f"    UNVERIFIED: {lot['reason']}")
@@ -980,6 +1067,18 @@ def report_card_rows(gaps_report):
             f"compiler {compiler} (device pass)",
             f"library {lib_status}",
         ]
+        if gap.get("rollup"):
+            ru = gap["rollup"]
+            note_bits.append(
+                f"roll-up variant_count {ru.get('variant_count')}; "
+                f"best variant {ru.get('best_variant')}"
+            )
+        if (gap.get("silicon") or {}).get("status") == "ABSENT":
+            silicon_rec = gap.get("silicon") or {}
+            note_bits.append(silicon_rec.get("display") or "ABSENT")
+            for src in silicon_rec.get("sources") or []:
+                if src.get("url"):
+                    note_bits.append(src["url"])
         if gap.get("raw") and gap["raw"].get("value") is not None:
             raw = gap["raw"]
             note_bits.append(
@@ -1010,9 +1109,12 @@ def report_card_rows(gaps_report):
                            else "none in findings-ledger.json")
         )
         note_bits.append("duplicate-search placeholder; nothing posted")
-        measured = lib_status if lib_status != "UNVERIFIED" else None
+        measured = lib_status if lib_status not in ("UNVERIFIED", None) else None
         if gap["id"] == "stock_fp16_library":
             claimed = "HAS"
+        elif silicon == "ABSENT":
+            claimed = "ABSENT"
+            measured = "ABSENT"
         else:
             claimed = "HAS" if silicon == "HAS" else None
         rows.append({
@@ -1033,8 +1135,8 @@ def report_card_rows(gaps_report):
             "measured_label": None,
             "library_exposure": lib_status,
             "rank": gap.get("rank"),
-            "silicon": silicon,
-            "compiler": compiler,
+            "silicon": (gap.get("silicon") or {}).get("display") or silicon,
+            "compiler": (gap.get("compiler") or {}).get("display") or compiler,
             "left_on_table": lot,
             "upstream": up,
             "duplicate_search": gap.get("duplicate_search"),

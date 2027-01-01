@@ -4,7 +4,7 @@
   "device_query": "9900x3d",
   "generated": "2027-01-01",
   "mix_rule": "Left-on-the-table = raw / library only when both numbers exist and share kind and unit. Kernel microbench is never mixed with library GEMM or workload tok/s. Otherwise UNVERIFIED.",
-  "rank_rule": "Rank by measured left-on-the-table ratio (highest first), then UNVERIFIED rows.",
+  "rank_rule": "Rank by measured left-on-the-table ratio (highest first), then UNVERIFIED rows. Families ABSENT from the arch ISA rank below real gaps.",
   "rows": [
     {
       "boundary": {
@@ -46,6 +46,7 @@
       "library_path": null,
       "rank": 1,
       "raw": null,
+      "rollup": null,
       "silicon": {
         "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
         "status": "UNVERIFIED"
@@ -93,6 +94,7 @@
       "library_path": null,
       "rank": 2,
       "raw": null,
+      "rollup": null,
       "silicon": {
         "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
         "status": "UNVERIFIED"
@@ -140,6 +142,7 @@
       "library_path": null,
       "rank": 3,
       "raw": null,
+      "rollup": null,
       "silicon": {
         "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
         "status": "UNVERIFIED"
@@ -189,6 +192,7 @@
       "library_path": null,
       "rank": 4,
       "raw": null,
+      "rollup": null,
       "silicon": {
         "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
         "status": "UNVERIFIED"
@@ -236,6 +240,7 @@
       "library_path": null,
       "rank": 5,
       "raw": null,
+      "rollup": null,
       "silicon": {
         "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
         "status": "UNVERIFIED"
@@ -283,6 +288,7 @@
       "library_path": null,
       "rank": 6,
       "raw": null,
+      "rollup": null,
       "silicon": {
         "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
         "status": "UNVERIFIED"
@@ -331,6 +337,7 @@
       "library_path": null,
       "rank": 7,
       "raw": null,
+      "rollup": null,
       "silicon": {
         "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
         "status": "UNVERIFIED"
@@ -378,6 +385,7 @@
       "library_path": null,
       "rank": 8,
       "raw": null,
+      "rollup": null,
       "silicon": {
         "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
         "status": "UNVERIFIED"
@@ -425,6 +433,7 @@
       "library_path": null,
       "rank": 9,
       "raw": null,
+      "rollup": null,
       "silicon": {
         "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
         "status": "UNVERIFIED"
@@ -472,6 +481,7 @@
       "library_path": null,
       "rank": 10,
       "raw": null,
+      "rollup": null,
       "silicon": {
         "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
         "status": "UNVERIFIED"
@@ -521,6 +531,7 @@
       "library_path": null,
       "rank": 11,
       "raw": null,
+      "rollup": null,
       "silicon": {
         "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
         "status": "UNVERIFIED"
@@ -568,6 +579,7 @@
       "library_path": null,
       "rank": 12,
       "raw": null,
+      "rollup": null,
       "silicon": {
         "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
         "status": "UNVERIFIED"
