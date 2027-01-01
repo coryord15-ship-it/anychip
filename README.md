@@ -45,6 +45,14 @@ anychip platform-probes list
 anychip samples list  # Phase 9 unit-to-unit variation
 anychip census --device gfx1201
                       # Phase 9 read-only enabled-unit census
+anychip export --sign --out bundle.json
+                      # Phase 10 signed public results bundle
+anychip verify bundle.json
+                      # check environment hash, result hash, signature
+anychip import bundle.json
+                      # round-trip a verified bundle onto the local card
+anychip --private export --sign --out bundle.json
+                      # fully local; redacts serials, hostnames, usernames
 anychip-doctor        # runtime health check: layers report PASS / FAIL /
                       # UNKNOWN with evidence (UNKNOWN on a machine
                       # without ROCm — never a fake PASS)
@@ -128,6 +136,21 @@ never as "fine".
   legitimate alternative exists. The report card gains a Unit
   variation section. Fixture files are labelled FIXTURE DATA. Live
   commands are in `unit_variation/LIVE.md`.
+- **Trust, sharing, and vendor privacy** (`trust/`, `anychip export`,
+  `anychip verify`, `anychip import`) — Phase 10 signed results.
+  Each run carries an environment hash (device identity,
+  driver/ROCm/clang, OS, stack pin from `upstream.lock.json`, tool
+  version/commit, sclk stamp) and a result hash, signed with the
+  submitter's Ed25519 key (`cryptography`). Signing choice and why:
+  `trust/SIGNING.md`. The public bundle schema is
+  `submissions/schema.json`. `anychip import` round-trips a verified
+  bundle onto the local report card. `--private` stays fully local
+  and redacts serials, hostnames, and usernames. The public
+  chip-matrix starter lives in `matrix-repo-template/` (the owner
+  creates the separate public GitHub repo). Rig-measured microbench
+  numbers are labelled rig-measured and are never presented as the
+  chip ceiling. Kernel microbench is never mixed with workload
+  numbers. Nothing is posted upstream.
 - **CPU probes** (`cpu_probe.py`, `cpu_probes/`, `anychip cpu-probe`) —
   Phase 7 families the battery scheduler can order: instruction
   latency/throughput, cache/memory/core-to-core maps, AVX-512 cost,

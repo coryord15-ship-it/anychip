@@ -43,7 +43,9 @@ def format_list():
         lines.append(f"  {sku}: {cmd}")
     lines.append("")
     lines.append("BLOCKED is not a status. Raw serials are never stored.")
-    lines.append("Community samples are accepted unsigned until Phase 10.")
+    lines.append(
+        "Community samples may be submitted unsigned; Phase 10 signs "
+        "the enclosing bundle with Ed25519.")
     return "\n".join(lines) + "\n"
 
 

@@ -27,6 +27,8 @@ import gpu_probes
 import platform_probes
 import regress
 import unit_variation
+from trust.bundle import imported_section
+from trust.private import is_private, redact_obj
 
 VERDICTS = ("MATCH", "BEATS", "MISSES", "UNVERIFIED")
 REL_TOLERANCE = 0.05
@@ -1096,9 +1098,14 @@ def build_report(device, *, root=None, fixtures=None):
     attach_detect(report, fixtures=fixtures)
     report["platform"] = platform_probes.platform_section(spec, root=root)
     report["unit_variation"] = unit_variation.variation_section(spec, root=root)
+    imported = imported_section(spec)
+    if imported:
+        report["imported"] = imported
     if sku_id == "ryzen-9-9900x3d":
         import cpu_probe
         report["cpu_probes"] = cpu_probe.report_card_cpu_probes(root)
+    if is_private():
+        report = redact_obj(report, private=True)
     return report
 
 
@@ -1258,6 +1265,9 @@ def render_markdown(report, *, link_prefix=""):
     variation = report.get("unit_variation")
     if variation:
         lines.extend(_render_variation_md(variation, link_prefix=link_prefix))
+    imported = report.get("imported")
+    if imported:
+        lines.extend(_render_imported_md(imported, link_prefix=link_prefix))
     cpu_probes = report.get("cpu_probes")
     if cpu_probes:
         lines.extend(_render_cpu_probes_md(cpu_probes, link_prefix=link_prefix))
@@ -1311,6 +1321,29 @@ def _render_variation_md(section, *, link_prefix=""):
         else:
             unit = row.get("unit") or ""
             measured_s = f"{measured} {unit}".strip()
+        note = (row.get("note") or "").replace("|", "/")
+        lines.append(
+            f"| {row.get('label')} | {measured_s} | "
+            f"{row.get('verdict') or 'UNVERIFIED'} | {evidence} | {note} |")
+    lines.append("")
+    return lines
+
+
+def _render_imported_md(section, *, link_prefix=""):
+    lines = [
+        f"## {section.get('title') or 'Imported submission'}",
+        "",
+        section.get("intro") or (
+            "Fed from `anychip import`. Hashes and the Ed25519 signature "
+            "are re-checked on load."),
+        "",
+        "| Row | Measured | Verdict | Evidence | Note |",
+        "|---|---|---|---|---|",
+    ]
+    for row in section.get("rows") or []:
+        evidence = _evidence_link(row.get("evidence"), prefix=link_prefix)
+        measured = row.get("measured")
+        measured_s = "—" if measured is None else str(measured)
         note = (row.get("note") or "").replace("|", "/")
         lines.append(
             f"| {row.get('label')} | {measured_s} | "
@@ -1502,6 +1535,9 @@ def render_html(report, *, link_prefix=""):
     variation = report.get("unit_variation")
     if variation:
         parts.extend(_render_variation_html(variation, link_prefix=link_prefix))
+    imported = report.get("imported")
+    if imported:
+        parts.extend(_render_imported_html(imported, link_prefix=link_prefix))
     cpu_probes = report.get("cpu_probes")
     if cpu_probes:
         parts.extend(_render_cpu_probes_html(cpu_probes, link_prefix=link_prefix))
@@ -1560,6 +1596,32 @@ def _render_variation_html(section, *, link_prefix=""):
             f"<td>{esc(row.get('label'))}</td>"
             f"<td>{esc(measured_s)}</td>"
             f"<td class='UNVERIFIED'>{esc(row.get('verdict') or 'UNVERIFIED')}</td>"
+            f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+            f"<td>{esc(row.get('note') or '')}</td>"
+            "</tr>")
+    parts.append("</tbody></table>")
+    return parts
+
+
+def _render_imported_html(section, *, link_prefix=""):
+    def esc(value):
+        return html.escape("" if value is None else str(value))
+
+    parts = [
+        f"<h2>{esc(section.get('title') or 'Imported submission')}</h2>",
+        f"<p>{esc(section.get('intro') or '')}</p>",
+        "<table><thead><tr><th>Row</th><th>Measured</th><th>Verdict</th>"
+        "<th>Evidence</th><th>Note</th></tr></thead><tbody>",
+    ]
+    for row in section.get("rows") or []:
+        measured = row.get("measured")
+        measured_s = "—" if measured is None else str(measured)
+        parts.append(
+            "<tr>"
+            f"<td>{esc(row.get('label'))}</td>"
+            f"<td>{esc(measured_s)}</td>"
+            f"<td class='{esc(row.get('verdict') or 'UNVERIFIED')}'>"
+            f"{esc(row.get('verdict') or 'UNVERIFIED')}</td>"
             f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
             f"<td>{esc(row.get('note') or '')}</td>"
             "</tr>")
@@ -1666,7 +1728,17 @@ def main(argv=None):
                     help="adapter fixture JSON (CI / no GPU)")
     ap.add_argument("--json", action="store_true",
                     help="print the report object as JSON")
+    ap.add_argument("--private", action="store_true",
+                    help="fully local; redact serials, hostnames, usernames")
+    ap.add_argument("--imported", default=None,
+                    help="verified Phase 10 import JSON for the report card")
     args = ap.parse_args(argv)
+    if args.private:
+        from trust.private import enable_private
+        enable_private()
+    if args.imported:
+        import os
+        os.environ["ANYCHIP_IMPORTED_BUNDLE"] = args.imported
     try:
         formats = parse_formats(args.format)
         report = build_report(args.device, fixtures=args.fixtures)

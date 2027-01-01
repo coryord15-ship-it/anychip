@@ -11,6 +11,7 @@ license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.24",
+    "cryptography>=41.0",
 ]
 
 [project.optional-dependencies]
@@ -30,7 +31,7 @@ anychip-battery = "battery_scheduler:main"
 # top-level py-modules so those imports keep working unchanged after
 # `pip install -e .`.
 [tool.setuptools]
-packages = ["adapters", "fixpacks", "gpu_probes", "platform_probes", "unit_variation"]
+packages = ["adapters", "fixpacks", "gpu_probes", "platform_probes", "unit_variation", "trust"]
 py-modules = [
     "answers",
     "anychip_cli",
@@ -74,6 +75,7 @@ fixpacks = ["templates/*"]
 gpu_probes = ["live/*", "LIVE.md"]
 platform_probes = ["live/*", "LIVE.md"]
 unit_variation = ["LIVE.md"]
+trust = ["SIGNING.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -29,3 +29,6 @@ probes/records/*.json
 platform_probes/live/pcie_dma
 platform_probes/live/recovery_check
 samples/records/*.json
+imported/
+.anychip/
+*.ed25519.json

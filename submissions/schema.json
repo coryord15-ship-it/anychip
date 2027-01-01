@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/coryord15-ship-it/anychip/submissions/schema.json",
+  "title": "AnyChip Phase 10 submission bundle",
+  "description": "Versioned public results format. Records, boundary fields, Ed25519 signature, and Phase 9 samples with serial hashes only. Submissions are data, never executable code.",
+  "type": "object",
+  "required": [
+    "schema",
+    "schema_version",
+    "environment",
+    "boundary",
+    "records",
+    "samples",
+    "environment_hash",
+    "result_hash"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema": { "const": "anychip.submission.v1" },
+    "schema_version": { "const": 1 },
+    "created": { "type": ["string", "null"] },
+    "private": { "type": "boolean" },
+    "sku_id": { "type": ["string", "null"] },
+    "environment": {
+      "type": "object",
+      "required": [
+        "device_identity",
+        "driver",
+        "rocm",
+        "clang",
+        "os",
+        "stack_pin",
+        "tool_version",
+        "tool_commit",
+        "sclk_stamp"
+      ],
+      "properties": {
+        "device_identity": { "type": "object" },
+        "driver": { "type": ["string", "null"] },
+        "rocm": { "type": ["string", "null"] },
+        "clang": { "type": ["string", "null"] },
+        "os": { "type": ["object", "string", "null"] },
+        "stack_pin": { "type": ["object", "null"] },
+        "tool_version": { "type": ["string", "null"] },
+        "tool_commit": { "type": ["string", "null"] },
+        "sclk_stamp": {},
+        "environment_hash": { "type": ["string", "null"] },
+        "private": { "type": "boolean" }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "required": [
+        "device",
+        "driver",
+        "rocm",
+        "clang",
+        "os",
+        "stack_pin",
+        "tool_version",
+        "tool_commit",
+        "sclk_stamp",
+        "date"
+      ]
+    },
+    "records": { "type": "array" },
+    "samples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "serial_hash": {
+            "type": ["string", "null"],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        },
+        "not": {
+          "anyOf": [
+            { "required": ["serial"] },
+            { "required": ["serial_number"] },
+            { "required": ["unique_id"] },
+            { "required": ["asic_serial"] },
+            { "required": ["board_serial"] }
+          ]
+        }
+      }
+    },
+    "environment_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "result_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "public_key_id": { "type": ["string", "null"] },
+    "signature": {
+      "type": ["object", "null"],
+      "properties": {
+        "alg": { "const": "ed25519" },
+        "public_key": { "type": "string" },
+        "public_key_id": { "type": "string" },
+        "value": { "type": "string" }
+      }
+    },
+    "fixture": { "type": "boolean" },
+    "label": { "type": ["string", "null"] }
+  }
+}

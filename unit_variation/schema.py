@@ -1,7 +1,7 @@
 """Validate and sanitize Phase 9 sample records.
 
 Raw serials are hashed and dropped. Community samples are accepted
-with signature fields left null until Phase 10.
+unsigned; Phase 10 signs the enclosing submission bundle.
 """
 from __future__ import annotations
 

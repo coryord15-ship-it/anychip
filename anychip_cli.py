@@ -3,6 +3,7 @@
 Phase 3 adds `gaps`. Phase 4 adds `fixpack`. Phase 5 adds `regress`.
 Phase 6 adds `gpu-probes`. Phase 7 adds `cpu-probe`.
 Phase 8 adds `platform-probes`. Phase 9 adds `samples` and `census`.
+Phase 10 adds `export`, `verify`, `import`, `keygen`, and `--private`.
 
 Existing tools keep their own entry points (anychip-doctor,
 anychip-check, anychip-predict, anychip-battery). This command is the
@@ -29,6 +30,10 @@ Usage:
   anychip platform-probes smoke --out /tmp/platform-smoke
   anychip samples list
   anychip census --device gfx1201
+  anychip export --sign --out bundle.json
+  anychip verify bundle.json
+  anychip import bundle.json
+  anychip --private export --sign --out bundle.json
 """
 from __future__ import annotations
 
@@ -44,7 +49,9 @@ import platform_probes.cli as platform_probes_cli
 import regress
 import report_card
 import unit_variation.cli as unit_variation_cli
+import trust.cli as trust_cli
 from fixpacks.generate import main as fixpack_main
+from trust.private import enable_private
 
 
 def format_detect(report):
@@ -140,6 +147,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(
         prog="anychip",
         description="AnyChip suite CLI")
+    ap.add_argument("--private", action="store_true",
+                    help="fully local; redact serials, hostnames, usernames")
     sub = ap.add_subparsers(dest="command")
 
     det = sub.add_parser("detect", help="list devices via all adapters")
@@ -235,7 +244,38 @@ def main(argv=None):
     cen.add_argument("--fixture", default=None)
     cen.add_argument("--json", action="store_true")
 
+    kg = sub.add_parser("keygen", help="generate an Ed25519 submitter key")
+    kg.add_argument("--out", default=None)
+    kg.add_argument("--pub", default=None)
+
+    ex = sub.add_parser("export", help="export a signed public results bundle")
+    ex.add_argument("--sign", action="store_true")
+    ex.add_argument("--out", default=None)
+    ex.add_argument("--records", default=None)
+    ex.add_argument("--samples", default=None)
+    ex.add_argument("--device", default=None)
+    ex.add_argument("--sku", default=None)
+    ex.add_argument("--sclk", default=None)
+    ex.add_argument("--key", default=None)
+    ex.add_argument("--private", dest="export_private", action="store_true")
+    ex.add_argument("--fixture", action="store_true")
+    ex.add_argument("--label", default=None)
+
+    vf = sub.add_parser("verify", help="verify a submission bundle")
+    vf.add_argument("bundle")
+    vf.add_argument("--json", action="store_true")
+    vf.add_argument("--allow-unsigned", action="store_true")
+
+    im = sub.add_parser(
+        "import", help="import a verified bundle into the local report card")
+    im.add_argument("bundle")
+    im.add_argument("--out", default=None)
+    im.add_argument("--private", dest="import_private", action="store_true")
+    im.add_argument("--allow-unsigned", action="store_true")
+
     args = ap.parse_args(argv)
+    if args.private:
+        enable_private()
     if args.command == "detect":
         return cmd_detect(args)
     if args.command == "gaps":
@@ -307,6 +347,54 @@ def main(argv=None):
         if args.json:
             argv_ce.append("--json")
         return unit_variation_cli.main(argv_ce)
+    if args.command == "keygen":
+        argv_kg = ["keygen"]
+        if args.out:
+            argv_kg.extend(["--out", args.out])
+        if args.pub:
+            argv_kg.extend(["--pub", args.pub])
+        return trust_cli.main(argv_kg)
+    if args.command == "export":
+        argv_ex = ["export"]
+        if args.sign:
+            argv_ex.append("--sign")
+        if args.out:
+            argv_ex.extend(["--out", args.out])
+        if args.records:
+            argv_ex.extend(["--records", args.records])
+        if args.samples:
+            argv_ex.extend(["--samples", args.samples])
+        if args.device:
+            argv_ex.extend(["--device", args.device])
+        if args.sku:
+            argv_ex.extend(["--sku", args.sku])
+        if args.sclk:
+            argv_ex.extend(["--sclk", str(args.sclk)])
+        if args.key:
+            argv_ex.extend(["--key", args.key])
+        if args.private or getattr(args, "export_private", False):
+            argv_ex.append("--private")
+        if args.fixture:
+            argv_ex.append("--fixture")
+        if args.label:
+            argv_ex.extend(["--label", args.label])
+        return trust_cli.main(argv_ex)
+    if args.command == "verify":
+        argv_vf = ["verify", args.bundle]
+        if args.json:
+            argv_vf.append("--json")
+        if args.allow_unsigned:
+            argv_vf.append("--allow-unsigned")
+        return trust_cli.main(argv_vf)
+    if args.command == "import":
+        argv_im = ["import", args.bundle]
+        if args.out:
+            argv_im.extend(["--out", args.out])
+        if args.private or getattr(args, "import_private", False):
+            argv_im.append("--private")
+        if args.allow_unsigned:
+            argv_im.append("--allow-unsigned")
+        return trust_cli.main(argv_im)
     if args.command == "report":
         return report_card.main([
             args.device,
@@ -314,6 +402,7 @@ def main(argv=None):
             *(["--out", args.out] if args.out else []),
             *(["--fixtures", args.fixtures] if args.fixtures else []),
             *(["--json"] if args.json else []),
+            *(["--private"] if args.private else []),
         ])
     ap.print_help()
     return 2

@@ -1,0 +1,144 @@
+{
+  "boundary": {
+    "clang": "fixture-clang",
+    "date": "2027-01-01",
+    "device": "metal",
+    "driver": "fixture-driver",
+    "os": "FIXTURE OS",
+    "rocm": "0.0.0-fixture",
+    "sclk_stamp": null,
+    "stack_pin": {
+      "clang": "fixture-clang",
+      "cpu": "fixture-cpu",
+      "driver": "fixture-driver",
+      "kernel": "fixture",
+      "lock_file": "upstream.lock.json",
+      "lock_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "os": "FIXTURE OS",
+      "rocm": "0.0.0-fixture"
+    },
+    "tool_commit": "fixture-commit",
+    "tool_version": "0.1.0"
+  },
+  "created": "2027-01-01T00:00:00Z",
+  "environment": {
+    "clang": "fixture-clang",
+    "device_identity": {
+      "device": "metal",
+      "sku_id": "apple-metal-unspecified"
+    },
+    "driver": "fixture-driver",
+    "environment_hash": "sha256:ec4fe5386593a041ccb5c8076091c65e143af604bb84fdae4fc7634d0dbd5495",
+    "fixture": true,
+    "os": {
+      "machine": "x86_64",
+      "pretty_name": "FIXTURE OS",
+      "release": "fixture",
+      "system": "Linux"
+    },
+    "private": false,
+    "rocm": "0.0.0-fixture",
+    "sclk_stamp": null,
+    "stack_pin": {
+      "clang": "fixture-clang",
+      "cpu": "fixture-cpu",
+      "driver": "fixture-driver",
+      "kernel": "fixture",
+      "lock_file": "upstream.lock.json",
+      "lock_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "os": "FIXTURE OS",
+      "rocm": "0.0.0-fixture"
+    },
+    "tool_commit": "fixture-commit",
+    "tool_version": "0.1.0"
+  },
+  "environment_hash": "sha256:ec4fe5386593a041ccb5c8076091c65e143af604bb84fdae4fc7634d0dbd5495",
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "private": false,
+  "public_key_id": "sha256:615c238e586ddd81ad7ba6787168ef06f8546da5f8b2a060b5776d57d6b4f5a0",
+  "records": [
+    {
+      "cell_status": "WALL",
+      "column": "fp16_wmma_kernel",
+      "fixture": true,
+      "id": "fp16_wmma_kernel",
+      "kind": "kernel_microbench",
+      "label": "FIXTURE DATA - Apple Metal has no AnyChip baseline yet",
+      "measured": null,
+      "sku_id": "apple-metal-unspecified",
+      "wall": true
+    },
+    {
+      "cell_status": "WALL",
+      "column": "int8_wmma_kernel",
+      "fixture": true,
+      "id": "int8_wmma_kernel",
+      "kind": "kernel_microbench",
+      "label": "FIXTURE DATA - Apple Metal has no AnyChip baseline yet",
+      "measured": null,
+      "sku_id": "apple-metal-unspecified",
+      "wall": true
+    },
+    {
+      "cell_status": "WALL",
+      "column": "int4_wmma_kernel",
+      "fixture": true,
+      "id": "int4_wmma_kernel",
+      "kind": "kernel_microbench",
+      "label": "FIXTURE DATA - Apple Metal has no AnyChip baseline yet",
+      "measured": null,
+      "sku_id": "apple-metal-unspecified",
+      "wall": true
+    },
+    {
+      "cell_status": "WALL",
+      "column": "fp16_library_gemm",
+      "fixture": true,
+      "id": "fp16_library_gemm",
+      "kind": "library_gemm",
+      "label": "FIXTURE DATA - Apple Metal has no AnyChip baseline yet",
+      "measured": null,
+      "sku_id": "apple-metal-unspecified",
+      "wall": true
+    },
+    {
+      "cell_status": "WALL",
+      "column": "fp16_workload",
+      "fixture": true,
+      "id": "fp16_workload",
+      "kind": "workload",
+      "label": "FIXTURE DATA - Apple Metal has no AnyChip baseline yet",
+      "measured": null,
+      "sku_id": "apple-metal-unspecified",
+      "wall": true
+    }
+  ],
+  "result_hash": "sha256:b4732c9392b172c0821f3172d61cfac9a7cf34254d39a00a8b99aeebabf7f6db",
+  "samples": [
+    {
+      "bios_version": "FIXTURE-VBIOS",
+      "board_vendor": "FIXTURE-VENDOR",
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement",
+      "origin": "owner",
+      "sample_id": "fixture-apple-metal",
+      "schema": 1,
+      "serial_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "sku_id": "apple-metal-unspecified",
+      "stack_pin": {
+        "driver": "fixture-driver",
+        "rocm": "0.0.0-fixture"
+      }
+    }
+  ],
+  "schema": "anychip.submission.v1",
+  "schema_version": 1,
+  "signature": {
+    "alg": "ed25519",
+    "public_key": "Zz3lerZWyFPQqOZKywz7r5FNstpDgEGuKRrsyvoxOAg=",
+    "public_key_id": "sha256:615c238e586ddd81ad7ba6787168ef06f8546da5f8b2a060b5776d57d6b4f5a0",
+    "value": "sFWCBCG0mjr5Z8xKz2n/TXhTVWz2HgkoDnrH/6Ww4o02Lqk3IRMIve48PmvNj8Q99jx1B/6f1OjIz2azO2vHAA=="
+  },
+  "sku_id": "apple-metal-unspecified"
+}

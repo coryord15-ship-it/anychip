@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "note": "Chip rows and feature columns for the public matrix. Apple Metal has no AnyChip baseline yet; its cells start as WALL until a signed submission lands. Kernel microbench columns are never mixed with workload columns.",
+  "chips": [
+    {
+      "sku_id": "rx-9070-xt",
+      "name": "AMD Radeon RX 9070 XT",
+      "kind": "gpu",
+      "vendor": "amd",
+      "arch": "gfx1201"
+    },
+    {
+      "sku_id": "rx-5700-xt",
+      "name": "AMD Radeon RX 5700 XT",
+      "kind": "gpu",
+      "vendor": "amd",
+      "arch": "gfx1010"
+    },
+    {
+      "sku_id": "ryzen-9-9900x3d",
+      "name": "AMD Ryzen 9 9900X3D",
+      "kind": "cpu",
+      "vendor": "amd",
+      "arch": "znver5"
+    },
+    {
+      "sku_id": "radeon-graphics-9900x3d",
+      "name": "AMD Radeon Graphics (9900X3D iGPU)",
+      "kind": "soc",
+      "vendor": "amd",
+      "arch": "gfx1036"
+    },
+    {
+      "sku_id": "apple-metal-unspecified",
+      "name": "Apple Metal GPU (no baseline yet)",
+      "kind": "gpu",
+      "vendor": "apple",
+      "arch": "metal",
+      "baseline": null,
+      "note": "No AnyChip baseline yet. Cells stay WALL until a signed submission is accepted."
+    }
+  ],
+  "columns": [
+    {
+      "id": "fp16_wmma_kernel",
+      "label": "FP16 WMMA kernel microbench",
+      "kind": "kernel_microbench",
+      "unit": "TFLOPS"
+    },
+    {
+      "id": "int8_wmma_kernel",
+      "label": "INT8 WMMA kernel microbench",
+      "kind": "kernel_microbench",
+      "unit": "TOPS"
+    },
+    {
+      "id": "int4_wmma_kernel",
+      "label": "INT4 WMMA kernel microbench",
+      "kind": "kernel_microbench",
+      "unit": "TOPS"
+    },
+    {
+      "id": "fp16_library_gemm",
+      "label": "FP16 library GEMM",
+      "kind": "library_gemm",
+      "unit": "TFLOPS"
+    },
+    {
+      "id": "fp16_workload",
+      "label": "FP16 real workload",
+      "kind": "workload",
+      "unit": "tok/s"
+    }
+  ]
+}

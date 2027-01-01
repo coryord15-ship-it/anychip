@@ -1,0 +1,16 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "sku_id": "rx-9070-xt",
+  "records": [
+    {
+      "id": "fp16_wmma_kernel",
+      "column": "fp16_wmma_kernel",
+      "kind": "kernel_microbench",
+      "measured": 1.0,
+      "unit": "TFLOPS",
+      "label": "rig-measured; not a chip ceiling; FIXTURE DATA",
+      "fixture": true
+    }
+  ]
+}

@@ -54,9 +54,10 @@ The schema already accepts `origin: community` records:
 ```
 
 Unsigned community samples validate against this schema. They are
-**not** copied onto the default report card. Phase 10 will require a
-signature before a community sample can enter the signed census.
-Nothing is posted upstream. Signing keys are not invented here.
+**not** copied onto the default report card. Phase 10 signs the
+submission bundle (`anychip export --sign`) with the submitter's
+Ed25519 key. A signed community sample may set `signing_status` to
+`signed`. Nothing is posted upstream.
 
 ## Live records
 
