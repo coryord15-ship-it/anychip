@@ -21,6 +21,9 @@ pip install -e .[dev]
 anychip inventory
 python3 battery_scheduler.py --dry-run --out /tmp/battery-dry
 # live needs an explicit flag and a GPU; dry-run is the default
+
+anychip deps check
+# include the check output with submissions so results stay comparable
 ```
 
 Then, if the chip folder does not exist yet:
@@ -162,6 +165,44 @@ Kernel TF/TOPS stay separate from tok/s. Multi-unit examples in
 tests use labelled **FIXTURE DATA** only; fixture units are never
 written under `chips/`.
 
+## Dependency manifest (C6)
+
+Reproducibility is the product. A stranger's numbers are only
+comparable to ours if their library stack matches the one our
+records were measured on.
+
+The machine-readable manifest is
+[`dependencies/manifest.json`](dependencies/manifest.json).
+The human copy is [`DEPENDENCIES.md`](DEPENDENCIES.md).
+
+```bash
+anychip deps check
+anychip deps check --json
+anychip deps install --dry-run
+```
+
+The check runs first. Install covers gaps only (MIOpen normally
+ships with ROCm 7.2.4, so a present library is detected and skipped).
+Dry-run is the default. Pins follow cited records. Where a record
+does not cite an exact version, the pin stays `UNPINNED / needs-evidence`.
+A wrong pin is fixed by a PR that cites a rig record, not preference.
+
+Two lanes live in the manifest. The **pinned** lane is the measured
+stack. The **latest** lane tracks newest upstream beside it. Every
+record states `deps_lane` (`pinned` or `latest`) and `deps_snapshot`
+(image tag or check time). A pin bump happens only when a PR cites a
+record measured on the newer version.
+
+Container images are generated from the manifest
+(`containers/Dockerfile.pinned`, `containers/Dockerfile.latest`).
+The host needs the GPU driver plus one pull. The image workflow is
+not a required check.
+
+Include `anychip deps check --json` output with submissions.
+
+Joe runs the PC-side C6 pass against this manifest after it lands.
+One manifest, one owner per side, no duplicate builds.
+
 ## Signing
 
 `anychip keygen` creates a local Ed25519 key. `anychip submit`
@@ -203,7 +244,9 @@ Say which AI drove the tools, for example `AI-assisted (Grok)`.
 
 1. Read `LEARNING.md` and `chips/LAYOUT.json`.
 2. Create branch `data/<chip-id>/<topic>` (or `feat/` / `fix/` for code).
-3. Run `anychip inventory` then `anychip chip init` (or `--device`).
+3. Run `anychip deps check`, then `anychip inventory` then
+   `anychip chip init` (or `--device`). Include the deps check
+   output with the submission.
 4. If the chip exists, read the coverage summary. Prefer gaps plus
    the confirmation subset unless asked to rerun everything.
 5. Write records only under `chips/<vendor>/<chip-id>/records/<unit-id>/`.

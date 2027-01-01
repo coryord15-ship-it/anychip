@@ -1,0 +1,769 @@
+{
+  "schema": "anychip.dependencies.manifest.v1",
+  "measured_stack": "ROCm 7.2.4",
+  "pin_policy": "Two lanes. The pinned lane follows cited records only. A pin bump happens only via a PR that cites a record measured on the newer version, never by preference or by floating to latest. Where records do not cite an exact version, the pin stays UNPINNED / needs-evidence for Joe's rig pass. The latest lane tracks newest upstream and is the only lane the watcher may bump.",
+  "joe_c6_pass": "Joe runs the PC-side C6 pass against this manifest after it lands. One manifest, one owner per side, no duplicate builds.",
+  "entries": [
+    {
+      "id": "rocm",
+      "run_order": 1,
+      "name": "ROCm",
+      "role": "base",
+      "upstream": "https://github.com/ROCm/ROCm",
+      "pin_status": "pinned",
+      "version": "7.2.4",
+      "version_note": "Measured stack. Do not float to 10.x / TheRock.",
+      "evidence": [
+        {
+          "path": "upstream.lock.json",
+          "cite": "rocm.version 7.2.4, path /opt/rocm-7.2.4"
+        },
+        {
+          "path": "chips/amd/gfx1201/SETTINGS-AND-SUGGESTIONS.md",
+          "cite": "Driver and stack: ROCm 7.2.4"
+        },
+        {
+          "path": "chips/amd/gfx1201/findings.json",
+          "cite": "measured_on.rocm 7.2.4"
+        }
+      ],
+      "check": {
+        "kind": "rocm",
+        "paths": [
+          "/opt/rocm-7.2.4",
+          "/opt/rocm"
+        ],
+        "version_files": [
+          "/opt/rocm-7.2.4/.info/version",
+          "/opt/rocm/.info/version"
+        ]
+      },
+      "install": {
+        "skip_if_present": true,
+        "needs_network": true,
+        "needs_sudo": true,
+        "steps": [
+          "Install the ROCm 7.2.4 usecase stack to /opt/rocm-7.2.4 as recorded in upstream.lock.json.",
+          "Do not upgrade to a newer ROCm to satisfy this pin."
+        ]
+      },
+      "ships_with": null,
+      "latest_status": "tracked",
+      "latest_version": "rocm-7.14.0",
+      "latest_source": "https://github.com/ROCm/ROCm/releases/tag/rocm-7.14.0",
+      "latest_checked": "2027-01-01",
+      "watch": {
+        "kind": "github_release",
+        "repo": "ROCm/ROCm"
+      },
+      "host_provided": false,
+      "container": {
+        "pinned": "in-image",
+        "latest": "in-image"
+      }
+    },
+    {
+      "id": "amdgpu-driver",
+      "run_order": 2,
+      "name": "amdgpu driver",
+      "role": "base",
+      "upstream": "https://github.com/ROCm/ROCK-Kernel-Driver",
+      "pin_status": "pinned",
+      "version": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+      "version_note": "Driver string from the lock and per-chip settings.",
+      "evidence": [
+        {
+          "path": "upstream.lock.json",
+          "cite": "rocm.driver in-tree amdgpu (ROCm 7.2.4 usecase install)"
+        },
+        {
+          "path": "chips/amd/gfx1201/SETTINGS-AND-SUGGESTIONS.md",
+          "cite": "in-tree amdgpu (ROCm 7.2.4 usecase install)"
+        }
+      ],
+      "check": {
+        "kind": "driver",
+        "paths": [
+          "/sys/module/amdgpu"
+        ]
+      },
+      "install": {
+        "skip_if_present": true,
+        "needs_network": true,
+        "needs_sudo": true,
+        "steps": [
+          "Use the in-tree amdgpu that shipped with the ROCm 7.2.4 usecase install.",
+          "Do not swap drivers without a new rig record."
+        ]
+      },
+      "ships_with": "rocm",
+      "latest_status": "tracked",
+      "latest_version": "therock-10.0",
+      "latest_source": "https://github.com/ROCm/ROCK-Kernel-Driver/tags",
+      "latest_checked": "2027-01-01",
+      "watch": {
+        "kind": "github_tag",
+        "repo": "ROCm/ROCK-Kernel-Driver"
+      },
+      "host_provided": true,
+      "container": {
+        "pinned": "deferred",
+        "latest": "deferred"
+      }
+    },
+    {
+      "id": "clang-hipcc",
+      "run_order": 3,
+      "name": "ROCm clang / hipcc",
+      "role": "base",
+      "upstream": "https://github.com/ROCm/llvm-project",
+      "pin_status": "pinned",
+      "version": "24",
+      "version_note": "Findings and settings cite clang 24. Substrate profile boundaries also cite 22.0.0git roc-7.2.4; both strings are recorded, neither is invented. Check accepts either cited string.",
+      "accepted_versions": [
+        "24",
+        "22.0.0git roc-7.2.4",
+        "22.0.0",
+        "7.2.4"
+      ],
+      "evidence": [
+        {
+          "path": "chips/amd/gfx1201/findings.json",
+          "cite": "measured_on.clang 24"
+        },
+        {
+          "path": "chips/amd/gfx1201/SETTINGS-AND-SUGGESTIONS.md",
+          "cite": "clang 24"
+        },
+        {
+          "path": "upstream.lock.json",
+          "cite": "staging-llvm clang 24, commit b67459e7"
+        },
+        {
+          "path": "chips/amd/gfx1201/profile.json",
+          "cite": "substrate boundary clang 22.0.0git roc-7.2.4"
+        }
+      ],
+      "check": {
+        "kind": "command",
+        "commands": [
+          "hipcc",
+          "/opt/rocm-7.2.4/bin/hipcc"
+        ],
+        "version_argv": [
+          "--version"
+        ]
+      },
+      "install": {
+        "skip_if_present": true,
+        "needs_network": false,
+        "needs_sudo": false,
+        "steps": [
+          "hipcc ships with ROCm 7.2.4. Reinstall ROCm 7.2.4 if hipcc is missing.",
+          "Staging LLVM clang 24 is recorded in upstream.lock.json for source builds."
+        ]
+      },
+      "ships_with": "rocm",
+      "latest_status": "tracked",
+      "latest_version": "therock-10.2",
+      "latest_source": "https://github.com/ROCm/llvm-project/tags",
+      "latest_checked": "2027-01-01",
+      "watch": {
+        "kind": "github_tag",
+        "repo": "ROCm/llvm-project"
+      },
+      "host_provided": false,
+      "container": {
+        "pinned": "in-image",
+        "latest": "in-image"
+      }
+    },
+    {
+      "id": "hipblaslt-stock",
+      "run_order": 4,
+      "name": "stock hipBLASLt",
+      "role": "base",
+      "upstream": "https://github.com/ROCm/rocm-libraries",
+      "pin_status": "pinned",
+      "version": "7.2.4",
+      "version_note": "Stock library from ROCm 7.2.4. Tables fingerprint d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8.",
+      "tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+      "evidence": [
+        {
+          "path": "upstream.lock.json",
+          "cite": "hipblaslt_tables_sha256 d0839b09...; rocm 7.2.4"
+        },
+        {
+          "path": "chips/amd/gfx1201/findings.json",
+          "cite": "measured_on.hipblaslt_tables_sha256"
+        }
+      ],
+      "check": {
+        "kind": "library",
+        "paths": [
+          "/opt/rocm-7.2.4/lib/libhipblaslt.so",
+          "/opt/rocm/lib/libhipblaslt.so"
+        ]
+      },
+      "install": {
+        "skip_if_present": true,
+        "needs_network": false,
+        "needs_sudo": false,
+        "steps": [
+          "Stock hipBLASLt ships with ROCm 7.2.4. Skip if libhipblaslt.so is present.",
+          "Compare the Tensile tables fingerprint to upstream.lock.json when the files are readable."
+        ]
+      },
+      "ships_with": "rocm",
+      "latest_status": "tracked",
+      "latest_version": "therock-10.2",
+      "latest_source": "https://github.com/ROCm/rocm-libraries/releases/tag/therock-10.2",
+      "latest_checked": "2027-01-01",
+      "watch": {
+        "kind": "github_release",
+        "repo": "ROCm/rocm-libraries"
+      },
+      "host_provided": false,
+      "container": {
+        "pinned": "in-image",
+        "latest": "in-image"
+      }
+    },
+    {
+      "id": "rocblas-stock",
+      "run_order": 5,
+      "name": "stock rocBLAS",
+      "role": "base",
+      "upstream": "https://github.com/ROCm/rocm-libraries",
+      "pin_status": "pinned",
+      "version": "7.2.4",
+      "version_note": "Stock rocBLAS from ROCm 7.2.4. gfx1010 FP16 Tensile data is absent in stock; that gap is the source-build pair.",
+      "evidence": [
+        {
+          "path": "upstream.lock.json",
+          "cite": "rocm.version 7.2.4"
+        },
+        {
+          "path": "chips/amd/gfx1010/profile.json",
+          "cite": "Stock ROCm 7.2.4 ships NO gfx1010 Tensile data for FP16"
+        }
+      ],
+      "check": {
+        "kind": "library",
+        "paths": [
+          "/opt/rocm-7.2.4/lib/librocblas.so",
+          "/opt/rocm/lib/librocblas.so"
+        ]
+      },
+      "install": {
+        "skip_if_present": true,
+        "needs_network": false,
+        "needs_sudo": false,
+        "steps": [
+          "Stock rocBLAS ships with ROCm 7.2.4. Skip if librocblas.so is present."
+        ]
+      },
+      "ships_with": "rocm",
+      "latest_status": "tracked",
+      "latest_version": "therock-10.2",
+      "latest_source": "https://github.com/ROCm/rocm-libraries/releases/tag/therock-10.2",
+      "latest_checked": "2027-01-01",
+      "watch": {
+        "kind": "github_release",
+        "repo": "ROCm/rocm-libraries"
+      },
+      "host_provided": false,
+      "container": {
+        "pinned": "in-image",
+        "latest": "in-image"
+      }
+    },
+    {
+      "id": "miopen",
+      "run_order": 6,
+      "name": "MIOpen",
+      "role": "c6",
+      "upstream": "https://github.com/ROCm/MIOpen",
+      "pin_status": "pinned",
+      "version": "ships-with-rocm-7.2.4",
+      "version_note": "Records cite MIOpen as part of the ROCm 7.2.4 tree. No separate MIOpen version is cited. Detect and skip when the ROCm library is present.",
+      "evidence": [
+        {
+          "path": "rocm_doctor.py",
+          "cite": "ADAPTER miopen libMIOpen.so"
+        },
+        {
+          "path": "evidence/jobs/job-20261211-dbg3.py",
+          "cite": "hipcc link -lMIOpen against /opt/rocm-7.2.4"
+        },
+        {
+          "path": "campaigns/fp8-2000/CAMPAIGN-LOG.md",
+          "cite": "MIOpen probe on the ROCm 7.2.4 stack"
+        }
+      ],
+      "check": {
+        "kind": "library",
+        "paths": [
+          "/opt/rocm-7.2.4/lib/libMIOpen.so",
+          "/opt/rocm/lib/libMIOpen.so"
+        ]
+      },
+      "install": {
+        "skip_if_present": true,
+        "needs_network": true,
+        "needs_sudo": true,
+        "steps": [
+          "MIOpen normally ships with ROCm 7.2.4. If libMIOpen.so is present, skip.",
+          "If missing, install the ROCm 7.2.4 MIOpen package that matches the measured stack. Do not float to latest."
+        ]
+      },
+      "ships_with": "rocm",
+      "latest_status": "tracked",
+      "latest_version": "rocm-7.2.3",
+      "latest_source": "https://github.com/ROCm/MIOpen/releases/tag/rocm-7.2.3",
+      "latest_checked": "2027-01-01",
+      "watch": {
+        "kind": "github_release",
+        "repo": "ROCm/MIOpen"
+      },
+      "host_provided": false,
+      "container": {
+        "pinned": "in-image",
+        "latest": "in-image"
+      }
+    },
+    {
+      "id": "rocwmma-headers",
+      "run_order": 7,
+      "name": "rocWMMA headers",
+      "role": "base",
+      "upstream": "https://github.com/ROCm/rocm-libraries",
+      "pin_status": "pinned",
+      "version": "7.2.4",
+      "version_note": "Campaign and gap records cite rocWMMA 7.2.4 headers.",
+      "evidence": [
+        {
+          "path": "campaigns/README.md",
+          "cite": "rocWMMA 7.2.4 headers contain zero swmma mentions"
+        },
+        {
+          "path": "reports/gaps-rx-9070-xt.json",
+          "cite": "rocWMMA 7.2.4 headers"
+        }
+      ],
+      "check": {
+        "kind": "library",
+        "paths": [
+          "/opt/rocm-7.2.4/include/rocwmma/rocwmma.hpp",
+          "/opt/rocm/include/rocwmma/rocwmma.hpp"
+        ]
+      },
+      "install": {
+        "skip_if_present": true,
+        "needs_network": true,
+        "needs_sudo": true,
+        "steps": [
+          "Install rocWMMA headers from the ROCm 7.2.4 stack if missing."
+        ]
+      },
+      "ships_with": "rocm",
+      "latest_status": "tracked",
+      "latest_version": "therock-10.2",
+      "latest_source": "https://github.com/ROCm/rocm-libraries/releases/tag/therock-10.2",
+      "latest_checked": "2027-01-01",
+      "watch": {
+        "kind": "github_release",
+        "repo": "ROCm/rocm-libraries"
+      },
+      "host_provided": false,
+      "container": {
+        "pinned": "in-image",
+        "latest": "in-image"
+      }
+    },
+    {
+      "id": "pytorch-rocm",
+      "run_order": 8,
+      "name": "PyTorch ROCm torch lane",
+      "role": "base",
+      "upstream": "https://github.com/pytorch/pytorch",
+      "pin_status": "pinned",
+      "version": "2.11.0+rocm7.2",
+      "version_note": "gfx1201 findings cite torch 2.11.0+rocm7.2. gfx1036 grid cells cite a separate shim lane torch 2.5.1+rocm6.2; that older lane is recorded, not substituted for the 7.2.4 torch pin.",
+      "alternate_cited": {
+        "gfx1036": "2.5.1+rocm6.2",
+        "evidence": "chips/amd/gfx1036/profile.json"
+      },
+      "evidence": [
+        {
+          "path": "chips/amd/gfx1201/findings.json",
+          "cite": "torch 2.11.0+rocm7.2 on the #18474 reproduction"
+        },
+        {
+          "path": "findings-ledger.json",
+          "cite": "#18474 round 2 ... torch 2.11.0+rocm7.2"
+        },
+        {
+          "path": "chips/amd/gfx1036/profile.json",
+          "cite": "torch 2.5.1+rocm6.2 (venv-torch62) iGPU shim lane"
+        }
+      ],
+      "check": {
+        "kind": "python",
+        "module": "torch",
+        "version_attr": "__version__"
+      },
+      "install": {
+        "skip_if_present": true,
+        "needs_network": true,
+        "needs_sudo": false,
+        "steps": [
+          "Install the cited torch 2.11.0+rocm7.2 wheel for the gfx1201 torch lane.",
+          "Keep the gfx1036 shim venv at torch 2.5.1+rocm6.2 when reproducing those cells.",
+          "Do not float to the latest torch."
+        ]
+      },
+      "ships_with": null,
+      "latest_status": "tracked",
+      "latest_version": "v2.16.0",
+      "latest_source": "https://github.com/pytorch/pytorch/releases/tag/v2.16.0",
+      "latest_checked": "2027-01-01",
+      "watch": {
+        "kind": "github_release",
+        "repo": "pytorch/pytorch"
+      },
+      "host_provided": false,
+      "container": {
+        "pinned": "in-image",
+        "latest": "in-image"
+      }
+    },
+    {
+      "id": "vulkan-radv",
+      "run_order": 9,
+      "name": "Vulkan / Mesa RADV",
+      "role": "base",
+      "upstream": "https://gitlab.freedesktop.org/mesa/mesa",
+      "pin_status": "pinned",
+      "version": "RADV 25.2.8 / Vulkan 1.4.318",
+      "version_note": "Vulkan lane record. Packed-dot Windows driver evidence is a different stack and is not this pin.",
+      "evidence": [
+        {
+          "path": "VULKAN-LANE.md",
+          "cite": "Mesa RADV 25.2.8, Vulkan 1.4.318"
+        },
+        {
+          "path": "vulkan-lane.json",
+          "cite": "mesa_radv 25.2.8, vulkan_device_api 1.4.318"
+        }
+      ],
+      "check": {
+        "kind": "command",
+        "commands": [
+          "vulkaninfo"
+        ],
+        "version_argv": [
+          "--summary"
+        ]
+      },
+      "install": {
+        "skip_if_present": true,
+        "needs_network": true,
+        "needs_sudo": true,
+        "steps": [
+          "Install the Mesa RADV / vulkaninfo stack that reports RADV 25.2.8 and Vulkan 1.4.318 when reproducing the Vulkan lane.",
+          "Do not float Mesa to latest without a new rig record."
+        ]
+      },
+      "ships_with": null,
+      "latest_status": "needs-watch",
+      "latest_version": null,
+      "latest_source": "https://gitlab.freedesktop.org/mesa/mesa/-/releases",
+      "latest_checked": "2027-01-01",
+      "watch": {
+        "kind": "gitlab_release",
+        "project": "mesa/mesa"
+      },
+      "host_provided": true,
+      "container": {
+        "pinned": "deferred",
+        "latest": "deferred"
+      }
+    },
+    {
+      "id": "aiter",
+      "run_order": 10,
+      "name": "aiter",
+      "role": "c6",
+      "upstream": "https://github.com/ROCm/aiter",
+      "pin_status": "unpinned",
+      "version": null,
+      "version_note": "UNPINNED / needs-evidence. Campaign log queues an aiter repo test; no aiter version or commit is cited in chips/, findings, profiles, or harness docs.",
+      "evidence": [
+        {
+          "path": "campaigns/fp8-2000/CAMPAIGN-LOG.md",
+          "cite": "queued repo tests include aiter; no version cited"
+        }
+      ],
+      "check": {
+        "kind": "python",
+        "module": "aiter",
+        "version_attr": "__version__"
+      },
+      "install": {
+        "skip_if_present": true,
+        "needs_network": true,
+        "needs_sudo": false,
+        "steps": [
+          "Do not install a floated aiter build. Wait for Joe's C6 rig pass to record the version that belongs on this manifest."
+        ]
+      },
+      "ships_with": null,
+      "latest_status": "tracked",
+      "latest_version": "v0.1.34",
+      "latest_source": "https://github.com/ROCm/aiter/releases/tag/v0.1.34",
+      "latest_checked": "2027-01-01",
+      "watch": {
+        "kind": "github_release",
+        "repo": "ROCm/aiter"
+      },
+      "host_provided": false,
+      "container": {
+        "pinned": "in-image",
+        "latest": "in-image"
+      }
+    },
+    {
+      "id": "hipblaslt-rocblas-source-pair",
+      "run_order": 11,
+      "name": "hipBLASLt + rocBLAS source-build pair",
+      "role": "c6",
+      "upstream": "https://github.com/ROCm/rocm-libraries",
+      "pin_status": "unpinned",
+      "version": null,
+      "version_note": "UNPINNED / needs-evidence for the hipBLASLt gfx1010 source commit. rocBLAS gfx1010 fork commit d8bdea70 is cited in upstream.lock.json. Side prefixes ~/rocblas-gfx1010-install and ~/hipblaslt-gfx1010-install are cited. Joe's C6 pass fills the missing hipBLASLt commit.",
+      "cited_rocblas_commit": "d8bdea70",
+      "evidence": [
+        {
+          "path": "chips/amd/gfx1010/profile.json",
+          "cite": "from-source rocBLAS + staged hipBLASLt side installs"
+        },
+        {
+          "path": "upstream.lock.json",
+          "cite": "fork-branch-gfx1010-rocblas commit d8bdea70; side_installs rocblas-gfx1010"
+        },
+        {
+          "path": "lib_build.py",
+          "cite": "hipBLASLt/rocBLAS side-prefix build pattern"
+        },
+        {
+          "path": "fixpacks/generate.py",
+          "cite": "~/rocblas-gfx1010-install and ~/hipblaslt-gfx1010-install"
+        }
+      ],
+      "check": {
+        "kind": "paths",
+        "paths": [
+          "~/rocblas-gfx1010-install",
+          "~/hipblaslt-gfx1010-install"
+        ]
+      },
+      "install": {
+        "skip_if_present": true,
+        "needs_network": true,
+        "needs_sudo": false,
+        "steps": [
+          "Build only the missing side of the pair into a side prefix. Stock /opt/rocm stays untouched.",
+          "Use rocBLAS gfx1010 commit d8bdea70 from upstream.lock.json.",
+          "Do not invent a hipBLASLt gfx1010 commit; leave that pin UNPINNED until a rig record cites it."
+        ]
+      },
+      "ships_with": null,
+      "latest_status": "tracked",
+      "latest_version": "therock-10.2",
+      "latest_source": "https://github.com/ROCm/rocm-libraries/releases/tag/therock-10.2",
+      "latest_checked": "2027-01-01",
+      "watch": {
+        "kind": "github_release",
+        "repo": "ROCm/rocm-libraries"
+      },
+      "host_provided": false,
+      "container": {
+        "pinned": "deferred",
+        "latest": "deferred"
+      }
+    },
+    {
+      "id": "asan-diagnostic",
+      "run_order": 12,
+      "name": "ASAN-instrumented diagnostic builds",
+      "role": "c6",
+      "upstream": "https://github.com/ROCm/llvm-project",
+      "pin_status": "unpinned",
+      "version": null,
+      "version_note": "UNPINNED / needs-evidence. No chip record, finding, profile, or harness doc cites an ASAN toolchain version or instrumented build commit.",
+      "evidence": [
+        {
+          "path": "LEARNING.md",
+          "cite": "C6 dependency check; no chip record cites an ASAN version"
+        }
+      ],
+      "check": {
+        "kind": "command",
+        "commands": [
+          "clang"
+        ],
+        "version_argv": [
+          "--version"
+        ],
+        "require_token": "asan"
+      },
+      "install": {
+        "skip_if_present": true,
+        "needs_network": true,
+        "needs_sudo": false,
+        "steps": [
+          "Do not invent an ASAN pin. Joe's C6 rig pass records the instrumented build that belongs here."
+        ]
+      },
+      "ships_with": null,
+      "latest_status": "tracked",
+      "latest_version": "therock-10.2",
+      "latest_source": "https://github.com/ROCm/llvm-project/tags",
+      "latest_checked": "2027-01-01",
+      "watch": {
+        "kind": "github_tag",
+        "repo": "ROCm/llvm-project"
+      },
+      "host_provided": false,
+      "container": {
+        "pinned": "deferred",
+        "latest": "deferred"
+      }
+    },
+    {
+      "id": "glslang",
+      "run_order": 13,
+      "name": "glslang / glslangValidator",
+      "role": "c6",
+      "upstream": "https://github.com/KhronosGroup/glslang",
+      "pin_status": "pinned",
+      "version": "15.1.0",
+      "version_note": "Records cite glslangValidator 15.1.0 as the toolchain that could not emit the needed shaders. That is the measured pin. A newer glslang that can express VK_EXT_shader_float8 is required for the native-FP8 Vulkan grading leg, but no record cites that newer version: the replacement stays UNPINNED / needs-evidence.",
+      "required_newer": "UNPINNED / needs-evidence",
+      "evidence": [
+        {
+          "path": "campaigns/packed-dot/EVIDENCE.md",
+          "cite": "glslangValidator 15.1.0 could not emit sdot from GLSL"
+        },
+        {
+          "path": "campaigns/packed-dot/RESULTS-packeddot.md",
+          "cite": "glslangValidator 15.1.0 cannot emit sdot from GLSL"
+        },
+        {
+          "path": "campaigns/packed-dot/EVIDENCE.md",
+          "cite": "C1 Vulkan harness found VK_EXT_shader_float8 on RADV; compiler column still walled by the old shader toolchain"
+        }
+      ],
+      "check": {
+        "kind": "command",
+        "commands": [
+          "glslangValidator",
+          "glslang"
+        ],
+        "version_argv": [
+          "--version"
+        ]
+      },
+      "install": {
+        "skip_if_present": false,
+        "needs_network": true,
+        "needs_sudo": true,
+        "steps": [
+          "Detect the installed glslangValidator version.",
+          "15.1.0 matches the measured (too-old) toolchain.",
+          "Do not invent a newer glslang version. Joe's C6 pass records the version that can express VK_EXT_shader_float8."
+        ]
+      },
+      "ships_with": null,
+      "latest_status": "tracked",
+      "latest_version": "16.7.0",
+      "latest_source": "https://github.com/KhronosGroup/glslang/releases/tag/16.7.0",
+      "latest_checked": "2027-01-01",
+      "watch": {
+        "kind": "github_release",
+        "repo": "KhronosGroup/glslang"
+      },
+      "host_provided": false,
+      "container": {
+        "pinned": "in-image",
+        "latest": "in-image"
+      }
+    },
+    {
+      "id": "spirv-tools",
+      "run_order": 14,
+      "name": "SPIRV-Tools (spirv-val / spirv-as)",
+      "role": "c6",
+      "upstream": "https://github.com/KhronosGroup/SPIRV-Tools",
+      "pin_status": "unpinned",
+      "version": null,
+      "version_note": "UNPINNED / needs-evidence. Records cite spirv-val / spirv-as use, not a SPIRV-Tools version. The current shader toolchain is too old for VK_EXT_shader_float8; the replacement version is not cited.",
+      "evidence": [
+        {
+          "path": "campaigns/packed-dot/EVIDENCE.md",
+          "cite": "spirv-val clean; no SPIRV-Tools version"
+        },
+        {
+          "path": "campaigns/packed-dot/RESULTS-packeddot.md",
+          "cite": "spirv-as rejects the packed-format text token; no version"
+        }
+      ],
+      "check": {
+        "kind": "command",
+        "commands": [
+          "spirv-val",
+          "spirv-as"
+        ],
+        "version_argv": [
+          "--version"
+        ]
+      },
+      "install": {
+        "skip_if_present": true,
+        "needs_network": true,
+        "needs_sudo": true,
+        "steps": [
+          "Do not float SPIRV-Tools to latest. Wait for a rig record that cites the version."
+        ]
+      },
+      "ships_with": null,
+      "latest_status": "tracked",
+      "latest_version": "v2026.5",
+      "latest_source": "https://github.com/KhronosGroup/SPIRV-Tools/releases/tag/v2026.5",
+      "latest_checked": "2027-01-01",
+      "watch": {
+        "kind": "github_release",
+        "repo": "KhronosGroup/SPIRV-Tools"
+      },
+      "host_provided": false,
+      "container": {
+        "pinned": "in-image",
+        "latest": "in-image"
+      }
+    }
+  ],
+  "lanes": {
+    "pinned": {
+      "purpose": "Exact versions the records were measured on.",
+      "policy": "Pin to what records cite. Uncited versions stay UNPINNED / needs-evidence. A pin bump happens only via a PR that cites a record measured on the newer version."
+    },
+    "latest": {
+      "purpose": "Newest upstream release or nightly, tracked alongside the pin.",
+      "policy": "The watcher may bump only this lane. It never edits the pinned lane. Records always state which lane and snapshot they ran on.",
+      "snapshot_date": "2027-01-01",
+      "snapshot_source": "GitHub releases/tags queried 2027-01-01"
+    }
+  },
+  "record_lane_rule": "Every measurement record states deps_lane (pinned or latest) and deps_snapshot (image tag or check timestamp). Comparable numbers require the pinned lane unless the record says otherwise."
+}

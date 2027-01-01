@@ -28,6 +28,10 @@ commands. Do not scrape human text.
 spread, and labels best-known configs `correlation, n=<units>` until
 a controlled A/B exists. Correlation is not cause.
 
+`anychip deps check` inventories the C6 stack against
+`dependencies/manifest.json` before any install. Pins follow cited
+records. Uncited versions stay UNPINNED.
+
 To propose something, open a pull request that adds an entry to
 `SUGGESTIONS.md`. Use
 [`.github/PULL_REQUEST_TEMPLATE/suggestion.md`](.github/PULL_REQUEST_TEMPLATE/suggestion.md).

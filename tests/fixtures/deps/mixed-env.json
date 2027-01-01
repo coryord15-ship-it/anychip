@@ -1,0 +1,20 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a live environment",
+  "components": {
+    "rocm": {"present": true, "version": "7.2.4"},
+    "amdgpu-driver": {"present": true, "version": "in-tree amdgpu (ROCm 7.2.4 usecase install)"},
+    "clang-hipcc": {"present": true, "version": "24"},
+    "hipblaslt-stock": {"present": true, "version": "7.2.4"},
+    "rocblas-stock": {"present": true, "version": "7.2.4"},
+    "miopen": {"present": true, "version": "ships-with-rocm-7.2.4"},
+    "rocwmma-headers": {"present": true, "version": "7.2.4"},
+    "pytorch-rocm": {"present": true, "version": "2.10.0+rocm7.2"},
+    "vulkan-radv": {"present": false},
+    "aiter": {"present": false},
+    "hipblaslt-rocblas-source-pair": {"present": true, "version": null},
+    "asan-diagnostic": {"present": false},
+    "glslang": {"present": true, "version": "15.1.0"},
+    "spirv-tools": {"present": true, "version": "unknown-fixture"}
+  }
+}

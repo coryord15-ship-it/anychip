@@ -23,3 +23,4 @@ jobs:
           git fetch origin "${{ github.base_ref }}" --depth=1 || true
           python -m chip_layout.validate --base "origin/${{ github.base_ref }}"
           python scripts/validate_suggestions.py SUGGESTIONS.md --settings
+          python -m dependencies.validate

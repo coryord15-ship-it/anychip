@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "anychip.dependencies.manifest.v1",
+  "title": "AnyChip C6 dependency manifest",
+  "type": "object",
+  "required": [
+    "schema",
+    "measured_stack",
+    "pin_policy",
+    "joe_c6_pass",
+    "lanes",
+    "entries"
+  ],
+  "properties": {
+    "schema": {"const": "anychip.dependencies.manifest.v1"},
+    "measured_stack": {"type": "string"},
+    "pin_policy": {"type": "string"},
+    "joe_c6_pass": {"type": "string"},
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "run_order",
+          "name",
+          "role",
+          "upstream",
+          "pin_status",
+          "latest_status",
+          "evidence",
+          "check",
+          "install"
+        ],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "run_order": {"type": "integer", "minimum": 1},
+          "name": {"type": "string"},
+          "role": {"enum": ["base", "c6"]},
+          "upstream": {"type": "string"},
+          "pin_status": {"enum": ["pinned", "unpinned"]},
+          "version": {"type": ["string", "null"]},
+          "version_note": {"type": "string"},
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["path", "cite"],
+              "properties": {
+                "path": {"type": "string"},
+                "cite": {"type": "string"}
+              }
+            }
+          },
+          "check": {"type": "object"},
+          "install": {"type": "object"},
+          "ships_with": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

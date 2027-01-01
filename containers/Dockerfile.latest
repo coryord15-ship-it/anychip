@@ -1,0 +1,75 @@
+# Generated from dependencies/manifest.json. Do not edit by hand.
+# Lane: latest. Host needs the GPU driver plus this image.
+FROM rocm/dev-ubuntu-24.04:7.14.0-full
+
+ARG ANYCHIP_LANE=latest
+ARG ANYCHIP_ROCM=rocm-7.14.0
+ARG ANYCHIP_SNAPSHOT=dev
+
+LABEL org.opencontainers.image.title="anychip-latest"
+LABEL org.opencontainers.image.source="https://github.com/coryord15-ship-it/anychip"
+LABEL anychip.lane="latest"
+LABEL anychip.rocm="rocm-7.14.0"
+LABEL anychip.deferred="amdgpu-driver,vulkan-radv,hipblaslt-rocblas-source-pair,asan-diagnostic"
+
+ENV ANYCHIP_CONTAINER=1
+ENV ANYCHIP_LANE=latest
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        python3 python3-pip python3-venv git cmake ninja-build g++ \
+        ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/anychip
+COPY . /opt/anychip
+RUN python3 -m pip install --break-system-packages -e .
+
+# glslang: pinned lane needs the measured 15.1.0 toolchain.
+RUN git clone --depth 1 --branch 16.7.0 https://github.com/KhronosGroup/glslang.git /tmp/glslang \
+    && cmake -S /tmp/glslang -B /tmp/glslang/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    && cmake --build /tmp/glslang/build --target glslang-standalone \
+    && cmake --install /tmp/glslang/build \
+    && rm -rf /tmp/glslang
+
+# Torch lane. If the wheel is unavailable on this runner, mark deferred
+# in the versions file rather than inventing a different pin.
+RUN python3 -m pip install --break-system-packages 'torch==2.16.0' \
+    || python3 -c "open('/opt/anychip/TORCH_DEFERRED','w').write('torch install deferred\\n')"
+
+RUN python3 - <<'PY'
+import json, os
+from pathlib import Path
+from dependencies.load import load_manifest
+manifest = load_manifest("/opt/anychip")
+lane = os.environ.get("ANYCHIP_LANE", "latest")
+rows = []
+for entry in manifest["entries"]:
+    rows.append({
+        "id": entry["id"],
+        "pinned": entry.get("version"),
+        "latest": entry.get("latest_version"),
+        "lane": lane,
+        "host_provided": bool(entry.get("host_provided")),
+        "container": (entry.get("container") or {}).get(lane),
+    })
+Path("/opt/anychip/image-manifest.json").write_text(
+    json.dumps({
+        "lane": lane,
+        "rocm": os.environ.get("ANYCHIP_ROCM"),
+        "snapshot": os.environ.get("ANYCHIP_SNAPSHOT", "dev"),
+        "deferred": "amdgpu-driver,vulkan-radv,hipblaslt-rocblas-source-pair,asan-diagnostic".split(",") if "amdgpu-driver,vulkan-radv,hipblaslt-rocblas-source-pair,asan-diagnostic" else [],
+        "torch_deferred": Path("/opt/anychip/TORCH_DEFERRED").is_file(),
+        "components": rows,
+    }, indent=2) + "\n"
+)
+PY
+
+# Pinned-lane in-container check must pass for in-image pinned entries.
+# Latest-lane check is informational.
+RUN anychip deps check --lane latest --container || {
+      if [ "latest" = "pinned" ]; then exit 1; fi
+      echo "latest-lane check did not fully match; snapshot still recorded"
+    }
+
+CMD ["anychip", "deps", "check", "--lane", "latest", "--container", "--json"]
