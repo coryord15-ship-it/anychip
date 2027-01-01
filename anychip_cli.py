@@ -59,6 +59,8 @@ Usage:
   anychip confirm --action destructive
   anychip mcp
   anychip compare gfx1201 --json
+  anychip --version
+  anychip --version --json
 """
 from __future__ import annotations
 
@@ -409,6 +411,14 @@ def main(argv=None):
                       help="check | install | docs | validate")
 
     raw = list(sys.argv[1:] if argv is None else argv)
+    if raw and set(raw) <= {"--version", "--json"} and "--version" in raw:
+        from driver.metadata import anychip_version
+        version = anychip_version()
+        if "--json" in raw:
+            print(json.dumps({"version": version}))
+        else:
+            print(version)
+        return 0
     if raw and raw[0] in ("plan", "run", "submit", "confirm", "mcp",
                           "chip", "coverage", "validate", "post", "findings",
                           "compare", "deps"):

@@ -25,7 +25,7 @@ pip install -e .[dev]
 
 # Start here: LEARNING.md and chips/LAYOUT.json
 anychip inventory
-anychip chip init
+anychip chip init --device gpu0
 anychip coverage gfx1201
 anychip validate chips/amd/gfx1201
 

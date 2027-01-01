@@ -19,6 +19,7 @@ cd anychip
 pip install -e .[dev]
 
 anychip inventory
+anychip --version
 python3 battery_scheduler.py --dry-run --out /tmp/battery-dry
 # live needs an explicit flag and a GPU; dry-run is the default
 
@@ -26,10 +27,13 @@ anychip deps check
 # include the check output with submissions so results stay comparable
 ```
 
-Then, if the chip folder does not exist yet:
+Then, if the chip folder does not exist yet, pick one device from
+the inventory list. Do not omit `--device` on a machine with more
+than one chip:
 
 ```bash
-anychip chip init
+anychip inventory
+anychip chip init --device gpu0
 anychip coverage gfx1201
 ```
 
@@ -57,8 +61,10 @@ fallback. Never a marketing name such as `rx-9070-xt`.
 
 ## How chip and unit folders get created
 
-`anychip chip init` runs inventory, picks the detected device (or
-`--device`), and:
+`anychip chip init` runs inventory. On a machine with one device it
+can use that device. On a multi-device machine it stops and lists
+the detected stable ids and aliases; pass `--device` with one of
+those ids. It does not silently pick among several devices. Then it:
 
 - if `chips/<vendor>/<chip-id>/` does **not** exist: creates README,
   profile skeleton, findings.json, SETTINGS-AND-SUGGESTIONS.md, and
@@ -210,7 +216,8 @@ writes a signed bundle. Keys never leave the PC.
 
 ## Three ways to post
 
-1. **Fork + PR.** Fork, `anychip chip init` in the fork, branch
+1. **Fork + PR.** Fork, `anychip inventory`, then
+   `anychip chip init --device <id-or-alias>` in the fork, branch
    `data/<chip-id>/<topic>`, open a PR. Use the data PR template.
 2. **AI-driven via MCP.** `anychip mcp`. Read LEARNING.md and
    LAYOUT.json first. Follow the For AI agents section below.

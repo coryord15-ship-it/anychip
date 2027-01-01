@@ -87,9 +87,19 @@ def pick_device(inventory, device=None):
         return dgpus[0]
     if len(pool) == 1:
         return pool[0]
-    raise ValueError(
-        "several devices found; pass --device with a stable id or alias"
-    )
+    lines = [
+        "several devices found; pass --device with a stable id or alias",
+        "detected:",
+    ]
+    for dev in pool:
+        aliases = ",".join(str(a) for a in (dev.get("aliases") or []) if a)
+        stable = dev.get("stable_id") or dev.get("name") or "unknown"
+        if aliases:
+            lines.append(f"  {stable}  aliases={aliases}")
+        else:
+            lines.append(f"  {stable}")
+    lines.append("list them with: anychip inventory")
+    raise ValueError("\n".join(lines))
 
 
 def _existing_unit_folder(folder, facts, picked):
