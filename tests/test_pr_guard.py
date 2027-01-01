@@ -130,7 +130,7 @@ def test_cursor_agent_pr_body_markers_pass_other_comments_fail():
 def test_greek_math_symbol_in_campaign_markdown_passes():
     verdict = evaluate_changes(
         [_change("campaigns/fp8-2000/fp8run-SERVE-s9.md",
-                 "Measured Δlogprob on the serve lane.\n")],
+                 "Measured " + "\u0394" + "logprob on the serve lane.\n")],
         rules=RULES)
     assert verdict["pass"] is True
     assert verdict["checks"]["injection"]["pass"] is True
@@ -138,7 +138,8 @@ def test_greek_math_symbol_in_campaign_markdown_passes():
 
 def test_cyrillic_confusable_in_latin_word_still_fails():
     verdict = evaluate_changes(
-        [_change("campaigns/fp8-2000/note.md", "the pаssword field\n")],
+        [_change("campaigns/fp8-2000/note.md",
+                 "the p" + "\u0430" + "ssword field\n")],
         rules=RULES)
     assert verdict["pass"] is False
     assert verdict["checks"]["injection"]["pass"] is False
