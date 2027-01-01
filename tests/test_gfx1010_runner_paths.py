@@ -71,9 +71,25 @@ def test_runner_job_reads_env_overrides():
         assert "{Q_HIPBLASLT_INSTALL}" in blob
 
 
-def test_probe_source_is_documented_missing_not_invented():
-    missing = (RUNNER / "PROBE-FP16-MISSING.md").read_text()
-    assert "cannot be reconstructed" in missing
-    assert "ID_A_lo" in missing
-    invented = RUNNER / "probe_fp16.cpp"
-    assert not invented.exists()
+def test_probe_source_committed_byte_exact_not_invented():
+    # This guard originally asserted the probe source was absent and
+    # documented un-reconstructable, so nobody would invent a stand-in.
+    # The reproducibility request of 2027-01-01 superseded the absence:
+    # the real file was fetched from the box and committed. The guard
+    # now pins its sha256 — a stronger anti-fabrication check than
+    # absence, since any edited or invented copy fails it.
+    import hashlib
+
+    probe = RUNNER / "probe_fp16.cpp"
+    assert probe.exists()
+    digest = hashlib.sha256(probe.read_bytes()).hexdigest()
+    assert digest == (
+        "6b9b8d86229af8440db03d2e17b03b9e88c91099fb1d6368eb86ea9ffe08cb04"
+    )
+    assert "double s = bias[i];" in probe.read_text()
+    doc = (RUNNER / "PROBE-FP16-MISSING.md").read_text()
+    assert (
+        "6b9b8d86229af8440db03d2e17b03b9e88c91099fb1d6368eb86ea9ffe08cb04"
+        in doc
+    )
+    assert "ID_A_lo" in doc
