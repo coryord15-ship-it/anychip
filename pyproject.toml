@@ -19,6 +19,7 @@ dev = [
 ]
 
 [project.scripts]
+anychip = "anychip_cli:main"
 anychip-doctor = "rocm_doctor:main"
 anychip-check = "gfx_target_check2:main"
 anychip-predict = "gemm_predict:main"
@@ -29,8 +30,10 @@ anychip-battery = "battery_scheduler:main"
 # top-level py-modules so those imports keep working unchanged after
 # `pip install -e .`.
 [tool.setuptools]
+packages = ["adapters"]
 py-modules = [
     "answers",
+    "anychip_cli",
     "authkit",
     "battery_scheduler",
     "capability_table",

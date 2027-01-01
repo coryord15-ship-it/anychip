@@ -1,6 +1,8 @@
 {
   "device": "gfx1201",
   "kind": "gpu",
+  "vendor": "amd",
+  "adapter": "rocm",
   "detail": "RX 9070 XT (RDNA4), ROCm 7.2.4 stock",
   "source": "Backfill of the verified Dec 11-12, 2026 record (parent order Dec 12, 6:13 PM): Dec 11 dtype probe matrix + framework gates, plus this stage's grid session job04/job04c. RETIRED 157 TF control figure NOT recorded anywhere (superseded by the panel review; never reproduced after the Dec 11 power cycle). Job05 emulated session cells + complex natives promoted Dec 12, ~6:35 PM EST (successor stage coordinator); ISA-composite rows labeled absent-with-reason the same drop. Dec 12, 6:58 PM EST charter correction: the 17 ISA-composite cells closed as absent-with-reason are REOPENED (removed - back to unknown/unmeasured); they will be measured as emulations of each type's semantics on this device's carrier pipes. Job11e ISA-emulation rows promoted Dec 12, ~7:26 PM EST (job 20261212-192349-discovery-isa-emu-1201b) - gfx1201 row complete at 52/52 again, this time with the ISA rows measured. (v1 job11 used probe1010 mode names against probe1201 and banked nothing; see Drop 11.)",
   "cells": {

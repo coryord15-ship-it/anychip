@@ -1,6 +1,8 @@
 {
   "device": "gfx1010",
   "kind": "gpu",
+  "vendor": "amd",
+  "adapter": "rocm",
   "detail": "RX 5700 XT (RDNA1), from-source rocBLAS + staged hipBLASLt side installs",
   "source": "Backfill of the verified Dec 9-12, 2026 record (parent order Dec 12, 6:13 PM): 5700 XT project library files #1/#2 (Dec 9), Dec 10 from-source rocBLAS runs, hipBLASLt Stage 3 probe report and Stage 12 end-to-end verification (Dec 12). Job06 grid-session cells promoted Dec 12, ~6:40 PM EST (job 20261212-183623-discovery-5700-natives): fp16/bf16/fp32/int8 grid canonicals, fp64 superseded absent->native by direct rocBLAS dgemm measurement, complex natives added. Job07 emulated cells + ISA rows promoted Dec 12, ~6:45 PM EST (job 20261212-183852-discovery-5700-emulated). fp8_e4m3/fp8_e5m2 cells follow from job08 (native attempt refused in job06, heuristic cnt=0). Job08 FP8 pair promoted Dec 12, ~6:45 PM EST (job 20261212-184418-discovery-5700-fp8emu) - gfx1010 row complete at 52/52. Dec 12, 6:58 PM EST charter correction: the 17 ISA-composite cells closed as absent-with-reason are REOPENED (removed - back to unknown/unmeasured); they will be measured as emulations of each type's semantics on this device's carrier pipes. Job12 + job12b ISA-emulation rows promoted Dec 12, ~7:30 PM EST (job 20261212-192531-discovery-isa-emu-1010; job 20261212-192653-discovery-isa-int8-1010) - gfx1010 row complete at 52/52, ISA rows measured.",
   "cells": {

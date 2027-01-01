@@ -1061,6 +1061,17 @@ def parse_group_by(text):
     return fields
 
 
+def _gpu_present():
+    """True when an adapter lists a GPU, or the historical /dev/kfd path exists."""
+    try:
+        from adapters import gpu_devices
+        if gpu_devices():
+            return True
+    except Exception:
+        pass
+    return os.path.exists("/dev/kfd")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dry-run", action="store_true",
@@ -1086,7 +1097,7 @@ def main(argv=None):
 
     dry_run = args.dry_run or args.catalog == "fake"
     catalog = args.catalog or ("fake" if dry_run else "planned")
-    if not dry_run and not os.path.exists("/dev/kfd"):
+    if not dry_run and not _gpu_present():
         print("battery_scheduler: no GPU on this machine. "
               "Re-run with --dry-run for the simulated battery.",
               file=sys.stderr)

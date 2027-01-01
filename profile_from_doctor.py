@@ -7,6 +7,8 @@ def convert(doc, lock):
     prof = {
         "schema_version": 1,
         "os_runtime": "linux-kfd",
+        "vendor": "amd",
+        "adapter": "rocm",
         "rocm_version": lock["rocm"]["version"],
         "kernel": lock["host"]["kernel"],
         "devices": [],
@@ -21,6 +23,7 @@ def convert(doc, lock):
             "gfx": gfx, "cus": a["cus"],
             "node_id": ld.get("node_id"), "link_type": ld.get("link_type"),
             "name": ld.get("name"), "vram_gb": ld.get("vram_gb"),
+            "vendor": "amd", "adapter": "rocm",
         })
     return prof
 

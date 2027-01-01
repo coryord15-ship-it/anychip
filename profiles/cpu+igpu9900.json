@@ -1,6 +1,8 @@
 {
   "device": "cpu+igpu9900",
   "kind": "cpu",
+  "vendor": "amd",
+  "adapter": "cpu",
   "source": "Combo profile created Dec 12, ~8:00 PM EST from job 20261212-195345-discovery-combo-session (60 cells: 52 registry + 8 candidate runs). The pair measured as its own device per the charter; concurrency exists only WITHIN the pair, which is the combo's definition - all other sessions were serial.",
   "cells": {
     "fp32": {
