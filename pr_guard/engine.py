@@ -152,8 +152,9 @@ def _collect_json_strings(node, out):
 def _json_entry_texts(text):
     """Return one scanned string per top-level JSON entry.
 
-    Root objects contribute each key/value pair. Root arrays contribute
-    each element. Keys, nested keys, and every duplicate value are kept.
+    Root objects contribute each key, with duplicate top-level keys
+    combined into one entry. Root arrays contribute each element.
+    Keys, nested keys, and every duplicate value are kept.
     Return None when the file does not parse.
     """
     try:
@@ -162,11 +163,14 @@ def _json_entry_texts(text):
         return None
     entries = []
     if isinstance(data, _JsonObject):
+        grouped = []
+        index = {}
         for key, value in data:
-            parts = [key]
-            _collect_json_strings(value, parts)
-            entries.append("\n".join(parts))
-        return entries
+            if key not in index:
+                index[key] = len(grouped)
+                grouped.append([key])
+            _collect_json_strings(value, grouped[index[key]])
+        return ["\n".join(parts) for parts in grouped]
     if isinstance(data, list):
         for item in data:
             parts = []
