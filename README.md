@@ -18,6 +18,12 @@ and aren't promises about yours. On your hardware the tools start from
 
 ## 60-second quickstart
 
+If an AI assistant will run these steps, the owner and the assistant
+should read
+[Running AnyChip with an AI assistant](AGENTS.md#running-anychip-with-an-ai-assistant)
+first. The owner can approve the listed steps for one pinned commit
+before install or tests.
+
 ```bash
 git clone https://github.com/coryord15-ship-it/anychip.git
 cd anychip
