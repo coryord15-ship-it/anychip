@@ -57,6 +57,7 @@ py-modules = [
     "lib_build",
     "playbook",
     "profile_from_doctor",
+    "regress",
     "report_card",
     "rocm_doctor",
     "rocm_drift",

@@ -15,6 +15,9 @@ Rules:
   comments are not movement.
 - Fields the source records do not carry stay null and say so —
   never backfilled from memory.
+- Every entry is tied to `upstream.lock.json` stack versions
+  (`measured_on`). When the current lock differs from that stack,
+  the finding is STALE until re-graded.
 - Disclosure wording in anything posted is "AI-assisted (Muse)".
 
 Seeded Jan 1, 2027 with 16 entries: 11 posted items (rocm-libraries

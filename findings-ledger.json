@@ -1,1 +1,605 @@
-{"entries":[{"approval":{"by":"Cory","timestamp":"2026-12-31 (posted same day at his go; exact approval time in the main-chat record, not in the repo source files)"},"decision":"new_issue","duplicate_search":{"matches":["#14828 covers the tiny-batch cliff (that part went there as a comment instead - see F-14828)"],"queries":["hipBLASLt worst pick gfx1201","workspace size kernel pick flip","solution selection heuristic slow shape"]},"id":"F-18669","kind":"new_issue","movement_deadline":"2027-01-07","movement_definition":"maintainer response, label, linked fix PR, or closure","movement_note":"not tracked before this ledger existed","movement_observed":null,"page_posted":"2026-12-31 (AI & Chip Findings Board; public snapshot re-publish pending Cory)","post_url":"https://github.com/ROCm/rocm-libraries/issues/18669","posted_at":"2026-12-31T12:55:00-05:00","repo":"ROCm/rocm-libraries","title":"hipBLASLt picker findings on gfx1201: worst picks (#34, up to 17.1x), workspace-size pick flips (#37), pickwatch panel context (#41), honest decode-panel bound (#42, <=1.6x)"},{"approval":{"by":"Cory","timestamp":"2026-12-31 (same approval as F-18669)"},"decision":"comment_on_existing","duplicate_search":{"matches":["#14828 section B already covered part of #38 - only the uncovered remainder was posted, as a comment on that issue"],"queries":["batch 139776 cliff","tiny batch pick change"]},"id":"F-14828","kind":"comment","movement_deadline":"2027-01-07","movement_definition":"maintainer response, label, linked fix PR, or closure","movement_note":"not tracked before this ledger existed","movement_observed":null,"page_posted":"2026-12-31 (Findings Board)","post_url":"https://github.com/ROCm/rocm-libraries/issues/14828#issuecomment-8261562317","posted_at":"2026-12-31T12:56:00-05:00","repo":"ROCm/rocm-libraries","title":"Batch cliff (wave-2 #38): the part of the tiny-batch cliff not already covered by the reporter's section B"},{"approval":{"by":"Cory","timestamp":"2026-12-31 (wave-4 follow-through order, ~3:14 PM ET)"},"decision":"comment_on_existing","duplicate_search":{"matches":["same thread as F-18669 by design - one finding's story stays in one thread"],"queries":["top5pick neighbourhood picker recovery"]},"id":"F-18669-46","kind":"comment","movement_deadline":"2027-01-07","movement_definition":"maintainer response, label, linked fix PR, or closure","movement_note":"not tracked before this ledger existed","movement_observed":null,"page_posted":"2026-12-31 (Findings Board)","post_url":"https://github.com/ROCm/rocm-libraries/issues/18669#issuecomment-8265633667","posted_at":"2026-12-31T16:16:00-05:00","repo":"ROCm/rocm-libraries","title":"Neighbourhood picker follow-up (#46): top-5 timing recovers the best candidate on 44/47 shapes within a run (top5pick tool)"},{"approval":{"by":"Cory","timestamp":"2026-12-31 (wave-4 follow-through order, ~3:14 PM ET)"},"decision":"comment_on_existing","duplicate_search":{"matches":["direct extension of the #37 workspace-flip claim already carried by #18669 - posted there, not as a duplicate issue"],"queries":["pick change output determinism low-order bits"]},"id":"F-18669-48","kind":"comment","movement_deadline":"2027-01-07","movement_definition":"maintainer response, label, linked fix PR, or closure","movement_note":"not tracked before this ledger existed","movement_observed":null,"page_posted":"2026-12-31 (Findings Board)","post_url":"https://github.com/ROCm/rocm-libraries/issues/18669#issuecomment-8265638178","posted_at":"2026-12-31T16:17:00-05:00","repo":"ROCm/rocm-libraries","title":"Pick-change determinism (#48): across a workspace-driven pick change, FP32 outputs differ in low-order bits on 4009/4096 elements; both picks FP64-clean"},{"approval":{"by":"Cory","timestamp":"2026-12-31 (approved the drafted comment before posting)"},"decision":"comment_on_existing","duplicate_search":{"matches":["the PR itself is the thread; Cory's Dec 19 validation is already in it"],"queries":["16616 NT revalidation gfx1201"]},"id":"F-16616","kind":"pr_comment","movement_deadline":"2027-01-07","movement_definition":"maintainer response, merge, or further table changes","movement_note":"not tracked before this ledger existed","movement_observed":null,"page_posted":null,"post_url":"https://github.com/ROCm/rocm-libraries/pull/16616#issuecomment-8252310937","posted_at":"2026-12-31T06:10:00-05:00","repo":"ROCm/rocm-libraries","title":"PR #16616 gfx1201 NT entries re-validation: all 22 entries confirmed on the 9070 XT (head efb03a14 vs merge-base 25644278), correctness clean, nothing slower (BF16 NT long-K geomean 1.97x, FP32 NT 2.96x, FP32 NN prefill 4.21x, FP16 TN point 34.9x)"},{"approval":{"by":"Cory","timestamp":"2026-12-30 (ordered set, posted 8:43 AM ET)"},"decision":"comment_on_existing","duplicate_search":{"matches":["the issue itself is the thread"],"queries":["18474 solution 70726 wrong results gfx1201"]},"id":"F-18474-r1","kind":"comment","known_defect":"this comment's disclosure line says 'AI-assisted (Claude)'; the standing disclosure is 'AI-assisted (Muse)'. Editing it is Cory's call (asked Dec 31, 2026; unanswered at ledger creation).","movement_deadline":"2027-01-06","movement_definition":"maintainer or reporter response","movement_observed":"Techlm77 replied Dec 31, 2026 (comment 8254948572): called it a clear confirmation and asked for the workaround validation run","page_posted":null,"post_url":"https://github.com/ROCm/rocm-libraries/issues/18474#issuecomment-8222811258","posted_at":"2026-12-30T08:43:00-05:00","repo":"ROCm/rocm-libraries","title":"#18474 round 1: hipBLASLt solution 70726 wrong-results report NOT reproduced on this stack; scoping finding - this stack's hipBLASLt never selects solution 70726 for the reporter's shape"},{"approval":{"by":"Cory","timestamp":"2026-12-31"},"decision":"comment_on_existing","duplicate_search":{"matches":["follow-up in the same thread as F-18474-r1"],"queries":["18474 torch 2.11 reproduction"]},"id":"F-18474-r2","kind":"comment","movement_deadline":"2027-01-07","movement_definition":"maintainer or reporter response","movement_observed":"Techlm77 replied within minutes (see F-18474-r1 movement)","page_posted":null,"post_url":"https://github.com/ROCm/rocm-libraries/issues/18474#issuecomment-8254890928","posted_at":"2026-12-31T08:10:00-05:00","repo":"ROCm/rocm-libraries","title":"#18474 round 2 on the reporter's exact stack (torch 2.11.0+rocm7.2): REPRODUCED - 5 wrong of 251,173 products, one-column signature, solution 70726 selected; hang arm clean (7.8M iterations, no hang)"},{"approval":{"by":"Cory","note":"Cory tapped 'Hold it for now' Dec 31, 2026, 10:56 AM ET. Do not post unless he releases it.","timestamp":null},"decision":"comment_on_existing","draft_location":"~/workspace/contribution-scout-20261227/REPRO-18474.md","duplicate_search":{"matches":[],"queries":[]},"id":"F-18474-workaround-reply","kind":"comment","movement_deadline":null,"movement_definition":null,"movement_observed":null,"page_posted":null,"post_url":null,"posted_at":null,"repo":"ROCm/rocm-libraries","status":"HELD - NOT POSTED","title":"#18474 workaround validation reply to Techlm77: workaround HOLDS (59 gfx1201 tables patched, 22,621 entries moved, 1 FP8 entry unpatchable; 0 wrong in 1,329,336 products; solution 70726 selected zero times)"},{"approval":{"by":"Cory","timestamp":"2026-12-30 (ordered set)"},"decision":"comment_on_existing","duplicate_search":{"matches":["the issue itself is the thread"],"queries":["30039 fc82583e"]},"id":"F-30039","kind":"comment","movement_deadline":"2027-01-06","movement_definition":"maintainer response or closure","movement_note":"not tracked before this ledger existed","movement_observed":null,"page_posted":null,"post_url":"https://github.com/ggml-org/llama.cpp/issues/30039#issuecomment-8222812802","posted_at":"2026-12-30T08:43:00-05:00","repo":"ggml-org/llama.cpp","title":"llama.cpp #30039 scout comment: pinned to commit fc82583e / PR #28105"},{"approval":{"by":"Cory","timestamp":"2026-12-30 (ordered set)"},"decision":"comment_on_existing","duplicate_search":{"matches":["the issue itself is the thread"],"queries":["28867 threshold slower gfx1201"]},"id":"F-28867","kind":"comment","movement_deadline":"2027-01-06","movement_definition":"maintainer response or closure","movement_note":"not tracked before this ledger existed","movement_observed":null,"page_posted":null,"post_url":"https://github.com/ggml-org/llama.cpp/issues/28867#issuecomment-8222815651","posted_at":"2026-12-30T08:43:00-05:00","repo":"ggml-org/llama.cpp","title":"llama.cpp #28867 scout comment: threshold raise measured slower on the 9070 XT"},{"approval":{"by":"Cory","timestamp":"2026-11-28 (posted by Cory's account at the time)"},"decision":"comment_on_existing","duplicate_search":{"matches":["filed by shensedejiyi Nov 25, 2026; Cory confirmed in-thread"],"queries":["windows rocm zip missing hipblas dll silent cpu fallback"]},"id":"F-33039","kind":"comment","movement_deadline":"2026-12-05 (long past at ledger creation)","movement_definition":"maintainer response, packaging fix, or closure","movement_observed":"TrevTron confirmed Dec 31, 2026 the defect persists in b13876 and cited Cory's b12818 comment as the reference finding; issue still open at ledger creation","page_posted":null,"post_url":"https://github.com/ggml-org/llama.cpp/issues/33039","posted_at":"2026-11-28","repo":"ggml-org/llama.cpp","title":"llama.cpp #33039: Windows ROCm release zips missing ROCm libraries -> silent CPU fallback; Cory's comment was the first reply (Nov 28, 2026), confirming on the 9070 XT at build b12818"},{"approval":{"by":"Cory","timestamp":"2026-12 (draft PR opened in the Dec scout program)"},"decision":"pull_request","duplicate_search":{"matches":["issue #193658 is the parent thread"],"queries":["193658 nonpositive timings inductor"]},"id":"F-211675","kind":"pull_request","movement_deadline":null,"movement_definition":"maintainer CI approval / review (jeffdaily)","movement_observed":"EasyCLA PASS; maintainer CI/review still pending at ledger creation","page_posted":null,"post_url":"https://github.com/pytorch/pytorch/pull/211675","posted_at":null,"posted_note":"draft PR, branch fix-193658-nonpositive-timings on the fork, head 4153fd02 (verified unchanged Dec 31, 2026). spin fixlint still unrun - never claim otherwise.","repo":"pytorch/pytorch","status":"OPEN, DRAFT","title":"pytorch PR #211675 (for issue #193658): fix for non-positive Inductor timings; Cory's summary on top; EasyCLA pass"},{"approval":{"by":"Cory","timestamp":"2026-12-26 (posted; repo AGENTS.md rules followed - saved copy in the project workspace)"},"decision":"pull_request","duplicate_search":{"matches":[],"queries":["TQ1_0 llama.cpp"]},"id":"F-36011","kind":"pull_request","movement_deadline":"2027-01-02","movement_definition":"maintainer review, CI, or merge","movement_observed":"ggml-gh-bot flagged an AGENTS.md formatting violation on posting; fixed the same night (per the project record)","page_posted":null,"post_url":"https://github.com/ggml-org/llama.cpp/pull/36011","posted_at":"2026-12-26","repo":"ggml-org/llama.cpp","status":"OPEN","title":"llama.cpp PR #36011: TQ1_0 support"},{"approval":{"by":"Cory","timestamp":"2026-12-28"},"decision":"new_issue","duplicate_search":{"matches":[],"queries":[]},"id":"F-5700-issue2","kind":"new_issue","movement_deadline":"2027-01-04","movement_definition":"n/a - own repo","movement_observed":"CLOSED (comment 8170664896; commit 373f7d82)","page_posted":null,"post_url":"https://github.com/coryord15-ship-it/rx5700xt-rocm/issues/2","posted_at":"2026-12-28","repo":"coryord15-ship-it/rx5700xt-rocm","title":"rx5700xt-rocm issue #2 (own repo): posted Dec 28, 2026; CLOSED with comment"},{"approval":{"by":null,"timestamp":null},"decision":"undecided - held","draft_location":"~/workspace/fp8-lane-schism/ (WRITEUP.md, draft-pytorch.md, draft-triton.md)","duplicate_search":{"matches":["pytorch/pytorch #154028 already reports the behaviour in substance (open). Our added value: systematic four-lane sweep with exact counts, CPU/GPU parity, ROCm 7.2.4/gfx1201 evidence, and the _scaled_mm row-poisoning consequence. Loose end: a commit titled 'Properly saturate E4M3 on finite-overflow...' was seen on PR #177870's page via search fragment - NOT verified by reading the PR; check before any posting."],"queries":["E4M3FN saturate finite overflow NaN"]},"id":"F-lane-schism-pytorch","kind":"comment","movement_deadline":null,"movement_definition":null,"movement_observed":null,"page_posted":null,"post_url":null,"posted_at":null,"repo":"pytorch/pytorch","status":"DRAFT - NOT POSTED (Cory's order Dec 31, 2026: write it up, do not post yet)","title":"FP8 conversion-lane schism, PyTorch arm: torch casts E4M3FN over-range to NaN where Triton and the hardware intrinsic saturate (OCP FN semantics say saturate)"},{"approval":{"by":null,"timestamp":null},"decision":"undecided - held","draft_location":"~/workspace/fp8-lane-schism/ (WRITEUP.md, draft-triton.md)","duplicate_search":{"matches":["triton-lang/triton #5927 reports it for the NVIDIA path (open); pytorch/pytorch #206898 reports it for Inductor (open). No prior report found for the AMD ROCm/gfx1201 Triton path - absence-of-find, not proof."],"queries":["triton e5m2 inf clamp saturate"]},"id":"F-lane-schism-triton","kind":"comment","movement_deadline":null,"movement_definition":null,"movement_observed":null,"page_posted":null,"post_url":null,"posted_at":null,"repo":"triton-lang/triton","status":"DRAFT - NOT POSTED (Cory's order Dec 31, 2026)","title":"FP8 conversion-lane schism, Triton arm: Triton clamps genuine +Inf on E5M2 casts (E5M2 legitimately has Inf)"}],"movement_window_days":7,"note":"Upstream findings ledger, created Jan 1, 2027. One entry per finding that left (or is staged to leave) this project for an upstream repo or our own page. Bookkeeping only - creating or editing this file posts nothing. Entries seeded Jan 1, 2027 from the project records (anychip-probes/github-post-drafts.md, anychip-probes/wave4-github-texts.md, contribution-scout-20261227/); fields the records do not carry are null and say so, never backfilled from memory. Movement discipline: check each posted entry 7 days after posting; 'movement' means a maintainer response, a label/milestone change, a linked fix, or closure - not our own follow-ups.","schema":1}
+{
+ "entries": [
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12-31 (posted same day at his go; exact approval time in the main-chat record, not in the repo source files)"
+   },
+   "decision": "new_issue",
+   "duplicate_search": {
+    "matches": [
+     "#14828 covers the tiny-batch cliff (that part went there as a comment instead - see F-14828)"
+    ],
+    "queries": [
+     "hipBLASLt worst pick gfx1201",
+     "workspace size kernel pick flip",
+     "solution selection heuristic slow shape"
+    ]
+   },
+   "id": "F-18669",
+   "kind": "new_issue",
+   "movement_deadline": "2027-01-07",
+   "movement_definition": "maintainer response, label, linked fix PR, or closure",
+   "movement_note": "not tracked before this ledger existed",
+   "movement_observed": null,
+   "page_posted": "2026-12-31 (AI & Chip Findings Board; public snapshot re-publish pending Cory)",
+   "post_url": "https://github.com/ROCm/rocm-libraries/issues/18669",
+   "posted_at": "2026-12-31T12:55:00-05:00",
+   "repo": "ROCm/rocm-libraries",
+   "title": "hipBLASLt picker findings on gfx1201: worst picks (#34, up to 17.1x), workspace-size pick flips (#37), pickwatch panel context (#41), honest decode-panel bound (#42, <=1.6x)",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12-31 (same approval as F-18669)"
+   },
+   "decision": "comment_on_existing",
+   "duplicate_search": {
+    "matches": [
+     "#14828 section B already covered part of #38 - only the uncovered remainder was posted, as a comment on that issue"
+    ],
+    "queries": [
+     "batch 139776 cliff",
+     "tiny batch pick change"
+    ]
+   },
+   "id": "F-14828",
+   "kind": "comment",
+   "movement_deadline": "2027-01-07",
+   "movement_definition": "maintainer response, label, linked fix PR, or closure",
+   "movement_note": "not tracked before this ledger existed",
+   "movement_observed": null,
+   "page_posted": "2026-12-31 (Findings Board)",
+   "post_url": "https://github.com/ROCm/rocm-libraries/issues/14828#issuecomment-8261562317",
+   "posted_at": "2026-12-31T12:56:00-05:00",
+   "repo": "ROCm/rocm-libraries",
+   "title": "Batch cliff (wave-2 #38): the part of the tiny-batch cliff not already covered by the reporter's section B",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12-31 (wave-4 follow-through order, ~3:14 PM ET)"
+   },
+   "decision": "comment_on_existing",
+   "duplicate_search": {
+    "matches": [
+     "same thread as F-18669 by design - one finding's story stays in one thread"
+    ],
+    "queries": [
+     "top5pick neighbourhood picker recovery"
+    ]
+   },
+   "id": "F-18669-46",
+   "kind": "comment",
+   "movement_deadline": "2027-01-07",
+   "movement_definition": "maintainer response, label, linked fix PR, or closure",
+   "movement_note": "not tracked before this ledger existed",
+   "movement_observed": null,
+   "page_posted": "2026-12-31 (Findings Board)",
+   "post_url": "https://github.com/ROCm/rocm-libraries/issues/18669#issuecomment-8265633667",
+   "posted_at": "2026-12-31T16:16:00-05:00",
+   "repo": "ROCm/rocm-libraries",
+   "title": "Neighbourhood picker follow-up (#46): top-5 timing recovers the best candidate on 44/47 shapes within a run (top5pick tool)",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12-31 (wave-4 follow-through order, ~3:14 PM ET)"
+   },
+   "decision": "comment_on_existing",
+   "duplicate_search": {
+    "matches": [
+     "direct extension of the #37 workspace-flip claim already carried by #18669 - posted there, not as a duplicate issue"
+    ],
+    "queries": [
+     "pick change output determinism low-order bits"
+    ]
+   },
+   "id": "F-18669-48",
+   "kind": "comment",
+   "movement_deadline": "2027-01-07",
+   "movement_definition": "maintainer response, label, linked fix PR, or closure",
+   "movement_note": "not tracked before this ledger existed",
+   "movement_observed": null,
+   "page_posted": "2026-12-31 (Findings Board)",
+   "post_url": "https://github.com/ROCm/rocm-libraries/issues/18669#issuecomment-8265638178",
+   "posted_at": "2026-12-31T16:17:00-05:00",
+   "repo": "ROCm/rocm-libraries",
+   "title": "Pick-change determinism (#48): across a workspace-driven pick change, FP32 outputs differ in low-order bits on 4009/4096 elements; both picks FP64-clean",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12-31 (approved the drafted comment before posting)"
+   },
+   "decision": "comment_on_existing",
+   "duplicate_search": {
+    "matches": [
+     "the PR itself is the thread; Cory's Dec 19 validation is already in it"
+    ],
+    "queries": [
+     "16616 NT revalidation gfx1201"
+    ]
+   },
+   "id": "F-16616",
+   "kind": "pr_comment",
+   "movement_deadline": "2027-01-07",
+   "movement_definition": "maintainer response, merge, or further table changes",
+   "movement_note": "not tracked before this ledger existed",
+   "movement_observed": null,
+   "page_posted": null,
+   "post_url": "https://github.com/ROCm/rocm-libraries/pull/16616#issuecomment-8252310937",
+   "posted_at": "2026-12-31T06:10:00-05:00",
+   "repo": "ROCm/rocm-libraries",
+   "title": "PR #16616 gfx1201 NT entries re-validation: all 22 entries confirmed on the 9070 XT (head efb03a14 vs merge-base 25644278), correctness clean, nothing slower (BF16 NT long-K geomean 1.97x, FP32 NT 2.96x, FP32 NN prefill 4.21x, FP16 TN point 34.9x)",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12-30 (ordered set, posted 8:43 AM ET)"
+   },
+   "decision": "comment_on_existing",
+   "duplicate_search": {
+    "matches": [
+     "the issue itself is the thread"
+    ],
+    "queries": [
+     "18474 solution 70726 wrong results gfx1201"
+    ]
+   },
+   "id": "F-18474-r1",
+   "kind": "comment",
+   "known_defect": "this comment's disclosure line says 'AI-assisted (Claude)'; the standing disclosure is 'AI-assisted (Muse)'. Editing it is Cory's call (asked Dec 31, 2026; unanswered at ledger creation).",
+   "movement_deadline": "2027-01-06",
+   "movement_definition": "maintainer or reporter response",
+   "movement_observed": "Techlm77 replied Dec 31, 2026 (comment 8254948572): called it a clear confirmation and asked for the workaround validation run",
+   "page_posted": null,
+   "post_url": "https://github.com/ROCm/rocm-libraries/issues/18474#issuecomment-8222811258",
+   "posted_at": "2026-12-30T08:43:00-05:00",
+   "repo": "ROCm/rocm-libraries",
+   "title": "#18474 round 1: hipBLASLt solution 70726 wrong-results report NOT reproduced on this stack; scoping finding - this stack's hipBLASLt never selects solution 70726 for the reporter's shape",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12-31"
+   },
+   "decision": "comment_on_existing",
+   "duplicate_search": {
+    "matches": [
+     "follow-up in the same thread as F-18474-r1"
+    ],
+    "queries": [
+     "18474 torch 2.11 reproduction"
+    ]
+   },
+   "id": "F-18474-r2",
+   "kind": "comment",
+   "movement_deadline": "2027-01-07",
+   "movement_definition": "maintainer or reporter response",
+   "movement_observed": "Techlm77 replied within minutes (see F-18474-r1 movement)",
+   "page_posted": null,
+   "post_url": "https://github.com/ROCm/rocm-libraries/issues/18474#issuecomment-8254890928",
+   "posted_at": "2026-12-31T08:10:00-05:00",
+   "repo": "ROCm/rocm-libraries",
+   "title": "#18474 round 2 on the reporter's exact stack (torch 2.11.0+rocm7.2): REPRODUCED - 5 wrong of 251,173 products, one-column signature, solution 70726 selected; hang arm clean (7.8M iterations, no hang)",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "note": "Cory tapped 'Hold it for now' Dec 31, 2026, 10:56 AM ET. Do not post unless he releases it.",
+    "timestamp": null
+   },
+   "decision": "comment_on_existing",
+   "draft_location": "~/workspace/contribution-scout-20261227/REPRO-18474.md",
+   "duplicate_search": {
+    "matches": [],
+    "queries": []
+   },
+   "id": "F-18474-workaround-reply",
+   "kind": "comment",
+   "movement_deadline": null,
+   "movement_definition": null,
+   "movement_observed": null,
+   "page_posted": null,
+   "post_url": null,
+   "posted_at": null,
+   "repo": "ROCm/rocm-libraries",
+   "status": "HELD - NOT POSTED",
+   "title": "#18474 workaround validation reply to Techlm77: workaround HOLDS (59 gfx1201 tables patched, 22,621 entries moved, 1 FP8 entry unpatchable; 0 wrong in 1,329,336 products; solution 70726 selected zero times)",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12-30 (ordered set)"
+   },
+   "decision": "comment_on_existing",
+   "duplicate_search": {
+    "matches": [
+     "the issue itself is the thread"
+    ],
+    "queries": [
+     "30039 fc82583e"
+    ]
+   },
+   "id": "F-30039",
+   "kind": "comment",
+   "movement_deadline": "2027-01-06",
+   "movement_definition": "maintainer response or closure",
+   "movement_note": "not tracked before this ledger existed",
+   "movement_observed": null,
+   "page_posted": null,
+   "post_url": "https://github.com/ggml-org/llama.cpp/issues/30039#issuecomment-8222812802",
+   "posted_at": "2026-12-30T08:43:00-05:00",
+   "repo": "ggml-org/llama.cpp",
+   "title": "llama.cpp #30039 scout comment: pinned to commit fc82583e / PR #28105",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12-30 (ordered set)"
+   },
+   "decision": "comment_on_existing",
+   "duplicate_search": {
+    "matches": [
+     "the issue itself is the thread"
+    ],
+    "queries": [
+     "28867 threshold slower gfx1201"
+    ]
+   },
+   "id": "F-28867",
+   "kind": "comment",
+   "movement_deadline": "2027-01-06",
+   "movement_definition": "maintainer response or closure",
+   "movement_note": "not tracked before this ledger existed",
+   "movement_observed": null,
+   "page_posted": null,
+   "post_url": "https://github.com/ggml-org/llama.cpp/issues/28867#issuecomment-8222815651",
+   "posted_at": "2026-12-30T08:43:00-05:00",
+   "repo": "ggml-org/llama.cpp",
+   "title": "llama.cpp #28867 scout comment: threshold raise measured slower on the 9070 XT",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-11-28 (posted by Cory's account at the time)"
+   },
+   "decision": "comment_on_existing",
+   "duplicate_search": {
+    "matches": [
+     "filed by shensedejiyi Nov 25, 2026; Cory confirmed in-thread"
+    ],
+    "queries": [
+     "windows rocm zip missing hipblas dll silent cpu fallback"
+    ]
+   },
+   "id": "F-33039",
+   "kind": "comment",
+   "movement_deadline": "2026-12-05 (long past at ledger creation)",
+   "movement_definition": "maintainer response, packaging fix, or closure",
+   "movement_observed": "TrevTron confirmed Dec 31, 2026 the defect persists in b13876 and cited Cory's b12818 comment as the reference finding; issue still open at ledger creation",
+   "page_posted": null,
+   "post_url": "https://github.com/ggml-org/llama.cpp/issues/33039",
+   "posted_at": "2026-11-28",
+   "repo": "ggml-org/llama.cpp",
+   "title": "llama.cpp #33039: Windows ROCm release zips missing ROCm libraries -> silent CPU fallback; Cory's comment was the first reply (Nov 28, 2026), confirming on the 9070 XT at build b12818",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12 (draft PR opened in the Dec scout program)"
+   },
+   "decision": "pull_request",
+   "duplicate_search": {
+    "matches": [
+     "issue #193658 is the parent thread"
+    ],
+    "queries": [
+     "193658 nonpositive timings inductor"
+    ]
+   },
+   "id": "F-211675",
+   "kind": "pull_request",
+   "movement_deadline": null,
+   "movement_definition": "maintainer CI approval / review (jeffdaily)",
+   "movement_observed": "EasyCLA PASS; maintainer CI/review still pending at ledger creation",
+   "page_posted": null,
+   "post_url": "https://github.com/pytorch/pytorch/pull/211675",
+   "posted_at": null,
+   "posted_note": "draft PR, branch fix-193658-nonpositive-timings on the fork, head 4153fd02 (verified unchanged Dec 31, 2026). spin fixlint still unrun - never claim otherwise.",
+   "repo": "pytorch/pytorch",
+   "status": "OPEN, DRAFT",
+   "title": "pytorch PR #211675 (for issue #193658): fix for non-positive Inductor timings; Cory's summary on top; EasyCLA pass",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12-26 (posted; repo AGENTS.md rules followed - saved copy in the project workspace)"
+   },
+   "decision": "pull_request",
+   "duplicate_search": {
+    "matches": [],
+    "queries": [
+     "TQ1_0 llama.cpp"
+    ]
+   },
+   "id": "F-36011",
+   "kind": "pull_request",
+   "movement_deadline": "2027-01-02",
+   "movement_definition": "maintainer review, CI, or merge",
+   "movement_observed": "ggml-gh-bot flagged an AGENTS.md formatting violation on posting; fixed the same night (per the project record)",
+   "page_posted": null,
+   "post_url": "https://github.com/ggml-org/llama.cpp/pull/36011",
+   "posted_at": "2026-12-26",
+   "repo": "ggml-org/llama.cpp",
+   "status": "OPEN",
+   "title": "llama.cpp PR #36011: TQ1_0 support",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12-28"
+   },
+   "decision": "new_issue",
+   "duplicate_search": {
+    "matches": [],
+    "queries": []
+   },
+   "id": "F-5700-issue2",
+   "kind": "new_issue",
+   "movement_deadline": "2027-01-04",
+   "movement_definition": "n/a - own repo",
+   "movement_observed": "CLOSED (comment 8170664896; commit 373f7d82)",
+   "page_posted": null,
+   "post_url": "https://github.com/coryord15-ship-it/rx5700xt-rocm/issues/2",
+   "posted_at": "2026-12-28",
+   "repo": "coryord15-ship-it/rx5700xt-rocm",
+   "title": "rx5700xt-rocm issue #2 (own repo): posted Dec 28, 2026; CLOSED with comment",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": null,
+    "timestamp": null
+   },
+   "decision": "undecided - held",
+   "draft_location": "~/workspace/fp8-lane-schism/ (WRITEUP.md, draft-pytorch.md, draft-triton.md)",
+   "duplicate_search": {
+    "matches": [
+     "pytorch/pytorch #154028 already reports the behaviour in substance (open). Our added value: systematic four-lane sweep with exact counts, CPU/GPU parity, ROCm 7.2.4/gfx1201 evidence, and the _scaled_mm row-poisoning consequence. Loose end: a commit titled 'Properly saturate E4M3 on finite-overflow...' was seen on PR #177870's page via search fragment - NOT verified by reading the PR; check before any posting."
+    ],
+    "queries": [
+     "E4M3FN saturate finite overflow NaN"
+    ]
+   },
+   "id": "F-lane-schism-pytorch",
+   "kind": "comment",
+   "movement_deadline": null,
+   "movement_definition": null,
+   "movement_observed": null,
+   "page_posted": null,
+   "post_url": null,
+   "posted_at": null,
+   "repo": "pytorch/pytorch",
+   "status": "DRAFT - NOT POSTED (Cory's order Dec 31, 2026: write it up, do not post yet)",
+   "title": "FP8 conversion-lane schism, PyTorch arm: torch casts E4M3FN over-range to NaN where Triton and the hardware intrinsic saturate (OCP FN semantics say saturate)",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": null,
+    "timestamp": null
+   },
+   "decision": "undecided - held",
+   "draft_location": "~/workspace/fp8-lane-schism/ (WRITEUP.md, draft-triton.md)",
+   "duplicate_search": {
+    "matches": [
+     "triton-lang/triton #5927 reports it for the NVIDIA path (open); pytorch/pytorch #206898 reports it for Inductor (open). No prior report found for the AMD ROCm/gfx1201 Triton path - absence-of-find, not proof."
+    ],
+    "queries": [
+     "triton e5m2 inf clamp saturate"
+    ]
+   },
+   "id": "F-lane-schism-triton",
+   "kind": "comment",
+   "movement_deadline": null,
+   "movement_definition": null,
+   "movement_observed": null,
+   "page_posted": null,
+   "post_url": null,
+   "posted_at": null,
+   "repo": "triton-lang/triton",
+   "status": "DRAFT - NOT POSTED (Cory's order Dec 31, 2026)",
+   "title": "FP8 conversion-lane schism, Triton arm: Triton clamps genuine +Inf on E5M2 casts (E5M2 legitimately has Inf)",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  }
+ ],
+ "movement_window_days": 7,
+ "note": "Upstream findings ledger, created Jan 1, 2027. One entry per finding that left (or is staged to leave) this project for an upstream repo or our own page. Bookkeeping only - creating or editing this file posts nothing. Entries seeded Jan 1, 2027 from the project records (anychip-probes/github-post-drafts.md, anychip-probes/wave4-github-texts.md, contribution-scout-20261227/); fields the records do not carry are null and say so, never backfilled from memory. Movement discipline: check each posted entry 7 days after posting; 'movement' means a maintainer response, a label/milestone change, a linked fix, or closure - not our own follow-ups.",
+ "schema": 1,
+ "stack": {
+  "lock": "upstream.lock.json",
+  "lock_generated": "2026-12-11",
+  "rocm": "7.2.4",
+  "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+  "clang": "24",
+  "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+  "rocm_libraries": "a834f960",
+  "host_kernel": "7.0.0-44-generic",
+  "host_cpu": "AMD Ryzen 9 9900X3D"
+ }
+}

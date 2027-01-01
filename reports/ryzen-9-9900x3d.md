@@ -5,12 +5,16 @@
 - Spec file: `specs/ryzen-9-9900x3d.json`
 - Profile: `profiles/cpu.json`
 - Generated: 2027-01-01
+- Stack: ROCm 7.2.4; driver=in-tree amdgpu (ROCm 7.2.4 usecase install); clang=24
+- Stale verdicts: 1
 
 ## Tolerance rule
 
 MATCH if |measured-claimed|/|claimed| <= 0.05; BEATS if measured > claimed*1.05; MISSES if measured < claimed*0.95; UNVERIFIED if claimed or measured or evidence is missing, units/kinds cannot be compared, or a hold note applies. Exact identity rows MATCH on equality. Missing data is UNVERIFIED.
 
 Claimed values come only from `specs/` records with a URL and a claims string. A missing measurement is UNVERIFIED, never a guess.
+
+A verdict is STALE when upstream.lock.json differs from the stack the verdict was measured on. Compared fields: ROCm, driver, clang, hipBLASLt tables hash, rocm-libraries commit, host kernel, host CPU. A field is compared only when both sides carry it. Driver strings drop a parenthetical suffix before comparison. A measured verdict with no recoverable stack pin is STALE.
 
 Adapter listing (fixture):
 - rocm: AMD Radeon RX 9070 XT gfx1201
@@ -21,11 +25,11 @@ Adapter listing (fixture):
 
 ## Compute per format
 
-| Row | Claimed | Measured | Verdict | Evidence | Note |
-|---|---|---|---|---|---|
-| CPU cores | 12 cores | — | UNVERIFIED | — | upstream.lock.json records the host CPU name 'AMD Ryzen 9 9900X3D' and does not store a measured core count. Left UNVERIFIED. |
-| FP32 library GEMM (CPU profile) | null (AMD's Ryzen 9 9900X3D product page does not publish a peak FP32 TFLOPS figure.) | 1.948495383610839 TFLOPS | UNVERIFIED | [`profiles/cpu.json`](../profiles/cpu.json) | CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED. |
-| FP64 library GEMM (CPU profile) | null | 0.8630053120506092 TFLOPS | UNVERIFIED | [`profiles/cpu.json`](../profiles/cpu.json) | CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED. |
+| Row | Claimed | Measured | Verdict | Expiry | Evidence | Note |
+|---|---|---|---|---|---|---|
+| CPU cores | 12 cores | — | UNVERIFIED | unmeasured | — | upstream.lock.json records the host CPU name 'AMD Ryzen 9 9900X3D' and does not store a measured core count. Left UNVERIFIED. |
+| FP32 library GEMM (CPU profile) | null (AMD's Ryzen 9 9900X3D product page does not publish a peak FP32 TFLOPS figure.) | 1.948495383610839 TFLOPS | UNVERIFIED | current | [`profiles/cpu.json`](../profiles/cpu.json) | CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED. |
+| FP64 library GEMM (CPU profile) | null | 0.8630053120506092 TFLOPS | UNVERIFIED | current | [`profiles/cpu.json`](../profiles/cpu.json) | CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED. |
 
 Boundary fields for measured cells:
 
@@ -34,54 +38,54 @@ Boundary fields for measured cells:
 
 ## Memory hierarchy
 
-| Row | Claimed | Measured | Verdict | Evidence | Note |
-|---|---|---|---|---|---|
-| System memory bandwidth | null (AMD's product page lists dual-channel DDR5 and Max Memory Speed 2x1R/2x2R DDR5-5600. It does not publish a GB/s bandwidth number. 89.6 GB/s is a third-party derivation and is not entered as a claimed value.) | — | UNVERIFIED | — | Claimed GB/s unpublished; no in-repo STREAM measurement. |
-| L1 cache | 960 KB | — | UNVERIFIED | — | No measured cache-size probe in the repo record. |
-| L2 cache | 12 MB | — | UNVERIFIED | — | No measured cache-size probe in the repo record. |
-| L3 cache | 128 MB | — | UNVERIFIED | — | No measured cache-size probe in the repo record. |
+| Row | Claimed | Measured | Verdict | Expiry | Evidence | Note |
+|---|---|---|---|---|---|---|
+| System memory bandwidth | null (AMD's product page lists dual-channel DDR5 and Max Memory Speed 2x1R/2x2R DDR5-5600. It does not publish a GB/s bandwidth number. 89.6 GB/s is a third-party derivation and is not entered as a claimed value.) | — | UNVERIFIED | unmeasured | — | Claimed GB/s unpublished; no in-repo STREAM measurement. |
+| L1 cache | 960 KB | — | UNVERIFIED | unmeasured | — | No measured cache-size probe in the repo record. |
+| L2 cache | 12 MB | — | UNVERIFIED | unmeasured | — | No measured cache-size probe in the repo record. |
+| L3 cache | 128 MB | — | UNVERIFIED | unmeasured | — | No measured cache-size probe in the repo record. |
 
 ## Clocks / boost
 
-| Row | Claimed | Measured | Verdict | Evidence | Note |
-|---|---|---|---|---|---|
-| Max boost clock | 5500 MHz | — | UNVERIFIED | — | No in-repo sustained CPU clock measurement. |
+| Row | Claimed | Measured | Verdict | Expiry | Evidence | Note |
+|---|---|---|---|---|---|---|
+| Max boost clock | 5500 MHz | — | UNVERIFIED | unmeasured | — | No in-repo sustained CPU clock measurement. |
 
 ## Power / efficiency
 
-| Row | Claimed | Measured | Verdict | Evidence | Note |
-|---|---|---|---|---|---|
-| Default TDP | 120 W | — | UNVERIFIED | — | No in-repo package-power measurement. |
+| Row | Claimed | Measured | Verdict | Expiry | Evidence | Note |
+|---|---|---|---|---|---|---|
+| Default TDP | 120 W | — | UNVERIFIED | unmeasured | — | No in-repo package-power measurement. |
 
 ## Graphics / media
 
 Placeholder section: claimed codec rows are listed; measured codec support is filled by later phases.
 
-| Row | Claimed | Measured | Verdict | Evidence | Note |
-|---|---|---|---|---|---|
-| iGPU graphics frequency | 2200 MHz | 2200.0 MHz | MATCH | [`power_state_hold_grades.json`](../power_state_hold_grades.json) | iGPU sustained core clock from power_state_hold_grades.json. Media codec measurement remains a later-phase placeholder. |
-| H.264 decode | null (AMD's Ryzen 9 9900X3D product page does not list media codec support.) | — | UNVERIFIED | — | Placeholder: media measurement is filled by later phases. |
-| AV1 decode | null (AMD's Ryzen 9 9900X3D product page does not list media codec support.) | — | UNVERIFIED | — | Placeholder: media measurement is filled by later phases. |
+| Row | Claimed | Measured | Verdict | Expiry | Evidence | Note |
+|---|---|---|---|---|---|---|
+| iGPU graphics frequency | 2200 MHz | 2200.0 MHz | MATCH | STALE | [`power_state_hold_grades.json`](../power_state_hold_grades.json) | iGPU sustained core clock from power_state_hold_grades.json. Media codec measurement remains a later-phase placeholder. |
+| H.264 decode | null (AMD's Ryzen 9 9900X3D product page does not list media codec support.) | — | UNVERIFIED | unmeasured | — | Placeholder: media measurement is filled by later phases. |
+| AV1 decode | null (AMD's Ryzen 9 9900X3D product page does not list media codec support.) | — | UNVERIFIED | unmeasured | — | Placeholder: media measurement is filled by later phases. |
 
 Boundary fields for measured cells:
 
-- `igpu_clock`: device=AMD Radeon(TM) Graphics (iGPU); driver=None; rocm=None; clang=None; shape=None; date=2026-12-26; source=power_state_hold_grades.json
+- `igpu_clock`: device=AMD Radeon(TM) Graphics (iGPU); driver=ADL PMLog (Windows record); rocm=None; clang=None; shape=None; date=2026-12-26; source=power_state_hold_grades.json
 
 ## Exposure gaps
 
 Fed from `anychip gaps` / `exposure_gaps.py`. Three levels per instruction family: silicon/ISA, compiler (device-pass `__has_builtin` / compile-and-emit), shipping library. Left-on-the-table is UNVERIFIED unless raw and library throughputs share kind and unit. Ranked by measured left-on-the-table ratio, then UNVERIFIED.
 
-| Rank | Family | Silicon | Compiler | Library | Left on table | Verdict | Evidence | Note |
-|---|---|---|---|---|---|---|---|---|
-| 1 | MFMA (v_mfma) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
-| 2 | MMAC (v_mmac) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
-| 3 | Sparse MFMA (v_smfmac) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
-| 4 | SWMMAC 2:4 sparse (11 _w32 variants) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
-| 5 | FP16 SWMMAC f16 (effective, 2:4 sparse) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
-| 6 | FP8 SWMMAC fp8_fp8 (effective, 2:4 sparse) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
-| 7 | INT4 SWMMAC iu4 K=64 (effective, 2:4 sparse) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
-| 8 | INT8 SWMMAC iu8 (effective, 2:4 sparse) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
-| 9 | WMMA dense (v_wmma) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
-| 10 | FP16 WMMA f16 | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
-| 11 | INT4 WMMA iu4 | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
-| 12 | INT8 WMMA iu8 | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
+| Rank | Family | Silicon | Compiler | Library | Left on table | Verdict | Expiry | Evidence | Note |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | MFMA (v_mfma) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | unmeasured | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
+| 2 | MMAC (v_mmac) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | unmeasured | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
+| 3 | Sparse MFMA (v_smfmac) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | unmeasured | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
+| 4 | SWMMAC 2:4 sparse (11 _w32 variants) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | unmeasured | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
+| 5 | FP16 SWMMAC f16 (effective, 2:4 sparse) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | unmeasured | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
+| 6 | FP8 SWMMAC fp8_fp8 (effective, 2:4 sparse) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | unmeasured | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
+| 7 | INT4 SWMMAC iu4 K=64 (effective, 2:4 sparse) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | unmeasured | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
+| 8 | INT8 SWMMAC iu8 (effective, 2:4 sparse) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | unmeasured | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
+| 9 | WMMA dense (v_wmma) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | unmeasured | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
+| 10 | FP16 WMMA f16 | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | unmeasured | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
+| 11 | INT4 WMMA iu4 | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | unmeasured | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
+| 12 | INT8 WMMA iu8 | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | unmeasured | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |

@@ -23,6 +23,7 @@ from pathlib import Path
 
 from adapters import detect_all
 import exposure_gaps
+import regress
 
 VERDICTS = ("MATCH", "BEATS", "MISSES", "UNVERIFIED")
 REL_TOLERANCE = 0.05
@@ -991,6 +992,22 @@ def build_report(device, *, root=None, fixtures=None):
         if row.get("kind") == "library_gemm" and row.get("unit") in ("tok/s", "t/s"):
             raise ValueError("tok/s mixed into a compute row")
 
+    lock = _read_json(root / "upstream.lock.json")
+    sku_kind = "cpu" if sku_id == "ryzen-9-9900x3d" else "gpu"
+    grades_path = root / "power_state_hold_grades.json"
+    grades_note = ""
+    if grades_path.is_file():
+        grades_note = (_read_json(grades_path).get("note") or "")
+    if "ADL PMLog" in grades_note:
+        for row in rows:
+            if row.get("evidence") != "power_state_hold_grades.json":
+                continue
+            boundary = row.setdefault("boundary", {})
+            if not boundary.get("driver"):
+                boundary["driver"] = "ADL PMLog (Windows record)"
+    stale_ids = regress.expire_report_rows(rows, lock, sku_kind=sku_kind)
+    current_stack = regress.stack_from_lock(lock)
+
     report = {
         "sku": spec["sku"],
         "sku_id": sku_id,
@@ -1013,6 +1030,20 @@ def build_report(device, *, root=None, fixtures=None):
         },
         "fields": spec["fields"],
         "rows": rows,
+        "stack": current_stack,
+        "stale": {
+            "count": len(stale_ids),
+            "ids": stale_ids,
+            "rule": (
+                "A verdict is STALE when upstream.lock.json differs from "
+                "the stack the verdict was measured on. Compared fields: "
+                "ROCm, driver, clang, hipBLASLt tables hash, "
+                "rocm-libraries commit, host kernel, host CPU. A field "
+                "is compared only when both sides carry it. Driver "
+                "strings drop a parenthetical suffix before comparison. "
+                "A measured verdict with no recoverable stack pin is STALE."
+            ),
+        },
         "sections": {name: [r for r in rows if r["section"] == name]
                      for name in SECTIONS},
         "gaps": {
@@ -1054,6 +1085,10 @@ def render_markdown(report, *, link_prefix=""):
         f"- Spec file: `{report.get('spec_file')}`",
         f"- Profile: `{report.get('profile')}`",
         f"- Generated: {report.get('generated')}",
+        f"- Stack: ROCm {(report.get('stack') or {}).get('rocm')}; "
+        f"driver={(report.get('stack') or {}).get('driver')}; "
+        f"clang={(report.get('stack') or {}).get('clang')}",
+        f"- Stale verdicts: {(report.get('stale') or {}).get('count', 0)}",
         "",
         "## Tolerance rule",
         "",
@@ -1061,6 +1096,10 @@ def render_markdown(report, *, link_prefix=""):
         "",
         "Claimed values come only from `specs/` records with a URL and a "
         "claims string. A missing measurement is UNVERIFIED, never a guess.",
+        "",
+        (report.get("stale") or {}).get("rule")
+        or "A verdict is STALE when upstream.lock.json differs from the "
+           "stack the verdict was measured on.",
         "",
     ]
     detect = report.get("detect") or {}
@@ -1093,8 +1132,8 @@ def render_markdown(report, *, link_prefix=""):
             lines.append("")
             lines.append(
                 "| Rank | Family | Silicon | Compiler | Library | "
-                "Left on table | Verdict | Evidence | Note |")
-            lines.append("|---|---|---|---|---|---|---|---|---|")
+                "Left on table | Verdict | Expiry | Evidence | Note |")
+            lines.append("|---|---|---|---|---|---|---|---|---|---|")
             for row in report["sections"][section]:
                 evidence = _evidence_link(row.get("evidence"), prefix=link_prefix)
                 note = (row.get("note") or "").replace("|", "/")
@@ -1103,12 +1142,15 @@ def render_markdown(report, *, link_prefix=""):
                     lot_s = f"{lot['ratio']:.4g}x"
                 else:
                     lot_s = "UNVERIFIED"
+                expiry = row.get("expiry") or "unmeasured"
+                if row.get("stale"):
+                    expiry = "STALE"
                 lines.append(
                     f"| {row.get('rank') or ''} | {row['label']} | "
                     f"{row.get('silicon') or 'UNVERIFIED'} | "
                     f"{row.get('compiler') or 'UNVERIFIED'} | "
                     f"{row.get('library_exposure') or 'UNVERIFIED'} | "
-                    f"{lot_s} | {row['verdict']} | {evidence} | {note} |")
+                    f"{lot_s} | {row['verdict']} | {expiry} | {evidence} | {note} |")
             lines.append("")
             measured_rows = [r for r in report["sections"][section]
                              if r.get("measured") is not None]
@@ -1126,8 +1168,8 @@ def render_markdown(report, *, link_prefix=""):
                 lines.append("")
             continue
         lines.append(
-            "| Row | Claimed | Measured | Verdict | Evidence | Note |")
-        lines.append("|---|---|---|---|---|---|")
+            "| Row | Claimed | Measured | Verdict | Expiry | Evidence | Note |")
+        lines.append("|---|---|---|---|---|---|---|")
         for row in report["sections"][section]:
             field = fields.get(row.get("claimed_field")) if row.get("claimed_field") else None
             if field:
@@ -1142,9 +1184,12 @@ def render_markdown(report, *, link_prefix=""):
             if row.get("library_exposure"):
                 note = (note + " " if note else "") + (
                     f"library exposure {row['library_exposure']}")
+            expiry = row.get("expiry") or "unmeasured"
+            if row.get("stale"):
+                expiry = "STALE"
             lines.append(
                 f"| {row['label']} | {claimed} | {measured} | "
-                f"{row['verdict']} | {evidence} | {note} |")
+                f"{row['verdict']} | {expiry} | {evidence} | {note} |")
         lines.append("")
         # Boundary dump for measured rows
         measured_rows = [r for r in report["sections"][section]
@@ -1181,6 +1226,7 @@ def render_html(report, *, link_prefix=""):
         ".BEATS{color:#0b5cad;font-weight:700;}",
         ".MISSES{color:#a32020;font-weight:700;}",
         ".UNVERIFIED{color:#7a5b00;font-weight:700;}",
+        ".STALE{color:#8a3b00;font-weight:700;}",
         "</style></head><body>",
         f"<h1>Silicon report card — {esc(report['sku'])}</h1>",
         "<ul>",
@@ -1189,11 +1235,16 @@ def render_html(report, *, link_prefix=""):
         f"<li>Spec file: <code>{esc(report.get('spec_file'))}</code></li>",
         f"<li>Profile: <code>{esc(report.get('profile'))}</code></li>",
         f"<li>Generated: {esc(report.get('generated'))}</li>",
+        f"<li>Stack: ROCm {esc((report.get('stack') or {}).get('rocm'))}; "
+        f"driver={esc((report.get('stack') or {}).get('driver'))}; "
+        f"clang={esc((report.get('stack') or {}).get('clang'))}</li>",
+        f"<li>Stale verdicts: {esc((report.get('stale') or {}).get('count', 0))}</li>",
         "</ul>",
         "<h2>Tolerance rule</h2>",
         f"<p>{esc(report['tolerance']['rule'])}</p>",
         "<p>Claimed values come only from specs records with a URL and a "
         "claims string. A missing measurement is UNVERIFIED, never a guess.</p>",
+        f"<p>{esc((report.get('stale') or {}).get('rule') or '')}</p>",
     ]
     fields = report.get("fields") or {}
     for section in SECTIONS:
@@ -1212,7 +1263,7 @@ def render_html(report, *, link_prefix=""):
             parts.append(
                 "<table><thead><tr><th>Rank</th><th>Family</th><th>Silicon</th>"
                 "<th>Compiler</th><th>Library</th><th>Left on table</th>"
-                "<th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>")
+                "<th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>")
             for row in report["sections"][section]:
                 note = row.get("note") or ""
                 lot = row.get("left_on_table") or {}
@@ -1220,6 +1271,7 @@ def render_html(report, *, link_prefix=""):
                     lot_s = f"{lot['ratio']:.4g}x"
                 else:
                     lot_s = "UNVERIFIED"
+                expiry = "STALE" if row.get("stale") else (row.get("expiry") or "unmeasured")
                 parts.append(
                     "<tr>"
                     f"<td>{esc(row.get('rank'))}</td>"
@@ -1229,6 +1281,7 @@ def render_html(report, *, link_prefix=""):
                     f"<td>{esc(row.get('library_exposure') or 'UNVERIFIED')}</td>"
                     f"<td>{esc(lot_s)}</td>"
                     f"<td class='{esc(row['verdict'])}'>{esc(row['verdict'])}</td>"
+                    f"<td class='{esc(expiry)}'>{esc(expiry)}</td>"
                     f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
                     f"<td>{esc(note)}</td>"
                     "</tr>")
@@ -1236,7 +1289,7 @@ def render_html(report, *, link_prefix=""):
             continue
         parts.append(
             "<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th>"
-            "<th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>")
+            "<th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>")
         for row in report["sections"][section]:
             field = fields.get(row.get("claimed_field")) if row.get("claimed_field") else None
             if field:
@@ -1249,12 +1302,14 @@ def render_html(report, *, link_prefix=""):
             if row.get("library_exposure"):
                 note = (note + " " if note else "") + (
                     f"library exposure {row['library_exposure']}")
+            expiry = "STALE" if row.get("stale") else (row.get("expiry") or "unmeasured")
             parts.append(
                 "<tr>"
                 f"<td>{esc(row['label'])}</td>"
                 f"<td>{esc(claimed)}</td>"
                 f"<td>{esc(_measured_display(row))}</td>"
                 f"<td class='{esc(row['verdict'])}'>{esc(row['verdict'])}</td>"
+                f"<td class='{esc(expiry)}'>{esc(expiry)}</td>"
                 f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
                 f"<td>{esc(note)}</td>"
                 "</tr>")

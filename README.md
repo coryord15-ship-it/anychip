@@ -32,6 +32,10 @@ anychip gaps gfx1201  # ranked exposure-gap table (silicon / compiler /
                       # library) and a JSON record
 anychip fixpack v_wmma_iu4
                       # DRAFT fix pack for one finding (never posts)
+anychip regress --a <run> --b <run>
+                      # stack/driver regression diff (Markdown + JSON)
+anychip regress --stale
+                      # list verdicts whose stack no longer matches the lock
 anychip-doctor        # runtime health check: layers report PASS / FAIL /
                       # UNKNOWN with evidence (UNKNOWN on a machine
                       # without ROCm — never a fake PASS)
@@ -59,7 +63,9 @@ never as "fine".
   under the 5% tolerance in `specs/README.md`. Claimed numbers are entered
   only with a source URL. Missing data is UNVERIFIED, never a guess.
   Sample cards live in `reports/`. The Exposure gaps section is fed from
-  the Phase 3 census (`anychip gaps`).
+  the Phase 3 census (`anychip gaps`). Each verdict carries an Expiry
+  column: `current`, `unmeasured`, or `STALE` when the lock no longer
+  matches the stack the verdict was measured on.
 - **Exposure-gap report** (`isa_diff.py` census, `exposure_gaps.py`,
   `anychip gaps`) — for every instruction family, three levels: silicon/ISA
   has it; the compiler accepts it (device-pass `__has_builtin` /
@@ -82,6 +88,17 @@ never as "fine".
   Search existing upstream issues/PRs first and reply there; nothing
   posts without Cory's approval; if upstream does not move in 7 days
   the finding goes to our own page.
+- **Driver/stack regression tracking** (`regress.py`, `anychip regress`,
+  `campaigns/sentinel-set.json`) — generalizes the 9-item sentinel set.
+  `anychip regress --a <run> --b <run>` loads sentinel (or `--full`)
+  results recorded on two stacks and emits a diff: N cells slower, M
+  faster/fixed, K changed verdict, with a configurable `--noise`
+  threshold and per-cell boundary fields (device, driver, ROCm, clang,
+  shape, date). Markdown + JSON. Every verdict and finding is tied to
+  `upstream.lock.json`; when the current lock differs from the stack a
+  verdict was measured on, the report card flags it STALE.
+  `battery_scheduler.py --sentinel-set` runs the 9-item set first on a
+  new stack, reusing the existing sentinel hooks.
 - **Vendor adapters** (`adapters/`, `anychip detect`) — one interface for
   every chip: enumerate devices, read identity, read sensors, compile and
   run a probe, list ISA. ROCm wraps the existing doctor / checker /

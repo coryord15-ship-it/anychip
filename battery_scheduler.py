@@ -101,6 +101,7 @@ FAKE_FAMILY_BASE_S = {
     "pick_atlas": 0.008,
     "role_grading": 0.010,
     "sentinel": 0.001,
+    "sentinel_set": 0.001,
 }
 
 
@@ -234,6 +235,19 @@ def sentinel_cell():
     cell["depth"] = "shallow"
     cell["value_tags"] = ["sentinel"]
     return cell
+
+
+def sentinel_set_cells():
+    """The 9-item stack-upgrade set from campaigns/sentinel-set.json.
+
+    Optional hook: battery runs these first on a new stack. Dry-run
+    records simulated results; live GPU legs stay the owner step.
+    """
+    try:
+        import regress
+        return regress.sentinel_cells()
+    except Exception:
+        return []
 
 
 def group_key(cell, fields=DEFAULT_GROUP_BY):
@@ -703,7 +717,7 @@ class FakeRunner:
             status = "hang"
             wall_reason = "simulated hang"
         metric = None
-        if cell.get("family") == "sentinel":
+        if cell.get("family") in ("sentinel", "sentinel_set"):
             metric = self.sentinel_metric
             self.sentinel_runs += 1
             # Drift is counted on battery cells, not on sentinel re-runs,
@@ -792,7 +806,7 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
                 drift_threshold=DEFAULT_DRIFT_THRESHOLD,
                 group_fields=DEFAULT_GROUP_BY, resume=False,
                 plan_only=False, runner=None, anomalies=None,
-                stop_after=None, job_id=None):
+                stop_after=None, job_id=None, sentinel_set=False):
     store = ResultStore(out_dir)
     job_id = job_id or f"battery-{utc_now().replace(':', '').replace('-', '')}"
     stack = load_stack_defaults()
@@ -823,6 +837,9 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
     state = store.load_state() if resume else {}
     sentinel = sentinel_cell()
     sentinel["run_path"] = "native"
+    stack_sentinels = sentinel_set_cells() if sentinel_set else []
+    for cell in stack_sentinels:
+        cell["run_path"] = "native"
 
     store.write_json(os.path.join(out_dir, "stage0.json"), {
         "validity": validity,
@@ -841,6 +858,8 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
         "seed": seed,
         "group_by": list(group_fields),
         "sentinel_every": sentinel_every,
+        "sentinel_set": bool(sentinel_set),
+        "sentinel_set_ids": [c["id"] for c in stack_sentinels],
         "drift_threshold": drift_threshold,
         "catalog": catalog,
         "n_cells": len(cells),
@@ -964,6 +983,16 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
     # Baseline sentinel before any battery cell, then every N cells.
     maybe_sentinel(0, force=True)
 
+    # Optional: the 9-item stack-upgrade set runs first on a new stack.
+    if sentinel_set:
+        for cell in stack_sentinels:
+            if (0, cell["id"]) in finished:
+                continue
+            outcome = runner.run(cell, size=PILOT_SIZE, reps=1, stage=0)
+            write_cell_result(cell, 0, outcome, size=PILOT_SIZE, reps=1,
+                              kind="sentinel_set")
+            finished.add((0, cell["id"]))
+
     # Stage 1 pilot
     pilot_rows, stopped = run_stage(
         1, plan["stage1"],
@@ -994,6 +1023,8 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
         "seed": seed,
         "group_by": list(group_fields),
         "sentinel_every": sentinel_every,
+        "sentinel_set": bool(sentinel_set),
+        "sentinel_set_ids": [c["id"] for c in stack_sentinels],
         "drift_threshold": drift_threshold,
         "catalog": catalog,
         "n_cells": len(cells),
@@ -1082,6 +1113,8 @@ def main(argv=None):
                     help="output directory for results, plan, ETA, state")
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
     ap.add_argument("--sentinel-every", type=int, default=DEFAULT_SENTINEL_EVERY)
+    ap.add_argument("--sentinel-set", action="store_true",
+                    help="run the 9-item stack-upgrade sentinel set first")
     ap.add_argument("--drift-threshold", type=float, default=DEFAULT_DRIFT_THRESHOLD)
     ap.add_argument("--group-by", type=parse_group_by,
                     default=DEFAULT_GROUP_BY,
@@ -1109,6 +1142,7 @@ def main(argv=None):
         catalog=catalog,
         seed=args.seed,
         sentinel_every=args.sentinel_every,
+        sentinel_set=args.sentinel_set,
         drift_threshold=args.drift_threshold,
         group_fields=args.group_by,
         resume=args.resume,

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """anychip — suite CLI. Phase 1 adds `detect`. Phase 2 adds `report`.
-Phase 3 adds `gaps`. Phase 4 adds `fixpack`.
+Phase 3 adds `gaps`. Phase 4 adds `fixpack`. Phase 5 adds `regress`.
 
 Existing tools keep their own entry points (anychip-doctor,
 anychip-check, anychip-predict, anychip-battery). This command is the
 adapter-backed device listing, the silicon report card, the
-exposure-gap table, and draft fix-pack generation.
+exposure-gap table, draft fix-pack generation, and stack regression
+diffs.
 
 Usage:
   anychip detect
@@ -17,6 +18,8 @@ Usage:
   anychip gaps gfx1201 --json --out reports
   anychip fixpack v_wmma_iu4
   anychip fixpack --list
+  anychip regress --a <run> --b <run>
+  anychip regress --stale
 """
 from __future__ import annotations
 
@@ -26,6 +29,7 @@ import sys
 
 from adapters import ADAPTER_ORDER, detect_all, load_adapters
 import exposure_gaps
+import regress
 import report_card
 from fixpacks.generate import main as fixpack_main
 
@@ -166,6 +170,22 @@ def main(argv=None):
     fix.add_argument("--json", action="store_true",
                      help="print the pack record as JSON")
 
+    rg = sub.add_parser(
+        "regress",
+        help="diff two recorded stack runs, or list STALE verdicts")
+    rg.add_argument("--a", default=None, help="recorded run A (JSON or dir)")
+    rg.add_argument("--b", default=None, help="recorded run B (JSON or dir)")
+    rg.add_argument("--noise", type=float, default=0.05,
+                    help="relative noise threshold (default 0.05)")
+    rg.add_argument("--full", action="store_true",
+                    help="diff full results, not only the sentinel set")
+    rg.add_argument("--json", action="store_true",
+                    help="print the diff object as JSON")
+    rg.add_argument("--out", default=None,
+                    help="write Markdown + JSON to this directory")
+    rg.add_argument("--stale", action="store_true",
+                    help="list verdicts/findings whose stack differs from the lock")
+
     args = ap.parse_args(argv)
     if args.command == "detect":
         return cmd_detect(args)
@@ -187,6 +207,22 @@ def main(argv=None):
         if args.json:
             argv_fix.append("--json")
         return fixpack_main(argv_fix)
+    if args.command == "regress":
+        argv_rg = []
+        if args.a:
+            argv_rg.extend(["--a", args.a])
+        if args.b:
+            argv_rg.extend(["--b", args.b])
+        argv_rg.extend(["--noise", str(args.noise)])
+        if args.full:
+            argv_rg.append("--full")
+        if args.json:
+            argv_rg.append("--json")
+        if args.out:
+            argv_rg.extend(["--out", args.out])
+        if args.stale:
+            argv_rg.append("--stale")
+        return regress.main(argv_rg)
     if args.command == "report":
         return report_card.main([
             args.device,

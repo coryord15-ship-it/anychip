@@ -16,6 +16,9 @@ anychip report 9900x3d --format both --out reports \
 A missing measurement is UNVERIFIED. These files are snapshots of the
 repo record; regenerate them after evidence changes.
 
+Each verdict carries an Expiry column. A verdict is STALE when
+`upstream.lock.json` differs from the stack it was measured on.
+
 The Exposure gaps section is fed from `anychip gaps`. JSON records:
 
 ```bash
