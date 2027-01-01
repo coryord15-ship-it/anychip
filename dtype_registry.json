@@ -1,5 +1,5 @@
 {
- "note": "Data-type registry v3 (the project owner, Dec 12 2026): v3 (same day) added the ARM family - 13 entries researched from fetched Arm documentation, Arm Community blogs and Wikipedia: NEON register views (int8/fp16/fp32/fp64), the historical Arm alternative half format, the FEAT_DotProd (UDOT/SDOT) and FEAT_BF16 (BFDOT) dot-product vectors, SVE length-agnostic views (recorded at the 128-bit architectural minimum; implementations run to 2048 bits), the SME ZA matrix tile, and Helium/MVE microcontroller views - and enriched the fp8_e4m3 and fp8_e5m2 entries with Arm's FP8 sources (Armv9 FEAT_FP8: the FPMR register selects each operand's E4M3/E5M2 interpretation at run time, with FP8 FMA/dot/outer-product instructions across NEON, SVE and SME2). The CPU family is no longer x86-only. Prior version: Data-type registry v2 (the project owner, Dec 12 2026): every type the capability table may reference, with what it was CREATED FOR as a first-class field. v1 was seeded by the 1-minute check-in watch from the project owner's design notes; v2 (same day) verified every v1 entry against fetched sources (IEEE 754 summaries, OCP OFP8 + MX specs, Wikipedia per-type articles, TopNotchNote + TensorCore.si roundups, AMD ROCm precision-support page), corrected what the sources contradicted (BF16 = Google Brain TPU v2 2017; FP8 = 2022 NVIDIA/Arm/Intel proposal codified as OFP8 rev 1.0 in 2023; FP16's OpenEXR/SGI origin), added domain/sources/hip_name fields, and added the FNUZ FP8 variants, FP6 elements, the MX block formats, NVFP4, uint16/uint64. The box-side header harvest (HIP/rocBLAS/hipBLASLt enums + Tensile ProblemType tables) will extend/verify rows, not redesign the schema. v4 (the project owner, Dec 26 2026): 29 candidate types added on the owner's order - the sub-4-bit family (ternary, int2, int1_binary), split-float emulation (split_fp32_bf16, split_fp64_int8_ozaki, fp64_double_single, fp32_double_half), accumulation views (acc_fp16_in_fp32, acc_fp16_in_fp16, quire_exact_dot), structured sparsity (sparsity_2_4, sparsity_1_4), the exotic shelf (posit8, posit16, hif8, q15_fixed, q31_fixed, gf2_matrix), and 11 more (int128, uint128, complex_int16, quat_fp32, fp4_e1m2, fp8_e3m4, lns16, bfp_block32, sat_int8, int256_mod, bf16_stochastic). Candidates are NOT source-verified like the v2/v3 entries and carry status=candidate_unmeasured with grading_route=emulation_simulation: their first grading route is emulation/simulation (format_simulator), and every device cell - CPU, GPU, iGPU, and the combined CPU+iGPU device - stays unknown until measured on that device. v4.1 (the project owner, Dec 26 2026): one more candidate - cross_processor_split, the workload-sharing/substitution type; 30 candidates in v4 total.",
+ "note": "Data-type registry v3 (the project owner, Dec 12 2026): v3 (same day) added the ARM family - 13 entries researched from fetched Arm documentation, Arm Community blogs and Wikipedia: NEON register views (int8/fp16/fp32/fp64), the historical Arm alternative half format, the FEAT_DotProd (UDOT/SDOT) and FEAT_BF16 (BFDOT) dot-product vectors, SVE length-agnostic views (recorded at the 128-bit architectural minimum; implementations run to 2048 bits), the SME ZA matrix tile, and Helium/MVE microcontroller views - and enriched the fp8_e4m3 and fp8_e5m2 entries with Arm's FP8 sources (Armv9 FEAT_FP8: the FPMR register selects each operand's E4M3/E5M2 interpretation at run time, with FP8 FMA/dot/outer-product instructions across NEON, SVE and SME2). The CPU family is no longer x86-only. Prior version: Data-type registry v2 (the project owner, Dec 12 2026): every type the capability table may reference, with what it was CREATED FOR as a first-class field. v1 was seeded by the 1-minute check-in watch from the project owner's design notes; v2 (same day) verified every v1 entry against fetched sources (IEEE 754 summaries, OCP OFP8 + MX specs, Wikipedia per-type articles, TopNotchNote + TensorCore.si roundups, AMD ROCm precision-support page), corrected what the sources contradicted (BF16 = Google Brain TPU v2 2017; FP8 = 2022 NVIDIA/Arm/Intel proposal codified as OFP8 rev 1.0 in 2023; FP16's OpenEXR/SGI origin), added domain/sources/hip_name fields, and added the FNUZ FP8 variants, FP6 elements, the MX block formats, NVFP4, uint16/uint64. The box-side header harvest (HIP/rocBLAS/hipBLASLt enums + Tensile ProblemType tables) will extend/verify rows, not redesign the schema. v4 (the project owner, Dec 26 2026): 29 candidate types added on the owner's order - the sub-4-bit family (ternary, int2, int1_binary), split-float emulation (split_fp32_bf16, split_fp64_int8_ozaki, fp64_double_single, fp32_double_half), accumulation views (acc_fp16_in_fp32, acc_fp16_in_fp16, quire_exact_dot), structured sparsity (sparsity_2_4, sparsity_1_4), the exotic shelf (posit8, posit16, hif8, q15_fixed, q31_fixed, gf2_matrix), and 11 more (int128, uint128, complex_int16, quat_fp32, fp4_e1m2, fp8_e3m4, lns16, bfp_block32, sat_int8, int256_mod, bf16_stochastic). Candidates are NOT source-verified like the v2/v3 entries and carry status=candidate_unmeasured with grading_route=emulation_simulation: their first grading route is emulation/simulation (format_simulator), and every device cell - CPU, GPU, iGPU, and the combined CPU+iGPU device - stays unknown until measured on that device. v4.1 (the project owner, Dec 26 2026): one more candidate - cross_processor_split, the workload-sharing/substitution type; 30 candidates in v4 total. Registry v5 (Jan 1, 2027): 15 candidates added from the AnyChip suite roster - the quantization-method family (nf4, gptq, awq, exl2, exl3, hqq, smoothquant, squeezellm, autoround), the vector/lattice family (aqlm, quip_sharp, qtip, vptq), the KIVI asymmetric-KV role, and the rotation_incoherence axis. Methods are graded method-vs-method at equal bits, never as GEMM formats. Registry total: 98 types (52 measured + 46 candidates).",
  "schema": 1,
  "types": [
   {
@@ -2106,6 +2106,215 @@
    "sources": [],
    "status": "candidate_unmeasured",
    "typical_use": "Pre-flight truth check on any card before its throughput numbers are trusted: RX 9070 XT, RX 5700 XT and the iGPU on the owner's box graded for a compute-state clock cap of the NVIDIA P2 kind."
+  },
+  {
+   "aliases": [
+    "normalfloat4",
+    "nf4_double_quant"
+   ],
+   "bits": 4,
+   "created_for": "bitsandbytes' 4-bit NormalFloat storage: quantile-matched codebook for normally distributed weights, plus its double-quantization scheme for the block scales - a storage format and a small pipeline, dual-listed deliberately.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "block-scaled",
+   "name": "nf4",
+   "source": "candidate: added Jan 1 2027 (registry v5) from the AnyChip suite roster (~/workspace/anychip-suite/FORMAT-ROSTER.md), Grok-list review graded by the project; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "QLoRA-style fine-tuning and 4-bit weight storage for LLM inference."
+  },
+  {
+   "aliases": [],
+   "bits": 4,
+   "created_for": "One-shot Hessian-based weight quantization (calibration method); usually produces groupwise INT4. A method, not a format: graded method-vs-method at equal bits (same base model, same bit budget, quality + serving speed of the artifact).",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "method",
+   "name": "gptq",
+   "source": "candidate: added Jan 1 2027 (registry v5) from the AnyChip suite roster (~/workspace/anychip-suite/FORMAT-ROSTER.md), Grok-list review graded by the project; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Post-training quantization of LLM weights to ~4 bits."
+  },
+  {
+   "aliases": [],
+   "bits": 4,
+   "created_for": "Activation-aware weight quantization: calibration plus per-channel scaling that protects salient weights; usually produces groupwise INT4. Graded method-vs-method at equal bits.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "method",
+   "name": "awq",
+   "source": "candidate: added Jan 1 2027 (registry v5) from the AnyChip suite roster (~/workspace/anychip-suite/FORMAT-ROSTER.md), Grok-list review graded by the project; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Post-training quantization of LLM weights to ~4 bits."
+  },
+  {
+   "aliases": [],
+   "bits": 4,
+   "created_for": "exllamav2's mixed-precision allocation format+method: per-layer variable bit budgets (nominal 4 here; real budgets vary ~2-8 bpw) recorded in variable-bit tables.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "method",
+   "name": "exl2",
+   "source": "candidate: added Jan 1 2027 (registry v5) from the AnyChip suite roster (~/workspace/anychip-suite/FORMAT-ROSTER.md), Grok-list review graded by the project; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Mixed-precision LLM weight storage for exllamav2 serving."
+  },
+  {
+   "aliases": [],
+   "bits": 3,
+   "created_for": "exllamav2's trellis-coded successor to EXL2 (nominal ~3 bpw here; budgets vary). The Door program's comparison class: Hadamard + trellis-coded quantization, published and working.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "method",
+   "name": "exl3",
+   "source": "candidate: added Jan 1 2027 (registry v5) from the AnyChip suite roster (~/workspace/anychip-suite/FORMAT-ROSTER.md), Grok-list review graded by the project; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Very-low-bit LLM weight storage for exllamav2 serving."
+  },
+  {
+   "aliases": [],
+   "bits": 4,
+   "created_for": "Half-Quadratic Quantization: calibration-free, optimizer-based weight quantization; usually groupwise low-bit integers. Graded method-vs-method at equal bits.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "method",
+   "name": "hqq",
+   "source": "candidate: added Jan 1 2027 (registry v5) from the AnyChip suite roster (~/workspace/anychip-suite/FORMAT-ROSTER.md), Grok-list review graded by the project; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Calibration-free post-training quantization of LLM weights."
+  },
+  {
+   "aliases": [
+    "w8a8"
+   ],
+   "bits": 8,
+   "created_for": "W8A8: migrates activation outliers into the weights by per-channel smoothing, then quantizes both sides to INT8. Graded as a pipeline: INT8 weights + INT8 activations end to end.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "method",
+   "name": "smoothquant",
+   "source": "candidate: added Jan 1 2027 (registry v5) from the AnyChip suite roster (~/workspace/anychip-suite/FORMAT-ROSTER.md), Grok-list review graded by the project; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "INT8 weight+activation serving of LLMs with outlier-heavy activations."
+  },
+  {
+   "aliases": [],
+   "bits": 3,
+   "created_for": "Non-uniform (sensitivity-weighted) codebooks plus a sparse outlier store (nominal ~3-4 bpw). The closest published relative of the project's DZ4 design, so it is DZ4's required baseline arm in the DZ4 evaluation plan.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "method",
+   "name": "squeezellm",
+   "source": "candidate: added Jan 1 2027 (registry v5) from the AnyChip suite roster (~/workspace/anychip-suite/FORMAT-ROSTER.md), Grok-list review graded by the project; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Very-low-bit LLM weight storage with outlier protection."
+  },
+  {
+   "aliases": [],
+   "bits": 4,
+   "created_for": "Intel's rounding-tuning pipeline: optimizes rounding and clipping per block by gradient descent on a calibration set; usually produces groupwise INT4. Graded method-vs-method at equal bits.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "method",
+   "name": "autoround",
+   "source": "candidate: added Jan 1 2027 (registry v5) from the AnyChip suite roster (~/workspace/anychip-suite/FORMAT-ROSTER.md), Grok-list review graded by the project; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Post-training quantization of LLM weights to ~4 bits."
+  },
+  {
+   "aliases": [],
+   "bits": 2,
+   "created_for": "Additive quantization: each weight vector is stored as a sum of codebook vectors (multi-codebook vector quantization). Holds top published quality at ~2-3 bits. Graded at the storage/quality layer, method-vs-method at equal bits.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "method",
+   "name": "aqlm",
+   "source": "candidate: added Jan 1 2027 (registry v5) from the AnyChip suite roster (~/workspace/anychip-suite/FORMAT-ROSTER.md), Grok-list review graded by the project; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Extreme low-bit (2-3 bit) LLM weight storage."
+  },
+  {
+   "aliases": [
+    "quip#",
+    "quip_sharp_lattice"
+   ],
+   "bits": 2,
+   "created_for": "QuIP#: lattice (E8) codebooks with Hadamard incoherence processing - vector quantization plus a rotation-family transform. Graded at the storage/quality layer, method-vs-method at equal bits.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "method",
+   "name": "quip_sharp",
+   "source": "candidate: added Jan 1 2027 (registry v5) from the AnyChip suite roster (~/workspace/anychip-suite/FORMAT-ROSTER.md), Grok-list review graded by the project; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Extreme low-bit (2-3 bit) LLM weight storage."
+  },
+  {
+   "aliases": [],
+   "bits": 3,
+   "created_for": "Trellis-coded quantization. The published relative of the project's Door recipe (Hadamard + trellis-trained shared codebook): QTIP's numbers are the Door's fairest comparison class. Graded at the storage/quality layer.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "method",
+   "name": "qtip",
+   "source": "candidate: added Jan 1 2027 (registry v5) from the AnyChip suite roster (~/workspace/anychip-suite/FORMAT-ROSTER.md), Grok-list review graded by the project; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Very-low-bit LLM weight storage via trellis codes."
+  },
+  {
+   "aliases": [],
+   "bits": 2,
+   "created_for": "Vector post-training quantization: per-group vector codebooks with residual indices, aimed at very low bit budgets. Graded at the storage/quality layer, method-vs-method at equal bits.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "method",
+   "name": "vptq",
+   "source": "candidate: added Jan 1 2027 (registry v5) from the AnyChip suite roster (~/workspace/anychip-suite/FORMAT-ROSTER.md), Grok-list review graded by the project; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Extreme low-bit LLM weight storage."
+  },
+  {
+   "aliases": [
+    "kivi"
+   ],
+   "bits": 2,
+   "created_for": "KIVI-style asymmetric KV-cache quantization: keys quantized per-channel, values per-token, at 2 bits - the two halves of the KV cache get different scale axes because their outlier structure differs. A serving ROLE, not a weight format: the FP8 campaign already graded symmetric FP8/INT8 KV (parity with BF16 KV to ctx 4096); the asymmetric scheme is the unmeasured part. KV grows with context; weights do not.",
+   "domain": "both",
+   "grading_route": "device_probe",
+   "kind": "role",
+   "name": "kivi_kv_asymmetric",
+   "source": "candidate: added Jan 1 2027 (registry v5) from the AnyChip suite roster (~/workspace/anychip-suite/FORMAT-ROSTER.md), Grok-list review graded by the project; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Long-context LLM serving under KV-cache memory pressure."
+  },
+  {
+   "aliases": [
+    "quarot",
+    "spinquant",
+    "hadamard_rotation"
+   ],
+   "bits": 4,
+   "created_for": "Rotation methods (QuaRot, SpinQuant, Hadamard incoherence): a cheap orthogonal transform applied BEFORE quantizing that flattens outliers. Not a format - an AXIS: every format at 4 bits and below gets graded with and without rotation (the bits field records the budget the axis applies at, not a storage width). The project's Door recipe used Hadamard-256 without ever grading the rotation itself.",
+   "domain": "both",
+   "grading_route": "emulation_simulation",
+   "kind": "axis",
+   "name": "rotation_incoherence",
+   "source": "candidate: added Jan 1 2027 (registry v5) from the AnyChip suite roster (~/workspace/anychip-suite/FORMAT-ROSTER.md), Grok-list review graded by the project; pending the source verification the v2/v3 entries received",
+   "sources": [],
+   "status": "candidate_unmeasured",
+   "typical_use": "Pre-quantization outlier flattening for low-bit weight/activation quantization."
   }
  ]
 }

@@ -61,7 +61,8 @@ never as "fine".
   scanner to the shapes worth measuring.
 - **lib_build** — when a library is absent for a target, builds it from source
   into a side prefix. Stock installs are never modified.
-- **Type registry** (`dtype_registry.json`, 52 data types) — every type
+- **Type registry** (`dtype_registry.json`, 98 registered types: 52 measured
+  and 46 candidates) — every type
   carries its name, anatomy, what it was created for, and its sources. House
   (experimental) types live separately in `house_types.json`.
 - **Capability table** (`capability_table.py`, `profiles/`) — devices × types,
@@ -142,11 +143,20 @@ gfx1310 rocBLAS build is
 
 ## Evidence on the record
 
-- **Capability campaign (Dec 12, 2026): 260 of 260 cells measured** — all 52
-  registry types on all 5 roster devices (RX 9070 XT / gfx1201, RX 5700 XT /
-  gfx1010, Ryzen 9 9900X3D CPU, Radeon iGPU / gfx1036, and a CPU+iGPU combo),
-  with zero absent-by-argument cells. A format's *error* proved portable
-  across devices; only carrier speed changes.
+- **Capability campaign (Dec 12, 2026): 260 of 490 grid cells measured** —
+  all 52 measured registry types on all 5 roster devices (RX 9070 XT /
+  gfx1201, RX 5700 XT / gfx1010, Ryzen 9 9900X3D CPU, Radeon iGPU / gfx1036,
+  and a CPU+iGPU combo), with zero absent-by-argument cells; the 46
+  candidate types (registry v4/v5) are registered but unmeasured. A
+  format's *error* proved portable across devices; only carrier speed
+  changes.
+- **FP8 campaigns (Dec 31, 2026 – Jan 1, 2027):** the FP8 Hammer (1,990
+  tests), the 2,000-idea FP8 campaign (final ledger 1,789 DONE / 4
+  ANSWERED / 183 BLOCKED / 24 NOT-RUNNABLE), picker waves 2–4, and the
+  WHY phase are recorded under `campaigns/` — including the correction
+  of the Dec 12 "no fast FP8 NN kernel" claim (NN kernels exist, just
+  slower) and the confirmation of native INT4 WMMA on gfx1201
+  (370.4 TOPS, library-unexposed).
 - **Authentication campaign (Dec 12–13, 2026):** five formats authenticated on
   every resident test bed and again under whole-model spill (a 35B-class MoE
   model split across GPU, CPU, RAM, and disk):
