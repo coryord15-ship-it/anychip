@@ -8,6 +8,8 @@ System inventory adds `inventory` and `--device` / `--class` / `--system`.
 Phase 12 adds `questions expand|list|stats`.
 Phase 13 adds `dtype-matrix` and `ids resolve`.
 Phase 11 adds `ai-boxes`.
+Phase 14 adds `plan`, `run`, `submit`, `confirm`, `mcp`, and `--json`
+on every command.
 
 Existing tools keep their own entry points (anychip-doctor,
 anychip-check, anychip-predict, anychip-battery). This command is the
@@ -49,6 +51,11 @@ Usage:
   anychip ids resolve --offline --query pci_id=1002:13ff
   anychip ai-boxes list
   anychip ai-boxes report --box all --out /tmp/ai-box-cards
+  anychip plan --catalog planned --json --out /tmp/plan
+  anychip run --catalog fake --json --out /tmp/run
+  anychip submit --sign --fixture --out /tmp/bundle.json --json
+  anychip confirm --action destructive
+  anychip mcp
 """
 from __future__ import annotations
 
@@ -70,6 +77,7 @@ import questions.cli as questions_cli
 import dtype_matrix.cli as dtype_matrix_cli
 import ids.cli as ids_cli
 import ai_boxes.cli as ai_boxes_cli
+import driver.cli as driver_cli
 from fixpacks.generate import main as fixpack_main
 from trust.private import enable_private
 
@@ -311,6 +319,7 @@ def main(argv=None):
     kg = sub.add_parser("keygen", help="generate an Ed25519 submitter key")
     kg.add_argument("--out", default=None)
     kg.add_argument("--pub", default=None)
+    kg.add_argument("--json", action="store_true")
 
     ex = sub.add_parser("export", help="export a signed public results bundle")
     ex.add_argument("--sign", action="store_true")
@@ -324,6 +333,7 @@ def main(argv=None):
     ex.add_argument("--private", dest="export_private", action="store_true")
     ex.add_argument("--fixture", action="store_true")
     ex.add_argument("--label", default=None)
+    ex.add_argument("--json", action="store_true")
 
     vf = sub.add_parser("verify", help="verify a submission bundle")
     vf.add_argument("bundle")
@@ -336,7 +346,39 @@ def main(argv=None):
     im.add_argument("--out", default=None)
     im.add_argument("--private", dest="import_private", action="store_true")
     im.add_argument("--allow-unsigned", action="store_true")
+    im.add_argument("--json", action="store_true")
 
+    pl = sub.add_parser("plan", help="scheduler dry-run plan (JSON)")
+    pl.add_argument("plan_args", nargs=argparse.REMAINDER)
+
+    rn = sub.add_parser("run", help="battery run; dry-run default (JSON)")
+    rn.add_argument("run_args", nargs=argparse.REMAINDER)
+
+    sb = sub.add_parser("submit", help="sign a local submission bundle (JSON)")
+    sb.add_argument("submit_args", nargs=argparse.REMAINDER)
+
+    cf = sub.add_parser(
+        "confirm",
+        help="print a one-time human-confirmation code to this terminal")
+    cf.add_argument("confirm_args", nargs=argparse.REMAINDER)
+
+    mc = sub.add_parser("mcp", help="AnyChip MCP server (stdio)")
+    mc.add_argument("mcp_args", nargs=argparse.REMAINDER)
+
+    raw = list(sys.argv[1:] if argv is None else argv)
+    if raw and raw[0] in ("plan", "run", "submit", "confirm", "mcp"):
+        cmd, rest = raw[0], raw[1:]
+        if rest and rest[0] == "--":
+            rest = rest[1:]
+        if cmd == "plan":
+            return driver_cli.cmd_plan(rest)
+        if cmd == "run":
+            return driver_cli.cmd_run(rest)
+        if cmd == "submit":
+            return driver_cli.cmd_submit(rest)
+        if cmd == "confirm":
+            return driver_cli.cmd_confirm(rest)
+        return driver_cli.cmd_mcp(rest)
     args = ap.parse_args(argv)
     if args.private:
         enable_private()
@@ -455,6 +497,8 @@ def main(argv=None):
             argv_kg.extend(["--out", args.out])
         if args.pub:
             argv_kg.extend(["--pub", args.pub])
+        if args.json:
+            argv_kg.append("--json")
         return trust_cli.main(argv_kg)
     if args.command == "export":
         argv_ex = ["export"]
@@ -480,6 +524,8 @@ def main(argv=None):
             argv_ex.append("--fixture")
         if args.label:
             argv_ex.extend(["--label", args.label])
+        if args.json:
+            argv_ex.append("--json")
         return trust_cli.main(argv_ex)
     if args.command == "verify":
         argv_vf = ["verify", args.bundle]
@@ -496,7 +542,34 @@ def main(argv=None):
             argv_im.append("--private")
         if args.allow_unsigned:
             argv_im.append("--allow-unsigned")
+        if args.json:
+            argv_im.append("--json")
         return trust_cli.main(argv_im)
+    if args.command == "plan":
+        rest = list(args.plan_args or [])
+        if rest and rest[0] == "--":
+            rest = rest[1:]
+        return driver_cli.cmd_plan(rest)
+    if args.command == "run":
+        rest = list(args.run_args or [])
+        if rest and rest[0] == "--":
+            rest = rest[1:]
+        return driver_cli.cmd_run(rest)
+    if args.command == "submit":
+        rest = list(args.submit_args or [])
+        if rest and rest[0] == "--":
+            rest = rest[1:]
+        return driver_cli.cmd_submit(rest)
+    if args.command == "confirm":
+        rest = list(args.confirm_args or [])
+        if rest and rest[0] == "--":
+            rest = rest[1:]
+        return driver_cli.cmd_confirm(rest)
+    if args.command == "mcp":
+        rest = list(args.mcp_args or [])
+        if rest and rest[0] == "--":
+            rest = rest[1:]
+        return driver_cli.cmd_mcp(rest)
     if args.command == "ai-boxes":
         rest = list(args.aibox_args or [])
         if rest and rest[0] == "--":

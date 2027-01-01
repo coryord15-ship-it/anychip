@@ -125,8 +125,10 @@ Destructive / hang tests are **opt-in and default off**:
 
 ```bash
 # WARNING: can hang the GPU, trigger a driver reset, or require a reboot
+# Phase 14: a human must first run `anychip confirm --action destructive`
+# on the local terminal and pass the one-time --confirm-token.
 python3 -m platform_probes live --family error_recovery --device gfx1201 \
-    --allow-destructive
+    --allow-destructive --confirm-token <code>
 ```
 
 ## Performance per watt

@@ -36,6 +36,9 @@ anychip ai-boxes list
                       # Phase 11 AI-box families (Strix Halo, DGX Spark, Mac)
 anychip ai-boxes report --box all --out /tmp/ai-box-cards
                       # AI-box report cards; every row UNVERIFIED
+anychip plan --catalog planned --json --out /tmp/plan
+                      # Phase 14 scheduler dry-run (JSON)
+anychip mcp           # MCP stdio server for any AI with command access
 anychip report gfx1201
                       # silicon report card: claimed vs measured,
                       # Markdown + HTML (also gfx1010, 9900x3d)
@@ -253,6 +256,13 @@ never as "fine".
   TF/TOPS stay separate from real-generation tok/s. Owners submit signed
   results through the Phase 10 path. Cory's Strix Halo becomes the first
   in-house box once bought. Live commands: `ai_boxes/LIVE.md`.
+- **AI driver** (`driver/`, `anychip mcp`, `anychip plan|run|submit`,
+  `RUNBOOK.md`) — Phase 14. Any AI with command access can drive the
+  suite through MCP (stdio) or `--json` CLI. Dry-run is the default.
+  Live needs `--live`. Destructive tests need a one-time code from
+  `anychip confirm` on the local terminal. Signing keys never leave
+  the PC. Nothing posts upstream. Sequence: detect → plan → run →
+  verify → report → optional submit.
 - **ID resolver** (`ids/`, `anychip ids resolve`) — unknown PCI IDs,
   gfx targets, CPUID, and the other platform identity keys are looked
   up only in the allowlisted sources in `ids/allowlist.json`. Results

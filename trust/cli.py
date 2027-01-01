@@ -46,6 +46,16 @@ def cmd_keygen(args):
     write_keypair(path, keypair)
     pub = Path(args.pub) if args.pub else path.with_suffix(".pub.json")
     write_public_key(pub, keypair)
+    if getattr(args, "json", False):
+        _print_json({
+            "schema": "anychip.trust.keygen.v1",
+            "wrote_private": str(path),
+            "wrote_public": str(pub),
+            "public_key_id": keypair["public_key_id"],
+            "alg": keypair["alg"],
+            "returned_private_material": False,
+        })
+        return 0
     print(f"wrote {path}")
     print(f"wrote {pub}")
     print(f"public_key_id {keypair['public_key_id']}")
@@ -69,6 +79,17 @@ def cmd_export(args):
     )
     if args.out:
         write_json(args.out, bundle)
+        if getattr(args, "json", False):
+            _print_json({
+                "schema": "anychip.trust.export.v1",
+                "wrote": args.out,
+                "environment_hash": bundle["environment_hash"],
+                "result_hash": bundle["result_hash"],
+                "public_key_id": (bundle.get("signature") or {}).get(
+                    "public_key_id"),
+                "bundle": bundle,
+            })
+            return 0
         print(f"wrote {args.out}")
         print(f"environment_hash {bundle['environment_hash']}")
         print(f"result_hash {bundle['result_hash']}")
@@ -102,6 +123,14 @@ def cmd_import(args):
     out = args.out or str(Path("imported") / "last-import.json")
     stored = import_bundle(
         args.bundle, out_path=out, require_signature=not args.allow_unsigned)
+    if getattr(args, "json", False):
+        _print_json({
+            "schema": "anychip.trust.import.v1",
+            "wrote": stored.get("written"),
+            "result_hash": stored.get("result_hash"),
+            "imported": stored,
+        })
+        return 0
     print(f"wrote {stored.get('written')}")
     print(f"result_hash {stored.get('result_hash')}")
     return 0
@@ -118,6 +147,7 @@ def main(argv=None):
     kg = sub.add_parser("keygen", help="generate an Ed25519 submitter key")
     kg.add_argument("--out", default=None)
     kg.add_argument("--pub", default=None)
+    kg.add_argument("--json", action="store_true")
 
     ex = sub.add_parser("export", help="export a submission bundle")
     ex.add_argument("--sign", action="store_true",
@@ -133,6 +163,7 @@ def main(argv=None):
     ex.add_argument("--private", action="store_true")
     ex.add_argument("--fixture", action="store_true")
     ex.add_argument("--label", default=None)
+    ex.add_argument("--json", action="store_true")
 
     vf = sub.add_parser("verify", help="verify hashes and signature")
     vf.add_argument("bundle")
@@ -144,6 +175,7 @@ def main(argv=None):
     im.add_argument("--out", default=None)
     im.add_argument("--private", action="store_true")
     im.add_argument("--allow-unsigned", action="store_true")
+    im.add_argument("--json", action="store_true")
 
     args = ap.parse_args(argv)
     if getattr(args, "private", False):
