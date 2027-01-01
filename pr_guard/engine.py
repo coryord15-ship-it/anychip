@@ -107,8 +107,62 @@ def _data_context(path, source, rules=None):
     return Path(path).suffix.lower() in suffixes
 
 
+PARAGRAPH_LINE_CAP = 20
+
+
 def _paragraphs(text):
     return re.split(r"\n\s*\n", text)
+
+
+def _capped_paragraphs(text, cap=PARAGRAPH_LINE_CAP):
+    """Split on blank lines, then cap each paragraph so distant lines cannot pair."""
+    chunks = []
+    for para in _paragraphs(text):
+        lines = para.splitlines()
+        if not lines:
+            continue
+        if len(lines) <= cap:
+            chunks.append(para)
+            continue
+        for i in range(0, len(lines), cap):
+            chunks.append("\n".join(lines[i:i + cap]))
+    return chunks
+
+
+def _json_string_values(text):
+    """Collect JSON string values. Return None when the file does not parse."""
+    try:
+        data = json.loads(text)
+    except (TypeError, json.JSONDecodeError):
+        return None
+    values = []
+
+    def walk(node):
+        if isinstance(node, str):
+            values.append(node)
+        elif isinstance(node, dict):
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(data)
+    return values
+
+
+def _cooccurrence_chunks(path, text):
+    suffix = Path(path).suffix.lower()
+    if suffix == ".json":
+        values = _json_string_values(text)
+        if values is not None:
+            return values
+        return text.splitlines()
+    if suffix == ".jsonl":
+        return text.splitlines()
+    chunks = list(text.splitlines())
+    chunks.extend(_capped_paragraphs(text))
+    return chunks
 
 
 def _scripts_of(ch):
@@ -210,9 +264,7 @@ def scan_text(path, text, rules, *, source="file"):
                     if plow not in measurement and plow not in injection_patterns:
                         injection_patterns.append(plow)
                 paired = False
-                chunks = list(_paragraphs(text))
-                chunks.extend(text.splitlines())
-                for chunk in chunks:
+                for chunk in _cooccurrence_chunks(path, text):
                     clow = chunk.lower()
                     if any(h.lower() in clow for h in hits) and any(
                             p in clow for p in injection_patterns):
