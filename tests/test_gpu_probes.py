@@ -171,9 +171,13 @@ def test_scheduler_registers_and_orders_gpu_probe_families(tmp_path):
 def test_planned_ai_catalog_size_unchanged():
     cells = bs.planned_catalog()
     registry = bs.dtype_registry.load_registry()
-    expected = (len(registry["types"]) * len(bs.PROBE_FAMILIES)
-                * len(bs.DEFAULT_SIZES) * len(bs.DEFAULT_LAYOUTS))
-    assert len(cells) == expected
+    filt = bs.planned_catalog_filter_report(registry)
+    unfiltered = (len(registry["types"]) * len(bs.PROBE_FAMILIES)
+                  * len(bs.DEFAULT_SIZES) * len(bs.DEFAULT_LAYOUTS))
+    assert unfiltered == 10976
+    assert filt["cells_before"] == unfiltered
+    assert len(cells) == filt["cells_after"]
+    assert len(cells) == unfiltered - filt["cells_removed"]
 
 
 def test_report_card_graphics_section_unverified_without_live_records():

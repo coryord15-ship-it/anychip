@@ -28,6 +28,7 @@ import platform_probes
 import regress
 import substrate_records
 import unit_variation
+import questions.report as questions_report
 from trust.bundle import imported_section
 from trust.private import is_private, redact_obj
 
@@ -1216,6 +1217,7 @@ def build_report(device, *, root=None, fixtures=None):
     attach_detect(report, fixtures=fixtures)
     report["platform"] = platform_probes.platform_section(spec, root=root)
     report["unit_variation"] = unit_variation.variation_section(spec, root=root)
+    report["question_coverage"] = questions_report.report_card_section(spec)
     imported = imported_section(spec)
     if imported:
         report["imported"] = imported
@@ -1383,6 +1385,9 @@ def render_markdown(report, *, link_prefix=""):
     variation = report.get("unit_variation")
     if variation:
         lines.extend(_render_variation_md(variation, link_prefix=link_prefix))
+    coverage = report.get("question_coverage")
+    if coverage:
+        lines.extend(questions_report.render_coverage_markdown(coverage))
     imported = report.get("imported")
     if imported:
         lines.extend(_render_imported_md(imported, link_prefix=link_prefix))
@@ -1653,6 +1658,9 @@ def render_html(report, *, link_prefix=""):
     variation = report.get("unit_variation")
     if variation:
         parts.extend(_render_variation_html(variation, link_prefix=link_prefix))
+    coverage = report.get("question_coverage")
+    if coverage:
+        parts.extend(_render_question_coverage_html(coverage, link_prefix=link_prefix))
     imported = report.get("imported")
     if imported:
         parts.extend(_render_imported_html(imported, link_prefix=link_prefix))
@@ -1718,6 +1726,43 @@ def _render_variation_html(section, *, link_prefix=""):
             f"<td>{esc(row.get('note') or '')}</td>"
             "</tr>")
     parts.append("</tbody></table>")
+    return parts
+
+
+def _render_question_coverage_html(section, *, link_prefix=""):
+    def esc(value):
+        return html.escape("" if value is None else str(value))
+
+    parts = [
+        f"<h2>{esc(section.get('title') or 'Question coverage')}</h2>",
+        f"<p>{esc(section.get('intro') or '')}</p>",
+    ]
+    if section.get("fixture") or section.get("label"):
+        parts.append(
+            "<p>Catalog source: fixture question text "
+            "(committed catalog files are absent). Not a measurement.</p>"
+        )
+    parts.append(
+        "<p>Asked "
+        f"{esc(section.get('asked'))} / answered {esc(section.get('answered'))} / "
+        f"wall {esc(section.get('wall'))}. Verdict: "
+        f"{esc(section.get('verdict') or 'UNVERIFIED')}.</p>"
+    )
+    parts.append(
+        "<table><thead><tr><th>Format</th><th>Asked</th><th>Answered</th>"
+        "<th>Wall</th><th>Verdict</th></tr></thead><tbody>"
+    )
+    for row in section.get("rows") or []:
+        parts.append(
+            "<tr>"
+            f"<td>{esc(row.get('format'))}</td>"
+            f"<td>{esc(row.get('asked'))}</td>"
+            f"<td>{esc(row.get('answered'))}</td>"
+            f"<td>{esc(row.get('wall'))}</td>"
+            f"<td class='UNVERIFIED'>{esc(row.get('verdict') or 'UNVERIFIED')}</td>"
+            "</tr>")
+    parts.append("</tbody></table>")
+    parts.append("<p>Walls are results.</p>")
     return parts
 
 
@@ -1869,6 +1914,14 @@ def main(argv=None):
             fixtures=args.inventory_fixtures or args.fixtures)
         out_dir = args.out or "reports/system"
         written = write_cards(inventory, out_dir)
+        from questions.report import render_coverage_markdown, system_coverage
+        coverage = system_coverage(inventory)
+        sys_md = Path(out_dir) / "system.md"
+        extra = "\n".join(render_coverage_markdown(coverage))
+        if sys_md.is_file():
+            text = sys_md.read_text(encoding="utf-8")
+            if "Question coverage" not in text:
+                sys_md.write_text(text.rstrip() + "\n\n" + extra, encoding="utf-8")
         if args.json:
             print(json.dumps(written["system"], indent=2, sort_keys=True,
                              default=str))

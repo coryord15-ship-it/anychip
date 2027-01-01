@@ -36,6 +36,7 @@ mode uses fake cells and timings so the scheduler is testable on CPU.
 Stdlib only. Usage:
   python3 battery_scheduler.py --dry-run --out /tmp/battery-dry
   python3 battery_scheduler.py --dry-run --catalog planned --plan-only
+  python3 battery_scheduler.py --dry-run --catalog questions --plan-only
   python3 battery_scheduler.py --resume --out /tmp/battery-dry
 """
 from __future__ import annotations
@@ -187,9 +188,46 @@ def make_cell(fmt, family, size, layout, *, format_status=None,
     }
 
 
+def gemm_type_allowed(entry):
+    """True when a registry type may receive GEMM grid cells."""
+    try:
+        from questions.rules import is_gemm_type
+        return is_gemm_type(entry)
+    except ImportError:
+        kind = (entry or {}).get("kind")
+        return kind not in (
+            "power-behavior", "axis", "method", "role",
+            "cooperation", "boolean-matrix",
+        )
+
+
+def planned_catalog_filter_report(registry=None):
+    """Counts for the per-type GEMM applicability filter."""
+    if registry is None:
+        registry = dtype_registry.load_registry()
+    per_type = (len(PROBE_FAMILIES) * len(DEFAULT_SIZES)
+                * len(DEFAULT_LAYOUTS))
+    kept = []
+    removed = []
+    for entry in registry["types"]:
+        if gemm_type_allowed(entry):
+            kept.append(entry["name"])
+        else:
+            removed.append(entry["name"])
+    return {
+        "n_types": len(registry["types"]),
+        "nongemm_types": removed,
+        "cells_before": len(registry["types"]) * per_type,
+        "cells_removed": len(removed) * per_type,
+        "cells_after": len(kept) * per_type,
+    }
+
+
 def planned_catalog(registry=None, anomalies=None):
     """Registry types x probe families x layout x size.
 
+    Non-GEMM types (power_state_hold, rotation_incoherence, quant
+    methods, and the other non-operand kinds) are filtered out.
     This is a planned grid for the scheduler to order. It is not a
     claim that every harness already exists, and it carries no
     measured numbers.
@@ -199,6 +237,8 @@ def planned_catalog(registry=None, anomalies=None):
     anomalies = set(anomalies or ())
     cells = []
     for entry in registry["types"]:
+        if not gemm_type_allowed(entry):
+            continue
         fmt = entry["name"]
         status = entry.get("status")
         anomaly = fmt in anomalies
@@ -834,6 +874,9 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
         cells = fake_catalog()
     elif catalog in REGISTERED_CATALOGS:
         cells = REGISTERED_CATALOGS[catalog]()
+    elif catalog == "questions":
+        from questions.scheduler import question_cells
+        cells = question_cells()
     else:
         raise ValueError(f"unknown catalog {catalog!r}")
 
@@ -1127,6 +1170,7 @@ def main(argv=None):
                     help="simulate cells and timings on CPU (no GPU)")
     ap.add_argument("--catalog", default=None,
                     help="fake = small dry-run catalog; planned = registry x families; "
+                         "questions = Phase 12 question axis; "
                          "gpu-probes = Phase 6 non-AI GPU families; "
                          "platform-probes = Phase 8 platform families")
     ap.add_argument("--gpu-probes", action="store_true",
@@ -1189,6 +1233,40 @@ def main(argv=None):
             plan["note"] = (
                 "per-chip/system live execution is the owner step; "
                 "this invocation records the plan")
+        question_axis = None
+        if args.catalog == "questions":
+            try:
+                import questions  # noqa: F401
+            except ImportError as exc:
+                print(f"battery_scheduler: questions catalog missing: {exc}",
+                      file=sys.stderr)
+                return 2
+            from questions.catalog import load_catalog
+            from questions.scheduler import cells_for_device, gemm_filter_report
+            catalog = load_catalog()
+            question_axis = {
+                "axis": "question",
+                "source": catalog["source"],
+                "label": catalog.get("label"),
+                "devices": [],
+                "n_cells": 0,
+                "gemm_filter": gemm_filter_report(),
+                "verification": "UNVERIFIED",
+            }
+            for dev in selection.get("selected") or []:
+                cells = cells_for_device(dev, catalog=catalog)
+                per_format = {}
+                for cell in cells:
+                    per_format[cell["format"]] = per_format.get(cell["format"], 0) + 1
+                question_axis["devices"].append({
+                    "stable_id": dev.get("stable_id"),
+                    "class": dev.get("class"),
+                    "n_cells": len(cells),
+                    "per_format": per_format,
+                    "status": dev.get("status"),
+                })
+                question_axis["n_cells"] += len(cells)
+            plan["question_axis"] = question_axis
         os.makedirs(args.out, exist_ok=True)
         write_inventory(plan, os.path.join(args.out, "device-plan.json"))
         write_inventory(inventory, os.path.join(args.out, "inventory.json"))
@@ -1202,6 +1280,18 @@ def main(argv=None):
                   f"status={dev.get('status')}")
         if plan.get("interference"):
             print("  interference family recorded")
+        if question_axis:
+            src = ("FIXTURE DATA" if question_axis.get("label")
+                   else question_axis.get("source"))
+            print(f"question axis: {question_axis['n_cells']} cells "
+                  f"source={src}")
+            for row in question_axis["devices"]:
+                print(f"  {row['stable_id']} class={row['class']} "
+                      f"question_cells={row['n_cells']}")
+                for fmt, n in sorted((row.get("per_format") or {}).items()):
+                    print(f"    {fmt}: {n}")
+            filt = question_axis.get("gemm_filter") or {}
+            print(f"GEMM filter removed {filt.get('cells_removed')} cells")
         return 0
 
     try:
@@ -1213,6 +1303,11 @@ def main(argv=None):
         import platform_probes  # noqa: F401  registers platform-probes
     except ImportError as exc:
         print(f"battery_scheduler: platform_probes catalog not registered: {exc}",
+              file=sys.stderr)
+    try:
+        import questions  # noqa: F401  registers the questions catalog
+    except ImportError as exc:
+        print(f"battery_scheduler: questions catalog not registered: {exc}",
               file=sys.stderr)
 
     dry_run = args.dry_run or args.catalog == "fake"
@@ -1259,6 +1354,35 @@ def main(argv=None):
     )
     if args.plan_only:
         print(f"planned {summary['n_cells']} cells; wrote {args.out}/plan.json")
+        if catalog == "planned":
+            filt = planned_catalog_filter_report()
+            print(
+                f"GEMM applicability filter removed {filt['cells_removed']} "
+                f"cells ({', '.join(filt['nongemm_types'])}); "
+                f"{filt['cells_after']} remain of {filt['cells_before']}")
+        if catalog == "questions":
+            from questions.catalog import load_catalog
+            from questions.expand import expand_all
+            qcat = load_catalog()
+            expansion = expand_all(catalog=qcat)
+            src = "FIXTURE DATA" if qcat.get("fixture") else "committed catalog"
+            print(f"question axis source: {src}")
+            print(f"question axis cells: {expansion['n_instances']}")
+            print("per-format counts (from the expander):")
+            for name, n in expansion["per_format"].items():
+                print(f"  {name}: {n}")
+            plan_path = os.path.join(args.out, "question-axis.json")
+            with open(plan_path, "w", encoding="utf-8") as fh:
+                json.dump({
+                    "axis": "question",
+                    "source": qcat["source"],
+                    "label": qcat.get("label"),
+                    "n_cells": expansion["n_instances"],
+                    "per_format": expansion["per_format"],
+                    "verification": "UNVERIFIED",
+                    "gemm_filter": planned_catalog_filter_report(),
+                }, fh, indent=2, sort_keys=True)
+                fh.write("\n")
         return 0
     sys.stdout.write(format_summary(summary))
     eta = summary.get("eta") or {}

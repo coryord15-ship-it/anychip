@@ -26,6 +26,8 @@ pip install -e .[dev]
 anychip detect        # list devices via every vendor adapter
                       # (ROCm, Vulkan, CPU; CUDA and Intel record a wall)
 anychip inventory     # every chip, merged across adapters; --device/--class/--system
+anychip questions stats
+                      # Phase 12 per-format question counts from the expander
 anychip report gfx1201
                       # silicon report card: claimed vs measured,
                       # Markdown + HTML (also gfx1010, 9900x3d)
@@ -199,6 +201,18 @@ never as "fine".
   measurement grid in the approved staged order (validity and census,
   pilot, value-per-time full runs, deepest cells last). Dry-run mode
   simulates the battery on CPU. See **Staged battery** below.
+- **Question battery** (`questions/`, `anychip questions`) — Phase 12
+  expands the 2,000-question FP8 catalog to every dtype-registry
+  format. The loader imports committed `FORMAT-ROSTER.md`,
+  `GRID-RULES.md`, `QUEUE.md`, `fp8-2000-ideas.md`, and `fp8run-*.md`
+  when those files are present; otherwise it uses FIXTURE DATA keyed
+  by the committed FP8 ledger ids and families. The expander writes a
+  per-format set with as-is / adapt / format-only applicability and
+  adaptation notes. Posits and LNS are accuracy-only. Each format
+  gets a ledger (BLOCKED is not a status: former FP8 BLOCKED rows
+  get a native/built/emulated path or a recorded wall). Report cards
+  show asked / answered / wall per format. Every row stays
+  UNVERIFIED until a live run. Live commands: `questions/LIVE.md`.
 - **Readiness checker** (`gfx_target_check2.py`) — checks a gfx target layer
   by layer (compiler, device libraries, rocBLAS, Tensile, installed
   libraries). Any layer can independently break enablement; each gets its own
@@ -260,9 +274,15 @@ cell is appended to `results.jsonl` with boundary fields (device,
 ROCm/driver/clang, shape, layout, accumulator, date, job id);
 `--resume` skips cells already on disk.
 
-The planned catalog is 98 registry types × 7 probe families × 4
-layouts × 4 sizes (10,976 cells). Dry-run uses a small fake catalog
-unless you pass `--catalog planned`.
+The unfiltered planned catalog is 98 registry types × 7 probe
+families × 4 layouts × 4 sizes (10,976 cells). A per-type
+applicability filter drops non-GEMM types (`power_state_hold`,
+`rotation_incoherence`, quant methods, and the other non-operand
+kinds) so they no longer receive GEMM cells. The scheduler prints
+how many cells the filter removes. Dry-run uses a small fake catalog
+unless you pass `--catalog planned`. `--catalog questions` orders
+the Phase 12 question axis; `--plan-only` prints the expander's
+true per-format counts.
 
 ```bash
 # CPU-only simulated run (this is the path CI and a GPU-less machine use)
@@ -270,6 +290,7 @@ python3 battery_scheduler.py --dry-run --out /tmp/battery-dry --seed 1
 
 # write the staged plan without running cells
 python3 battery_scheduler.py --dry-run --catalog planned --plan-only --out /tmp/battery-plan
+python3 battery_scheduler.py --dry-run --catalog questions --plan-only --out /tmp/q-plan
 
 # resume after a crash; finished cells are not redone
 python3 battery_scheduler.py --dry-run --resume --out /tmp/battery-dry

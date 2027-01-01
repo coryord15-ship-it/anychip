@@ -5,6 +5,7 @@ Phase 6 adds `gpu-probes`. Phase 7 adds `cpu-probe`.
 Phase 8 adds `platform-probes`. Phase 9 adds `samples` and `census`.
 Phase 10 adds `export`, `verify`, `import`, `keygen`, and `--private`.
 System inventory adds `inventory` and `--device` / `--class` / `--system`.
+Phase 12 adds `questions expand|list|stats`.
 
 Existing tools keep their own entry points (anychip-doctor,
 anychip-check, anychip-predict, anychip-battery). This command is the
@@ -39,6 +40,9 @@ Usage:
   anychip inventory --fixtures tests/fixtures/inventory/owner-rig.json
   anychip inventory --device igpu --dry-run --fixtures ...
   anychip inventory --system --concurrent --dry-run --fixtures ...
+  anychip questions stats
+  anychip questions expand --format fp16
+  anychip questions list --format fp16
 """
 from __future__ import annotations
 
@@ -56,6 +60,7 @@ import report_card
 import unit_variation.cli as unit_variation_cli
 import trust.cli as trust_cli
 import inventory.cli as inventory_cli
+import questions.cli as questions_cli
 from fixpacks.generate import main as fixpack_main
 from trust.private import enable_private
 
@@ -171,6 +176,12 @@ def main(argv=None):
     inv.add_argument("--concurrent", action="store_true")
     inv.add_argument("--dry-run", action="store_true")
     inv.add_argument("--cards", action="store_true")
+
+    qs = sub.add_parser(
+        "questions",
+        help="Phase 12 question catalog: expand, list, stats")
+    qs.add_argument("questions_args", nargs=argparse.REMAINDER,
+                    help="expand | list | stats [--format F]")
 
     det = sub.add_parser("detect", help="list devices via all adapters")
     det.add_argument("--json", action="store_true",
@@ -325,6 +336,11 @@ def main(argv=None):
         if args.cards:
             argv_inv.append("--cards")
         return inventory_cli.main(argv_inv)
+    if args.command == "questions":
+        rest = list(args.questions_args or [])
+        if rest and rest[0] == "--":
+            rest = rest[1:]
+        return questions_cli.main(rest or ["stats"])
     if args.command == "detect":
         return cmd_detect(args)
     if args.command == "gaps":

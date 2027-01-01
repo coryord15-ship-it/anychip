@@ -5,6 +5,11 @@ import json
 from pathlib import Path
 
 from inventory.stamp import stamp_record
+from questions.report import (
+    coverage_table,
+    render_coverage_markdown,
+    system_coverage,
+)
 
 
 SKU_FOR_ARCH = {
@@ -44,6 +49,7 @@ def device_card(device):
         "classification_evidence": device.get("classification_evidence"),
         "walls": device.get("walls") or [],
         "sku_hint": SKU_FOR_ARCH.get(device.get("arch") or ""),
+        "question_coverage": coverage_table(device=device),
     }, sclk_stamp=device.get("sclk_stamp"))
     rec["card_stem"] = _safe_stem(device.get("stable_id"))
     return rec
@@ -66,6 +72,7 @@ def system_card(inventory, device_cards):
         "devices": rows,
         "fixture": inventory.get("fixture"),
         "label": inventory.get("label"),
+        "question_coverage": system_coverage(inventory),
     }, sclk_stamp=inventory.get("sclk_stamp"))
     rec["card_stem"] = "system"
     return rec
@@ -103,6 +110,10 @@ def render_device_markdown(card):
     if card.get("fixture"):
         lines.append("")
         lines.append("FIXTURE DATA - not a real measurement")
+    coverage = card.get("question_coverage")
+    if coverage:
+        lines.append("")
+        lines.extend(render_coverage_markdown(coverage))
     lines.append("")
     lines.append("BLOCKED is not a status.")
     return "\n".join(lines) + "\n"
@@ -127,6 +138,9 @@ def render_system_markdown(card):
     if card.get("fixture"):
         lines.append("FIXTURE DATA - not a real measurement")
         lines.append("")
+    coverage = card.get("question_coverage")
+    if coverage:
+        lines.extend(render_coverage_markdown(coverage))
     lines.append(f"counting_basis: {card.get('counting_basis')}")
     lines.append("BLOCKED is not a status.")
     return "\n".join(lines) + "\n"
