@@ -23,6 +23,12 @@ git clone https://github.com/coryord15-ship-it/anychip.git
 cd anychip
 pip install -e .[dev]
 
+# Start here: LEARNING.md and chips/LAYOUT.json
+anychip inventory
+anychip chip init
+anychip coverage gfx1201
+anychip validate chips/amd/gfx1201
+
 anychip detect        # list devices via every vendor adapter
                       # (ROCm, Vulkan, CPU; CUDA and Intel record a wall)
 anychip inventory     # every chip, merged across adapters; --device/--class/--system
@@ -289,7 +295,7 @@ never as "fine".
   and 46 candidates) — every type
   carries its name, anatomy, what it was created for, and its sources. House
   (experimental) types live separately in `house_types.json`.
-- **Capability table** (`capability_table.py`, `profiles/`) — devices × types,
+- **Capability table** (`capability_table.py`, `chips/<vendor>/<chip-id>/profile.json`) — devices × types,
   each cell graded **native, shimmed, emulated, or absent** — filled by
   measurement only. Unmeasured means *unknown*, never assumed. "Absent" is
   claimed only after a documented failed attempt, quoted verbatim.
@@ -470,7 +476,7 @@ The full 5700 XT test record lives in the sister repo:
 
 ## Honest limits
 
-- The profiles in `profiles/` are measurement records for the roster devices
+- The profiles in `chips/<vendor>/<chip-id>/profile.json` are measurement records for the roster devices
   above. On new hardware the cells start *unknown* and are filled by running
   the tools — that is the point of the suite.
 - House formats are experimental (X-grade) until the authentication exam
@@ -494,7 +500,7 @@ top-level modules so that keeps working); vendor adapters in
 `adapters/`; draft fix packs in `fixpacks/` and
 `upstream-drafts/fixpacks/`; claimed SKU specs in `specs/`; generated
 report cards in `reports/`; measured device profiles in
-`profiles/`; the test suite in `tests/`; the gfx1010 verification
+`chips/<vendor>/<chip-id>/`; the test suite in `tests/`; the gfx1010 verification
 runner in `gfx1010-runner/`; the staged battery scheduler is
 `battery_scheduler.py`; `TEST-RECORD.md` summarizes the local test
 evidence; and `evidence/` holds the primary records — the one-off job

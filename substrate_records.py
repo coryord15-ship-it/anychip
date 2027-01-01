@@ -1,4 +1,4 @@
-"""Current gfx1201 substrate figures from profiles/gfx1201.json.
+"""Current gfx1201 substrate figures from chips/amd/gfx1201/profile.json.
 
 Pre-settlement WHY-log figures (370.4, 186.1 as IU8 dense, 49.9,
 192.8, 416.1) are historical. Current cards read settlement / FB1
@@ -10,7 +10,7 @@ import json
 import re
 from pathlib import Path
 
-PROFILE_REL = "profiles/gfx1201.json"
+PROFILE_REL = "chips/amd/gfx1201/profile.json"
 LEDGER_REL = "findings-ledger.json"
 DEAD_PRESETTLEMENT = ("370.4", "186.1", "49.9", "192.8", "416.1")
 

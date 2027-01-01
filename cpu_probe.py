@@ -34,7 +34,7 @@ from adapters.base import read_text
 ROOT = Path(__file__).resolve().parent
 PROBE_DIR = ROOT / "cpu_probes"
 ERRATA_PATH = ROOT / "specs" / "cpu-errata-9900x3d.json"
-LIVE_RESULT_PATH = ROOT / "profiles" / "cpu-probes-9900x3d.json"
+LIVE_RESULT_PATH = ROOT / "chips" / "amd" / "cpu-package-0" / "records" / "cpu_package_0" / "cpu-probes-9900x3d.json"
 VULN_DIR = Path("/sys/devices/system/cpu/vulnerabilities")
 
 CPU_PROBE_FAMILIES = (
@@ -522,7 +522,7 @@ def compare_mitigation_runs(a, b):
 
 
 def load_live_results(root=None):
-    path = Path(root) / "profiles" / "cpu-probes-9900x3d.json" if root else LIVE_RESULT_PATH
+    path = Path(root) / "chips" / "amd" / "cpu-package-0" / "records" / "cpu_package_0" / "cpu-probes-9900x3d.json" if root else LIVE_RESULT_PATH
     if not path.is_file():
         return None
     with open(path, encoding="utf-8") as fh:
@@ -590,7 +590,7 @@ def report_card_cpu_probes(root=None):
     if live:
         section["ccd_comparison"] = live.get("ccd_comparison") or unverified_ccd_section()
         section["scheduler_hint"] = live.get("scheduler_hint") or section["scheduler_hint"]
-        section["evidence"] = "profiles/cpu-probes-9900x3d.json"
+        section["evidence"] = "chips/amd/cpu-package-0/records/cpu_package_0/cpu-probes-9900x3d.json"
     for row_id, label in metrics:
         measured = None
         evidence = None
@@ -600,7 +600,7 @@ def report_card_cpu_probes(root=None):
             evidence = "specs/cpu-errata-9900x3d.json"
         elif live:
             measured = "live"
-            evidence = "profiles/cpu-probes-9900x3d.json"
+            evidence = "chips/amd/cpu-package-0/records/cpu_package_0/cpu-probes-9900x3d.json"
             note = "Live 9900X3D probe record."
         section["rows"].append({
             "id": row_id,

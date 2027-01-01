@@ -6,7 +6,7 @@
   "vendor": "amd",
   "arch": "zen5",
   "adapter": "cpu",
-  "profile": "profiles/cpu.json",
+  "profile": "chips/amd/cpu-package-0/profile.json",
   "device_ids": ["9900x3d", "9900X3D", "ryzen-9-9900x3d", "cpu"],
   "fields": {
     "architecture": {

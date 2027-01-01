@@ -1,0 +1,8 @@
+{
+  "chip_id": "gfx1010",
+  "legacy_profile": "profiles/gfx1010.json",
+  "settings_id": "owner-rig-rocm-7.2.4",
+  "unit_folder": "pci_0000_04_00.0_1002_731f",
+  "unit_id": "pci:0000:04:00.0:1002:731f",
+  "vendor": "amd"
+}
