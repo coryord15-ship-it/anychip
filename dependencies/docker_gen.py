@@ -77,7 +77,7 @@ RUN git clone --depth 1 --branch {glslang} https://github.com/KhronosGroup/glsla
     && cd /tmp/glslang \\
     && python3 update_glslang_sources.py \\
     && cmake -S /tmp/glslang -B /tmp/glslang/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_OPT=OFF \\
-    && cmake --build /tmp/glslang/build --target glslang-standalone \\
+    && cmake --build /tmp/glslang/build \\
     && cmake --install /tmp/glslang/build \\
     && rm -rf /tmp/glslang
 
