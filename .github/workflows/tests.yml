@@ -19,3 +19,15 @@ jobs:
         run: pip install -e .[dev]
       - name: Run tests (CPU-only; GPU tests skip with a reason)
         run: pytest
+      - name: Install actionlint
+        run: |
+          curl -sSL https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz -o /tmp/actionlint.tgz
+          tar -xzf /tmp/actionlint.tgz -C /tmp actionlint
+          sudo mv /tmp/actionlint /usr/local/bin/actionlint
+      - name: Validate matrix-repo-template workflows
+        run: actionlint matrix-repo-template/.github/workflows/*.yml
+      - name: Build matrix from fixture submissions
+        run: |
+          python matrix-repo-template/build_matrix.py --fixtures --out /tmp/matrix-site
+          grep -q "FIXTURE DATA" /tmp/matrix-site/index.md
+          grep -q "rig-measured" /tmp/matrix-site/index.md

@@ -1,6 +1,8 @@
 {
   "device": "9900X3D",
   "kind": "cpu",
+  "vendor": "amd",
+  "adapter": "cpu",
   "source": "Created Dec 12, ~7:12 PM EST for the capability campaign; CPU session jobs 09d/09e/09f. Job09e cells promoted Dec 12, ~7:20 PM EST (job 20261212-191132-discovery-cpu-part2); candidate runs from the same job are recorded in profiles/candidates.json. Job09f ISA-emulation rows promoted Dec 12, ~7:20 PM EST (job 20261212-191655-discovery-cpu-isa) - CPU row complete at 52/52. CPU row refreshed Dec 17, 2026 (51/52 cells; fp16 left as the labeled conversion shim): threaded venv-torch62 stack, 8-core cap, same-session A/B against the system stack; record in cpu-refresh-20261217/RECORD.md, Dec 12 values kept per cell in history_dec12.",
   "cells": {
     "fp64": {

@@ -27,3 +27,8 @@ Rules: sentinels run before any new campaign work on a new stack;
 results are appended to this file with date + stack version, never
 overwritten; a moved sentinel gets its dependent verdicts listed by
 name in the same entry.
+
+The machine-readable form of this set is `campaigns/sentinel-set.json`.
+`anychip regress --a <run> --b <run>` diffs two recorded runs of the
+set (or `--full` results). `battery_scheduler.py --sentinel-set` runs
+the nine checks first on a new stack.

@@ -1,0 +1,595 @@
+{
+  "arch": "zen5",
+  "compiler_pass_rule": "Compiler acceptance is the device-pass __has_builtin / compile-and-emit result. A host-pass NO is not a compiler-not-exposed verdict.",
+  "device_query": "9900x3d",
+  "generated": "2027-01-01",
+  "mix_rule": "Left-on-the-table = raw / library only when both numbers exist and share kind and unit. Kernel microbench is never mixed with library GEMM or workload tok/s. Otherwise UNVERIFIED.",
+  "rank_rule": "Rank by measured left-on-the-table ratio (highest first), then UNVERIFIED rows. Families ABSENT from the arch ISA rank below real gaps.",
+  "rows": [
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "AMD Ryzen 9 9900X3D",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_mfma library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_mfma",
+      "id": "v_mfma",
+      "label": "MFMA (v_mfma)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 1,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "AMD Ryzen 9 9900X3D",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_mmac library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_mmac",
+      "id": "v_mmac",
+      "label": "MMAC (v_mmac)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 2,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "AMD Ryzen 9 9900X3D",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_smfmac library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_smfmac",
+      "id": "v_smfmac",
+      "label": "Sparse MFMA (v_smfmac)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 3,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "AMD Ryzen 9 9900X3D",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "SWMMAC 2:4 sparse WMMA gfx1201",
+          "rocWMMA swmmac",
+          "v_swmmac library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_swmmac",
+      "id": "v_swmmac",
+      "label": "SWMMAC 2:4 sparse (11 _w32 variants)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 4,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "AMD Ryzen 9 9900X3D",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "SWMMAC f16 gfx1201"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_swmmac_f16",
+      "id": "v_swmmac_f16",
+      "label": "FP16 SWMMAC f16 (effective, 2:4 sparse)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 5,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "AMD Ryzen 9 9900X3D",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "SWMMAC fp8 gfx1201"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_swmmac_fp8",
+      "id": "v_swmmac_fp8",
+      "label": "FP8 SWMMAC fp8_fp8 (effective, 2:4 sparse)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 6,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "AMD Ryzen 9 9900X3D",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "SWMMAC iu4 gfx1201",
+          "2:4 sparse INT4 WMMA library"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_swmmac_iu4",
+      "id": "v_swmmac_iu4",
+      "label": "INT4 SWMMAC iu4 K=64 (effective, 2:4 sparse)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 7,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "AMD Ryzen 9 9900X3D",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "SWMMAC iu8 gfx1201"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_swmmac_iu8",
+      "id": "v_swmmac_iu8",
+      "label": "INT8 SWMMAC iu8 (effective, 2:4 sparse)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 8,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "AMD Ryzen 9 9900X3D",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_wmma library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_wmma",
+      "id": "v_wmma",
+      "label": "WMMA dense (v_wmma)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 9,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "AMD Ryzen 9 9900X3D",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_wmma_f16 library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_wmma_f16",
+      "id": "v_wmma_f16",
+      "label": "FP16 WMMA f16",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 10,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "AMD Ryzen 9 9900X3D",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "INT4 WMMA iu4 gfx1201 library exposure",
+          "rocWMMA iu4 instantiation",
+          "__builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_wmma_iu4",
+      "id": "v_wmma_iu4",
+      "label": "INT4 WMMA iu4",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 11,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "AMD Ryzen 9 9900X3D",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_wmma_iu8 library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_wmma_iu8",
+      "id": "v_wmma_iu8",
+      "label": "INT8 WMMA iu8",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 12,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "note": "CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    }
+  ],
+  "schema": 1,
+  "sku": "AMD Ryzen 9 9900X3D",
+  "sku_id": "ryzen-9-9900x3d",
+  "upstream_rule": "upstream points at findings-ledger.json when a matching entry exists. duplicate_search is a placeholder. Nothing is posted upstream."
+}

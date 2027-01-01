@@ -1,0 +1,14 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "keys": [
+    {
+      "key_type": "dt_compatible",
+      "dt_compatible": "qcom,adreno-730"
+    },
+    {
+      "key_type": "gpu_id_register",
+      "gpu_id_register": "0x06007300"
+    }
+  ]
+}

@@ -1,0 +1,1460 @@
+{
+  "arch": "gfx1201",
+  "compiler_pass_rule": "Compiler acceptance is the device-pass __has_builtin / compile-and-emit result. A host-pass NO is not a compiler-not-exposed verdict.",
+  "device_query": "gfx1201",
+  "generated": "2027-01-01",
+  "mix_rule": "Left-on-the-table = raw / library only when both numbers exist and share kind and unit. Kernel microbench is never mixed with library GEMM or workload tok/s. Otherwise UNVERIFIED.",
+  "rank_rule": "Rank by measured left-on-the-table ratio (highest first), then UNVERIFIED rows. Families ABSENT from the arch ISA rank below real gaps.",
+  "rows": [
+    {
+      "boundary": {
+        "accumulator": "int32 / float32 by variant",
+        "clang": "22.0.0git roc-7.2.4",
+        "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
+        "date": "2027-01-01",
+        "device": "gfx1201 (RX 9070 XT)",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+        "layout": "wave32",
+        "rocm": "7.2.4",
+        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
+        "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      },
+      "compiler": {
+        "builtin": "11 __builtin_amdgcn_swmmac_*_w32 signatures",
+        "emits": "one v_swmmac_* per variant",
+        "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "note": "Session 1 host-pass __has_builtin NO was a probe artifact; device pass answers HAS for all 11; each variant compiles and emits one v_swmmac_*",
+        "pass_checked": "device",
+        "probe": {
+          "device_pass": "HAS",
+          "host_pass": "NO",
+          "note": "compiler acceptance read from the device pass; host-pass NO ignored",
+          "pass": "device",
+          "status": "HAS"
+        },
+        "status": "HAS",
+        "variant_count": 11,
+        "variants": [
+          "v_swmmac_f32_16x16x32_f16",
+          "v_swmmac_f32_16x16x32_bf16",
+          "v_swmmac_f16_16x16x32_f16",
+          "v_swmmac_bf16_16x16x32_bf16",
+          "v_swmmac_i32_16x16x32_iu8",
+          "v_swmmac_i32_16x16x32_iu4",
+          "v_swmmac_i32_16x16x64_iu4",
+          "v_swmmac_f32_16x16x32_fp8_fp8",
+          "v_swmmac_f32_16x16x32_fp8_bf8",
+          "v_swmmac_f32_16x16x32_bf8_fp8",
+          "v_swmmac_f32_16x16x32_bf8_bf8"
+        ]
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "SWMMAC 2:4 sparse WMMA gfx1201",
+          "rocWMMA swmmac",
+          "v_swmmac library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [
+        "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "campaigns/fp8-2000/CAMPAIGN-LOG.md",
+        "profiles/gfx1201.json"
+      ],
+      "family": "v_swmmac",
+      "id": "v_swmmac",
+      "label": "SWMMAC 2:4 sparse (11 _w32 variants)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "roll-up row; throughput lives on the variant rows",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "evidence": [
+          "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+          "campaigns/fp8-2000/CAMPAIGN-LOG.md"
+        ],
+        "libraries": [
+          "hipBLASLt",
+          "rocBLAS",
+          "rocWMMA"
+        ],
+        "note": "rocWMMA 7.2.4 headers contain zero swmma mentions; no hipBLASLt path in the record; raw builtin only",
+        "status": "NONE",
+        "variant_count": 11,
+        "variants": [
+          "v_swmmac_f32_16x16x32_f16",
+          "v_swmmac_f32_16x16x32_bf16",
+          "v_swmmac_f16_16x16x32_f16",
+          "v_swmmac_bf16_16x16x32_bf16",
+          "v_swmmac_i32_16x16x32_iu8",
+          "v_swmmac_i32_16x16x32_iu4",
+          "v_swmmac_i32_16x16x64_iu4",
+          "v_swmmac_f32_16x16x32_fp8_fp8",
+          "v_swmmac_f32_16x16x32_fp8_bf8",
+          "v_swmmac_f32_16x16x32_bf8_fp8",
+          "v_swmmac_f32_16x16x32_bf8_bf8"
+        ],
+        "version": "ROCm 7.2.4"
+      },
+      "library_path": null,
+      "rank": 1,
+      "raw": null,
+      "rollup": {
+        "best_variant": "v_swmmac_i32_16x16x64_iu4",
+        "best_variant_row": "v_swmmac_iu4",
+        "variant_count": 11
+      },
+      "silicon": {
+        "best_variant": "v_swmmac_i32_16x16x64_iu4",
+        "best_variant_row": "v_swmmac_iu4",
+        "evidence": [
+          "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+          "profiles/gfx1201.json"
+        ],
+        "note": "roll-up: all 11 v_swmmac_* variants present in gfx1201 assembly; best variant v_swmmac_i32_16x16x64_iu4 (throughput lives on the v_swmmac_iu4 row)",
+        "status": "HAS",
+        "variant_count": 11,
+        "variants": [
+          "v_swmmac_f32_16x16x32_f16",
+          "v_swmmac_f32_16x16x32_bf16",
+          "v_swmmac_f16_16x16x32_f16",
+          "v_swmmac_bf16_16x16x32_bf16",
+          "v_swmmac_i32_16x16x32_iu8",
+          "v_swmmac_i32_16x16x32_iu4",
+          "v_swmmac_i32_16x16x64_iu4",
+          "v_swmmac_f32_16x16x32_fp8_fp8",
+          "v_swmmac_f32_16x16x32_fp8_bf8",
+          "v_swmmac_f32_16x16x32_bf8_fp8",
+          "v_swmmac_f32_16x16x32_bf8_bf8"
+        ]
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "accumulator": "int32 / float32 by variant",
+        "clang": "22.0.0git roc-7.2.4",
+        "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
+        "date": "2027-01-01",
+        "device": "gfx1201 (RX 9070 XT)",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+        "layout": "wave32",
+        "rocm": "7.2.4",
+        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
+        "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      },
+      "compiler": {
+        "builtin": "11 __builtin_amdgcn_swmmac_*_w32 signatures",
+        "emits": "one v_swmmac_* per variant",
+        "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "note": "Session 1 host-pass __has_builtin NO was a probe artifact; device pass answers HAS for all 11; each variant compiles and emits one v_swmmac_*",
+        "pass_checked": "device",
+        "probe": {
+          "device_pass": "HAS",
+          "host_pass": "NO",
+          "note": "compiler acceptance read from the device pass; host-pass NO ignored",
+          "pass": "device",
+          "status": "HAS"
+        },
+        "status": "HAS",
+        "variant_count": 11,
+        "variants": [
+          "v_swmmac_f32_16x16x32_f16",
+          "v_swmmac_f32_16x16x32_bf16",
+          "v_swmmac_f16_16x16x32_f16",
+          "v_swmmac_bf16_16x16x32_bf16",
+          "v_swmmac_i32_16x16x32_iu8",
+          "v_swmmac_i32_16x16x32_iu4",
+          "v_swmmac_i32_16x16x64_iu4",
+          "v_swmmac_f32_16x16x32_fp8_fp8",
+          "v_swmmac_f32_16x16x32_fp8_bf8",
+          "v_swmmac_f32_16x16x32_bf8_fp8",
+          "v_swmmac_f32_16x16x32_bf8_bf8"
+        ]
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "SWMMAC f16 gfx1201"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [
+        "profiles/gfx1201.json",
+        "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "campaigns/fp8-2000/CAMPAIGN-LOG.md"
+      ],
+      "family": "v_swmmac_f16",
+      "id": "v_swmmac_f16",
+      "label": "FP16 SWMMAC f16 (effective, 2:4 sparse)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "library-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "evidence": [
+          "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+          "campaigns/fp8-2000/CAMPAIGN-LOG.md"
+        ],
+        "libraries": [
+          "hipBLASLt",
+          "rocBLAS",
+          "rocWMMA"
+        ],
+        "note": "rocWMMA 7.2.4 headers contain zero swmma mentions; no hipBLASLt path in the record; raw builtin only",
+        "status": "NONE",
+        "variant_count": 11,
+        "variants": [
+          "v_swmmac_f32_16x16x32_f16",
+          "v_swmmac_f32_16x16x32_bf16",
+          "v_swmmac_f16_16x16x32_f16",
+          "v_swmmac_bf16_16x16x32_bf16",
+          "v_swmmac_i32_16x16x32_iu8",
+          "v_swmmac_i32_16x16x32_iu4",
+          "v_swmmac_i32_16x16x64_iu4",
+          "v_swmmac_f32_16x16x32_fp8_fp8",
+          "v_swmmac_f32_16x16x32_fp8_bf8",
+          "v_swmmac_f32_16x16x32_bf8_fp8",
+          "v_swmmac_f32_16x16x32_bf8_bf8"
+        ],
+        "version": "ROCm 7.2.4"
+      },
+      "library_path": null,
+      "rank": 2,
+      "raw": {
+        "boundary": {
+          "accumulator": "int32 / float32 by variant",
+          "clang": "22.0.0git roc-7.2.4",
+          "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
+          "date": "2027-01-01",
+          "device": "gfx1201 (RX 9070 XT)",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+          "layout": "wave32",
+          "rocm": "7.2.4",
+          "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
+          "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+          "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+        },
+        "evidence": "profiles/gfx1201.json",
+        "kind": "kernel_microbench",
+        "label": "f16 sparse effective TOPS (rig-measured settlement)",
+        "measured_label": "effective, 2:4 sparse",
+        "unit": "TOPS",
+        "value": 213.7
+      },
+      "rollup": null,
+      "silicon": {
+        "evidence": [
+          "campaigns/fp8-2000/WHY-PHASE-LOG.md"
+        ],
+        "note": "f16 sparse",
+        "status": "HAS"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "accumulator": "int32 / float32 by variant",
+        "clang": "22.0.0git roc-7.2.4",
+        "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
+        "date": "2027-01-01",
+        "device": "gfx1201 (RX 9070 XT)",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+        "layout": "wave32",
+        "rocm": "7.2.4",
+        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
+        "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      },
+      "compiler": {
+        "builtin": "11 __builtin_amdgcn_swmmac_*_w32 signatures",
+        "emits": "one v_swmmac_* per variant",
+        "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "note": "Session 1 host-pass __has_builtin NO was a probe artifact; device pass answers HAS for all 11; each variant compiles and emits one v_swmmac_*",
+        "pass_checked": "device",
+        "probe": {
+          "device_pass": "HAS",
+          "host_pass": "NO",
+          "note": "compiler acceptance read from the device pass; host-pass NO ignored",
+          "pass": "device",
+          "status": "HAS"
+        },
+        "status": "HAS",
+        "variant_count": 11,
+        "variants": [
+          "v_swmmac_f32_16x16x32_f16",
+          "v_swmmac_f32_16x16x32_bf16",
+          "v_swmmac_f16_16x16x32_f16",
+          "v_swmmac_bf16_16x16x32_bf16",
+          "v_swmmac_i32_16x16x32_iu8",
+          "v_swmmac_i32_16x16x32_iu4",
+          "v_swmmac_i32_16x16x64_iu4",
+          "v_swmmac_f32_16x16x32_fp8_fp8",
+          "v_swmmac_f32_16x16x32_fp8_bf8",
+          "v_swmmac_f32_16x16x32_bf8_fp8",
+          "v_swmmac_f32_16x16x32_bf8_bf8"
+        ]
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "SWMMAC fp8 gfx1201"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [
+        "profiles/gfx1201.json",
+        "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "campaigns/fp8-2000/CAMPAIGN-LOG.md"
+      ],
+      "family": "v_swmmac_fp8",
+      "id": "v_swmmac_fp8",
+      "label": "FP8 SWMMAC fp8_fp8 (effective, 2:4 sparse)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "library-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "evidence": [
+          "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+          "campaigns/fp8-2000/CAMPAIGN-LOG.md"
+        ],
+        "libraries": [
+          "hipBLASLt",
+          "rocBLAS",
+          "rocWMMA"
+        ],
+        "note": "rocWMMA 7.2.4 headers contain zero swmma mentions; no hipBLASLt path in the record; raw builtin only",
+        "status": "NONE",
+        "variant_count": 11,
+        "variants": [
+          "v_swmmac_f32_16x16x32_f16",
+          "v_swmmac_f32_16x16x32_bf16",
+          "v_swmmac_f16_16x16x32_f16",
+          "v_swmmac_bf16_16x16x32_bf16",
+          "v_swmmac_i32_16x16x32_iu8",
+          "v_swmmac_i32_16x16x32_iu4",
+          "v_swmmac_i32_16x16x64_iu4",
+          "v_swmmac_f32_16x16x32_fp8_fp8",
+          "v_swmmac_f32_16x16x32_fp8_bf8",
+          "v_swmmac_f32_16x16x32_bf8_fp8",
+          "v_swmmac_f32_16x16x32_bf8_bf8"
+        ],
+        "version": "ROCm 7.2.4"
+      },
+      "library_path": null,
+      "rank": 3,
+      "raw": {
+        "boundary": {
+          "accumulator": "int32 / float32 by variant",
+          "clang": "22.0.0git roc-7.2.4",
+          "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
+          "date": "2027-01-01",
+          "device": "gfx1201 (RX 9070 XT)",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+          "layout": "wave32",
+          "rocm": "7.2.4",
+          "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
+          "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+          "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+        },
+        "evidence": "profiles/gfx1201.json",
+        "kind": "kernel_microbench",
+        "label": "fp8/bf8 sparse (fp8_fp8 measured) effective TOPS (rig-measured settlement)",
+        "measured_label": "effective, 2:4 sparse",
+        "unit": "TOPS",
+        "value": 382.6
+      },
+      "rollup": null,
+      "silicon": {
+        "evidence": [
+          "campaigns/fp8-2000/WHY-PHASE-LOG.md"
+        ],
+        "note": "fp8/bf8 sparse (fp8_fp8 measured)",
+        "status": "HAS"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "accumulator": "int32 / float32 by variant",
+        "clang": "22.0.0git roc-7.2.4",
+        "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
+        "date": "2027-01-01",
+        "device": "gfx1201 (RX 9070 XT)",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+        "layout": "wave32",
+        "rocm": "7.2.4",
+        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
+        "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      },
+      "compiler": {
+        "builtin": "11 __builtin_amdgcn_swmmac_*_w32 signatures",
+        "emits": "one v_swmmac_* per variant",
+        "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "note": "Session 1 host-pass __has_builtin NO was a probe artifact; device pass answers HAS for all 11; each variant compiles and emits one v_swmmac_*",
+        "pass_checked": "device",
+        "probe": {
+          "device_pass": "HAS",
+          "host_pass": "NO",
+          "note": "compiler acceptance read from the device pass; host-pass NO ignored",
+          "pass": "device",
+          "status": "HAS"
+        },
+        "status": "HAS",
+        "variant_count": 11,
+        "variants": [
+          "v_swmmac_f32_16x16x32_f16",
+          "v_swmmac_f32_16x16x32_bf16",
+          "v_swmmac_f16_16x16x32_f16",
+          "v_swmmac_bf16_16x16x32_bf16",
+          "v_swmmac_i32_16x16x32_iu8",
+          "v_swmmac_i32_16x16x32_iu4",
+          "v_swmmac_i32_16x16x64_iu4",
+          "v_swmmac_f32_16x16x32_fp8_fp8",
+          "v_swmmac_f32_16x16x32_fp8_bf8",
+          "v_swmmac_f32_16x16x32_bf8_fp8",
+          "v_swmmac_f32_16x16x32_bf8_bf8"
+        ]
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "SWMMAC iu4 gfx1201",
+          "2:4 sparse INT4 WMMA library"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [
+        "profiles/gfx1201.json",
+        "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "campaigns/fp8-2000/CAMPAIGN-LOG.md"
+      ],
+      "family": "v_swmmac_iu4",
+      "id": "v_swmmac_iu4",
+      "label": "INT4 SWMMAC iu4 K=64 (effective, 2:4 sparse)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "library-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "evidence": [
+          "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+          "campaigns/fp8-2000/CAMPAIGN-LOG.md"
+        ],
+        "libraries": [
+          "hipBLASLt",
+          "rocBLAS",
+          "rocWMMA"
+        ],
+        "note": "rocWMMA 7.2.4 headers contain zero swmma mentions; no hipBLASLt path in the record; raw builtin only",
+        "status": "NONE",
+        "variant_count": 11,
+        "variants": [
+          "v_swmmac_f32_16x16x32_f16",
+          "v_swmmac_f32_16x16x32_bf16",
+          "v_swmmac_f16_16x16x32_f16",
+          "v_swmmac_bf16_16x16x32_bf16",
+          "v_swmmac_i32_16x16x32_iu8",
+          "v_swmmac_i32_16x16x32_iu4",
+          "v_swmmac_i32_16x16x64_iu4",
+          "v_swmmac_f32_16x16x32_fp8_fp8",
+          "v_swmmac_f32_16x16x32_fp8_bf8",
+          "v_swmmac_f32_16x16x32_bf8_fp8",
+          "v_swmmac_f32_16x16x32_bf8_bf8"
+        ],
+        "version": "ROCm 7.2.4"
+      },
+      "library_path": null,
+      "rank": 4,
+      "raw": {
+        "boundary": {
+          "accumulator": "int32 / float32 by variant",
+          "clang": "22.0.0git roc-7.2.4",
+          "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
+          "date": "2027-01-01",
+          "device": "gfx1201 (RX 9070 XT)",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+          "layout": "wave32",
+          "rocm": "7.2.4",
+          "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
+          "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+          "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+        },
+        "evidence": "profiles/gfx1201.json",
+        "kind": "kernel_microbench",
+        "label": "iu4 sparse K=64 effective TOPS (rig-measured settlement)",
+        "measured_label": "effective, 2:4 sparse",
+        "unit": "TOPS",
+        "value": 905.4
+      },
+      "rollup": null,
+      "silicon": {
+        "evidence": [
+          "campaigns/fp8-2000/WHY-PHASE-LOG.md"
+        ],
+        "note": "iu4 sparse K=64",
+        "status": "HAS"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "accumulator": "int32 / float32 by variant",
+        "clang": "22.0.0git roc-7.2.4",
+        "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
+        "date": "2027-01-01",
+        "device": "gfx1201 (RX 9070 XT)",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+        "layout": "wave32",
+        "rocm": "7.2.4",
+        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
+        "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      },
+      "compiler": {
+        "builtin": "11 __builtin_amdgcn_swmmac_*_w32 signatures",
+        "emits": "one v_swmmac_* per variant",
+        "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "note": "Session 1 host-pass __has_builtin NO was a probe artifact; device pass answers HAS for all 11; each variant compiles and emits one v_swmmac_*",
+        "pass_checked": "device",
+        "probe": {
+          "device_pass": "HAS",
+          "host_pass": "NO",
+          "note": "compiler acceptance read from the device pass; host-pass NO ignored",
+          "pass": "device",
+          "status": "HAS"
+        },
+        "status": "HAS",
+        "variant_count": 11,
+        "variants": [
+          "v_swmmac_f32_16x16x32_f16",
+          "v_swmmac_f32_16x16x32_bf16",
+          "v_swmmac_f16_16x16x32_f16",
+          "v_swmmac_bf16_16x16x32_bf16",
+          "v_swmmac_i32_16x16x32_iu8",
+          "v_swmmac_i32_16x16x32_iu4",
+          "v_swmmac_i32_16x16x64_iu4",
+          "v_swmmac_f32_16x16x32_fp8_fp8",
+          "v_swmmac_f32_16x16x32_fp8_bf8",
+          "v_swmmac_f32_16x16x32_bf8_fp8",
+          "v_swmmac_f32_16x16x32_bf8_bf8"
+        ]
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "SWMMAC iu8 gfx1201"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [
+        "profiles/gfx1201.json",
+        "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "campaigns/fp8-2000/CAMPAIGN-LOG.md"
+      ],
+      "family": "v_swmmac_iu8",
+      "id": "v_swmmac_iu8",
+      "label": "INT8 SWMMAC iu8 (effective, 2:4 sparse)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "library-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "evidence": [
+          "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+          "campaigns/fp8-2000/CAMPAIGN-LOG.md"
+        ],
+        "libraries": [
+          "hipBLASLt",
+          "rocBLAS",
+          "rocWMMA"
+        ],
+        "note": "rocWMMA 7.2.4 headers contain zero swmma mentions; no hipBLASLt path in the record; raw builtin only",
+        "status": "NONE",
+        "variant_count": 11,
+        "variants": [
+          "v_swmmac_f32_16x16x32_f16",
+          "v_swmmac_f32_16x16x32_bf16",
+          "v_swmmac_f16_16x16x32_f16",
+          "v_swmmac_bf16_16x16x32_bf16",
+          "v_swmmac_i32_16x16x32_iu8",
+          "v_swmmac_i32_16x16x32_iu4",
+          "v_swmmac_i32_16x16x64_iu4",
+          "v_swmmac_f32_16x16x32_fp8_fp8",
+          "v_swmmac_f32_16x16x32_fp8_bf8",
+          "v_swmmac_f32_16x16x32_bf8_fp8",
+          "v_swmmac_f32_16x16x32_bf8_bf8"
+        ],
+        "version": "ROCm 7.2.4"
+      },
+      "library_path": null,
+      "rank": 5,
+      "raw": {
+        "boundary": {
+          "accumulator": "int32 / float32 by variant",
+          "clang": "22.0.0git roc-7.2.4",
+          "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
+          "date": "2027-01-01",
+          "device": "gfx1201 (RX 9070 XT)",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+          "layout": "wave32",
+          "rocm": "7.2.4",
+          "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
+          "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+          "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+        },
+        "evidence": "profiles/gfx1201.json",
+        "kind": "kernel_microbench",
+        "label": "iu8 sparse effective TOPS (rig-measured settlement)",
+        "measured_label": "effective, 2:4 sparse",
+        "unit": "TOPS",
+        "value": 462.6
+      },
+      "rollup": null,
+      "silicon": {
+        "evidence": [
+          "campaigns/fp8-2000/WHY-PHASE-LOG.md"
+        ],
+        "note": "iu8 sparse",
+        "status": "HAS"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "accumulator": "int32",
+        "clang": "22.0.0git roc-7.2.4",
+        "clock": "WHY figure UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
+        "date": "2027-01-01",
+        "device": "gfx1201 (RX 9070 XT)",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "job_id": "WHY: 20270101-105949/110002/110011-why-int4-main; settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+        "layout": "wave32",
+        "rocm": "7.2.4",
+        "shape": "16x16x32 WMMA tile (register-resident issue-rate bound)",
+        "source_record": "profiles/gfx1201.json",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      },
+      "compiler": {
+        "builtin": "__builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12",
+        "emits": "v_wmma_i32_16x16x32_iu4",
+        "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "note": "device-pass __has_builtin; compiles and emits v_wmma_i32_16x16x32_iu4",
+        "pass_checked": "device",
+        "probe": {
+          "device_pass": "HAS",
+          "host_pass": null,
+          "note": "compiler acceptance read from the device pass",
+          "pass": "device",
+          "status": "HAS"
+        },
+        "status": "HAS"
+      },
+      "counterpart_raw": {
+        "boundary": {
+          "accumulator": "int32",
+          "clang": "22.0.0git roc-7.2.4",
+          "clock": "WHY figure UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
+          "date": "2027-01-01",
+          "device": "gfx1201 (RX 9070 XT)",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "job_id": "WHY: 20270101-105949/110002/110011-why-int4-main; settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+          "layout": "wave32",
+          "rocm": "7.2.4",
+          "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
+          "source_record": "profiles/gfx1201.json",
+          "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+        },
+        "evidence": "profiles/gfx1201.json",
+        "kind": "kernel_microbench",
+        "label": "IU8 dense same-rig counterpart",
+        "unit": "TOPS",
+        "value": 240.3
+      },
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "INT4 WMMA iu4 gfx1201 library exposure",
+          "rocWMMA iu4 instantiation",
+          "__builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [
+        "profiles/gfx1201.json",
+        "campaigns/fp8-2000/WHY-PHASE-LOG.md"
+      ],
+      "family": "v_wmma_iu4",
+      "id": "v_wmma_iu4",
+      "label": "INT4 WMMA iu4",
+      "left_on_table": {
+        "library_kind": "library_gemm",
+        "ratio": null,
+        "raw_kind": "kernel_microbench",
+        "reason": "measurement kinds differ (kernel_microbench vs library_gemm); kernel microbench is never mixed with library GEMM or workload numbers",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "evidence": [
+          "profiles/gfx1201.json",
+          "campaigns/fp8-2000/WHY-PHASE-LOG.md"
+        ],
+        "libraries": [
+          "hipBLASLt",
+          "rocBLAS",
+          "rocWMMA"
+        ],
+        "note": "NONE: no hipBLASLt path in the campaign record, no rocWMMA iu4 instantiation in the ROCm 7.2.4 headers; raw builtin only",
+        "status": "NONE",
+        "version": "ROCm 7.2.4"
+      },
+      "library_path": {
+        "boundary": {
+          "accumulator": "fp32 (fp16 carrier)",
+          "clang": null,
+          "date": "2026-12-12",
+          "device": "gfx1201 (RX 9070 XT)",
+          "driver": "in-tree amdgpu",
+          "job_id": "20261212-181818-discovery-9070-emulated (job05 rerun)",
+          "layout": "TT",
+          "rocm": "7.2.4",
+          "shape": "2048^3",
+          "source_record": "profiles/gfx1201.json",
+          "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+        },
+        "evidence": "profiles/gfx1201.json",
+        "kind": "library_gemm",
+        "label": "emulated INT4 library/grid path",
+        "path_status": "emulated",
+        "shape": "2048^3",
+        "unit": "TOPS",
+        "value": 36.295
+      },
+      "rank": 6,
+      "raw": {
+        "boundary": {
+          "accumulator": "int32",
+          "clang": "22.0.0git roc-7.2.4",
+          "clock": "WHY figure UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
+          "date": "2027-01-01",
+          "device": "gfx1201 (RX 9070 XT)",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "job_id": "WHY: 20270101-105949/110002/110011-why-int4-main; settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+          "layout": "wave32",
+          "rocm": "7.2.4",
+          "shape": "16x16x32 WMMA tile (register-resident issue-rate bound)",
+          "source_record": "profiles/gfx1201.json",
+          "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+        },
+        "evidence": "profiles/gfx1201.json",
+        "kind": "kernel_microbench",
+        "label": "rig-measured FB1 issue-rate bound",
+        "unit": "TOPS",
+        "value": 482.5
+      },
+      "rollup": null,
+      "silicon": {
+        "evidence": [
+          "profiles/gfx1201.json",
+          "campaigns/fp8-2000/WHY-PHASE-LOG.md"
+        ],
+        "instruction": "v_wmma_i32_16x16x32_iu4",
+        "note": "v_wmma_i32_16x16x32_iu4 present in gfx1201 disassembly",
+        "status": "HAS"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "accumulator": "int32",
+        "clang": "22.0.0git roc-7.2.4",
+        "clock": "WHY figure UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
+        "date": "2027-01-01",
+        "device": "gfx1201 (RX 9070 XT)",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "job_id": "WHY: 20270101-105949/110002/110011-why-int4-main; settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+        "layout": "wave32",
+        "rocm": "7.2.4",
+        "shape": "16x16x32 WMMA tile (register-resident issue-rate bound)",
+        "source_record": "profiles/gfx1201.json",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      },
+      "compiler": {
+        "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "pass_checked": "device",
+        "status": "HAS"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_wmma library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [
+        "profiles/gfx1201.json",
+        "campaigns/fp8-2000/WHY-PHASE-LOG.md"
+      ],
+      "family": "v_wmma",
+      "id": "v_wmma",
+      "label": "WMMA dense (v_wmma)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "evidence": [
+          "profiles/gfx1201.json",
+          "campaigns/fp8-2000/WHY-PHASE-LOG.md"
+        ],
+        "libraries": [
+          "hipBLASLt",
+          "rocWMMA"
+        ],
+        "note": "IU8 / FP16 / FP8 library cells are native; IU4 WMMA library exposure NONE",
+        "status": "PARTIAL",
+        "version": "ROCm 7.2.4"
+      },
+      "library_path": null,
+      "rank": 7,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "evidence": [
+          "profiles/gfx1201.json",
+          "campaigns/fp8-2000/WHY-PHASE-LOG.md"
+        ],
+        "note": "IU4 and IU8 WMMA instructions confirmed on gfx1201",
+        "status": "HAS"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "device": "gfx1201 (RX 9070 XT)",
+        "shape": "2048^3",
+        "source_record": "findings-ledger.json"
+      },
+      "compiler": {
+        "status": "HAS"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [
+          "No ledger entry records this defect. F-18669 covers the hipBLASLt picker class at other named shapes (#34/#37/#41/#42) and its recorded matches name only #14828's tiny-batch cliff; the 2048^3 FP16 TT case is a distinct shape/orientation measurement, adjacent to F-18669 - if posted, it belongs in that thread as a comment (precedent: F-18669-46, F-18669-48), not as a new issue.",
+          "Upstream searches (GitHub connector, ROCm/rocm-libraries) returned picker-class issues on other architectures only: #18069 (gfx1153 batch-one FP32/BF16/FP16 throughput) and #15034 (gfx1151 BF16 TN small-tile pick) - adjacent class, different cards, shapes and orientations. No upstream issue records the gfx1201 2048^3 FP16 TT case."
+        ],
+        "queries": [
+          "in-ledger: FP16 TT 2048 / orientation cliff / 35.99 / layout cliff (all 16 entries)",
+          "repo:ROCm/rocm-libraries FP16 TT 2048 hipBLASLt slow pick gfx1201",
+          "repo:ROCm/rocm-libraries gfx1201 FP16 TT orientation slow pick"
+        ],
+        "status": "from_ledger"
+      },
+      "evidence": [
+        "findings-ledger.json",
+        "profiles/gfx1201.json"
+      ],
+      "family": "F-18669-fp16tt2048",
+      "id": "F-18669-fp16tt2048",
+      "label": "FP16 2048^3 TT/NN orientation cliff",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "TT vs NN orientation cliff; not a silicon-ceiling gap",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "status": "HAS"
+      },
+      "library_path": {
+        "kind": "library_gemm",
+        "label": "NN 2048^3 settlement",
+        "unit": "TFLOPS",
+        "value": 110.64
+      },
+      "note": "FP16 2048^3 orientation cliff on gfx1201 (torch lane, settlement-measured Jan 1, 2027): TT 38.25 TF vs NN 110.64 TF (2.9x at the same shape) - the TT stock pick (35.99 TF, this repo's fp16 cell, Dec 12 grid protocol) sits ~3x under the same-shape NN rate. Full record: anychip-suite BATTERY-LOG.md, settlement session point 3 and settlement follow-up point 3.",
+      "rank": 8,
+      "raw": {
+        "kind": "library_gemm",
+        "label": "TT 2048^3 settlement",
+        "unit": "TFLOPS",
+        "value": 38.25
+      },
+      "silicon": {
+        "status": "HAS"
+      },
+      "upstream": {
+        "id": "F-18669-fp16tt2048",
+        "ledger": "findings-ledger.json",
+        "status": "RECORDED - NOT POSTED",
+        "title": "FP16 2048^3 orientation cliff on gfx1201 (torch lane, settlement-measured Jan 1, 2027): TT 38.25 TF vs NN 110.64 TF (2.9x at the same shape) - the TT stock pick (35.99 TF, this repo's fp16 cell, Dec 12 grid protocol) sits ~3x under the same-shape NN rate. Full record: anychip-suite BATTERY-LOG.md, settlement session point 3 and settlement follow-up point 3."
+      }
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": "2027-01-01",
+        "device": "gfx1201 (RX 9070 XT)",
+        "driver": "in-tree amdgpu",
+        "rocm": "7.2.4",
+        "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
+        "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md"
+      },
+      "compiler": {
+        "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "note": "Dense f16 16x16x16 measured; clang suggested the K=16 name",
+        "pass_checked": "device",
+        "status": "HAS"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_wmma_f16 library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [
+        "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "profiles/gfx1201.json"
+      ],
+      "family": "v_wmma_f16",
+      "id": "v_wmma_f16",
+      "label": "FP16 WMMA f16",
+      "left_on_table": {
+        "library_kind": "library_gemm",
+        "ratio": null,
+        "raw_kind": "kernel_microbench",
+        "reason": "measurement kinds differ (kernel_microbench vs library_gemm); kernel microbench is never mixed with library GEMM or workload numbers",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "evidence": [
+          "profiles/gfx1201.json"
+        ],
+        "libraries": [
+          "hipBLASLt"
+        ],
+        "note": "gfx1201 fp16 cell status native",
+        "status": "HAS",
+        "version": "ROCm 7.2.4"
+      },
+      "library_path": {
+        "boundary": {
+          "accumulator": "fp32",
+          "clang": null,
+          "date": "2026-12-12",
+          "device": "gfx1201 (RX 9070 XT)",
+          "driver": "in-tree amdgpu",
+          "job_id": "20261212-175913-discovery-9070-natives (job04)",
+          "layout": "TT",
+          "rocm": "7.2.4",
+          "shape": "2048^3",
+          "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+        },
+        "evidence": "profiles/gfx1201.json",
+        "kind": "library_gemm",
+        "label": "FP16 library GEMM",
+        "path_status": "native",
+        "shape": "2048^3",
+        "unit": "TFLOPS",
+        "value": 35.99
+      },
+      "rank": 9,
+      "raw": {
+        "boundary": {
+          "accumulator": "fp32 / fp16 by builtin",
+          "clang": "22.0.0git roc-7.2.4",
+          "clock": "settlement figures stamped sclk median 2,516 MHz",
+          "date": "2027-01-01",
+          "device": "gfx1201 (RX 9070 XT)",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "job_id": "settlement session; source commits adc0954 / c9d8ea8",
+          "layout": "wave32",
+          "rocm": "7.2.4",
+          "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
+          "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+        },
+        "evidence": "profiles/gfx1201.json",
+        "kind": "kernel_microbench",
+        "label": "rig-measured F16 dense F32-acc, 3072 waves x 4 chains",
+        "unit": "TFLOPS",
+        "value": 108.5
+      },
+      "rollup": null,
+      "silicon": {
+        "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "instruction": "dense f16 WMMA 16x16x16",
+        "note": "Dense f16 WMMA measured in the SWMMAC session rig",
+        "status": "HAS"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "accumulator": "int32",
+        "clang": "22.0.0git roc-7.2.4",
+        "clock": "WHY figure UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
+        "date": "2027-01-01",
+        "device": "gfx1201 (RX 9070 XT)",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "job_id": "WHY: 20270101-105949/110002/110011-why-int4-main; settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+        "layout": "wave32",
+        "rocm": "7.2.4",
+        "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
+        "source_record": "profiles/gfx1201.json",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      },
+      "compiler": {
+        "emits": "v_wmma_i32_16x16x16_iu8",
+        "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "note": "IU8 control kernels emit v_wmma_i32_16x16x16_iu8",
+        "pass_checked": "device",
+        "status": "HAS"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_wmma_iu8 library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [
+        "profiles/gfx1201.json",
+        "campaigns/fp8-2000/WHY-PHASE-LOG.md"
+      ],
+      "family": "v_wmma_iu8",
+      "id": "v_wmma_iu8",
+      "label": "INT8 WMMA iu8",
+      "left_on_table": {
+        "library_kind": "library_gemm",
+        "ratio": null,
+        "raw_kind": "kernel_microbench",
+        "reason": "measurement kinds differ (kernel_microbench vs library_gemm); kernel microbench is never mixed with library GEMM or workload numbers",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "evidence": [
+          "profiles/gfx1201.json"
+        ],
+        "libraries": [
+          "hipBLASLt"
+        ],
+        "note": "Same rig family as iu4_wmma. Library-exposed via the int8 cell above.",
+        "status": "HAS",
+        "version": "ROCm 7.2.4"
+      },
+      "library_path": {
+        "boundary": {
+          "accumulator": "int32 (COMPUTE_32I)",
+          "clang": null,
+          "date": "2026-12-12",
+          "device": "gfx1201 (RX 9070 XT)",
+          "driver": "in-tree amdgpu",
+          "job_id": "20261212-175913-discovery-9070-natives (job04)",
+          "layout": "TT",
+          "rocm": "7.2.4",
+          "shape": "2048^3",
+          "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+        },
+        "evidence": "profiles/gfx1201.json",
+        "kind": "library_gemm",
+        "label": "INT8 library GEMM",
+        "path_status": "native",
+        "shape": "2048^3",
+        "unit": "TOPS",
+        "value": 76.47
+      },
+      "rank": 10,
+      "raw": {
+        "boundary": {
+          "accumulator": "int32",
+          "clang": "22.0.0git roc-7.2.4",
+          "clock": "WHY figure UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
+          "date": "2027-01-01",
+          "device": "gfx1201 (RX 9070 XT)",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "job_id": "WHY: 20270101-105949/110002/110011-why-int4-main; settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+          "layout": "wave32",
+          "rocm": "7.2.4",
+          "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
+          "source_record": "profiles/gfx1201.json",
+          "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+        },
+        "evidence": "profiles/gfx1201.json",
+        "kind": "kernel_microbench",
+        "label": "rig-measured FB1 issue-rate bound",
+        "unit": "TOPS",
+        "value": 240.3
+      },
+      "rollup": null,
+      "silicon": {
+        "evidence": [
+          "profiles/gfx1201.json",
+          "campaigns/fp8-2000/WHY-PHASE-LOG.md"
+        ],
+        "instruction": "v_wmma_i32_16x16x16_iu8",
+        "status": "HAS"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1201 (RX 9070 XT)",
+        "driver": null,
+        "rocm": "7.2.4",
+        "shape": null,
+        "source_record": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+      },
+      "compiler": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "pass_checked": "device",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_mfma library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [
+        "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture",
+        "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf",
+        "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+      ],
+      "family": "v_mfma",
+      "id": "v_mfma",
+      "label": "MFMA (v_mfma)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "family ABSENT from this arch ISA; no throughput gap",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "library_path": null,
+      "rank": 11,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1201 (RX 9070 XT)",
+        "driver": null,
+        "rocm": "7.2.4",
+        "shape": null,
+        "source_record": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+      },
+      "compiler": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "pass_checked": "device",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_mmac library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [
+        "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture",
+        "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf",
+        "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+      ],
+      "family": "v_mmac",
+      "id": "v_mmac",
+      "label": "MMAC (v_mmac)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "family ABSENT from this arch ISA; no throughput gap",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "library_path": null,
+      "rank": 12,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1201 (RX 9070 XT)",
+        "driver": null,
+        "rocm": "7.2.4",
+        "shape": null,
+        "source_record": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+      },
+      "compiler": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "pass_checked": "device",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_smfmac library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [
+        "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture",
+        "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf",
+        "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+      ],
+      "family": "v_smfmac",
+      "id": "v_smfmac",
+      "label": "Sparse MFMA (v_smfmac)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "family ABSENT from this arch ISA; no throughput gap",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "library_path": null,
+      "rank": 13,
+      "raw": null,
+      "rollup": null,
+      "silicon": {
+        "display": "ABSENT (not in RDNA4 ISA)",
+        "isa": "RDNA4",
+        "llvm_target": "gfx1201",
+        "note": "ABSENT (not in RDNA4 ISA): gfx1201 / LLVM target gfx1201 is RDNA4; the RDNA4 ISA documents V_WMMA and V_SWMMAC and does not list this family",
+        "sources": [
+          {
+            "claims": "AMD RDNA4 ISA Reference Guide documents V_WMMA and V_SWMMAC; V_MFMA, V_SMFMAC, and V_MMAC are not listed",
+            "url": "https://docs.amd.com/v/u/en-US/rdna4-instruction-set-architecture"
+          },
+          {
+            "claims": "RDNA4 ISA PDF section 7.12 lists WMMA and SWMMAC matrix instructions only",
+            "url": "https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf"
+          },
+          {
+            "claims": "Radeon RX 9070 XT LLVM target name gfx1201",
+            "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html"
+          }
+        ],
+        "status": "ABSENT"
+      },
+      "upstream": null,
+      "variants_measured": null
+    }
+  ],
+  "schema": 1,
+  "sku": "AMD Radeon RX 9070 XT",
+  "sku_id": "rx-9070-xt",
+  "upstream_rule": "upstream points at findings-ledger.json when a matching entry exists. duplicate_search is a placeholder. Nothing is posted upstream."
+}

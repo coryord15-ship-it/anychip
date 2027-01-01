@@ -1,0 +1,20 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "family": "native_vs_emulated_formats",
+  "values": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "note": "CPU harness fixture. Not a live AI-box measurement.",
+  "live_data": "UNVERIFIED",
+  "formats": [
+    "fp16",
+    "bf16",
+    "fp8",
+    "int8",
+    "int4"
+  ]
+}

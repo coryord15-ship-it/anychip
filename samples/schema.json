@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/coryord15-ship-it/anychip/samples/schema.json",
+  "title": "AnyChip Phase 9 unit sample",
+  "description": "One physical card or chip of a SKU. Raw serial numbers are never stored; serial_hash is SHA-256 of the serial. Community submissions are accepted unsigned; Phase 10 signs the enclosing submission bundle with Ed25519.",
+  "type": "object",
+  "required": [
+    "schema",
+    "sample_id",
+    "serial_hash",
+    "sku_id",
+    "board_vendor",
+    "bios_version",
+    "stack_pin",
+    "origin"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema": { "const": 1 },
+    "sample_id": { "type": "string", "minLength": 1 },
+    "serial_hash": {
+      "type": ["string", "null"],
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "SHA-256 of the device serial. Null only when no serial source was readable. Never a raw serial."
+    },
+    "sku_id": { "type": "string", "minLength": 1 },
+    "sku": { "type": ["string", "null"] },
+    "board_vendor": { "type": ["string", "null"] },
+    "bios_version": {
+      "type": ["string", "null"],
+      "description": "VBIOS on a GPU, BIOS or microcode/firmware on a CPU host."
+    },
+    "vbios_version": {
+      "type": ["string", "null"],
+      "description": "Alias accepted on ingest; stored as bios_version."
+    },
+    "stack_pin": {
+      "type": "object",
+      "required": ["rocm", "driver"],
+      "properties": {
+        "rocm": { "type": ["string", "null"] },
+        "driver": { "type": ["string", "null"] },
+        "clang": { "type": ["string", "null"] },
+        "kernel": { "type": ["string", "null"] },
+        "lock": { "type": ["string", "null"] }
+      }
+    },
+    "origin": { "enum": ["owner", "community"] },
+    "community": {
+      "type": "object",
+      "properties": {
+        "submitted": { "type": "boolean" },
+        "signature": { "type": ["string", "null"] },
+        "signature_alg": { "type": ["string", "null"] },
+        "public_key_id": { "type": ["string", "null"] },
+        "signing_status": {
+          "enum": ["not_applicable", "phase10_pending", "signed", "rejected"]
+        }
+      }
+    },
+    "measurements": {
+      "type": "object",
+      "properties": {
+        "clock_mhz": { "type": ["number", "null"] },
+        "voltage_mv": { "type": ["number", "null"] },
+        "leakage_proxy_w": { "type": ["number", "null"] },
+        "leakage_proxy": {
+          "type": "object",
+          "properties": {
+            "power_w": { "type": ["number", "null"] },
+            "clock_mhz": { "type": ["number", "null"] },
+            "voltage_mv": { "type": ["number", "null"] },
+            "note": { "type": ["string", "null"] }
+          }
+        },
+        "throughput": {
+          "type": "object",
+          "properties": {
+            "value": { "type": ["number", "null"] },
+            "unit": { "type": ["string", "null"] },
+            "kind": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "census": { "type": ["object", "null"] },
+    "fixture": { "type": "boolean" },
+    "label": { "type": ["string", "null"] }
+  },
+  "not": {
+    "anyOf": [
+      { "required": ["serial"] },
+      { "required": ["serial_number"] },
+      { "required": ["serialNumber"] },
+      { "required": ["SerialNumber"] },
+      { "required": ["unique_id"] },
+      { "required": ["uniqueId"] },
+      { "required": ["asic_serial"] },
+      { "required": ["board_serial"] }
+    ]
+  }
+}

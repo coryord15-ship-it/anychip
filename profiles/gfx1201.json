@@ -1,6 +1,8 @@
 {
   "device": "gfx1201",
   "kind": "gpu",
+  "vendor": "amd",
+  "adapter": "rocm",
   "detail": "RX 9070 XT (RDNA4), ROCm 7.2.4 stock",
   "source": "Backfill of the verified Dec 11-12, 2026 record (parent order Dec 12, 6:13 PM): Dec 11 dtype probe matrix + framework gates, plus this stage's grid session job04/job04c. RETIRED 157 TF control figure NOT recorded anywhere (superseded by the panel review; never reproduced after the Dec 11 power cycle). Job05 emulated session cells + complex natives promoted Dec 12, ~6:35 PM EST (successor stage coordinator); ISA-composite rows labeled absent-with-reason the same drop. Dec 12, 6:58 PM EST charter correction: the 17 ISA-composite cells closed as absent-with-reason are REOPENED (removed - back to unknown/unmeasured); they will be measured as emulations of each type's semantics on this device's carrier pipes. Job11e ISA-emulation rows promoted Dec 12, ~7:26 PM EST (job 20261212-192349-discovery-isa-emu-1201b) - gfx1201 row complete at 52/52 again, this time with the ISA rows measured. (v1 job11 used probe1010 mode names against probe1201 and banked nothing; see Drop 11.)",
   "cells": {
@@ -465,11 +467,27 @@
       "measured_eff_tops": {
         "f16_16x16x32": {
           "why_session_unstamped": 97.3,
-          "settlement_960w_1chain": 170.5
+          "settlement_960w_1chain": 170.5,
+          "settlement_best": {
+            "eff_tops": 213.7,
+            "config": "3072 waves x 4 independent accumulator chains, register-resident",
+            "gops": 13.04,
+            "measurement_class": "rig-measured",
+            "sclk_mhz_median_stamped": 2516,
+            "job_id": "20270101-125937-settle-rig (raw record: PC ~/battery-out/settle/settle_rig.json)"
+          }
         },
         "iu8_16x16x32": {
           "why_session_unstamped": 211.5,
-          "settlement_960w_1chain": 371.9
+          "settlement_960w_1chain": 371.9,
+          "settlement_best": {
+            "eff_tops": 462.6,
+            "config": "3072 waves x 8 independent accumulator chains, register-resident",
+            "gops": 28.23,
+            "measurement_class": "rig-measured",
+            "sclk_mhz_median_stamped": 2516,
+            "job_id": "20270101-125937-settle-rig (raw record: PC ~/battery-out/settle/settle_rig.json)"
+          }
         },
         "iu4_16x16x32": {
           "why_session_unstamped": 236.3,
@@ -477,21 +495,61 @@
         },
         "iu4_16x16x64": {
           "why_session_unstamped": 416.1,
-          "settlement_960w_1chain": 759.9
+          "settlement_960w_1chain": 759.9,
+          "settlement_best": {
+            "eff_tops": 905.4,
+            "config": "3072 waves x 4 independent accumulator chains, register-resident",
+            "gops": 27.63,
+            "measurement_class": "rig-measured",
+            "sclk_mhz_median_stamped": 2516,
+            "job_id": "20270101-125937-settle-rig (raw record: PC ~/battery-out/settle/settle_rig.json)"
+          }
         },
         "fp8_fp8_16x16x32": {
           "why_session_unstamped": 192.8,
           "why_status": "SUPERSEDED - the session's 11.77 Gops/s does not reproduce (20.5-20.8 in both battery rigs)",
-          "settlement_960w_1chain": 336.6
+          "settlement_960w_1chain": 336.6,
+          "settlement_ilp4": {
+            "eff_tops": 382.6,
+            "config": "960 waves x 4 independent accumulator chains, register-resident",
+            "gops": 23.35,
+            "measurement_class": "rig-measured",
+            "sclk_mhz_median_stamped": 2516,
+            "job_id": "20270101-125937-settle-rig (raw record: PC ~/battery-out/settle/settle_rig.json)"
+          }
         },
         "fp8_bf8_16x16x32": {
-          "settlement_960w_1chain": 339.3
+          "settlement_960w_1chain": 339.3,
+          "settlement_ilp4": {
+            "eff_tops": 380.6,
+            "config": "960 waves x 4 independent accumulator chains, register-resident",
+            "gops": 23.23,
+            "measurement_class": "rig-measured",
+            "sclk_mhz_median_stamped": 2516,
+            "job_id": "20270101-125937-settle-rig (raw record: PC ~/battery-out/settle/settle_rig.json)"
+          }
         },
         "bf8_fp8_16x16x32": {
-          "settlement_960w_1chain": 337.4
+          "settlement_960w_1chain": 337.4,
+          "settlement_ilp4": {
+            "eff_tops": 381.5,
+            "config": "960 waves x 4 independent accumulator chains, register-resident",
+            "gops": 23.29,
+            "measurement_class": "rig-measured",
+            "sclk_mhz_median_stamped": 2516,
+            "job_id": "20270101-125937-settle-rig (raw record: PC ~/battery-out/settle/settle_rig.json)"
+          }
         },
         "bf8_bf8_16x16x32": {
-          "settlement_960w_1chain": 345.2
+          "settlement_960w_1chain": 345.2,
+          "settlement_ilp4": {
+            "eff_tops": 381.8,
+            "config": "960 waves x 4 independent accumulator chains, register-resident",
+            "gops": 23.3,
+            "measurement_class": "rig-measured",
+            "sclk_mhz_median_stamped": 2516,
+            "job_id": "20270101-125937-settle-rig (raw record: PC ~/battery-out/settle/settle_rig.json)"
+          }
         }
       },
       "boundary": {
@@ -505,6 +563,64 @@
         "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
         "date": "2027-01-01",
         "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      },
+      "settlement_config": {
+        "waves": 960,
+        "chains": 1,
+        "label": "960 waves x 1 chain",
+        "sclk_mhz_median_stamped": 2516,
+        "note": "settlement_960w_1chain remains the secondary entry. Headline sparse figures are settlement_best (IU4 K64, IU8, F16) and settlement_ilp4 (FP8 pairings), added in 19fa13c."
+      }
+    },
+    "f16_wmma": {
+      "status": "native-substrate",
+      "measurement_class": "rig-measured - register-resident chain-rig issue rates; not library figures and not a silicon ceiling (the rig demonstrably sits below library-level issue - see BATTERY-LOG.md, settlement follow-up, point 2)",
+      "instruction_f32_acc": "v_wmma_f32_16x16x16_f16",
+      "instruction_f16_acc": "v_wmma_f16_16x16x16_f16",
+      "builtin_f32_acc": "__builtin_amdgcn_wmma_f32_16x16x16_f16_w32_gfx12",
+      "builtin_f16_acc": "__builtin_amdgcn_wmma_f16_16x16x16_f16_w32_gfx12",
+      "macs_per_instruction": 4096,
+      "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+      "source_commits": [
+        "adc0954",
+        "c9d8ea8"
+      ],
+      "source_note": "Dense F16 WMMA settled figures were recorded in the adc0954 commit message (no substrate entry existed then). c9d8ea8 cites the register-rig 108.5 TF. WHY 49.9 TF is pre-settlement and unstamped.",
+      "settlement": {
+        "config_960w_1chain": {
+          "waves": 960,
+          "chains": 1,
+          "f32_acc_tf": 86.6,
+          "f16_acc_tf": 82.7,
+          "sclk_mhz_median_stamped": 2516
+        },
+        "best_config": {
+          "label": "3072 waves x 4 chains (ILP 4), register-resident",
+          "waves": 3072,
+          "chains": 4,
+          "ilp": 4,
+          "f32_acc_tf": 108.5,
+          "f16_acc_tf": 104.5,
+          "sclk_mhz_median_stamped": 2516,
+          "pct_of_clock_scaled_peak_at_2516": {
+            "f32_acc": 65.7,
+            "f16_acc": 63.3
+          },
+          "clock_scaled_peak_tf_at_2516": 165.2
+        }
+      },
+      "boundary": {
+        "device": "gfx1201 (RX 9070 XT)",
+        "rocm": "7.2.4",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "clang": "22.0.0git roc-7.2.4",
+        "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
+        "layout": "wave32",
+        "accumulator": "fp32 / fp16 by builtin",
+        "clock": "settlement figures stamped sclk median 2,516 MHz",
+        "date": "2027-01-01",
+        "job_id": "settlement session; source commits adc0954 / c9d8ea8",
         "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
       }
     }

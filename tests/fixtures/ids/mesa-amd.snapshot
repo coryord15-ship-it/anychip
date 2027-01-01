@@ -1,0 +1,4 @@
+FIXTURE DATA - not a real measurement
+# offline snapshot for CI; not a live retrieval
+chip_id 0x744c gfx1201
+chip_id 0x13ff gfx13xx

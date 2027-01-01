@@ -1,0 +1,79 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "note": "Headless/partial: CPU, iGPU disabled, dGPU driver missing, second GPU passed through to a VM.",
+  "sightings": [
+    {
+      "source": "cpu",
+      "adapter": "cpu",
+      "kind": "cpu",
+      "name": "FIXTURE headless CPU",
+      "vendor": "amd",
+      "arch": "x86_64",
+      "cpu_package": 0,
+      "driver": "kernel",
+      "class_signals": {"kind": "cpu", "cpu_package": 0},
+      "status_signals": {"driver": "kernel", "hardware_present": true}
+    },
+    {
+      "source": "sysfs",
+      "adapter": "sysfs",
+      "kind": "gpu",
+      "name": "FIXTURE disabled iGPU",
+      "vendor": "amd",
+      "pci": "0000:0c:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:igpu-disabled",
+      "class_signals": {
+        "kind": "gpu",
+        "memory_kind": "shared",
+        "pci_integrated": true,
+        "kfd_apu": true
+      },
+      "status_signals": {"disabled": true, "enabled": false, "hardware_present": true}
+    },
+    {
+      "source": "sysfs",
+      "adapter": "sysfs",
+      "kind": "gpu",
+      "name": "FIXTURE dGPU driver missing",
+      "vendor": "amd",
+      "arch": "gfx1201",
+      "pci": "0000:03:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:dgpu-nodriver",
+      "class_signals": {
+        "kind": "gpu",
+        "memory_kind": "dedicated",
+        "vulkan_device_type": "DISCRETE_GPU"
+      },
+      "status_signals": {
+        "hardware_present": true,
+        "driver_missing": true,
+        "driver": null
+      }
+    },
+    {
+      "source": "sysfs",
+      "adapter": "sysfs",
+      "kind": "gpu",
+      "name": "FIXTURE passthrough GPU",
+      "vendor": "amd",
+      "arch": "gfx1010",
+      "pci": "0000:04:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:dgpu-vfio",
+      "driver": "vfio-pci",
+      "class_signals": {
+        "kind": "gpu",
+        "memory_kind": "dedicated",
+        "vulkan_device_type": "DISCRETE_GPU"
+      },
+      "status_signals": {
+        "driver": "vfio-pci",
+        "passthrough": true,
+        "hardware_present": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "note": "CPU + AMD XDNA NPU. PCI device IDs are fixture-labelled.",
+  "sightings": [
+    {
+      "source": "cpu",
+      "adapter": "cpu",
+      "kind": "cpu",
+      "name": "FIXTURE CPU with XDNA NPU",
+      "vendor": "amd",
+      "arch": "x86_64",
+      "cpu_package": 0,
+      "driver": "kernel",
+      "class_signals": {"kind": "cpu", "cpu_package": 0},
+      "status_signals": {"driver": "kernel", "hardware_present": true}
+    },
+    {
+      "source": "amdxdna",
+      "adapter": "amdxdna",
+      "kind": "npu",
+      "name": "AMD XDNA NPU",
+      "vendor": "amd",
+      "arch": "xdna",
+      "pci": "0000:65:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:amdxdna",
+      "driver": "amdxdna",
+      "platform_path": "/sys/bus/pci/devices/0000:65:00.0",
+      "class_signals": {
+        "kind": "npu",
+        "npu_driver": "amdxdna",
+        "npu": true,
+        "unsupported": true,
+        "unsupported_reason": "NPU detected; probe runs are not implemented"
+      },
+      "status_signals": {
+        "driver": "amdxdna",
+        "hardware_present": true,
+        "unsupported": true,
+        "unsupported_reason": "NPU detected; probe runs are not implemented"
+      }
+    }
+  ]
+}

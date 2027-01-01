@@ -1,0 +1,166 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement. Stack B stand-in.",
+  "run_id": "fixture-stack-b",
+  "kind": "sentinel",
+  "stack": {
+    "device": "fixture-gfx1201",
+    "driver": "fixture-driver-b",
+    "rocm": "future-fixture",
+    "clang": "25-fixture",
+    "date": "2027-01-01"
+  },
+  "cells": [
+    {
+      "id": "S1",
+      "verdict": "PASS",
+      "metric": 80.0,
+      "unit": "fixture_tf",
+      "higher_is_better": true,
+      "boundary": {
+        "device": "fixture-gfx1201",
+        "driver": "fixture-driver-b",
+        "rocm": "future-fixture",
+        "clang": "25-fixture",
+        "shape": "2048^3",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "id": "S2",
+      "verdict": "PASS",
+      "metric": 120.0,
+      "unit": "fixture_tops",
+      "higher_is_better": true,
+      "boundary": {
+        "device": "fixture-gfx1201",
+        "driver": "fixture-driver-b",
+        "rocm": "future-fixture",
+        "clang": "25-fixture",
+        "shape": "16x16x32 WMMA tile",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "id": "S3",
+      "verdict": "FAIL",
+      "metric": 20.0,
+      "unit": "fixture_x",
+      "higher_is_better": false,
+      "boundary": {
+        "device": "fixture-gfx1201",
+        "driver": "fixture-driver-b",
+        "rocm": "future-fixture",
+        "clang": "25-fixture",
+        "shape": "4x4x65536 NN",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "id": "S4",
+      "verdict": "PASS",
+      "metric": 102.0,
+      "unit": "fixture_batch",
+      "higher_is_better": false,
+      "boundary": {
+        "device": "fixture-gfx1201",
+        "driver": "fixture-driver-b",
+        "rocm": "future-fixture",
+        "clang": "25-fixture",
+        "shape": "FP32 NN batch sweep",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "id": "S5",
+      "verdict": "PASS",
+      "metric": 1.0,
+      "unit": "fixture_flag",
+      "higher_is_better": true,
+      "boundary": {
+        "device": "fixture-gfx1201",
+        "driver": "fixture-driver-b",
+        "rocm": "future-fixture",
+        "clang": "25-fixture",
+        "shape": "W3 flip panel",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "id": "S6",
+      "verdict": "PASS",
+      "metric": 100.0,
+      "unit": "fixture_ratio",
+      "higher_is_better": false,
+      "boundary": {
+        "device": "fixture-gfx1201",
+        "driver": "fixture-driver-b",
+        "rocm": "future-fixture",
+        "clang": "25-fixture",
+        "shape": "4096^2 transpose vs clone",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "id": "S7",
+      "verdict": "PASS",
+      "metric": 80.0,
+      "unit": "fixture_x",
+      "higher_is_better": true,
+      "boundary": {
+        "device": "fixture-gfx1201",
+        "driver": "fixture-driver-b",
+        "rocm": "future-fixture",
+        "clang": "25-fixture",
+        "shape": "256x256x2048 NT",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "id": "S8",
+      "verdict": "PASS",
+      "metric": 1.0,
+      "unit": "fixture_flag",
+      "higher_is_better": true,
+      "boundary": {
+        "device": "fixture-gfx1201",
+        "driver": "fixture-driver-b",
+        "rocm": "future-fixture",
+        "clang": "25-fixture",
+        "shape": "70 s burn",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "id": "S9",
+      "verdict": "PASS",
+      "metric": 1.0,
+      "unit": "fixture_flag",
+      "higher_is_better": true,
+      "boundary": {
+        "device": "fixture-host",
+        "driver": "fixture-driver-b",
+        "rocm": "future-fixture",
+        "clang": "25-fixture",
+        "shape": "registry/grid counts",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "id": "full/fixture-extra",
+      "verdict": "PASS",
+      "metric": 40.0,
+      "unit": "fixture_tf",
+      "higher_is_better": true,
+      "sentinel": false,
+      "boundary": {
+        "device": "fixture-gfx1201",
+        "driver": "fixture-driver-b",
+        "rocm": "future-fixture",
+        "clang": "25-fixture",
+        "shape": "fixture-full-cell",
+        "date": "2027-01-01"
+      }
+    }
+  ]
+}

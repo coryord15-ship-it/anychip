@@ -1,0 +1,133 @@
+{
+  "note": "CI fixture for the owner's roster names. Not a live measurement. Sensor values are omitted on purpose.",
+  "adapters": {
+    "rocm": {
+      "vendor": "amd",
+      "implemented": true,
+      "devices": [
+        {
+          "id": "rocm:0:gfx1201",
+          "index": 0,
+          "kind": "gpu",
+          "vendor": "amd",
+          "arch": "gfx1201",
+          "name": "AMD Radeon RX 9070 XT",
+          "sku": "RX 9070 XT",
+          "identity": {
+            "vendor": "amd",
+            "arch": "gfx1201",
+            "sku": "RX 9070 XT",
+            "name": "AMD Radeon RX 9070 XT",
+            "firmware": null,
+            "driver": null,
+            "rocm": null
+          },
+          "isa": ["gfx1201"]
+        },
+        {
+          "id": "rocm:1:gfx1010",
+          "index": 1,
+          "kind": "gpu",
+          "vendor": "amd",
+          "arch": "gfx1010",
+          "name": "AMD Radeon RX 5700 XT",
+          "sku": "RX 5700 XT",
+          "identity": {
+            "vendor": "amd",
+            "arch": "gfx1010",
+            "sku": "RX 5700 XT",
+            "name": "AMD Radeon RX 5700 XT",
+            "firmware": null,
+            "driver": null,
+            "rocm": null
+          },
+          "isa": ["gfx1010"]
+        }
+      ]
+    },
+    "vulkan": {
+      "vendor": null,
+      "implemented": true,
+      "devices": [
+        {
+          "id": "vulkan:0",
+          "index": 0,
+          "kind": "gpu",
+          "vendor": "amd",
+          "arch": "gfx1201",
+          "name": "AMD Radeon RX 9070 XT",
+          "sku": "RX 9070 XT",
+          "identity": {
+            "vendor": "amd",
+            "arch": "gfx1201",
+            "sku": "RX 9070 XT",
+            "name": "AMD Radeon RX 9070 XT",
+            "firmware": null,
+            "driver": null
+          },
+          "isa": ["vulkan-fixture"]
+        },
+        {
+          "id": "vulkan:1",
+          "index": 1,
+          "kind": "gpu",
+          "vendor": "amd",
+          "arch": "gfx1010",
+          "name": "AMD Radeon RX 5700 XT",
+          "sku": "RX 5700 XT",
+          "identity": {
+            "vendor": "amd",
+            "arch": "gfx1010",
+            "sku": "RX 5700 XT",
+            "name": "AMD Radeon RX 5700 XT",
+            "firmware": null,
+            "driver": null
+          },
+          "isa": ["vulkan-fixture"]
+        }
+      ]
+    },
+    "cpu": {
+      "vendor": "amd",
+      "implemented": true,
+      "devices": [
+        {
+          "id": "cpu:0",
+          "index": 0,
+          "kind": "cpu",
+          "vendor": "amd",
+          "arch": "x86_64",
+          "name": "AMD Ryzen 9 9900X3D",
+          "sku": "Ryzen 9 9900X3D",
+          "identity": {
+            "vendor": "amd",
+            "arch": "x86_64",
+            "sku": "Ryzen 9 9900X3D",
+            "name": "AMD Ryzen 9 9900X3D",
+            "firmware": null,
+            "driver": null
+          },
+          "isa": ["x86_64"]
+        }
+      ]
+    },
+    "cuda": {
+      "vendor": "nvidia",
+      "implemented": false,
+      "stub_reason": "CUDA adapter is not implemented; this is a recorded wall, not a missing device claim",
+      "devices": [],
+      "walls": [
+        "CUDA adapter is not implemented; this is a recorded wall, not a missing device claim"
+      ]
+    },
+    "intel": {
+      "vendor": "intel",
+      "implemented": false,
+      "stub_reason": "Intel oneAPI/Level Zero adapter is not implemented; this is a recorded wall, not a missing device claim",
+      "devices": [],
+      "walls": [
+        "Intel oneAPI/Level Zero adapter is not implemented; this is a recorded wall, not a missing device claim"
+      ]
+    }
+  }
+}

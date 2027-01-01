@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "label": "FIXTURE DATA",
+  "fixture": true,
+  "is_9900x3d_measurement": false,
+  "note": "FIXTURE DATA — not a 9900X3D measurement and not a live probe of this host.",
+  "host_cpu": "FIXTURE-HOST",
+  "mode": "fixture",
+  "ccd_comparison": {
+    "layout": "vcache_vs_standard",
+    "vcache_ccd": {
+      "id": "ccd-vcache-fixture",
+      "l3_kb": 1,
+      "pointer_chase_ns": {
+        "32768": 1.0,
+        "1048576": 2.0
+      },
+      "copy_gbs": 3.0
+    },
+    "standard_ccd": {
+      "id": "ccd-standard-fixture",
+      "l3_kb": 1,
+      "pointer_chase_ns": {
+        "32768": 1.5,
+        "1048576": 4.0
+      },
+      "copy_gbs": 2.0
+    }
+  },
+  "insn": [
+    {"insn": "add_r64_r64", "kind": "latency", "cycles_per_insn": 1.0},
+    {"insn": "add_r64_r64", "kind": "throughput", "cycles_per_insn": 0.25}
+  ],
+  "scheduler_hint": {
+    "status": "FIXTURE DATA",
+    "games": "UNVERIFIED",
+    "ai": "UNVERIFIED",
+    "note": "FIXTURE DATA — not a scheduling recommendation for any chip."
+  }
+}

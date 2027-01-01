@@ -1,0 +1,10 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "keys": [
+    {
+      "key_type": "pci_id",
+      "pci_id": "8086:56a0"
+    }
+  ]
+}

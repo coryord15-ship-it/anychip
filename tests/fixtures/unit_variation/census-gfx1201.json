@@ -1,0 +1,10 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "device": "gfx1201",
+  "sku_id": "rx-9070-xt",
+  "rocminfo_file": "rocminfo-gfx1201.txt",
+  "vulkaninfo_file": "vulkaninfo-shader-core.txt",
+  "kfd_root": "kfd/nodes",
+  "drm_root": "drm"
+}

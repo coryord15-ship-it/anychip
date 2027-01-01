@@ -1,0 +1,38 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "note": "Synthetic GPU with unknown PCI device ID and unknown gfx target gfx13xx. Name is not used for class or family.",
+  "sclk_stamp": null,
+  "sightings": [
+    {
+      "source": "sysfs",
+      "adapter": "sysfs",
+      "kind": "gpu",
+      "name": "Display controller",
+      "vendor": "amd",
+      "arch": "gfx13xx",
+      "pci": "0000:05:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "0x13ff",
+      "drm_card": "card9",
+      "drm_render": "renderD136",
+      "hwmon": "hwmon9",
+      "driver": "amdgpu",
+      "driver_version": "fixture",
+      "memory_kind": "dedicated",
+      "shader_engines": 2,
+      "shader_arrays_per_engine": 2,
+      "compute_units_per_shader_array": 4,
+      "enabled_cus": 16,
+      "topology_source": "driver",
+      "class_signals": {
+        "kind": "gpu",
+        "vulkan_device_type": "DISCRETE_GPU",
+        "memory_kind": "dedicated",
+        "kfd_apu": false,
+        "pci_integrated": false
+      },
+      "status_signals": {"driver": "amdgpu", "hardware_present": true, "enabled": true}
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "alg": "ed25519",
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "note": "Public half of the documented fixture seed. Not a submitter key.",
+  "public_key": "Zz3lerZWyFPQqOZKywz7r5FNstpDgEGuKRrsyvoxOAg=",
+  "public_key_id": "sha256:615c238e586ddd81ad7ba6787168ef06f8546da5f8b2a060b5776d57d6b4f5a0"
+}

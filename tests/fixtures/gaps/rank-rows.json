@@ -1,0 +1,9 @@
+{
+  "note": "Synthetic ranking fixture. Measured ratios sort ahead of UNVERIFIED; higher ratio first.",
+  "rows": [
+    {"id": "unverified_b", "left_on_table": {"status": "UNVERIFIED", "ratio": null}, "library": {"status": "UNVERIFIED"}, "silicon": {"status": "UNVERIFIED"}},
+    {"id": "measured_low", "left_on_table": {"status": "measured", "ratio": 1.5}, "library": {"status": "HAS"}, "silicon": {"status": "HAS"}},
+    {"id": "unverified_gap", "left_on_table": {"status": "UNVERIFIED", "ratio": null}, "library": {"status": "NONE"}, "silicon": {"status": "HAS"}},
+    {"id": "measured_high", "left_on_table": {"status": "measured", "ratio": 4.2}, "library": {"status": "HAS"}, "silicon": {"status": "HAS"}}
+  ]
+}

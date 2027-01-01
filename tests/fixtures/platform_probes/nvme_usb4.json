@@ -1,0 +1,35 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement. NVMe/USB4 stand-in.",
+  "sku_id": "rx-9070-xt",
+  "device": "fixture-host",
+  "shape": "fio-readonly-tempfile",
+  "date": "2027-01-01",
+  "source_record": "tests/fixtures/platform_probes/nvme_usb4.json",
+  "fio_mode": "readonly-tempfile",
+  "blocks": [{"name": "nvme0n1", "nvme": true, "usb": false}],
+  "usb4_devices": [{"name": "0-1", "device_name": "fixture-usb4"}],
+  "nvme": {
+    "read_bw_mbs": 1000.0,
+    "read_iops": 10000.0,
+    "read_lat_ns_mean": 50000.0
+  },
+  "usb4": {
+    "read_bw_mbs": 2000.0,
+    "read_iops": 8000.0
+  },
+  "fio_json": {
+    "jobs": [
+      {
+        "jobname": "anychip-read",
+        "error": 0,
+        "read": {
+          "bw": 976562,
+          "bw_bytes": 1000000000,
+          "iops": 10000.0,
+          "lat_ns": {"mean": 50000.0}
+        }
+      }
+    ]
+  }
+}

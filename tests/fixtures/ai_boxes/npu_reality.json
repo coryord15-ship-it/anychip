@@ -1,0 +1,16 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "family": "npu_reality",
+  "values": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "note": "CPU harness fixture. Not a live AI-box measurement.",
+  "live_data": "UNVERIFIED",
+  "npu": null,
+  "what_runs": null,
+  "shipping_apps": null
+}

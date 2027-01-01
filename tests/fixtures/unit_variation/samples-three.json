@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "sku_id": "rx-9070-xt",
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "samples": [
+    {
+      "schema": 1,
+      "sample_id": "fixture-a",
+      "serial_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sku_id": "rx-9070-xt",
+      "sku": "AMD Radeon RX 9070 XT",
+      "board_vendor": "FIXTURE-VENDOR",
+      "bios_version": "FIXTURE-VBIOS-A",
+      "stack_pin": {
+        "rocm": "0.0.0-fixture",
+        "driver": "fixture-driver",
+        "clang": null,
+        "kernel": null,
+        "lock": "upstream.lock.json"
+      },
+      "origin": "owner",
+      "community": {
+        "submitted": false,
+        "signature": null,
+        "signature_alg": null,
+        "public_key_id": null,
+        "signing_status": "not_applicable"
+      },
+      "measurements": {
+        "clock_mhz": 1900,
+        "voltage_mv": 990,
+        "leakage_proxy_w": 45,
+        "throughput": {"value": 8, "unit": "TFLOPS", "kind": "library_gemm"}
+      },
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement"
+    },
+    {
+      "schema": 1,
+      "sample_id": "fixture-b",
+      "serial_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sku_id": "rx-9070-xt",
+      "sku": "AMD Radeon RX 9070 XT",
+      "board_vendor": "FIXTURE-VENDOR",
+      "bios_version": "FIXTURE-VBIOS-B",
+      "stack_pin": {
+        "rocm": "0.0.0-fixture",
+        "driver": "fixture-driver",
+        "clang": null,
+        "kernel": null,
+        "lock": "upstream.lock.json"
+      },
+      "origin": "owner",
+      "community": {
+        "submitted": false,
+        "signature": null,
+        "signature_alg": null,
+        "public_key_id": null,
+        "signing_status": "not_applicable"
+      },
+      "measurements": {
+        "clock_mhz": 2000,
+        "voltage_mv": 1000,
+        "leakage_proxy_w": 50,
+        "throughput": {"value": 10, "unit": "TFLOPS", "kind": "library_gemm"}
+      },
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement"
+    },
+    {
+      "schema": 1,
+      "sample_id": "fixture-c",
+      "serial_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "sku_id": "rx-9070-xt",
+      "sku": "AMD Radeon RX 9070 XT",
+      "board_vendor": "FIXTURE-VENDOR",
+      "bios_version": "FIXTURE-VBIOS-C",
+      "stack_pin": {
+        "rocm": "0.0.0-fixture",
+        "driver": "fixture-driver",
+        "clang": null,
+        "kernel": null,
+        "lock": "upstream.lock.json"
+      },
+      "origin": "owner",
+      "community": {
+        "submitted": false,
+        "signature": null,
+        "signature_alg": null,
+        "public_key_id": null,
+        "signing_status": "not_applicable"
+      },
+      "measurements": {
+        "clock_mhz": 2100,
+        "voltage_mv": 1010,
+        "leakage_proxy_w": 55,
+        "throughput": {"value": 12, "unit": "TFLOPS", "kind": "library_gemm"}
+      },
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement"
+    }
+  ]
+}

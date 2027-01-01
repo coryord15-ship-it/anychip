@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "note": "Device-id aliases for claimed-spec files. Report cards resolve gfx names, SKU slugs, and short names through this table.",
+  "skus": {
+    "rx-9070-xt": {
+      "file": "rx-9070-xt.json",
+      "ids": ["gfx1201", "rx-9070-xt", "rx9070xt", "9070xt", "9070-xt", "AMD Radeon RX 9070 XT"]
+    },
+    "rx-5700-xt": {
+      "file": "rx-5700-xt.json",
+      "ids": ["gfx1010", "rx-5700-xt", "rx5700xt", "5700xt", "5700-xt", "AMD Radeon RX 5700 XT"]
+    },
+    "ryzen-9-9900x3d": {
+      "file": "ryzen-9-9900x3d.json",
+      "ids": ["9900x3d", "9900X3D", "ryzen-9-9900x3d", "cpu", "AMD Ryzen 9 9900X3D"]
+    },
+    "strix-halo": {
+      "file": "strix-halo.json",
+      "ids": ["strix-halo", "gfx1151", "ryzen-ai-max-plus-395", "halo", "AMD Ryzen AI Max+ 395"]
+    },
+    "dgx-spark": {
+      "file": "dgx-spark.json",
+      "ids": ["dgx-spark", "gb10", "spark", "NVIDIA DGX Spark"]
+    },
+    "apple-m4-max": {
+      "file": "apple-m4-max.json",
+      "ids": ["apple-m4-max", "m4-max", "apple-silicon", "Mac16,5", "Apple M4 Max"]
+    }
+  }
+}

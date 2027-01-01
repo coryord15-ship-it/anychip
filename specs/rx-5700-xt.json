@@ -1,0 +1,283 @@
+{
+  "schema": 1,
+  "sku_id": "rx-5700-xt",
+  "sku": "AMD Radeon RX 5700 XT",
+  "kind": "gpu",
+  "vendor": "amd",
+  "arch": "gfx1010",
+  "adapter": "rocm",
+  "profile": "profiles/gfx1010.json",
+  "device_ids": ["gfx1010", "rx-5700-xt", "rx5700xt", "5700xt", "5700-xt"],
+  "fields": {
+    "architecture": {
+      "value": "RDNA",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "Supported Technologies include AMD RDNA Architecture"
+        }
+      ],
+      "note": "AMD's 5700 XT specifications block names AMD RDNA Architecture. LLVM target gfx1010 is the ROCm/HIP name used throughout this repo; AMD's current ROCm GPU specs table does not list the RX 5700 XT."
+    },
+    "llvm_target": {
+      "value": "gfx1010",
+      "sources": [
+        {
+          "url": "https://www.techpowerup.com/gpu-specs/asus-tuf-rx-5700-xt-gaming-oc.b7304",
+          "claims": "Navi 10 GPU notes: Shader ISA GFX10.1 (gfx1010)"
+        }
+      ],
+      "note": "Cited from TechPowerUp's Navi 10 notes because AMD's current public 5700 XT specifications block does not print the LLVM target string."
+    },
+    "compute_units": {
+      "value": 40,
+      "unit": "CU",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "Compute Units 40"
+        }
+      ]
+    },
+    "stream_processors": {
+      "value": 2560,
+      "unit": "SP",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "Stream Processors 2560"
+        }
+      ]
+    },
+    "fp32_vector_tflops": {
+      "value": 9.75,
+      "unit": "TFLOPS",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "Peak Single Precision (FP32 Vector) Performance 9.75 TFLOPs"
+        }
+      ]
+    },
+    "fp16_vector_tflops": {
+      "value": 19.51,
+      "unit": "TFLOPS",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "Peak Half Precision (FP16 Vector) Performance 19.51 TFLOPs"
+        }
+      ]
+    },
+    "fp16_matrix_tflops": {
+      "value": null,
+      "unit": "TFLOPS",
+      "sources": [],
+      "note": "AMD's RX 5700 XT specifications block publishes vector FP16/FP32 peaks and does not publish a matrix/WMMA peak."
+    },
+    "bf16_matrix_tflops": {
+      "value": null,
+      "unit": "TFLOPS",
+      "sources": [],
+      "note": "AMD's RX 5700 XT specifications block does not publish a BF16 peak."
+    },
+    "fp8_matrix_tflops": {
+      "value": null,
+      "unit": "TFLOPS",
+      "sources": [],
+      "note": "AMD's RX 5700 XT specifications block does not publish an FP8 peak. spec-5700xt.json peaks are not used as claimed values."
+    },
+    "int8_matrix_tops": {
+      "value": null,
+      "unit": "TOPS",
+      "sources": [],
+      "note": "AMD's RX 5700 XT specifications block does not publish an INT8 TOPS peak."
+    },
+    "int4_matrix_tops": {
+      "value": null,
+      "unit": "TOPS",
+      "sources": [],
+      "note": "AMD's RX 5700 XT specifications block does not publish an INT4 TOPS peak."
+    },
+    "fp64_tflops": {
+      "value": null,
+      "unit": "TFLOPS",
+      "sources": [],
+      "note": "AMD's RX 5700 XT specifications block does not publish a peak FP64 figure."
+    },
+    "tf32_tflops": {
+      "value": null,
+      "unit": "TFLOPS",
+      "sources": [],
+      "note": "AMD's RX 5700 XT specifications block does not publish a TF32 peak."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 448,
+      "unit": "GB/s",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "Memory Bandwidth Up to 448 GB/s"
+        }
+      ]
+    },
+    "memory_size_gb": {
+      "value": 8,
+      "unit": "GB",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "Max Memory Size 8 GB"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "Memory Type GDDR6"
+        }
+      ]
+    },
+    "memory_interface_bits": {
+      "value": 256,
+      "unit": "bit",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "Memory Interface 256-bit"
+        }
+      ]
+    },
+    "memory_speed_gbps": {
+      "value": 14,
+      "unit": "Gbps",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "Memory Speed Up to 14 Gbps"
+        }
+      ]
+    },
+    "infinity_cache_mb": {
+      "value": null,
+      "unit": "MB",
+      "sources": [],
+      "note": "AMD's RX 5700 XT specifications block does not list Infinity Cache. Left null rather than recorded as zero."
+    },
+    "l2_cache_mb": {
+      "value": 4,
+      "unit": "MB",
+      "sources": [
+        {
+          "url": "https://www.techpowerup.com/review/amd-radeon-rx-5700-xt/2.html",
+          "claims": "Each Graphics Engine L1 cache talks to 4 MB of L2 cache on the Radeon RX 5700 series / Navi 10"
+        },
+        {
+          "url": "https://www.techpowerup.com/gpu-specs/asus-tuf-rx-5700-xt-gaming-oc.b7304",
+          "claims": "RX 5700 XT board listing: L2 Cache 4 MB"
+        }
+      ],
+      "note": "AMD's 5700 XT product specifications block and the current ROCm GPU specs table do not list L2 size for this SKU. TechPowerUp is used as a reputable secondary source. spec-5700xt.json ic_mb 4.0 is not treated as a claimed Infinity Cache size."
+    },
+    "lds_kb": {
+      "value": 128,
+      "unit": "KB",
+      "sources": [
+        {
+          "url": "https://www.techpowerup.com/gpu-specs/asus-tuf-rx-5700-xt-gaming-oc.b7304",
+          "claims": "Navi 10 GPU notes: Per WGP 128 KB Local Data Share"
+        }
+      ],
+      "note": "AMD's 5700 XT specifications block does not list LDS. TechPowerUp Navi 10 notes are the cited source. ROCm 6.4.1 lists LDS 128 KiB for the sibling RDNA1 part Radeon Pro W5500 (gfx1012), which is not this SKU."
+    },
+    "boost_clock_mhz": {
+      "value": 1905,
+      "unit": "MHz",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "Boost Frequency Up to 1905 MHz"
+        }
+      ],
+      "note": "The 50th Anniversary Edition is a different SKU (boost up to 1980 MHz) and is not this claim."
+    },
+    "game_clock_mhz": {
+      "value": 1755,
+      "unit": "MHz",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "Game Frequency 1755 MHz"
+        }
+      ]
+    },
+    "base_clock_mhz": {
+      "value": 1605,
+      "unit": "MHz",
+      "sources": [
+        {
+          "url": "https://ir.amd.com/news-events/press-releases/detail/899/amd-unleashes-ultimate-pc-gaming-platform-with-worldwide-availability-of-amd-radeon-rx-5700-series-graphics-cards-and-amd-ryzen-3000-series-desktop-processors",
+          "claims": "Radeon RX 5700 XT Base Clock 1,605 MHz"
+        }
+      ]
+    },
+    "typical_board_power_w": {
+      "value": 225,
+      "unit": "W",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "Typical Board Power (Desktop) 225 W"
+        }
+      ]
+    },
+    "codec_h264_decode": {
+      "value": "yes",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "4K H264 Decode Yes"
+        }
+      ]
+    },
+    "codec_h264_encode": {
+      "value": "yes",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "4K H264 Encode Yes"
+        }
+      ]
+    },
+    "codec_hevc_decode": {
+      "value": "yes",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "H265/HEVC Decode Yes"
+        }
+      ]
+    },
+    "codec_hevc_encode": {
+      "value": "yes",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html",
+          "claims": "H265/HEVC Encode Yes"
+        }
+      ]
+    },
+    "codec_av1_decode": {
+      "value": null,
+      "sources": [],
+      "note": "AMD's RX 5700 XT specifications block lists H264 and HEVC and does not list AV1. Left null rather than recorded as no."
+    },
+    "codec_av1_encode": {
+      "value": null,
+      "sources": [],
+      "note": "AMD's RX 5700 XT specifications block lists H264 and HEVC and does not list AV1. Left null rather than recorded as no."
+    }
+  }
+}

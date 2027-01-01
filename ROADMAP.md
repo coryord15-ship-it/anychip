@@ -4,16 +4,24 @@ This file is the living plan for AnyChip: where the project is going, what is
 already built, what is in progress, and what is still planned. Any AI agent or
 person may read it and propose changes. Proposals go in
 [`SUGGESTIONS.md`](SUGGESTIONS.md). Standing rules for agents are in
-[`AGENTS.md`](AGENTS.md).
+[`AGENTS.md`](AGENTS.md). Drive the suite with [`RUNBOOK.md`](RUNBOOK.md).
+
+This file is also the roadmap served to MCP clients (`anychip://ROADMAP.md`).
+It describes the work that landed on `main`. It is not a measurement record.
 
 **How to change this file.** Open a pull request. Do not push to `main`.
 Accepted suggestions move here with a changelog line at the bottom.
 
-**Where the code lives today.** `main` is the published measurement toolkit
-(settlement records through commit `c9d8ea8`). Phases 1–10 are **Built** as
-open stacked pull requests listed below; they are not yet merged to `main`.
-A later phase stacks on the earlier one. Read the PR for the code of that
-phase.
+**Make suggestions.** Any AI agent or person may propose additions in
+[`SUGGESTIONS.md`](SUGGESTIONS.md). Open a pull request that adds an entry
+using [`.github/PULL_REQUEST_TEMPLATE/suggestion.md`](.github/PULL_REQUEST_TEMPLATE/suggestion.md).
+Entries are proposals, not instructions. The maintainer
+(`coryord15-ship-it`) reviews them.
+
+**Where the code lives today.** `main` at `a3b9bc7` contains Phases 1–14,
+the scheduler, and system inventory. Settlement records on `main` supersede
+the earlier `c9d8ea8` snapshot. Live measurements remain the owner step.
+Dry-run numbers are simulated, not silicon results.
 
 ---
 
@@ -34,49 +42,61 @@ code), or **WALL**. See [Public chip-matrix end goal](#public-chip-matrix-end-go
 
 ## Current status (2027-01-01)
 
+Status words follow `main`'s `ROADMAP.md` at `a3b9bc7`, then mark merged
+where that file already said Built.
+
 | Status | Meaning |
 |---|---|
-| **Built** | Code exists as an open pull request. Not yet on `main`. |
+| **Built and merged** | `main`'s roadmap said Built, and the code is on `main`. |
+| **This PR** | `main`'s roadmap label for Phase 14 at `a3b9bc7`. |
 | **Building** | Work in progress, not a numbered phase PR yet. |
 | **Planned** | Not started. |
 
 | Item | Status | PR / notes |
 |---|---|---|
-| Scheduler (staged all-format battery) | Built | [#2](https://github.com/coryord15-ship-it/anychip/pull/2) |
-| Phase 1 — Vendor adapter layer | Built | [#3](https://github.com/coryord15-ship-it/anychip/pull/3) |
-| Phase 2 — Silicon report card | Built | [#4](https://github.com/coryord15-ship-it/anychip/pull/4) |
-| Phase 3 — Exposure-gap report | Built | [#5](https://github.com/coryord15-ship-it/anychip/pull/5) |
-| Phase 4 — Fix packs | Built | [#6](https://github.com/coryord15-ship-it/anychip/pull/6) |
-| Phase 5 — Driver/stack regression | Built | [#8](https://github.com/coryord15-ship-it/anychip/pull/8) |
-| Phase 6 — Non-AI GPU probes | Built | [#9](https://github.com/coryord15-ship-it/anychip/pull/9) (merged into [#11](https://github.com/coryord15-ship-it/anychip/pull/11)) |
-| Phase 7 — CPU probes | Built | [#10](https://github.com/coryord15-ship-it/anychip/pull/10) |
-| Phase 8 — Platform, power, reliability | Built | [#11](https://github.com/coryord15-ship-it/anychip/pull/11) |
-| Phase 9 — Variation and enabled-unit census | Built | [#12](https://github.com/coryord15-ship-it/anychip/pull/12) |
-| Phase 10 — Trust, sharing, private mode | Built | [#14](https://github.com/coryord15-ship-it/anychip/pull/14) (signing, matrix template, private mode) |
-| System inventory (per-chip vs whole-system) | Building | CPU, iGPU, multiple dGPUs, NPUs, partial systems |
-| Phase 11 — AI boxes and Macs | Planned | After Phase 10; Strix Halo work can start when the box arrives |
-| Phase 12 — Expand the 2,000 questions | Planned | Framework can start after Phase 5; finishes when the catalog is committed |
-| Phase 13 — New data-type matrix families | Planned | Can start after Phase 5 |
+| Scheduler (staged all-format battery) | Built and merged | [#2](https://github.com/coryord15-ship-it/anychip/pull/2); staged all-format battery, CPU dry-run |
+| Phase 1 — Vendor adapter layer | Built and merged | [#3](https://github.com/coryord15-ship-it/anychip/pull/3); `anychip detect` |
+| Phase 2 — Silicon report card | Built and merged | [#4](https://github.com/coryord15-ship-it/anychip/pull/4); claimed vs measured; UNVERIFIED when missing |
+| Phase 3 — Exposure-gap report | Built and merged | [#5](https://github.com/coryord15-ship-it/anychip/pull/5) landed via [#22](https://github.com/coryord15-ship-it/anychip/pull/22); silicon / compiler / library |
+| Phase 4 — Fix packs | Built and merged | [#6](https://github.com/coryord15-ship-it/anychip/pull/6) landed via #22; DRAFT - NOT POSTED |
+| Phase 5 — Driver/stack regression | Built and merged | [#8](https://github.com/coryord15-ship-it/anychip/pull/8) landed via #22; stack diffs, STALE verdicts |
+| Phase 6 — Non-AI GPU probes | Built and merged | [#9](https://github.com/coryord15-ship-it/anychip/pull/9) (merged into [#11](https://github.com/coryord15-ship-it/anychip/pull/11)); landed via #22; non-AI families |
+| Phase 7 — CPU probes | Built and merged | [#10](https://github.com/coryord15-ship-it/anychip/pull/10) landed via #22; smoke on CI; live is the owner step |
+| Phase 8 — Platform, power, reliability | Built and merged | [#11](https://github.com/coryord15-ship-it/anychip/pull/11) landed via #22; destructive tests default off |
+| Phase 9 — Variation and enabled-unit census | Built and merged | [#12](https://github.com/coryord15-ship-it/anychip/pull/12) landed via #22; read-only census |
+| Phase 10 — Trust, sharing, private mode | Built and merged | [#14](https://github.com/coryord15-ship-it/anychip/pull/14) landed via #22; Ed25519 bundles, private mode |
+| System inventory (per-chip vs whole-system) | Built and merged | [#16](https://github.com/coryord15-ship-it/anychip/pull/16) landed via #22; per-chip / class / system |
+| Phase 11 — AI boxes and Macs | Built and merged | [#20](https://github.com/coryord15-ship-it/anychip/pull/20); Strix Halo, DGX Spark, Apple Silicon |
+| Phase 12 — Expand the 2,000 questions | Built and merged | [#17](https://github.com/coryord15-ship-it/anychip/pull/17) landed via #22; every registry format |
+| Phase 13 — New data-type matrix families | Built and merged | [#19](https://github.com/coryord15-ship-it/anychip/pull/19); families × dtypes |
+| Phase 14 — AI driver | This PR on `main`'s file; code merged | [#21](https://github.com/coryord15-ship-it/anychip/pull/21) merged; #22 landed the stack. MCP server, `--json` CLI, RUNBOOK |
 
-Stack on `main`: `#2` → `#3` → `#4` → `#5` → `#6` → `#8`. From `#8`, Phase 6
-(`#9`) and Phase 7 (`#10`) ran in parallel. `#11` stacks on `#10` and contains
-the Phase 6 merge. Then `#12` → `#14`.
+`main`'s stack table listed Phase 14 as **This PR**. GitHub shows #21 merged
+and `a3b9bc7` contains `RUNBOOK.md`, `driver/`, and MCP. Both facts are kept
+here.
 
 ---
 
 ## Standing rules
 
-These apply to every phase.
+These apply to every phase. They match [`RUNBOOK.md`](RUNBOOK.md) and
+[`AGENTS.md`](AGENTS.md).
 
-- **Exact numbers only.** Every result carries boundary fields (device,
-  driver/ROCm/clang version, shape, layout, accumulator, date, job id).
+- **Exact numbers only.** Never invent measured values. Every result carries
+  boundary fields (device, driver/ROCm/clang version, shape, layout,
+  accumulator, date, job id).
+- **FIXTURE DATA.** Fixture files are labelled FIXTURE DATA.
 - **Kernel microbenchmark numbers are never mixed with real-workload numbers**
-  (tok/s, FPS).
-- **No BLOCKED status.** Every test gets a native, built, or emulated run
-  path. A wall hit is a result.
+  (tok/s, FPS). Kernel TF/TOPS stay separate from tok/s.
+- **No BLOCKED status.** BLOCKED is not a status. Every test gets a native,
+  built, or emulated run path. A wall hit is a result.
+- **Dry-run is the default.** Live needs an explicit flag.
+- **Destructive / hang tests** need a human-confirmation token from
+  `anychip confirm`. MCP cannot self-issue that token.
+- **Signing keys** never leave the PC and never appear in tool output.
 - **Upstream.** Search existing issues/PRs first and reply there. Nothing
-  posts without Cory's approval. After a 7-day timer with no movement, the
-  finding goes to our own page.
+  posts to GitHub or upstream without Cory's approval. After a 7-day timer
+  with no movement, the finding goes to our own page.
 - **Any chip, any vendor.** Every function a chip lacks natively gets an
   emulation path built (probe, test, build, emulate), packaged as a fix pack
   for the relevant upstream repo (vendor libraries, frameworks, apps) so
@@ -90,7 +110,8 @@ These apply to every phase.
 
 - **Device attribution cross-check in code.** hwmon ↔ PCI ↔ HIP index must
   agree. On mismatch, refuse to stamp or sign.
-- **Throughput records.** Every throughput record states a versioned
+- **Throughput records.** Throughput records state `tops_v1` counting basis
+  or they fail validation. Every throughput record also states a versioned
   `counting_basis`, an `sclk` stamp, and the boundary fields, or it fails
   validation.
 - **Public matrix repo.** It opens only after the fresh full battery run.
@@ -103,7 +124,7 @@ These apply to every phase.
 
 ### Phase 1 — Vendor adapter layer
 
-**Status:** Built — [#3](https://github.com/coryord15-ship-it/anychip/pull/3)
+**Status:** Built and merged — [#3](https://github.com/coryord15-ship-it/anychip/pull/3)
 
 **Why first:** every later feature needs one way to talk to any chip.
 
@@ -124,7 +145,7 @@ adapters; existing tests pass; fake-adapter fixtures cover the interface.
 
 ### Phase 2 — Silicon report card
 
-**Status:** Built — [#4](https://github.com/coryord15-ship-it/anychip/pull/4)
+**Status:** Built and merged — [#4](https://github.com/coryord15-ship-it/anychip/pull/4)
 
 **Build:**
 
@@ -137,29 +158,35 @@ adapters; existing tests pass; fake-adapter fixtures cover the interface.
   power/efficiency, graphics/media (filled by later phases), exposure gaps
   (Phase 3).
 
-**Done when:** a report card renders for gfx1201 from existing data (INT4 row
-shows 370.4 TOPS measured, library exposure NONE) and for gfx1010; rows with
-no data say UNVERIFIED, never a guess.
+**Done when:** a report card renders for gfx1201 from existing data and for
+gfx1010; rows with no data say UNVERIFIED, never a guess. `main`'s current
+gfx1201 INT4 dense row is **482.5 TOPS** (rig-measured, FB1, library exposure
+NONE). The original plan text used 370.4 TOPS; that figure carried a 2× MAC
+count error and is not the current record.
 
 ### Phase 3 — Exposure-gap report
 
-**Status:** Built — [#5](https://github.com/coryord15-ship-it/anychip/pull/5)
+**Status:** Built and merged — [#5](https://github.com/coryord15-ship-it/anychip/pull/5)
+landed via [#22](https://github.com/coryord15-ship-it/anychip/pull/22)
 
 **Build:**
 
 - Generalize `isa_diff.py`: for every instruction family, record three levels
   — silicon/ISA has it, compiler accepts it, a shipping library exposes it.
 - Quantify the gap: measured throughput of the raw path vs best library path
-  ("left on the table").
-- Seed entries: INT4 WMMA (iu4, 370.4 TOPS vs IU8 186.1), SWMMAC 2:4 sparse
-  (11 variants confirmed, library exposure none).
+  ("left on the table"). Kernel microbench is never mixed with library GEMM.
+- Seed entries: INT4 WMMA (iu4; `main` records 482.5 TOPS rig-measured vs IU8
+  240.3 TOPS on the same FB1 rig), SWMMAC 2:4 sparse (11 variants confirmed,
+  library exposure none). The original plan text used 370.4 TOPS vs IU8
+  186.1; those figures are superseded on `main`.
 
 **Done when:** `anychip gaps <device>` prints a ranked table and feeds the
 report card section.
 
 ### Phase 4 — Fix packs
 
-**Status:** Built — [#6](https://github.com/coryord15-ship-it/anychip/pull/6)
+**Status:** Built and merged — [#6](https://github.com/coryord15-ship-it/anychip/pull/6)
+landed via [#22](https://github.com/coryord15-ship-it/anychip/pull/22)
 
 **Build:**
 
@@ -181,7 +208,8 @@ finding (e.g. a #16604 picker shape or an INT4 WMMA wrapper) and sits in
 
 ### Phase 5 — Driver/stack regression tracking
 
-**Status:** Built — [#8](https://github.com/coryord15-ship-it/anychip/pull/8)
+**Status:** Built and merged — [#8](https://github.com/coryord15-ship-it/anychip/pull/8)
+landed via [#22](https://github.com/coryord15-ship-it/anychip/pull/22)
 
 **Build:**
 
@@ -196,8 +224,9 @@ diff logic.
 
 ### Phase 6 — Non-AI GPU probes
 
-**Status:** Built — [#9](https://github.com/coryord15-ship-it/anychip/pull/9)
-(merged into [#11](https://github.com/coryord15-ship-it/anychip/pull/11))
+**Status:** Built and merged — [#9](https://github.com/coryord15-ship-it/anychip/pull/9)
+(merged into [#11](https://github.com/coryord15-ship-it/anychip/pull/11);
+landed via [#22](https://github.com/coryord15-ship-it/anychip/pull/22))
 
 **Build** (each as a battery family the scheduler can order):
 
@@ -216,7 +245,8 @@ one live probe run on the 9070 XT, results landing in the report card.
 
 ### Phase 7 — CPU probes (start on the 9900X3D)
 
-**Status:** Built — [#10](https://github.com/coryord15-ship-it/anychip/pull/10)
+**Status:** Built and merged — [#10](https://github.com/coryord15-ship-it/anychip/pull/10)
+landed via [#22](https://github.com/coryord15-ship-it/anychip/pull/22)
 
 **Build:**
 
@@ -236,7 +266,8 @@ draft scheduling-model patch in `upstream-drafts/`.
 
 ### Phase 8 — Platform, power and reliability
 
-**Status:** Built — [#11](https://github.com/coryord15-ship-it/anychip/pull/11)
+**Status:** Built and merged — [#11](https://github.com/coryord15-ship-it/anychip/pull/11)
+landed via [#22](https://github.com/coryord15-ship-it/anychip/pull/22)
 
 **Build:**
 
@@ -253,7 +284,8 @@ rig.
 
 ### Phase 9 — Unit-to-unit variation and enabled-unit census
 
-**Status:** Built — [#12](https://github.com/coryord15-ship-it/anychip/pull/12)
+**Status:** Built and merged — [#12](https://github.com/coryord15-ship-it/anychip/pull/12)
+landed via [#22](https://github.com/coryord15-ship-it/anychip/pull/22)
 
 **Build:**
 
@@ -267,7 +299,8 @@ on the 9070 XT (expected: full Navi 48, 64 CUs).
 
 ### Phase 10 — Trust, sharing and vendor privacy
 
-**Status:** Built — [#14](https://github.com/coryord15-ship-it/anychip/pull/14)
+**Status:** Built and merged — [#14](https://github.com/coryord15-ship-it/anychip/pull/14)
+landed via [#22](https://github.com/coryord15-ship-it/anychip/pull/22)
 (signing, matrix template, private mode)
 
 **Build:**
@@ -295,16 +328,18 @@ The public matrix repo itself stays closed until the fresh full battery run
 
 ### System inventory — per-chip vs whole-system runs
 
-**Status:** Building
+**Status:** Built and merged — [#16](https://github.com/coryord15-ship-it/anychip/pull/16)
+landed via [#22](https://github.com/coryord15-ship-it/anychip/pull/22)
 
 Inventory the machine before a battery: CPU, iGPU, multiple dGPUs, NPUs, and
 partial systems. A per-chip run measures one device. A whole-system run
 records how those devices share the machine. Attribution (hwmon ↔ PCI ↔ HIP
-index) must agree or the run is refused.
+index) must agree or the run is refused. `anychip inventory` supports
+`--device`, `--class`, and `--system`.
 
 ### Phase 11 — AI boxes and Macs (Strix Halo, DGX Spark, Apple Silicon)
 
-**Status:** Planned
+**Status:** Built and merged — [#20](https://github.com/coryord15-ship-it/anychip/pull/20)
 
 **Why:** owners of unified-memory AI boxes all ask "what will this really run,
 and how fast?" Nobody answers it with boundary-tagged measurements.
@@ -346,7 +381,8 @@ from fixture data (all rows UNVERIFIED until real runs).
 
 ### Phase 12 — Expand the 2,000 questions to every data type
 
-**Status:** Planned
+**Status:** Built and merged — [#17](https://github.com/coryord15-ship-it/anychip/pull/17)
+landed via [#22](https://github.com/coryord15-ship-it/anychip/pull/22)
 
 **Why:** the fp8-2000 ledger is FP8-only (1,789 done / 4 answered / 183
 blocked / 24 not runnable); the approved per-format expansion was designed but
@@ -382,7 +418,7 @@ true per-format counts, filter removes non-applicable cells, CI green.
 
 ### Phase 13 — New data-type matrix families (from the Jan 1 audit)
 
-**Status:** Planned
+**Status:** Built and merged — [#19](https://github.com/coryord15-ship-it/anychip/pull/19)
 
 Each is a battery family crossing every data type in the registry;
 CPU-testable harness + fixtures + live command for the 9070 XT (and 5700 XT
@@ -420,6 +456,25 @@ roofline model can be built now; live data waits for the box).
 cells per dtype, fixture tests pass, live commands documented, report card has
 a section per family (UNVERIFIED until live runs), CI green.
 
+### Phase 14 — drive AnyChip from any AI
+
+**Status:** `main`'s roadmap at `a3b9bc7` said **This PR**. The code is on
+`main`: [#21](https://github.com/coryord15-ship-it/anychip/pull/21) merged,
+and [#22](https://github.com/coryord15-ship-it/anychip/pull/22) landed the
+stack.
+
+**Build:** MCP stdio server (official Python `mcp` SDK optional),
+typed tools (`inventory`, `plan`, `run`, `report`, `verify`,
+`submit`, `ids_resolve`, `fixpack`), resources for this file and
+`RUNBOOK.md`, `--json` on every command, safety gates in code.
+
+**Done when:** fixture handler tests pass, a scripted dry-run session
+works through MCP and through `--json`, the destructive-confirmation
+gate is tested, CI stays green on Python 3.10 and 3.12.
+
+Live measurements remain the owner step. Dry-run numbers are
+simulated, not silicon results.
+
 ### Carried over from the AI-side list
 
 Slot into battery phases as families:
@@ -436,20 +491,24 @@ Slot into battery phases as families:
 ## Suggested build order
 
 1. **1 → 2 → 3 → 4:** adapters, report card, gaps, fix packs. Smallest path
-   to something a vendor would act on. **Built** as `#3`–`#6`.
-2. **5 next:** keeps every verdict honest as stacks change. **Built** as `#8`.
+   to something a vendor would act on. **Built and merged** as `#3`–`#6`.
+2. **5 next:** keeps every verdict honest as stacks change. **Built and
+   merged** as `#8`.
 3. **6 and 7 in parallel:** non-AI coverage on hardware already owned (start
-   with frame-time consistency and the CPU latency/cache map). **Built** as
-   `#9` and `#10`.
-4. **8 → 9 → 10:** broaden, then make it trustworthy and shareable. **Built**
-   as `#11`, `#12`, `#14`.
-5. **System inventory** (in progress): per-chip vs whole-system runs before
-   the fresh full battery.
+   with frame-time consistency and the CPU latency/cache map). **Built and
+   merged** as `#9` and `#10`.
+4. **8 → 9 → 10:** broaden, then make it trustworthy and shareable. **Built
+   and merged** as `#11`, `#12`, `#14`.
+5. **System inventory:** per-chip vs whole-system runs before the fresh full
+   battery. **Built and merged** as `#16`.
 6. **12 and 13** can start any time after 5 (they only need the scheduler,
    registry and report card); 12 finishes once Joe commits the catalog.
+   **Built and merged** as `#17` / `#22` and `#19`.
 7. **11 after 10:** AI boxes and Macs rely on signed community results until
    in-house hardware exists; Strix Halo work can start as soon as the box
-   arrives.
+   arrives. **Built and merged** as `#20`.
+8. **14:** MCP / `--json` driver and RUNBOOK so any AI can drive the suite.
+   `#21` merged; `main`'s roadmap still labeled this **This PR** at `a3b9bc7`.
 
 The public matrix repo opens only after the fresh full battery run.
 
@@ -495,3 +554,9 @@ the owner to copy when that repo is created.
 
 - **2027-01-01** — Roadmap created. Phases 1–10 built as stacked PRs #2–#6,
   #8–#12, #14. System inventory in progress.
+- **2027-01-01** — Merged `origin/main` (`a3b9bc7`) into the living-roadmap
+  branch. Combined this file with `main`'s stack roadmap. Phases 1–13 and
+  system inventory marked Built and merged from `main`'s status. Phase 14
+  kept `main`'s "This PR" label and recorded that #21/#22 landed the driver.
+  INT4/IU8 seed numbers updated to `main`'s settlement figures (482.5 /
+  240.3 TOPS). Suggestion loop kept.

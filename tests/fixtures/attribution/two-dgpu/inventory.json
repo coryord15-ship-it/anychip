@@ -1,0 +1,24 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "devices": [
+    {
+      "drm_card": "card1",
+      "pci": "0000:03:00.0",
+      "hwmon": "hwmon2",
+      "hip_index": 0,
+      "sku_id": "rx-9070-xt",
+      "kind": "dgpu",
+      "name": "AMD Radeon RX 9070 XT"
+    },
+    {
+      "drm_card": "card2",
+      "pci": "0000:04:00.0",
+      "hwmon": "hwmon3",
+      "hip_index": 1,
+      "sku_id": "rx-5700-xt",
+      "kind": "dgpu",
+      "name": "AMD Radeon RX 5700 XT"
+    }
+  ]
+}

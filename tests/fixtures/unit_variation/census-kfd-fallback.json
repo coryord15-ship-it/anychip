@@ -1,0 +1,8 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "device": "gfx1201",
+  "sku_id": "rx-9070-xt",
+  "kfd_root": "kfd/nodes",
+  "note": "rocminfo omitted so the census must fall back to KFD topology"
+}

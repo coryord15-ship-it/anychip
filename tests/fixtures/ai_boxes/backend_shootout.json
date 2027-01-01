@@ -1,0 +1,21 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "family": "backend_shootout",
+  "values": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "note": "CPU harness fixture. Not a live AI-box measurement.",
+  "live_data": "UNVERIFIED",
+  "backends": [
+    "rocm",
+    "vulkan",
+    "mlx",
+    "llama.cpp-metal",
+    "cuda"
+  ],
+  "wrong_kernel_pick": null
+}

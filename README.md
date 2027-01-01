@@ -23,6 +23,50 @@ git clone https://github.com/coryord15-ship-it/anychip.git
 cd anychip
 pip install -e .[dev]
 
+anychip detect        # list devices via every vendor adapter
+                      # (ROCm, Vulkan, CPU; CUDA and Intel record a wall)
+anychip inventory     # every chip, merged across adapters; --device/--class/--system
+anychip questions stats
+                      # Phase 12 per-format question counts from the expander
+anychip dtype-matrix stats
+                      # Phase 13 family x dtype cell counts
+anychip ids resolve --offline --query pci_id=1002:13ff
+                      # allowlisted ID lookup (CI uses FIXTURE snapshots)
+anychip ai-boxes list
+                      # Phase 11 AI-box families (Strix Halo, DGX Spark, Mac)
+anychip ai-boxes report --box all --out /tmp/ai-box-cards
+                      # AI-box report cards; every row UNVERIFIED
+anychip plan --catalog planned --json --out /tmp/plan
+                      # Phase 14 scheduler dry-run (JSON)
+anychip mcp           # MCP stdio server for any AI with command access
+anychip report gfx1201
+                      # silicon report card: claimed vs measured,
+                      # Markdown + HTML (also gfx1010, 9900x3d)
+anychip gaps gfx1201  # ranked exposure-gap table (silicon / compiler /
+                      # library) and a JSON record
+anychip fixpack v_wmma_iu4
+                      # DRAFT fix pack for one finding (never posts)
+anychip regress --a <run> --b <run>
+                      # stack/driver regression diff (Markdown + JSON)
+anychip regress --stale
+                      # list verdicts whose stack no longer matches the lock
+anychip gpu-probes list
+                      # Phase 6 non-AI GPU probe families + live commands
+anychip cpu-probe --smoke --out /tmp/cpu-smoke
+                      # Phase 7 CPU probes (CI smoke; live is the owner step)
+anychip platform-probes list
+                      # Phase 8 platform / power / reliability families
+anychip samples list  # Phase 9 unit-to-unit variation
+anychip census --device gfx1201
+                      # Phase 9 read-only enabled-unit census
+anychip export --sign --out bundle.json
+                      # Phase 10 signed public results bundle
+anychip verify bundle.json
+                      # check environment hash, result hash, signature
+anychip import bundle.json
+                      # round-trip a verified bundle onto the local card
+anychip --private export --sign --out bundle.json
+                      # fully local; redacts serials, hostnames, usernames
 anychip-doctor        # runtime health check: layers report PASS / FAIL /
                       # UNKNOWN with evidence (UNKNOWN on a machine
                       # without ROCm — never a fake PASS)
@@ -33,6 +77,13 @@ anychip-predict --shape 1024,2048,2048
 
 python3 -m pytest     # the suite is CPU-only; GPU-marked tests skip
                       # with a stated reason
+
+python3 battery_scheduler.py --dry-run --out /tmp/battery-dry
+                      # staged all-format battery, simulated on CPU
+python3 battery_scheduler.py --dry-run --catalog dtype-matrix --plan-only --out /tmp/dtype-plan
+                      # Phase 13 dtype-matrix cells after the applicability filter
+python3 battery_scheduler.py --dry-run --catalog ai-boxes --plan-only --out /tmp/aibox-plan
+                      # Phase 11 AI-box families x boxes
 ```
 
 Reading the doctor's output: each section names the layer it checked,
@@ -42,9 +93,182 @@ never as "fine".
 
 ## What it does
 
+- **Silicon report card** (`specs/`, `report_card.py`, `anychip report`) —
+  claimed vs measured per chip, graded MATCH / BEATS / MISSES / UNVERIFIED
+  under the 5% tolerance in `specs/README.md`. Claimed numbers are entered
+  only with a source URL. Missing data is UNVERIFIED, never a guess.
+  Sample cards live in `reports/`. The Graphics / media section is fed
+  from Phase 6 probe records (`anychip gpu-probes`). The Exposure gaps
+  section is fed from the Phase 3 census (`anychip gaps`). Each verdict carries an Expiry
+  column: `current`, `unmeasured`, or `STALE` when the lock no longer
+  matches the stack the verdict was measured on.
+- **Exposure-gap report** (`isa_diff.py` census, `exposure_gaps.py`,
+  `anychip gaps`) — for every instruction family, three levels: silicon/ISA
+  has it; the compiler accepts it (device-pass `__has_builtin` /
+  compile-and-emit — a host-pass sweep is a known false "not exposed");
+  a shipping library exposes it, with version. Left-on-the-table is
+  raw/library only when both numbers exist and share kind and unit;
+  otherwise UNVERIFIED. Kernel microbenchmarks are never mixed with
+  library GEMM or tok/s. Each row carries an `upstream` pointer into
+  `findings-ledger.json` when a match exists, plus a duplicate-search
+  placeholder. Nothing is posted upstream.
+- **Fix packs** (`fixpacks/`, `anychip fixpack <finding-id>`) — suggested
+  software for a finding, always a draft. Bad kernel picks emit
+  Tensile/hipBLASLt logic-table entries from `winners.json`. Exposure
+  gaps emit a minimal kernel/wrapper around the unexposed builtin.
+  Missing paths emit the gfx1010 side-prefix / emulation fallback.
+  Docs gaps emit a docs patch. Every pack carries a repro script,
+  before/after numbers from repo evidence (or `not yet measured`), a
+  sentinel-set regression plan, and the findings-ledger duplicate-search
+  result or placeholder. Every output is marked `DRAFT - NOT POSTED`.
+  Search existing upstream issues/PRs first and reply there; nothing
+  posts without Cory's approval; if upstream does not move in 7 days
+  the finding goes to our own page.
+- **Platform probes** (`platform_probes/`, `anychip platform-probes`) —
+  Phase 8 families the battery scheduler can order
+  (`--catalog platform-probes`): PCIe/DMA bandwidth and latency
+  (pinned vs pageable; link gen/width from sysfs/lspci), NVMe and
+  USB4 throughput (fio read-only / temp-file only), power transients
+  with the sensor's real update interval, thermals (edge / junction /
+  memory) and throttle behavior, error/recovery, and perf/W per
+  format. Destructive hang tests default off (`--allow-destructive`).
+  The report card gains a Platform section and a Perf/W column on
+  compute rows. Missing live data is UNVERIFIED. Fixture files are
+  labelled FIXTURE DATA. Live commands are in `platform_probes/LIVE.md`.
+- **Unit variation and enabled-unit census** (`samples/`,
+  `unit_variation/`, `anychip samples`, `anychip census`) — Phase 9
+  multi-sample mode for the same SKU: clock, voltage, leakage proxy
+  (power at the observed clock and voltage where sensors allow), and
+  throughput spread. The `samples/` schema stores sample id, serial
+  hash (never raw serials), SKU, board vendor, BIOS/VBIOS version,
+  and stack pin. Statistics are mean, sample stdev, min/max, and
+  percentiles. Community-submitted samples are accepted by the schema
+  with signature fields left null until Phase 10 signing. The
+  enabled-unit census is read-only (rocminfo / KFD topology / DRM
+  sysfs / Vulkan for GPU CUs, WGPs, SEs; cores/CCDs for CPU) and
+  records fused-off units when both enabled and claimed counts are
+  readable. No unlocking, flashing, register writes, or clock/voltage
+  changes. Owner expectation for the RX 9070 XT: full Navi 48, 64
+  CUs; live confirmation is the owner's step. Missing census or
+  sensor paths record a wall and use a fallback reader when a
+  legitimate alternative exists. The report card gains a Unit
+  variation section. Fixture files are labelled FIXTURE DATA. Live
+  commands are in `unit_variation/LIVE.md`.
+- **Trust, sharing, and vendor privacy** (`trust/`, `anychip export`,
+  `anychip verify`, `anychip import`) — Phase 10 signed results.
+  Each run carries an environment hash (device identity,
+  driver/ROCm/clang, OS, stack pin from `upstream.lock.json`, tool
+  version/commit, sclk stamp) and a result hash, signed with the
+  submitter's Ed25519 key (`cryptography`). Signing choice and why:
+  `trust/SIGNING.md`. The public bundle schema is
+  `submissions/schema.json`. `anychip import` round-trips a verified
+  bundle onto the local report card. `--private` stays fully local
+  and redacts serials, hostnames, and usernames. The public
+  chip-matrix starter lives in `matrix-repo-template/` (the owner
+  creates the separate public GitHub repo). Rig-measured microbench
+  numbers are labelled rig-measured and are never presented as the
+  chip ceiling. Kernel microbench is never mixed with workload
+  numbers. Nothing is posted upstream.
+- **CPU probes** (`cpu_probe.py`, `cpu_probes/`, `anychip cpu-probe`) —
+  Phase 7 families the battery scheduler can order: instruction
+  latency/throughput, cache/memory/core-to-core maps, AVX-512 cost,
+  boost/wake, and mitigation cost. The 9900X3D report card carries a
+  V-Cache CCD vs standard CCD comparison. Live measurements are the
+  owner's step. Smoke mode compiles and runs on generic x86 Linux.
+  Fixture files are labelled FIXTURE DATA. Rows without live data are
+  UNVERIFIED. A draft LLVM Znver5 scheduling-model generator writes
+  `upstream-drafts/llvm-znver5-sched/` marked `DRAFT - NOT POSTED`.
+- **Driver/stack regression tracking** (`regress.py`, `anychip regress`,
+  `campaigns/sentinel-set.json`) — generalizes the 9-item sentinel set.
+  `anychip regress --a <run> --b <run>` loads sentinel (or `--full`)
+  results recorded on two stacks and emits a diff: N cells slower, M
+  faster/fixed, K changed verdict, with a configurable `--noise`
+  threshold and per-cell boundary fields (device, driver, ROCm, clang,
+  shape, date). Markdown + JSON. Every verdict and finding is tied to
+  `upstream.lock.json`; when the current lock differs from the stack a
+  verdict was measured on, the report card flags it STALE.
+  `battery_scheduler.py --sentinel-set` runs the 9-item set first on a
+  new stack, reusing the existing sentinel hooks.
+- **Non-AI GPU probes** (`gpu_probes/`, `anychip gpu-probes`) — six
+  battery families the scheduler can order (`--catalog gpu-probes`):
+  graphics pipeline (Vulkan raster/shader, texture filter, compiler
+  ISA/VGPR/spills), frame-time p50/p99/p99.9, ray tracing by scene
+  type, video encode/decode (hardware vs claimed; VMAF/PSNR when
+  available), FP64 throughput and ULP vs binary64, and memory-model
+  litmus tests. Each family has a CPU-testable harness. Live commands
+  for the RX 9070 XT are in `gpu_probes/LIVE.md`. CI has no GPU;
+  fixture files are labelled FIXTURE DATA. The report card Graphics /
+  media section is fed from live records; a row with no live field
+  stays UNVERIFIED.
+- **Vendor adapters** (`adapters/`, `anychip detect`) — one interface for
+  every chip: enumerate devices, read identity, read sensors, compile and
+  run a probe, list ISA. ROCm wraps the existing doctor / checker /
+  rocm-smi reader; Vulkan is the cross-vendor baseline; CPU reads
+  `/proc`, `/sys`, and cpuinfo. CUDA enumerates NVIDIA devices through nvidia-smi; a missing
+  tool is a recorded wall. Intel oneAPI/Level Zero remains a stub
+  whose unavailable path is a recorded wall. Metal is the Apple
+  Silicon adapter. Device profiles carry
+  `vendor` and `adapter`. When a gfx1010 library path is missing, the
+  ROCm adapter points at the pinned `gfx1010-installs-rocm7.2.4`
+  release assets and does not download them.
 - **Detector / conductor** — surveys a machine, identifies devices, probes
   them one announced step at a time, and narrates what it finds in plain
   language. Detection is read-only; probing is explicit.
+- **Battery scheduler** (`battery_scheduler.py`) — runs the all-format
+  measurement grid in the approved staged order (validity and census,
+  pilot, value-per-time full runs, deepest cells last). Dry-run mode
+  simulates the battery on CPU. See **Staged battery** below.
+- **Question battery** (`questions/`, `anychip questions`) — Phase 12
+  expands the 2,000-question FP8 catalog to every dtype-registry
+  format. The loader imports committed `FORMAT-ROSTER.md`,
+  `GRID-RULES.md`, `QUEUE.md`, `fp8-2000-ideas.md`, and `fp8run-*.md`
+  when those files are present; otherwise it uses FIXTURE DATA keyed
+  by the committed FP8 ledger ids and families. The expander writes a
+  per-format set with as-is / adapt / format-only applicability and
+  adaptation notes. Posits and LNS are accuracy-only. Each format
+  gets a ledger (BLOCKED is not a status: former FP8 BLOCKED rows
+  get a native/built/emulated path or a recorded wall). Report cards
+  show asked / answered / wall per format. Every row stays
+  UNVERIFIED until a live run. Live commands: `questions/LIVE.md`.
+- **Dtype-matrix families** (`dtype_matrix/`, `anychip dtype-matrix`) —
+  Phase 13 registers packed SIMD, WMMA/SWMMAC wave size, denormal/FTZ,
+  scale-factor storage, asymmetric zero-point, conversion pairs, LDS
+  banks, grouped MoE GEMM, decode launch overhead, reduction order,
+  atomics, shuffle/DPP, cache hints, KV-cache K vs V, rounding modes,
+  signed/unsigned dots, perf/watt, H2D rate, FMA contraction, 2:4
+  sparsity, output dtype, quantized gather, format-switch cost, plus
+  batch invariance, a data-dependent timing probe, and a Strix Halo
+  bandwidth-capped roofline model. The Phase 12 per-type filter drops
+  cells that do not apply. Live commands: `dtype_matrix/LIVE.md`.
+  Strix Halo live data stays UNVERIFIED until the box exists.
+- **AI boxes and Macs** (`ai_boxes/`, `anychip ai-boxes`) — Phase 11
+  adapters and battery for unified-memory AI boxes. Apple/Metal reads
+  `system_profiler`, `powermetrics`, Metal feature sets, and MLX, and
+  reuses the Phase 13 Apple identity keys. Strix Halo uses the Phase 1
+  ROCm and Vulkan adapters. DGX Spark uses the CUDA adapter (the Phase 1
+  stub is now real). Claimed specs live in `specs/` with a source on
+  every vendor value; unsourced fields stay UNVERIFIED. Inventory
+  classifies these boxes as `soc-unified` for per-chip and system runs.
+  Twelve families cover unified memory, bandwidth roofline, prefill vs
+  decode, long-context falloff, backend shootout, NPU reality, native vs
+  emulated formats, small-chassis thermals, two-box clustering, sharing
+  the box, perf/W and idle draw, and non-chat workloads. Kernel-bench
+  TF/TOPS stay separate from real-generation tok/s. Owners submit signed
+  results through the Phase 10 path. Cory's Strix Halo becomes the first
+  in-house box once bought. Live commands: `ai_boxes/LIVE.md`.
+- **AI driver** (`driver/`, `anychip mcp`, `anychip plan|run|submit`,
+  `RUNBOOK.md`) — Phase 14. Any AI with command access can drive the
+  suite through MCP (stdio) or `--json` CLI. Dry-run is the default.
+  Live needs `--live`. Destructive tests need a one-time code from
+  `anychip confirm` on the local terminal. Signing keys never leave
+  the PC. Nothing posts upstream. Sequence: detect → plan → run →
+  verify → report → optional submit.
+- **ID resolver** (`ids/`, `anychip ids resolve`) — unknown PCI IDs,
+  gfx targets, CPUID, and the other platform identity keys are looked
+  up only in the allowlisted sources in `ids/allowlist.json`. Results
+  are provenance `looked-up`. Hardware facts win. New matches are a
+  PR diff against `ids/known-devices.json`, never auto-pushed. Live
+  commands: `ids/LIVE.md`.
 - **Readiness checker** (`gfx_target_check2.py`) — checks a gfx target layer
   by layer (compiler, device libraries, rocBLAS, Tensile, installed
   libraries). Any layer can independently break enablement; each gets its own
@@ -74,6 +298,74 @@ never as "fine".
   sweeps them against the incumbents.
 - **authkit** (`authkit.py`) — the real-world authentication exam: a format
   earns its grade end-to-end, inside a real model, on real workloads.
+
+## Staged battery
+
+A full out-of-the-box battery run follows the order approved for this
+suite. `conductor.py` still plans card bring-up (survey, clocks/thermals
+baseline, builds, probes). After that, `battery_scheduler.py` owns the
+measurement grid:
+
+0. **Validity and census.** Clock/power state, thermals, and timer
+   resolution first (`power_state_hold.py`), then which path exists per
+   format: native, built, or emulated. `BLOCKED` is not a battery
+   status. Every cell is assigned a run path; a wall hit while running
+   is written as a result.
+1. **Pilot.** Every cell once, smallest size, one rep. This is the
+   complete shallow map. The scheduler fits a per-probe-family cost
+   model (time vs size and reps) and prints/saves an ETA for the full
+   run (`eta.json`).
+2. **Full runs by value per unit time.** Flagged anomalies, DZ4/FP4
+   legs, and new substrate finds (INT4 WMMA, SWMMAC) go first;
+   long-tail formats later. Cells that share an expensive setup
+   (loaded checkpoint, compiled kernel) are grouped. `--group-by`
+   chooses the key; measured setup costs are recorded in `state.json`.
+3. **Slowest/deepest cells last.** A run can stop at any time and
+   still leave a complete map, shallower at the tail.
+
+Safeguards on every stage: a sentinel cell every `--sentinel-every`
+cells (default 25) flags drift beyond `--drift-threshold`; order
+inside each group is a shuffle with a recorded `--seed`; each finished
+cell is appended to `results.jsonl` with boundary fields (device,
+ROCm/driver/clang, shape, layout, accumulator, date, job id);
+`--resume` skips cells already on disk.
+
+The unfiltered planned catalog is 98 registry types × 7 probe
+families × 4 layouts × 4 sizes (10,976 cells). A per-type
+applicability filter drops non-GEMM types (`power_state_hold`,
+`rotation_incoherence`, quant methods, and the other non-operand
+kinds) so they no longer receive GEMM cells. The scheduler prints
+how many cells the filter removes. Dry-run uses a small fake catalog
+unless you pass `--catalog planned`. `--catalog questions` orders
+the Phase 12 question axis; `--plan-only` prints the expander's
+true per-format counts.
+
+```bash
+# CPU-only simulated run (this is the path CI and a GPU-less machine use)
+python3 battery_scheduler.py --dry-run --out /tmp/battery-dry --seed 1
+
+# write the staged plan without running cells
+python3 battery_scheduler.py --dry-run --catalog planned --plan-only --out /tmp/battery-plan
+python3 battery_scheduler.py --dry-run --catalog questions --plan-only --out /tmp/q-plan
+
+# resume after a crash; finished cells are not redone
+python3 battery_scheduler.py --dry-run --resume --out /tmp/battery-dry
+```
+
+On a machine with no GPU, live mode exits and asks for `--dry-run`.
+Live cell harnesses for the ~11,000-cell grid are not bound in this
+tree yet: a live cell currently records a wall result naming that
+gap, rather than parking the cell.
+
+The gfx1010 verification runner (`gfx1010-runner/`) reads box paths
+from CLI flags, `ANYCHIP_PROBE_FP16` /
+`ANYCHIP_HIPBLASLT_GFX1010_INSTALL`, or a JSON config
+(`gfx1010-runner/box_paths.example.json`). Historical defaults are
+unchanged. The Stage 9 probe is committed at
+`gfx1010-runner/probe_fp16.cpp` (byte-exact copy of the box file);
+point `ANYCHIP_PROBE_FP16` at that copy to use it. Provenance is in
+`gfx1010-runner/PROBE-FP16-MISSING.md`. The live harness binding
+spec is `gfx1010-runner/HARNESS.md`.
 
 ## The grading ladder
 
@@ -198,9 +490,13 @@ The full 5700 XT test record lives in the sister repo:
 
 Core tools at the top level (a flat module set — the tools import each
 other by bare module name, and `pyproject.toml` installs them as
-top-level modules so that keeps working); measured device profiles in
+top-level modules so that keeps working); vendor adapters in
+`adapters/`; draft fix packs in `fixpacks/` and
+`upstream-drafts/fixpacks/`; claimed SKU specs in `specs/`; generated
+report cards in `reports/`; measured device profiles in
 `profiles/`; the test suite in `tests/`; the gfx1010 verification
-runner in `gfx1010-runner/`; `TEST-RECORD.md` summarizes the local test
+runner in `gfx1010-runner/`; the staged battery scheduler is
+`battery_scheduler.py`; `TEST-RECORD.md` summarizes the local test
 evidence; and `evidence/` holds the primary records — the one-off job
 scripts and their outputs (`evidence/jobs/`) and the panel-packet
 material (`evidence/excerpts/`) — moved, never edited.

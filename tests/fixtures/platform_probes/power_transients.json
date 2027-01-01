@@ -1,0 +1,20 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement. Power stand-in.",
+  "sku_id": "rx-9070-xt",
+  "device": "fixture-gfx1201",
+  "shape": "power-transient",
+  "date": "2027-01-01",
+  "source_record": "tests/fixtures/platform_probes/power_transients.json",
+  "sensor": {"file": "power1_average", "hwmon": "amdgpu"},
+  "samples_w": [10.0, 20.0, 40.0, 35.0],
+  "update": {
+    "changed": true,
+    "interval_s": 0.100,
+    "timeout_s": 1.0,
+    "poll_s": 0.001,
+    "ms_scale": false,
+    "note": "fixture sensor updates slower than 1 ms"
+  },
+  "windows_pmlog_9070_power": "not_exposed_on_owner_windows_driver"
+}

@@ -1,0 +1,20 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement. FP64 stand-in.",
+  "sku_id": "rx-9070-xt",
+  "device": "fixture-gfx1201",
+  "driver": "fixture-driver",
+  "rocm": "7.2.4-fixture",
+  "clang": "24-fixture",
+  "shape": "fp64-fma",
+  "date": "2027-01-01",
+  "source_record": "tests/fixtures/gpu_probes/fp64_math.json",
+  "fp64_gflops": 12.5,
+  "ops": 1000000,
+  "seconds": 0.08,
+  "pairs": [
+    {"op": "div", "measured": 4.0, "reference": 4.0},
+    {"op": "sqrt", "measured": 1.4142135623730951, "reference": 1.4142135623730951},
+    {"op": "sin", "measured": 0.479425538604203, "reference": 0.479425538604203}
+  ]
+}

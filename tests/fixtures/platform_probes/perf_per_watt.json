@@ -1,0 +1,26 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement. Perf/W stand-in.",
+  "sku_id": "rx-9070-xt",
+  "device": "fixture-gfx1201",
+  "shape": "perf-per-watt",
+  "date": "2027-01-01",
+  "source_record": "tests/fixtures/platform_probes/perf_per_watt.json",
+  "windows_pmlog_9070_power": "not_exposed_on_owner_windows_driver",
+  "formats": [
+    {
+      "format": "lib_fp32",
+      "throughput": 10.0,
+      "unit": "TFLOPS",
+      "kind": "library_gemm",
+      "power_w": 100.0
+    },
+    {
+      "format": "lib_fp16",
+      "throughput": 20.0,
+      "unit": "TFLOPS",
+      "kind": "library_gemm",
+      "power_w": null
+    }
+  ]
+}

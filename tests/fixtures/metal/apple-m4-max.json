@@ -1,0 +1,44 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "note": "Fake Apple/Metal adapter fixture for CI. Not a live Mac.",
+  "sysctl": {
+    "hw.model": "Mac16,5",
+    "machdep.cpu.brand_string": "Apple M4 Max"
+  },
+  "sysctl_text": "hw.model: Mac16,5\nmachdep.cpu.brand_string: Apple M4 Max\n",
+  "system_profiler": {
+    "SPHardwareDataType": [
+      {
+        "machine_model": "Mac16,5",
+        "chip_type": "Apple M4 Max",
+        "machine_name": "MacBook Pro",
+        "physical_memory": "128 GB"
+      }
+    ],
+    "SPDisplaysDataType": [
+      {
+        "sppci_model": "Apple M4 Max",
+        "spdisplays_metal": "spdisplays_supported",
+        "sppci_cores": 40
+      }
+    ]
+  },
+  "ioreg_text": "FIXTURE DATA\n\"gpu-core-count\" = 40\nAppleNeuralEngine\n\"gpu-family\" = \"apple9\"\n",
+  "ioreg": {
+    "ioreg_gpu_cores": 40,
+    "ane_presence": true
+  },
+  "metal": {
+    "metal_gpu_family": "apple9",
+    "feature_sets": ["mac2", "apple9"],
+    "supports_fp16": true,
+    "supports_bf16": null
+  },
+  "mlx": {
+    "available": true,
+    "device": "gpu",
+    "version": "fixture"
+  },
+  "powermetrics_text": "FIXTURE DATA - not a real measurement\n"
+}

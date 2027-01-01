@@ -1,0 +1,7 @@
+{
+  "_about": "Copy and edit. CLI flags override environment variables, which override this file, which overrides the historical box defaults. Tools never prompt.",
+  "probe_fp16": "~/stage9-proof/probe_fp16.cpp",
+  "hipblaslt_install": "~/hipblaslt-gfx1010-install",
+  "lib_proof12": "~/stage12-work/lib-proof12",
+  "stage3_probe": "~/stage3/probe/probe.cpp"
+}

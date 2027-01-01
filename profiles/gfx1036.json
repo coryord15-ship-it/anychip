@@ -1,6 +1,8 @@
 {
   "device": "gfx1036",
   "kind": "gpu",
+  "vendor": "amd",
+  "adapter": "rocm",
   "detail": "Radeon iGPU (RDNA2, 2 CU), ROCm via HSA_OVERRIDE_GFX_VERSION=10.3.0 + from-source rocBLAS gfx1036",
   "source": "Backfill of the banked record from the CLOSED iGPU/Manager project (Dec 11, 2026) plus the Dec 11 framework gates (parent order Dec 12, 6:13 PM). The override is NEVER applied to gfx1010 (aperture violation). Job10l + job10m promoted Dec 12, ~7:55 PM EST (job 20261212-194448-discovery-igpu-torch; job 20261212-195102-discovery-igpu-complex) - iGPU row complete at 52/52. The three backfilled cells were all superseded by in-session measurements.",
   "cells": {
