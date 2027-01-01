@@ -1,0 +1,23 @@
+{
+  "full_set": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8",
+    "S9"
+  ],
+  "live_gpu": "Sentinel GPU legs are the owner/Joe step. CI runs CPU fixture tests only.",
+  "rule": "Re-run the listed sentinels on the same stack after applying the draft locally. A moved sentinel marks dependent verdicts STALE. Results append; they do not overwrite.",
+  "sentinels": [
+    "S3",
+    "S5",
+    "S9"
+  ],
+  "source": "campaigns/SENTINEL-SET.md",
+  "stack": "ROCm 7.2.4 unless a later lockfile says otherwise",
+  "status_mark": "DRAFT - NOT POSTED"
+}

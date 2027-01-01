@@ -44,21 +44,19 @@ def test_specs_require_sources_or_null_notes():
 
 def test_swmmac_numbers_come_from_repo_evidence():
     rec = report_card.parse_swmmac(ROOT)
-    why = (ROOT / rec["why_log"]).read_text(encoding="utf-8")
-    camp = (ROOT / rec["campaign_log"]).read_text(encoding="utf-8")
     profile = json.loads((ROOT / rec["profile"]).read_text(encoding="utf-8"))
-    assert rec["iu4_sparse_k64_eff_tops"] == 416.1
-    assert rec["iu8_sparse_eff_tops"] == 211.5
-    assert rec["f16_sparse_eff_tops"] == 97.3
-    assert rec["f16_dense_tops"] == 49.9
-    assert rec["iu4_dense_tops"] == 370.4
-    assert rec["iu8_dense_tops"] == 186.1
+    iu4 = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]
+    iu8 = profile["substrate"]["iu8_wmma"]["settlement"]["feedback_matched_fb1"]
+    sw = profile["substrate"]["swmmac_2_4_sparse"]["measured_eff_tops"]
+    assert rec["iu4_dense_tops"] == iu4["best_config_tops"]
+    assert rec["iu8_dense_tops"] == iu8["best_config_tops"]
+    assert rec["iu4_sparse_k64_eff_tops"] == sw["iu4_16x16x64"]["settlement_960w_1chain"]
+    assert rec["iu8_sparse_eff_tops"] == sw["iu8_16x16x32"]["settlement_960w_1chain"]
+    assert rec["f16_sparse_eff_tops"] == sw["f16_16x16x32"]["settlement_960w_1chain"]
+    assert rec["fp8_sparse_eff_tops"] == sw["fp8_fp8_16x16x32"]["settlement_960w_1chain"]
+    assert rec["f16_dense_tops"] is None
     assert rec["library_exposure"] == "NONE"
-    for needle in ("416.1", "211.5", "97.3", "49.9"):
-        assert needle in why
-        assert needle in camp
-    for needle in ("370.4", "186.1"):
-        assert needle in why
+    assert rec["measurement_class"] == "rig-measured"
     assert "swmmac_2_4_sparse" in profile["substrate"]
     assert rec["roster_in_repo"] is False
 
@@ -66,20 +64,31 @@ def test_swmmac_numbers_come_from_repo_evidence():
 def test_gfx1201_report_int4_and_swmmac_rows():
     report = report_card.build_report("gfx1201", root=ROOT, fixtures=str(FIXTURE))
     rows = {r["id"]: r for r in report["rows"]}
+    profile = json.loads((ROOT / "profiles" / "gfx1201.json").read_text(encoding="utf-8"))
+    iu4_fb1 = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]
+    iu8_fb1 = profile["substrate"]["iu8_wmma"]["settlement"]["feedback_matched_fb1"]
+    sw = profile["substrate"]["swmmac_2_4_sparse"]["measured_eff_tops"]
     int4 = rows["int4_wmma_dense"]
-    assert int4["measured"] == 370.4
+    assert int4["measured"] == iu4_fb1["best_config_tops"]
     assert int4["library_exposure"] == "NONE"
     assert int4["evidence"] == "profiles/gfx1201.json"
+    assert int4["measurement_class"] == "rig-measured"
+    assert "rig-measured" in (int4.get("measured_label") or "")
+    assert int4["verdict"] != "MISSES"
+    assert "clock-scaled peak" in int4["verdict"]
+    assert abs(int4["pct_of_clock_scaled_peak"] - iu4_fb1["pct_of_clock_scaled_peak"]) < 0.15
+    assert rows["int8_wmma_dense"]["measured"] == iu8_fb1["best_config_tops"]
     assert "NONE" in report_card.render_markdown(report)
     sparse = rows["int4_swmmac_k64"]
-    assert sparse["measured"] == 416.1
-    assert sparse["measured_label"] == "effective, 2:4 sparse"
-    assert rows["int8_swmmac"]["measured"] == 211.5
-    assert rows["fp16_swmmac"]["measured"] == 97.3
+    assert sparse["measured"] == sw["iu4_16x16x64"]["settlement_960w_1chain"]
+    assert "effective, 2:4 sparse" in (sparse["measured_label"] or "")
+    assert sparse["verdict"] != "MISSES"
+    assert rows["int8_swmmac"]["measured"] == sw["iu8_16x16x32"]["settlement_960w_1chain"]
+    assert rows["fp16_swmmac"]["measured"] == sw["f16_16x16x32"]["settlement_960w_1chain"]
     dense_f16 = rows["fp16_wmma_dense"]
-    assert dense_f16["measured"] == 49.9
+    assert dense_f16["measured"] is None
     assert dense_f16["verdict"] == "UNVERIFIED"
-    assert dense_f16["note"] == "accumulator/variant under review"
+    assert "accumulator/variant under review" in dense_f16["note"]
     assert dense_f16["verdict"] != "MISSES"
     exposure = rows["v_swmmac"]
     assert exposure["measured"] == "NONE"
@@ -92,12 +101,16 @@ def test_gfx1201_report_int4_and_swmmac_rows():
     assert iu4["silicon"] == "HAS"
     assert "phase3_placeholder" not in rows
     for row in report["rows"]:
-        assert row["verdict"] in report_card.VERDICTS
+        assert report_card.verdict_allowed(row["verdict"])
         assert row["verdict"] != "BLOCKED"
+        assert row["verdict"] != "MISSES" or row.get("measurement_class") != "rig-measured"
     assert "tok/s" not in json.dumps(rows["int4_wmma_dense"])
     md = report_card.render_markdown(report)
     html = report_card.render_html(report)
-    assert "370.4" in md and "370.4" in html
+    assert str(iu4_fb1["best_config_tops"]) in md
+    assert str(iu4_fb1["best_config_tops"]) in html
+    assert "rig-measured" in md
+    assert "370.4" not in md and "370.4" not in html
     assert "effective, 2:4 sparse" in md
     assert "accumulator/variant under review" in md
     assert "## Compute per format" in md
@@ -153,7 +166,10 @@ def test_cli_report_both_formats(tmp_path):
     assert proc.returncode == 0, proc.stderr
     md = (tmp_path / "rx-9070-xt.md").read_text(encoding="utf-8")
     html = (tmp_path / "rx-9070-xt.html").read_text(encoding="utf-8")
-    assert "370.4" in md and "370.4" in html
+    profile = json.loads((ROOT / "profiles" / "gfx1201.json").read_text(encoding="utf-8"))
+    current = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"]
+    assert str(current) in md and str(current) in html
+    assert "370.4" not in md and "370.4" not in html
     assert "library NONE" in md or "library exposure NONE" in md
     assert "Placeholder for Phase 3" not in md
     proc2 = subprocess.run(

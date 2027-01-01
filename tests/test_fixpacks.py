@@ -92,7 +92,9 @@ def test_generate_int4_pack_end_to_end(tmp_path):
     assert "7 days" in readme
     numbers = json.loads((pack / "numbers.json").read_text(encoding="utf-8"))
     assert numbers["status_mark"] == DRAFT_MARK
-    assert numbers["before"]["raw_builtin"]["value"] == 370.4
+    profile = json.loads((ROOT / "profiles" / "gfx1201.json").read_text(encoding="utf-8"))
+    current = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"]
+    assert numbers["before"]["raw_builtin"]["value"] == current
     assert numbers["before"]["raw_builtin"]["kind"] == "kernel_microbench"
     assert numbers["before"]["library_path"]["value"] == 36.295
     assert numbers["before"]["library_path"]["kind"] == "library_gemm"
@@ -174,8 +176,28 @@ def test_other_finding_types_generate(tmp_path):
             assert "107/107" in numbers["before"]["stock_path"]["value"]
         if fid == "docs-int4-wmma-library":
             text = (pack / needle).read_text(encoding="utf-8")
-            assert "370.4 TOPS" in text
+            profile = json.loads((ROOT / "profiles" / "gfx1201.json").read_text(encoding="utf-8"))
+            current = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"]
+            assert f"{current} TOPS" in text
+            assert "370.4" not in text
             assert "36.295 TOPS" in text
+
+
+def test_cli_fixpack_fp16_tt_cliff(tmp_path):
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "anychip_cli.py"), "fixpack",
+         "F-18669-fp16tt2048", "--out", str(tmp_path / "fp16-pack")],
+        capture_output=True, text=True, cwd=str(ROOT))
+    assert proc.returncode == 0, proc.stderr
+    assert DRAFT_MARK in proc.stdout
+    pack = tmp_path / "fp16-pack"
+    assert DRAFT_MARK in (pack / "STATUS.txt").read_text(encoding="utf-8")
+    numbers = json.loads((pack / "numbers.json").read_text(encoding="utf-8"))
+    ledger = json.loads((ROOT / "findings-ledger.json").read_text(encoding="utf-8"))
+    entry = next(e for e in ledger["entries"] if e["id"] == "F-18669-fp16tt2048")
+    assert str(numbers["before"]["tt_2048"]["value"]) in entry["title"]
+    assert str(numbers["before"]["nn_2048"]["value"]) in entry["title"]
+    _scan_no_posting(pack)
 
 
 def test_cli_fixpack_int4(tmp_path):

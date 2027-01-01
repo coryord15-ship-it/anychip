@@ -130,7 +130,9 @@ def test_signed_export_verify_import_round_trip(tmp_path):
         assert bundle["result_hash"] in md
         # Existing measured numbers stay untouched.
         rows = {r["id"]: r for r in report["rows"]}
-        assert rows["int4_wmma_dense"]["measured"] == 370.4
+        profile = json.loads((ROOT / "profiles" / "gfx1201.json").read_text(encoding="utf-8"))
+        current = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"]
+        assert rows["int4_wmma_dense"]["measured"] == current
     finally:
         os.environ.pop("ANYCHIP_IMPORTED_BUNDLE", None)
 

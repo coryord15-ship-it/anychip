@@ -1,0 +1,17 @@
+{
+  "ledger_id": "F-18669-fp16tt2048",
+  "ledger_status": "RECORDED - NOT POSTED",
+  "matches": [
+    "No ledger entry records this defect. F-18669 covers the hipBLASLt picker class at other named shapes (#34/#37/#41/#42) and its recorded matches name only #14828's tiny-batch cliff; the 2048^3 FP16 TT case is a distinct shape/orientation measurement, adjacent to F-18669 - if posted, it belongs in that thread as a comment (precedent: F-18669-46, F-18669-48), not as a new issue.",
+    "Upstream searches (GitHub connector, ROCm/rocm-libraries) returned picker-class issues on other architectures only: #18069 (gfx1153 batch-one FP32/BF16/FP16 throughput) and #15034 (gfx1151 BF16 TN small-tile pick) - adjacent class, different cards, shapes and orientations. No upstream issue records the gfx1201 2048^3 FP16 TT case."
+  ],
+  "note": "Copied from findings-ledger.json. Nothing posted by this pack.",
+  "post_url": null,
+  "queries": [
+    "in-ledger: FP16 TT 2048 / orientation cliff / 35.99 / layout cliff (all 16 entries)",
+    "repo:ROCm/rocm-libraries FP16 TT 2048 hipBLASLt slow pick gfx1201",
+    "repo:ROCm/rocm-libraries gfx1201 FP16 TT orientation slow pick"
+  ],
+  "status": "from_ledger",
+  "status_mark": "DRAFT - NOT POSTED"
+}

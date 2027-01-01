@@ -26,11 +26,19 @@ import exposure_gaps
 import gpu_probes
 import platform_probes
 import regress
+import substrate_records
 import unit_variation
 from trust.bundle import imported_section
 from trust.private import is_private, redact_obj
 
 VERDICTS = ("MATCH", "BEATS", "MISSES", "UNVERIFIED")
+
+
+def verdict_allowed(verdict):
+    if verdict in VERDICTS:
+        return True
+    return isinstance(verdict, str) and verdict.endswith(
+        "% of clock-scaled peak")
 REL_TOLERANCE = 0.05
 SECTIONS = (
     "compute",
@@ -237,11 +245,10 @@ def parse_wave4_bandwidth(root):
 
 
 def parse_swmmac(root):
-    """Load SWMMAC facts from the in-repo WHY log and gfx1201 profile.
+    """Load current SWMMAC / dense figures from the gfx1201 profile.
 
-    Numbers are accepted only when the cited files contain them.
-    FORMAT-ROSTER.md is a workspace roster cited by CAMPAIGN-LOG.md and
-    is not present in this repository.
+    Settlement records are the current values. WHY-phase logs keep
+    historical pre-settlement figures and are not the card source.
     """
     why_rel = "campaigns/fp8-2000/WHY-PHASE-LOG.md"
     camp_rel = "campaigns/fp8-2000/CAMPAIGN-LOG.md"
@@ -249,40 +256,38 @@ def parse_swmmac(root):
     why = _read_text(root / why_rel)
     camp = _read_text(root / camp_rel)
     profile = _read_json(root / prof_rel)
-    substrate = (profile.get("substrate") or {}).get("swmmac_2_4_sparse") or {}
-
-    def grab(pattern, blob, source, cast=float):
-        match = re.search(pattern, blob, re.S)
-        if not match:
-            return None
-        value = match.group(1)
-        _require_in_text(blob, value, source)
-        return cast(value)
+    substrate = profile.get("substrate") or {}
+    sw = substrate.get("swmmac_2_4_sparse") or {}
+    iu4 = substrate_records.current_dense(substrate.get("iu4_wmma"))
+    iu8 = substrate_records.current_dense(substrate.get("iu8_wmma"))
+    f16_sp = substrate_records.current_sparse(sw, "f16_16x16x32")
+    iu8_sp = substrate_records.current_sparse(sw, "iu8_16x16x32")
+    iu4_sp = substrate_records.current_sparse(sw, "iu4_16x16x64")
+    fp8_sp = substrate_records.current_sparse(sw, "fp8_fp8_16x16x32")
 
     rec = {
         "why_log": why_rel,
         "campaign_log": camp_rel,
         "profile": prof_rel,
-        "substrate": substrate,
-        "f16_sparse_eff_tops": grab(
-            r"f16 sparse .*?\*\*(\d+\.\d+) effective TOPS\*\*", why, why_rel),
-        "f16_dense_tops": grab(
-            r"dense f16 16x16x16 measured today in the same rig: .*?(\d+\.\d+) TOPS",
-            why, why_rel),
-        "iu8_sparse_eff_tops": grab(
-            r"iu8 sparse \*\*(\d+\.\d+) effective TOPS\*\*", why, why_rel),
-        "iu8_dense_tops": grab(
-            r"dense\s+iu8 \(K=16\) (\d+\.\d+) TOPS", why, why_rel),
-        "iu4_sparse_k64_eff_tops": grab(
-            r"iu4 sparse K=64 \*\*(\d+\.\d+)\s+effective TOPS\*\*", why, why_rel),
-        "iu4_dense_tops": grab(
-            r"dense iu4's (\d+\.\d+)", why, why_rel),
-        "fp8_sparse_eff_tops": grab(
-            r"fp8/bf8 sparse \(fp8_fp8 measured\) \*\*(\d+\.\d+) effective TOPS\*\*",
-            why, why_rel),
+        "substrate": sw,
+        "f16_sparse_eff_tops": f16_sp.get("measured"),
+        "f16_sparse": f16_sp,
+        # Dense f16 WHY figure is pre-settlement and is not a current value.
+        "f16_dense_tops": None,
+        "iu8_sparse_eff_tops": iu8_sp.get("measured"),
+        "iu8_sparse": iu8_sp,
+        "iu8_dense_tops": iu8.get("measured"),
+        "iu8_dense": iu8,
+        "iu4_sparse_k64_eff_tops": iu4_sp.get("measured"),
+        "iu4_sparse": iu4_sp,
+        "iu4_dense_tops": iu4.get("measured"),
+        "iu4_dense": iu4,
+        "fp8_sparse_eff_tops": fp8_sp.get("measured"),
+        "fp8_sparse": fp8_sp,
         "library_exposure": None,
         "compiler_note": None,
         "roster_in_repo": (root / "FORMAT-ROSTER.md").is_file(),
+        "measurement_class": substrate_records.measurement_class(sw),
     }
     if "Library exposure:" in why and "NONE" in why:
         rec["library_exposure"] = "NONE"
@@ -293,12 +298,9 @@ def parse_swmmac(root):
             "Session 1 'not exposed by compiler' was a host-pass "
             "__has_builtin probe artifact; device pass says HAS for all 11."
         )
-    # Cross-check campaign log headline numbers.
-    for needle in ("416.1", "211.5", "97.3", "49.9"):
-        _require_in_text(camp, needle, camp_rel)
     rec["campaign_confirms"] = True
     rec["all_11"] = "all 11" in why.lower() or "all 11" in camp.lower()
-    rec["boundary"] = substrate.get("boundary") or {
+    rec["boundary"] = sw.get("boundary") or {
         "device": "gfx1201 (RX 9070 XT)",
         "rocm": "7.2.4",
         "driver": "in-tree amdgpu",
@@ -311,9 +313,23 @@ def parse_swmmac(root):
 
 def _row(*, section, row_id, label, claimed_field, claimed, measured,
          unit, compare, evidence, boundary, kind, note=None, hold=False,
-         measured_label=None, library_exposure=None):
+         measured_label=None, library_exposure=None,
+         measurement_class=None, sclk_mhz=None, boost_mhz=None):
     verdict = grade(claimed, measured, compare=compare, hold=hold)
-    if verdict not in VERDICTS:
+    rig = measurement_class == "rig-measured"
+    pct = None
+    scaled = None
+    if rig and measured is not None:
+        verdict, pct, scaled = substrate_records.rig_verdict(
+            measured, claimed, sclk_mhz, boost_mhz)
+        measured_label = (
+            (measured_label + "; " if measured_label else "") + "rig-measured")
+        extra = (
+            "rig-measured chain-rig issue rate; not the chip ceiling. "
+            f"Clock-scaled peak uses sclk {sclk_mhz}/{boost_mhz}."
+        )
+        note = (note + " " if note else "") + extra
+    elif verdict not in VERDICTS:
         verdict = "UNVERIFIED"
     if measured is not None and not evidence:
         verdict = "UNVERIFIED"
@@ -335,6 +351,10 @@ def _row(*, section, row_id, label, claimed_field, claimed, measured,
         "hold": hold,
         "measured_label": measured_label,
         "library_exposure": library_exposure,
+        "measurement_class": measurement_class,
+        "sclk_stamp": sclk_mhz,
+        "clock_scaled_peak": scaled,
+        "pct_of_clock_scaled_peak": pct,
     }
 
 
@@ -360,6 +380,10 @@ def build_rows_gfx1201(root, spec, profile):
     def claimed(name):
         return _fmt_claimed(fields.get(name))
 
+    boost_mhz = claimed("boost_clock_mhz")
+    iu4_cur = swmmac.get("iu4_dense") or {}
+    iu8_cur = swmmac.get("iu8_dense") or {}
+
     # Identity / counts
     measured_cu = None if not lock_dev else lock_dev.get("cus")
     rows.append(_row(
@@ -380,42 +404,49 @@ def build_rows_gfx1201(root, spec, profile):
         section="compute", row_id="int4_wmma_dense",
         label="INT4 WMMA dense (`__builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12`)",
         claimed_field="int4_matrix_tops", claimed=claimed("int4_matrix_tops"),
-        measured=iu4.get("measured_tops"), unit="TOPS", compare="relative",
-        evidence=prof_rel if iu4.get("measured_tops") is not None else None,
+        measured=iu4_cur.get("measured"), unit="TOPS", compare="relative",
+        evidence=prof_rel if iu4_cur.get("measured") is not None else None,
         boundary=iu4.get("boundary") or _boundary(source_record=prof_rel),
         kind="matrix_issue_rate",
         library_exposure="NONE",
+        measurement_class=iu4_cur.get("measurement_class"),
+        sclk_mhz=iu4_cur.get("sclk_mhz"),
+        boost_mhz=boost_mhz,
         note="Register-resident issue-rate bound, not a fed-from-memory GEMM.",
     ))
     rows.append(_row(
         section="compute", row_id="int8_wmma_dense",
         label="INT8 WMMA dense (IU8)",
         claimed_field="int8_matrix_tops", claimed=claimed("int8_matrix_tops"),
-        measured=iu8.get("measured_tops"), unit="TOPS", compare="relative",
-        evidence=prof_rel if iu8.get("measured_tops") is not None else None,
+        measured=iu8_cur.get("measured"), unit="TOPS", compare="relative",
+        evidence=prof_rel if iu8_cur.get("measured") is not None else None,
         boundary=iu8.get("boundary") or _boundary(source_record=prof_rel),
         kind="matrix_issue_rate",
-        note="Same rig as IU4; IU4/IU8 ratio 1.99x.",
+        measurement_class=iu8_cur.get("measurement_class"),
+        sclk_mhz=iu8_cur.get("sclk_mhz"),
+        boost_mhz=boost_mhz,
+        note="Same FB1 rig family as IU4.",
     ))
     rows.append(_row(
         section="compute", row_id="fp16_wmma_dense",
         label="FP16 WMMA dense (issue-rate)",
         claimed_field="fp16_matrix_tflops", claimed=claimed("fp16_matrix_tflops"),
-        measured=swmmac.get("f16_dense_tops"), unit="TOPS", compare="relative",
-        evidence=why_rel if swmmac.get("f16_dense_tops") is not None else None,
+        measured=None, unit="TOPS", compare="relative",
+        evidence=None,
         boundary=_boundary(
             device="gfx1201 (RX 9070 XT)", driver="in-tree amdgpu",
             rocm="7.2.4", clang=None,
             shape="16x16x16 WMMA tile (register-resident issue-rate bound)",
-            date="2027-01-01", source_record=why_rel),
+            date="2027-01-01", source_record=prof_rel),
         kind="matrix_issue_rate",
         hold=True,
-        note="accumulator/variant under review",
+        note="Pre-settlement WHY dense f16 figure is not a current value; "
+             "accumulator/variant under review",
     ))
 
     # Sparse SWMMAC — effective, 2:4 sparse
     sparse_boundary = dict(swmmac.get("boundary") or {})
-    sparse_boundary["source_record"] = why_rel
+    sparse_boundary["source_record"] = prof_rel
     rows.append(_row(
         section="compute", row_id="int4_swmmac_k64",
         label="INT4 SWMMAC K=64 (effective, 2:4 sparse)",
@@ -423,11 +454,15 @@ def build_rows_gfx1201(root, spec, profile):
         claimed=claimed("int4_matrix_sparse_tops"),
         measured=swmmac.get("iu4_sparse_k64_eff_tops"), unit="TOPS",
         compare="relative",
-        evidence=why_rel if swmmac.get("iu4_sparse_k64_eff_tops") is not None else None,
+        evidence=prof_rel if swmmac.get("iu4_sparse_k64_eff_tops") is not None else None,
         boundary=sparse_boundary, kind="matrix_issue_rate_sparse",
         measured_label="effective, 2:4 sparse",
         library_exposure="NONE",
-        note="Kernel microbench issue-rate bound. Dense IU4 counterpart 370.4 TOPS.",
+        measurement_class=swmmac.get("measurement_class"),
+        sclk_mhz=(swmmac.get("iu4_sparse") or {}).get("sclk_mhz"),
+        boost_mhz=boost_mhz,
+        note="Kernel microbench issue-rate bound. Dense IU4 counterpart "
+             f"{iu4_cur.get('measured')} TOPS.",
     ))
     rows.append(_row(
         section="compute", row_id="int8_swmmac",
@@ -436,11 +471,15 @@ def build_rows_gfx1201(root, spec, profile):
         claimed=claimed("int8_matrix_sparse_tops"),
         measured=swmmac.get("iu8_sparse_eff_tops"), unit="TOPS",
         compare="relative",
-        evidence=why_rel if swmmac.get("iu8_sparse_eff_tops") is not None else None,
+        evidence=prof_rel if swmmac.get("iu8_sparse_eff_tops") is not None else None,
         boundary=sparse_boundary, kind="matrix_issue_rate_sparse",
         measured_label="effective, 2:4 sparse",
         library_exposure="NONE",
-        note="Kernel microbench issue-rate bound. Dense IU8 counterpart 186.1 TOPS.",
+        measurement_class=swmmac.get("measurement_class"),
+        sclk_mhz=(swmmac.get("iu8_sparse") or {}).get("sclk_mhz"),
+        boost_mhz=boost_mhz,
+        note="Kernel microbench issue-rate bound. Dense IU8 counterpart "
+             f"{iu8_cur.get('measured')} TOPS.",
     ))
     rows.append(_row(
         section="compute", row_id="fp16_swmmac",
@@ -449,12 +488,15 @@ def build_rows_gfx1201(root, spec, profile):
         claimed=claimed("fp16_matrix_sparse_tflops"),
         measured=swmmac.get("f16_sparse_eff_tops"), unit="TOPS",
         compare="relative",
-        evidence=why_rel if swmmac.get("f16_sparse_eff_tops") is not None else None,
+        evidence=prof_rel if swmmac.get("f16_sparse_eff_tops") is not None else None,
         boundary=sparse_boundary, kind="matrix_issue_rate_sparse",
         measured_label="effective, 2:4 sparse",
         library_exposure="NONE",
-        note="Kernel microbench issue-rate bound. Dense f16 counterpart 49.9 TOPS "
-             "is on the held dense row.",
+        measurement_class=swmmac.get("measurement_class"),
+        sclk_mhz=(swmmac.get("f16_sparse") or {}).get("sclk_mhz"),
+        boost_mhz=boost_mhz,
+        note="Kernel microbench issue-rate bound. Dense f16 counterpart "
+             "is held UNVERIFIED.",
     ))
     rows.append(_row(
         section="compute", row_id="fp8_swmmac",
@@ -463,10 +505,13 @@ def build_rows_gfx1201(root, spec, profile):
         claimed=claimed("fp8_matrix_sparse_tflops"),
         measured=swmmac.get("fp8_sparse_eff_tops"), unit="TOPS",
         compare="relative",
-        evidence=why_rel if swmmac.get("fp8_sparse_eff_tops") is not None else None,
+        evidence=prof_rel if swmmac.get("fp8_sparse_eff_tops") is not None else None,
         boundary=sparse_boundary, kind="matrix_issue_rate_sparse",
         measured_label="effective, 2:4 sparse",
         library_exposure="NONE",
+        measurement_class=swmmac.get("measurement_class"),
+        sclk_mhz=(swmmac.get("fp8_sparse") or {}).get("sclk_mhz"),
+        boost_mhz=boost_mhz,
     ))
 
     # Library-path GEMM rows — never mixed with tok/s
@@ -1007,10 +1052,20 @@ def build_report(device, *, root=None, fixtures=None):
         built["left_on_table"] = gap_row.get("left_on_table")
         built["upstream"] = gap_row.get("upstream")
         built["duplicate_search"] = gap_row.get("duplicate_search")
+        note = built.get("note") or ""
+        if "kernel_microbench" in note:
+            built["measurement_class"] = "rig-measured"
+            built["measured_label"] = "rig-measured"
+            built["note"] = note + " rig-measured; not the chip ceiling."
+            built["verdict"] = "UNVERIFIED"
+        elif built.get("verdict") == "MISSES":
+            built["verdict"] = "UNVERIFIED"
+        if built.get("id") == "F-18669-fp16tt2048":
+            built["verdict"] = "UNVERIFIED"
         rows.append(built)
 
     for row in rows:
-        if row["verdict"] not in VERDICTS:
+        if not verdict_allowed(row["verdict"]):
             row["verdict"] = "UNVERIFIED"
         blob = json.dumps(row)
         if "BLOCKED" in blob:

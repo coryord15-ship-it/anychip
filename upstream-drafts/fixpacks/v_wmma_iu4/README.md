@@ -27,7 +27,7 @@ that exact path. Invented figures are refused.
 ```json
 {
   "correctness_record": "exact on constant-fill checks, signed and unsigned arms (WHY-PHASE-LOG, added item INT4)",
-  "library_exposure": "NONE: no hipBLASLt path in the campaign record, no rocWMMA iu4 instantiation in the ROCm 7.2.4 headers; raw builtin only",
+  "library_exposure": null,
   "library_path": {
     "boundary": {
       "accumulator": "fp32 (fp16 carrier)",
@@ -54,11 +54,12 @@ that exact path. Invented figures are refused.
   "raw_builtin": {
     "boundary": {
       "accumulator": "int32",
-      "clang": null,
+      "clang": "22.0.0git roc-7.2.4",
+      "clock": "WHY figure UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
       "date": "2027-01-01",
       "device": "gfx1201 (RX 9070 XT)",
-      "driver": "in-tree amdgpu",
-      "job_id": "20270101-105949/110002/110011-why-int4-main; disasm 20270101-110028-why-int4-disasm",
+      "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+      "job_id": "WHY: 20270101-105949/110002/110011-why-int4-main; settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
       "layout": "wave32",
       "rocm": "7.2.4",
       "shape": "16x16x32 WMMA tile (register-resident issue-rate bound)",
@@ -67,14 +68,15 @@ that exact path. Invented figures are refused.
     },
     "builtin": "__builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12",
     "evidence": [
-      "profiles/gfx1201.json",
-      "campaigns/fp8-2000/WHY-PHASE-LOG.md"
+      "profiles/gfx1201.json"
     ],
     "instruction": "v_wmma_i32_16x16x32_iu4",
     "kind": "kernel_microbench",
-    "label": "register-resident issue-rate bound",
+    "label": "rig-measured FB1 issue-rate bound",
+    "measurement_class": "rig-measured",
+    "sclk_stamp": 2535,
     "unit": "TOPS",
-    "value": 370.4
+    "value": 482.5
   }
 }
 ```
@@ -83,7 +85,7 @@ After:
 
 - `wrapper_gemm`: not yet measured
 - `wrapper_microbench`: not yet measured
-- `note`: This pack's wrapper has not been run on the GPU. The 370.4 TOPS figure is the existing builtin probe, not a measurement of this wrapper. Live run is the owner/Joe step.
+- `note`: This pack's wrapper has not been run on the GPU. The 482.5 TOPS figure is the existing FB1 builtin probe, not a measurement of this wrapper. Live run is the owner/Joe step.
 
 ## Regression plan (sentinel set)
 

@@ -8,15 +8,16 @@
   "rows": [
     {
       "boundary": {
-        "accumulator": "per-variant",
-        "clang": null,
+        "accumulator": "int32 / float32 by variant",
+        "clang": "22.0.0git roc-7.2.4",
+        "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
         "date": "2027-01-01",
         "device": "gfx1201 (RX 9070 XT)",
-        "driver": "in-tree amdgpu",
-        "job_id": "why2 swmmac jobs, Jan 1, 2027 (see campaigns/fp8-2000/WHY-PHASE-LOG.md)",
-        "layout": "wave32, 2:4 sparsity metadata index",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+        "layout": "wave32",
         "rocm": "7.2.4",
-        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles",
+        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
         "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
         "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
       },
@@ -138,15 +139,16 @@
     },
     {
       "boundary": {
-        "accumulator": "per-variant",
-        "clang": null,
+        "accumulator": "int32 / float32 by variant",
+        "clang": "22.0.0git roc-7.2.4",
+        "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
         "date": "2027-01-01",
         "device": "gfx1201 (RX 9070 XT)",
-        "driver": "in-tree amdgpu",
-        "job_id": "why2 swmmac jobs, Jan 1, 2027 (see campaigns/fp8-2000/WHY-PHASE-LOG.md)",
-        "layout": "wave32, 2:4 sparsity metadata index",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+        "layout": "wave32",
         "rocm": "7.2.4",
-        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles",
+        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
         "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
         "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
       },
@@ -189,6 +191,7 @@
         "status": "placeholder"
       },
       "evidence": [
+        "profiles/gfx1201.json",
         "campaigns/fp8-2000/WHY-PHASE-LOG.md",
         "campaigns/fp8-2000/CAMPAIGN-LOG.md"
       ],
@@ -232,24 +235,25 @@
       "rank": 2,
       "raw": {
         "boundary": {
-          "accumulator": "per-variant",
-          "clang": null,
+          "accumulator": "int32 / float32 by variant",
+          "clang": "22.0.0git roc-7.2.4",
+          "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
           "date": "2027-01-01",
           "device": "gfx1201 (RX 9070 XT)",
-          "driver": "in-tree amdgpu",
-          "job_id": "why2 swmmac jobs, Jan 1, 2027 (see campaigns/fp8-2000/WHY-PHASE-LOG.md)",
-          "layout": "wave32, 2:4 sparsity metadata index",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+          "layout": "wave32",
           "rocm": "7.2.4",
-          "shape": "16x16x32 / 16x16x64 sparse WMMA tiles",
+          "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
           "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
           "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
         },
-        "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "evidence": "profiles/gfx1201.json",
         "kind": "kernel_microbench",
-        "label": "f16 sparse effective TOPS",
+        "label": "f16 sparse effective TOPS (rig-measured settlement)",
         "measured_label": "effective, 2:4 sparse",
         "unit": "TOPS",
-        "value": 97.3
+        "value": 170.5
       },
       "rollup": null,
       "silicon": {
@@ -264,15 +268,16 @@
     },
     {
       "boundary": {
-        "accumulator": "per-variant",
-        "clang": null,
+        "accumulator": "int32 / float32 by variant",
+        "clang": "22.0.0git roc-7.2.4",
+        "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
         "date": "2027-01-01",
         "device": "gfx1201 (RX 9070 XT)",
-        "driver": "in-tree amdgpu",
-        "job_id": "why2 swmmac jobs, Jan 1, 2027 (see campaigns/fp8-2000/WHY-PHASE-LOG.md)",
-        "layout": "wave32, 2:4 sparsity metadata index",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+        "layout": "wave32",
         "rocm": "7.2.4",
-        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles",
+        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
         "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
         "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
       },
@@ -315,6 +320,7 @@
         "status": "placeholder"
       },
       "evidence": [
+        "profiles/gfx1201.json",
         "campaigns/fp8-2000/WHY-PHASE-LOG.md",
         "campaigns/fp8-2000/CAMPAIGN-LOG.md"
       ],
@@ -358,24 +364,25 @@
       "rank": 3,
       "raw": {
         "boundary": {
-          "accumulator": "per-variant",
-          "clang": null,
+          "accumulator": "int32 / float32 by variant",
+          "clang": "22.0.0git roc-7.2.4",
+          "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
           "date": "2027-01-01",
           "device": "gfx1201 (RX 9070 XT)",
-          "driver": "in-tree amdgpu",
-          "job_id": "why2 swmmac jobs, Jan 1, 2027 (see campaigns/fp8-2000/WHY-PHASE-LOG.md)",
-          "layout": "wave32, 2:4 sparsity metadata index",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+          "layout": "wave32",
           "rocm": "7.2.4",
-          "shape": "16x16x32 / 16x16x64 sparse WMMA tiles",
+          "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
           "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
           "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
         },
-        "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "evidence": "profiles/gfx1201.json",
         "kind": "kernel_microbench",
-        "label": "fp8/bf8 sparse (fp8_fp8 measured) effective TOPS",
+        "label": "fp8/bf8 sparse (fp8_fp8 measured) effective TOPS (rig-measured settlement)",
         "measured_label": "effective, 2:4 sparse",
         "unit": "TOPS",
-        "value": 192.8
+        "value": 336.6
       },
       "rollup": null,
       "silicon": {
@@ -390,15 +397,16 @@
     },
     {
       "boundary": {
-        "accumulator": "per-variant",
-        "clang": null,
+        "accumulator": "int32 / float32 by variant",
+        "clang": "22.0.0git roc-7.2.4",
+        "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
         "date": "2027-01-01",
         "device": "gfx1201 (RX 9070 XT)",
-        "driver": "in-tree amdgpu",
-        "job_id": "why2 swmmac jobs, Jan 1, 2027 (see campaigns/fp8-2000/WHY-PHASE-LOG.md)",
-        "layout": "wave32, 2:4 sparsity metadata index",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+        "layout": "wave32",
         "rocm": "7.2.4",
-        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles",
+        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
         "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
         "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
       },
@@ -442,6 +450,7 @@
         "status": "placeholder"
       },
       "evidence": [
+        "profiles/gfx1201.json",
         "campaigns/fp8-2000/WHY-PHASE-LOG.md",
         "campaigns/fp8-2000/CAMPAIGN-LOG.md"
       ],
@@ -485,24 +494,25 @@
       "rank": 4,
       "raw": {
         "boundary": {
-          "accumulator": "per-variant",
-          "clang": null,
+          "accumulator": "int32 / float32 by variant",
+          "clang": "22.0.0git roc-7.2.4",
+          "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
           "date": "2027-01-01",
           "device": "gfx1201 (RX 9070 XT)",
-          "driver": "in-tree amdgpu",
-          "job_id": "why2 swmmac jobs, Jan 1, 2027 (see campaigns/fp8-2000/WHY-PHASE-LOG.md)",
-          "layout": "wave32, 2:4 sparsity metadata index",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+          "layout": "wave32",
           "rocm": "7.2.4",
-          "shape": "16x16x32 / 16x16x64 sparse WMMA tiles",
+          "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
           "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
           "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
         },
-        "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "evidence": "profiles/gfx1201.json",
         "kind": "kernel_microbench",
-        "label": "iu4 sparse K=64 effective TOPS",
+        "label": "iu4 sparse K=64 effective TOPS (rig-measured settlement)",
         "measured_label": "effective, 2:4 sparse",
         "unit": "TOPS",
-        "value": 416.1
+        "value": 759.9
       },
       "rollup": null,
       "silicon": {
@@ -517,15 +527,16 @@
     },
     {
       "boundary": {
-        "accumulator": "per-variant",
-        "clang": null,
+        "accumulator": "int32 / float32 by variant",
+        "clang": "22.0.0git roc-7.2.4",
+        "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
         "date": "2027-01-01",
         "device": "gfx1201 (RX 9070 XT)",
-        "driver": "in-tree amdgpu",
-        "job_id": "why2 swmmac jobs, Jan 1, 2027 (see campaigns/fp8-2000/WHY-PHASE-LOG.md)",
-        "layout": "wave32, 2:4 sparsity metadata index",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+        "layout": "wave32",
         "rocm": "7.2.4",
-        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles",
+        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
         "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
         "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
       },
@@ -568,6 +579,7 @@
         "status": "placeholder"
       },
       "evidence": [
+        "profiles/gfx1201.json",
         "campaigns/fp8-2000/WHY-PHASE-LOG.md",
         "campaigns/fp8-2000/CAMPAIGN-LOG.md"
       ],
@@ -611,24 +623,25 @@
       "rank": 5,
       "raw": {
         "boundary": {
-          "accumulator": "per-variant",
-          "clang": null,
+          "accumulator": "int32 / float32 by variant",
+          "clang": "22.0.0git roc-7.2.4",
+          "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
           "date": "2027-01-01",
           "device": "gfx1201 (RX 9070 XT)",
-          "driver": "in-tree amdgpu",
-          "job_id": "why2 swmmac jobs, Jan 1, 2027 (see campaigns/fp8-2000/WHY-PHASE-LOG.md)",
-          "layout": "wave32, 2:4 sparsity metadata index",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
+          "layout": "wave32",
           "rocm": "7.2.4",
-          "shape": "16x16x32 / 16x16x64 sparse WMMA tiles",
+          "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
           "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
           "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
         },
-        "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
+        "evidence": "profiles/gfx1201.json",
         "kind": "kernel_microbench",
-        "label": "iu8 sparse effective TOPS",
+        "label": "iu8 sparse effective TOPS (rig-measured settlement)",
         "measured_label": "effective, 2:4 sparse",
         "unit": "TOPS",
-        "value": 211.5
+        "value": 371.9
       },
       "rollup": null,
       "silicon": {
@@ -644,11 +657,12 @@
     {
       "boundary": {
         "accumulator": "int32",
-        "clang": null,
+        "clang": "22.0.0git roc-7.2.4",
+        "clock": "WHY figure UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
         "date": "2027-01-01",
         "device": "gfx1201 (RX 9070 XT)",
-        "driver": "in-tree amdgpu",
-        "job_id": "20270101-105949/110002/110011-why-int4-main; disasm 20270101-110028-why-int4-disasm",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "job_id": "WHY: 20270101-105949/110002/110011-why-int4-main; settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
         "layout": "wave32",
         "rocm": "7.2.4",
         "shape": "16x16x32 WMMA tile (register-resident issue-rate bound)",
@@ -673,11 +687,12 @@
       "counterpart_raw": {
         "boundary": {
           "accumulator": "int32",
-          "clang": null,
+          "clang": "22.0.0git roc-7.2.4",
+          "clock": "WHY figure UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
           "date": "2027-01-01",
           "device": "gfx1201 (RX 9070 XT)",
-          "driver": "in-tree amdgpu",
-          "job_id": "20270101-105949/110002/110011-why-int4-main",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "job_id": "WHY: 20270101-105949/110002/110011-why-int4-main; settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
           "layout": "wave32",
           "rocm": "7.2.4",
           "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
@@ -688,7 +703,7 @@
         "kind": "kernel_microbench",
         "label": "IU8 dense same-rig counterpart",
         "unit": "TOPS",
-        "value": 186.1
+        "value": 240.3
       },
       "duplicate_search": {
         "matches": [],
@@ -754,11 +769,12 @@
       "raw": {
         "boundary": {
           "accumulator": "int32",
-          "clang": null,
+          "clang": "22.0.0git roc-7.2.4",
+          "clock": "WHY figure UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
           "date": "2027-01-01",
           "device": "gfx1201 (RX 9070 XT)",
-          "driver": "in-tree amdgpu",
-          "job_id": "20270101-105949/110002/110011-why-int4-main; disasm 20270101-110028-why-int4-disasm",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "job_id": "WHY: 20270101-105949/110002/110011-why-int4-main; settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
           "layout": "wave32",
           "rocm": "7.2.4",
           "shape": "16x16x32 WMMA tile (register-resident issue-rate bound)",
@@ -767,9 +783,9 @@
         },
         "evidence": "profiles/gfx1201.json",
         "kind": "kernel_microbench",
-        "label": "register-resident issue-rate bound",
+        "label": "rig-measured FB1 issue-rate bound",
         "unit": "TOPS",
-        "value": 370.4
+        "value": 482.5
       },
       "rollup": null,
       "silicon": {
@@ -787,11 +803,12 @@
     {
       "boundary": {
         "accumulator": "int32",
-        "clang": null,
+        "clang": "22.0.0git roc-7.2.4",
+        "clock": "WHY figure UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
         "date": "2027-01-01",
         "device": "gfx1201 (RX 9070 XT)",
-        "driver": "in-tree amdgpu",
-        "job_id": "20270101-105949/110002/110011-why-int4-main; disasm 20270101-110028-why-int4-disasm",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "job_id": "WHY: 20270101-105949/110002/110011-why-int4-main; settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
         "layout": "wave32",
         "rocm": "7.2.4",
         "shape": "16x16x32 WMMA tile (register-resident issue-rate bound)",
@@ -854,6 +871,67 @@
     },
     {
       "boundary": {
+        "device": "gfx1201 (RX 9070 XT)",
+        "shape": "2048^3",
+        "source_record": "findings-ledger.json"
+      },
+      "compiler": {
+        "status": "HAS"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [
+          "No ledger entry records this defect. F-18669 covers the hipBLASLt picker class at other named shapes (#34/#37/#41/#42) and its recorded matches name only #14828's tiny-batch cliff; the 2048^3 FP16 TT case is a distinct shape/orientation measurement, adjacent to F-18669 - if posted, it belongs in that thread as a comment (precedent: F-18669-46, F-18669-48), not as a new issue.",
+          "Upstream searches (GitHub connector, ROCm/rocm-libraries) returned picker-class issues on other architectures only: #18069 (gfx1153 batch-one FP32/BF16/FP16 throughput) and #15034 (gfx1151 BF16 TN small-tile pick) - adjacent class, different cards, shapes and orientations. No upstream issue records the gfx1201 2048^3 FP16 TT case."
+        ],
+        "queries": [
+          "in-ledger: FP16 TT 2048 / orientation cliff / 35.99 / layout cliff (all 16 entries)",
+          "repo:ROCm/rocm-libraries FP16 TT 2048 hipBLASLt slow pick gfx1201",
+          "repo:ROCm/rocm-libraries gfx1201 FP16 TT orientation slow pick"
+        ],
+        "status": "from_ledger"
+      },
+      "evidence": [
+        "findings-ledger.json",
+        "profiles/gfx1201.json"
+      ],
+      "family": "F-18669-fp16tt2048",
+      "id": "F-18669-fp16tt2048",
+      "label": "FP16 2048^3 TT/NN orientation cliff",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "TT vs NN orientation cliff; not a silicon-ceiling gap",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "status": "HAS"
+      },
+      "library_path": {
+        "kind": "library_gemm",
+        "label": "NN 2048^3 settlement",
+        "unit": "TFLOPS",
+        "value": 110.64
+      },
+      "note": "FP16 2048^3 orientation cliff on gfx1201 (torch lane, settlement-measured Jan 1, 2027): TT 38.25 TF vs NN 110.64 TF (2.9x at the same shape) - the TT stock pick (35.99 TF, this repo's fp16 cell, Dec 12 grid protocol) sits ~3x under the same-shape NN rate. Full record: anychip-suite BATTERY-LOG.md, settlement session point 3 and settlement follow-up point 3.",
+      "rank": 8,
+      "raw": {
+        "kind": "library_gemm",
+        "label": "TT 2048^3 settlement",
+        "unit": "TFLOPS",
+        "value": 38.25
+      },
+      "silicon": {
+        "status": "HAS"
+      },
+      "upstream": {
+        "id": "F-18669-fp16tt2048",
+        "ledger": "findings-ledger.json",
+        "status": "RECORDED - NOT POSTED",
+        "title": "FP16 2048^3 orientation cliff on gfx1201 (torch lane, settlement-measured Jan 1, 2027): TT 38.25 TF vs NN 110.64 TF (2.9x at the same shape) - the TT stock pick (35.99 TF, this repo's fp16 cell, Dec 12 grid protocol) sits ~3x under the same-shape NN rate. Full record: anychip-suite BATTERY-LOG.md, settlement session point 3 and settlement follow-up point 3."
+      }
+    },
+    {
+      "boundary": {
         "clang": null,
         "date": "2027-01-01",
         "device": "gfx1201 (RX 9070 XT)",
@@ -885,10 +963,8 @@
       "id": "v_wmma_f16",
       "label": "FP16 WMMA f16",
       "left_on_table": {
-        "library_kind": "library_gemm",
         "ratio": null,
-        "raw_kind": "kernel_microbench",
-        "reason": "measurement kinds differ (kernel_microbench vs library_gemm); kernel microbench is never mixed with library GEMM or workload numbers",
+        "reason": "raw-path throughput missing from repo evidence",
         "status": "UNVERIFIED"
       },
       "library": {
@@ -923,24 +999,8 @@
         "unit": "TFLOPS",
         "value": 35.99
       },
-      "rank": 8,
-      "raw": {
-        "boundary": {
-          "clang": null,
-          "date": "2027-01-01",
-          "device": "gfx1201 (RX 9070 XT)",
-          "driver": "in-tree amdgpu",
-          "rocm": "7.2.4",
-          "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
-          "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md"
-        },
-        "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
-        "hold": "accumulator/variant under review",
-        "kind": "kernel_microbench",
-        "label": "register-resident issue-rate bound",
-        "unit": "TOPS",
-        "value": 49.9
-      },
+      "rank": 9,
+      "raw": null,
       "rollup": null,
       "silicon": {
         "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
@@ -954,11 +1014,12 @@
     {
       "boundary": {
         "accumulator": "int32",
-        "clang": null,
+        "clang": "22.0.0git roc-7.2.4",
+        "clock": "WHY figure UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
         "date": "2027-01-01",
         "device": "gfx1201 (RX 9070 XT)",
-        "driver": "in-tree amdgpu",
-        "job_id": "20270101-105949/110002/110011-why-int4-main",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "job_id": "WHY: 20270101-105949/110002/110011-why-int4-main; settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
         "layout": "wave32",
         "rocm": "7.2.4",
         "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
@@ -1002,7 +1063,7 @@
         "libraries": [
           "hipBLASLt"
         ],
-        "note": "Same rig as iu4_wmma; IU4/IU8 ratio 1.99x. Library-exposed via the int8 cell above.",
+        "note": "Same rig family as iu4_wmma. Library-exposed via the int8 cell above.",
         "status": "HAS",
         "version": "ROCm 7.2.4"
       },
@@ -1027,15 +1088,16 @@
         "unit": "TOPS",
         "value": 76.47
       },
-      "rank": 9,
+      "rank": 10,
       "raw": {
         "boundary": {
           "accumulator": "int32",
-          "clang": null,
+          "clang": "22.0.0git roc-7.2.4",
+          "clock": "WHY figure UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
           "date": "2027-01-01",
           "device": "gfx1201 (RX 9070 XT)",
-          "driver": "in-tree amdgpu",
-          "job_id": "20270101-105949/110002/110011-why-int4-main",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "job_id": "WHY: 20270101-105949/110002/110011-why-int4-main; settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
           "layout": "wave32",
           "rocm": "7.2.4",
           "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
@@ -1044,9 +1106,9 @@
         },
         "evidence": "profiles/gfx1201.json",
         "kind": "kernel_microbench",
-        "label": "register-resident issue-rate bound",
+        "label": "rig-measured FB1 issue-rate bound",
         "unit": "TOPS",
-        "value": 186.1
+        "value": 240.3
       },
       "rollup": null,
       "silicon": {
@@ -1136,7 +1198,7 @@
         "status": "ABSENT"
       },
       "library_path": null,
-      "rank": 10,
+      "rank": 11,
       "raw": null,
       "rollup": null,
       "silicon": {
@@ -1239,7 +1301,7 @@
         "status": "ABSENT"
       },
       "library_path": null,
-      "rank": 11,
+      "rank": 12,
       "raw": null,
       "rollup": null,
       "silicon": {
@@ -1342,7 +1404,7 @@
         "status": "ABSENT"
       },
       "library_path": null,
-      "rank": 12,
+      "rank": 13,
       "raw": null,
       "rollup": null,
       "silicon": {

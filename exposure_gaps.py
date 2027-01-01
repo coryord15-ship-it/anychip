@@ -37,6 +37,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import isa_diff
+import substrate_records
 
 ROOT_CANDIDATES = (
     Path(__file__).resolve().parent,
@@ -367,19 +368,15 @@ def _gfx1201_family_evidence(root):
     sw = substrate.get("swmmac_2_4_sparse") or {}
     cells = profile.get("cells") or {}
 
-    for needle in ("370.4", "186.1"):
-        _require_in_text(why, needle, WHY_REL)
-    for needle in ("416.1", "211.5", "97.3", "192.8", "49.9"):
-        _require_in_text(why, needle, WHY_REL)
-    for needle in ("416.1", "211.5", "97.3", "49.9"):
-        _require_in_text(camp, needle, CAMP_REL)
     _require_in_text(why, "device-pass __has_builtin", WHY_REL)
     _require_in_text(why, "device pass answers HAS for all 11", WHY_REL)
     _require_in_text(why, "host-pass", WHY_REL)
-    if iu4.get("measured_tops") != 370.4:
-        raise ValueError("profiles/gfx1201.json iu4_wmma.measured_tops != 370.4")
-    if iu8.get("measured_tops") != 186.1:
-        raise ValueError("profiles/gfx1201.json iu8_wmma.measured_tops != 186.1")
+    iu4_cur = substrate_records.current_dense(iu4)
+    iu8_cur = substrate_records.current_dense(iu8)
+    if iu4_cur.get("measured") is None:
+        raise ValueError("profiles/gfx1201.json iu4_wmma has no current settlement figure")
+    if iu8_cur.get("measured") is None:
+        raise ValueError("profiles/gfx1201.json iu8_wmma has no current settlement figure")
     int4_cell = cells.get("int4") or {}
     if int4_cell.get("measured") != 36.295:
         raise ValueError("profiles/gfx1201.json int4 cell != 36.295")
@@ -416,9 +413,7 @@ def _gfx1201_family_evidence(root):
     sw_boundary["source_record"] = WHY_REL
     int4_lib_boundary = dict(int4_cell.get("boundary") or {})
     int4_lib_boundary["source_record"] = PROFILE_GFX1201
-    f16_dense = _grab(
-        r"dense f16 16x16x16 measured today in the same rig: .*?(\d+\.\d+) TOPS",
-        why, WHY_REL)
+    f16_dense = None  # pre-settlement WHY dense f16 is not a current value
 
     lib_none_iu4 = {
         "status": "NONE",
@@ -482,9 +477,9 @@ def _gfx1201_family_evidence(root):
         "compiler": compiler_iu4,
         "library": lib_none_iu4,
         "raw": _throughput(
-            iu4.get("measured_tops"), "TOPS", KIND_MICROBENCH,
+            iu4_cur.get("measured"), "TOPS", KIND_MICROBENCH,
             PROFILE_GFX1201, iu4_boundary,
-            label="register-resident issue-rate bound"),
+            label="rig-measured FB1 issue-rate bound"),
         "library_path": _throughput(
             int4_cell.get("measured"), "TOPS", KIND_LIBRARY_GEMM,
             PROFILE_GFX1201, int4_lib_boundary,
@@ -492,7 +487,7 @@ def _gfx1201_family_evidence(root):
             path_status=int4_cell.get("status"),
             shape="2048^3"),
         "counterpart_raw": _throughput(
-            iu8.get("measured_tops"), "TOPS", KIND_MICROBENCH,
+            iu8_cur.get("measured"), "TOPS", KIND_MICROBENCH,
             PROFILE_GFX1201, iu8_boundary,
             label="IU8 dense same-rig counterpart"),
         "boundary": iu4_boundary,
@@ -520,9 +515,9 @@ def _gfx1201_family_evidence(root):
             "note": iu8.get("note"),
         },
         "raw": _throughput(
-            iu8.get("measured_tops"), "TOPS", KIND_MICROBENCH,
+            iu8_cur.get("measured"), "TOPS", KIND_MICROBENCH,
             PROFILE_GFX1201, iu8_boundary,
-            label="register-resident issue-rate bound"),
+            label="rig-measured FB1 issue-rate bound"),
         "library_path": _throughput(
             (cells.get("int8") or {}).get("measured"), "TOPS",
             KIND_LIBRARY_GEMM, PROFILE_GFX1201,
@@ -555,15 +550,7 @@ def _gfx1201_family_evidence(root):
             "evidence": [PROFILE_GFX1201],
             "note": "gfx1201 fp16 cell status native",
         },
-        "raw": _throughput(
-            f16_dense, "TOPS", KIND_MICROBENCH, WHY_REL,
-            _boundary(
-                device="gfx1201 (RX 9070 XT)", driver="in-tree amdgpu",
-                rocm="7.2.4", clang=None,
-                shape="16x16x16 WMMA tile (register-resident issue-rate bound)",
-                date="2027-01-01", source_record=WHY_REL),
-            label="register-resident issue-rate bound",
-            hold="accumulator/variant under review"),
+        "raw": None,
         "library_path": _throughput(
             (cells.get("fp16") or {}).get("measured"), "TFLOPS",
             KIND_LIBRARY_GEMM, PROFILE_GFX1201,
@@ -608,26 +595,22 @@ def _gfx1201_family_evidence(root):
     }
 
     sparse_raw = {
-        "v_swmmac_iu4": (416.1, "iu4 sparse K=64"),
-        "v_swmmac_iu8": (211.5, "iu8 sparse"),
-        "v_swmmac_f16": (97.3, "f16 sparse"),
-        "v_swmmac_fp8": (192.8, "fp8/bf8 sparse (fp8_fp8 measured)"),
+        "v_swmmac_iu4": (
+            substrate_records.current_sparse(sw, "iu4_16x16x64").get("measured"),
+            "iu4 sparse K=64"),
+        "v_swmmac_iu8": (
+            substrate_records.current_sparse(sw, "iu8_16x16x32").get("measured"),
+            "iu8 sparse"),
+        "v_swmmac_f16": (
+            substrate_records.current_sparse(sw, "f16_16x16x32").get("measured"),
+            "f16 sparse"),
+        "v_swmmac_fp8": (
+            substrate_records.current_sparse(sw, "fp8_fp8_16x16x32").get("measured"),
+            "fp8/bf8 sparse (fp8_fp8 measured)"),
     }
-    # Cross-check parsed WHY numbers against the seed figures.
-    parsed = {
-        "v_swmmac_iu4": _grab(
-            r"iu4 sparse K=64 \*\*(\d+\.\d+)\s+effective TOPS\*\*", why, WHY_REL),
-        "v_swmmac_iu8": _grab(
-            r"iu8 sparse \*\*(\d+\.\d+) effective TOPS\*\*", why, WHY_REL),
-        "v_swmmac_f16": _grab(
-            r"f16 sparse .*?\*\*(\d+\.\d+) effective TOPS\*\*", why, WHY_REL),
-        "v_swmmac_fp8": _grab(
-            r"fp8/bf8 sparse \(fp8_fp8 measured\) \*\*(\d+\.\d+) effective TOPS\*\*",
-            why, WHY_REL),
-    }
-    for key, (seed, _label) in sparse_raw.items():
-        if parsed[key] != seed:
-            raise ValueError(f"{key} parsed {parsed[key]} != seed {seed}")
+    for key, (value, _label) in sparse_raw.items():
+        if value is None:
+            raise ValueError(f"{key} missing settlement_960w_1chain in profile")
 
     ev["v_swmmac"] = {
         "label": FAMILY_LABELS["v_swmmac"],
@@ -667,12 +650,12 @@ def _gfx1201_family_evidence(root):
             "compiler": compiler_sw,
             "library": lib_none_sw,
             "raw": _throughput(
-                value, "TOPS", KIND_MICROBENCH, WHY_REL, sw_boundary,
-                label=f"{label} effective TOPS",
+                value, "TOPS", KIND_MICROBENCH, PROFILE_GFX1201, sw_boundary,
+                label=f"{label} effective TOPS (rig-measured settlement)",
                 measured_label="effective, 2:4 sparse"),
             "library_path": None,
             "boundary": sw_boundary,
-            "evidence": [WHY_REL, CAMP_REL],
+            "evidence": [PROFILE_GFX1201, WHY_REL, CAMP_REL],
         }
 
     arch_isa = ARCH_MATRIX_ISA["gfx1201"]
@@ -896,6 +879,53 @@ def build_gaps(device, *, root=None):
         )
         rows.append(_row_from_family(
             "stock_fp16_library", extra, extra_census, ledger))
+    finding = substrate_records.fp16_tt_finding(root)
+    if finding and sku_id == "rx-9070-xt":
+        rows.append({
+            "id": "F-18669-fp16tt2048",
+            "family": "F-18669-fp16tt2048",
+            "label": "FP16 2048^3 TT/NN orientation cliff",
+            "silicon": {"status": "HAS"},
+            "compiler": {"status": "HAS"},
+            "library": {"status": "HAS"},
+            "raw": {
+                "value": finding.get("tt_tf"),
+                "unit": "TFLOPS",
+                "kind": "library_gemm",
+                "label": "TT 2048^3 settlement",
+            },
+            "library_path": {
+                "value": finding.get("nn_tf"),
+                "unit": "TFLOPS",
+                "kind": "library_gemm",
+                "label": "NN 2048^3 settlement",
+            },
+            "counterpart_raw": None,
+            "left_on_table": {
+                "status": "UNVERIFIED",
+                "ratio": None,
+                "reason": (
+                    "TT vs NN orientation cliff; not a silicon-ceiling gap"
+                ),
+            },
+            "upstream": {
+                "id": finding.get("id"),
+                "title": finding.get("title"),
+                "ledger": LEDGER_REL,
+                "status": finding.get("status"),
+            },
+            "duplicate_search": {
+                "status": "from_ledger",
+                **((finding.get("entry") or {}).get("duplicate_search") or {}),
+            },
+            "boundary": {
+                "device": "gfx1201 (RX 9070 XT)",
+                "shape": "2048^3",
+                "source_record": LEDGER_REL,
+            },
+            "evidence": [LEDGER_REL, PROFILE_GFX1201],
+            "note": finding.get("title"),
+        })
     rows.sort(key=_rank_key)
     for i, row in enumerate(rows, start=1):
         row["rank"] = i

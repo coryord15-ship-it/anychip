@@ -49,7 +49,7 @@ def test_census_covers_every_isa_family():
 
 
 def test_left_on_table_refuses_mixed_kinds():
-    raw = {"value": 370.4, "unit": "TOPS", "kind": "kernel_microbench"}
+    raw = {"value": 10.0, "unit": "TOPS", "kind": "kernel_microbench"}
     lib = {"value": 36.295, "unit": "TOPS", "kind": "library_gemm"}
     lot = exposure_gaps.left_on_table(raw, lib)
     assert lot["status"] == "UNVERIFIED"
@@ -80,19 +80,21 @@ def test_gfx1201_gaps_seed_numbers_from_repo_evidence():
     assert iu4["compiler"]["status"] == "HAS"
     assert iu4["compiler"]["pass_checked"] == "device"
     assert iu4["library"]["status"] == "NONE"
-    assert iu4["raw"]["value"] == 370.4
+    profile = json.loads((ROOT / "profiles/gfx1201.json").read_text(encoding="utf-8"))
+    iu4_cur = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"]
+    iu8_cur = profile["substrate"]["iu8_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"]
+    sw_meas = profile["substrate"]["swmmac_2_4_sparse"]["measured_eff_tops"]
+    assert iu4["raw"]["value"] == iu4_cur
     assert iu4["raw"]["kind"] == "kernel_microbench"
-    assert iu4["counterpart_raw"]["value"] == 186.1
+    assert iu4["counterpart_raw"]["value"] == iu8_cur
     assert iu4["library_path"]["value"] == 36.295
     assert iu4["library_path"]["kind"] == "library_gemm"
     assert iu4["library_path"]["path_status"] == "emulated"
     assert iu4["library_path"]["shape"] == "2048^3"
     assert iu4["left_on_table"]["status"] == "UNVERIFIED"
     assert iu4["raw"]["boundary"]["shape"]
-    why = (ROOT / "campaigns/fp8-2000/WHY-PHASE-LOG.md").read_text(encoding="utf-8")
     profile = json.loads((ROOT / "profiles/gfx1201.json").read_text(encoding="utf-8"))
-    assert "370.4" in why
-    assert profile["substrate"]["iu4_wmma"]["measured_tops"] == 370.4
+    assert profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"] == iu4_cur
     assert profile["cells"]["int4"]["measured"] == 36.295
 
     sw = rows["v_swmmac"]
@@ -103,16 +105,20 @@ def test_gfx1201_gaps_seed_numbers_from_repo_evidence():
     assert sw["rollup"]["variant_count"] == 11
     assert sw["rollup"]["best_variant"] == "v_swmmac_i32_16x16x64_iu4"
     assert sw["rollup"]["best_variant_row"] == "v_swmmac_iu4"
-    # 416.1 lives on the iu4 variant row only.
-    measured_4161 = [
+    iu4_sparse = sw_meas["iu4_16x16x64"]["settlement_960w_1chain"]
+    measured_sparse = [
         r["id"] for r in report["rows"]
-        if (r.get("raw") or {}).get("value") == 416.1
+        if (r.get("raw") or {}).get("value") == iu4_sparse
     ]
-    assert measured_4161 == ["v_swmmac_iu4"]
-    assert rows["v_swmmac_iu4"]["raw"]["value"] == 416.1
-    assert rows["v_swmmac_iu8"]["raw"]["value"] == 211.5
-    assert rows["v_swmmac_f16"]["raw"]["value"] == 97.3
-    assert rows["v_swmmac_fp8"]["raw"]["value"] == 192.8
+    assert "v_swmmac_iu4" in measured_sparse
+    assert rows["v_swmmac_iu4"]["raw"]["value"] == iu4_sparse
+    assert rows["v_swmmac_iu8"]["raw"]["value"] == sw_meas["iu8_16x16x32"]["settlement_960w_1chain"]
+    assert rows["v_swmmac_f16"]["raw"]["value"] == sw_meas["f16_16x16x32"]["settlement_960w_1chain"]
+    assert rows["v_swmmac_fp8"]["raw"]["value"] == sw_meas["fp8_fp8_16x16x32"]["settlement_960w_1chain"]
+    assert "F-18669-fp16tt2048" in rows
+    finding = rows["F-18669-fp16tt2048"]
+    assert finding["raw"]["value"] is not None
+    assert finding["library_path"]["value"] is not None
     for key in ("v_swmmac", "v_swmmac_iu4", "v_swmmac_iu8",
                 "v_swmmac_f16", "v_swmmac_fp8"):
         assert rows[key]["left_on_table"]["status"] == "UNVERIFIED"
@@ -127,6 +133,10 @@ def test_gfx1201_gaps_seed_numbers_from_repo_evidence():
     blob = json.dumps(report)
     assert "BLOCKED" not in blob
     for row in report["rows"]:
+        if row["id"] == "F-18669-fp16tt2048":
+            assert row["duplicate_search"]["status"] == "from_ledger"
+            assert row["upstream"]["id"] == "F-18669-fp16tt2048"
+            continue
         assert row["duplicate_search"]["status"] == "placeholder"
         assert "Nothing posted" in row["duplicate_search"]["note"]
         # Ledger currently has no INT4/SWMMAC finding.
@@ -151,9 +161,14 @@ def test_cli_gaps_prints_table_and_writes_json(tmp_path):
     )
     assert proc.returncode == 0, proc.stderr
     assert "v_wmma_iu4" in proc.stdout
-    assert "370.4" in proc.stdout
+    profile = json.loads((ROOT / "profiles/gfx1201.json").read_text(encoding="utf-8"))
+    current = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"]
+    sparse = profile["substrate"]["swmmac_2_4_sparse"]["measured_eff_tops"]["iu4_16x16x64"]["settlement_960w_1chain"]
+    assert str(current) in proc.stdout
     assert "36.295" in proc.stdout
-    assert "416.1" in proc.stdout
+    assert str(sparse) in proc.stdout
+    assert "370.4" not in proc.stdout
+    assert "F-18669-fp16tt2048" in proc.stdout or "FP16 2048" in proc.stdout
     assert "UNVERIFIED" in proc.stdout
     assert "NONE" in proc.stdout
     path = tmp_path / "gaps-rx-9070-xt.json"
@@ -175,7 +190,10 @@ def test_report_card_exposure_section_fed_from_gaps():
     assert "Placeholder for Phase 3" not in md
     assert "Fed from" in md
     assert "v_wmma_iu4" in md or "INT4 WMMA iu4" in md
-    assert "370.4" in md and "370.4" in html
+    profile = json.loads((ROOT / "profiles" / "gfx1201.json").read_text(encoding="utf-8"))
+    current = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"]
+    assert str(current) in md and str(current) in html
+    assert "370.4" not in md and "370.4" not in html
     assert "library NONE" in md or "library exposure NONE" in md
     for row in report["rows"]:
         assert row["verdict"] != "BLOCKED"

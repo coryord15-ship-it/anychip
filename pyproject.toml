@@ -65,6 +65,7 @@ py-modules = [
     "rocm_doctor",
     "rocm_drift",
     "ships_matrix",
+    "substrate_records",
     "type_profiler",
     "type_sweep",
     "winner_registry",

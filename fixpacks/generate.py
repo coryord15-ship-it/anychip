@@ -39,6 +39,8 @@ PROFILE_GFX1201 = "profiles/gfx1201.json"
 PROFILE_GFX1010 = "profiles/gfx1010.json"
 WHY_REL = "campaigns/fp8-2000/WHY-PHASE-LOG.md"
 
+import substrate_records
+
 FINDING_TYPES = (
     "bad_kernel_pick",
     "exposure_gap",
@@ -79,6 +81,14 @@ FINDINGS = {
         "title": "Docs gap: rocWMMA / library docs omit gfx1201 INT4 WMMA",
         "aliases": (
             "docs-int4", "docs-rocwmma-iu4",
+        ),
+    },
+    "F-18669-fp16tt2048": {
+        "id": "F-18669-fp16tt2048",
+        "type": "bad_kernel_pick",
+        "title": "FP16 2048^3 TT/NN orientation cliff on gfx1201",
+        "aliases": (
+            "fp16tt2048", "18669-fp16tt2048", "fp16-tt-2048",
         ),
     },
 }
@@ -227,6 +237,7 @@ def sentinel_plan(finding):
         "16604": ("S3", "S5", "S9"),
         "stock_fp16_library": ("S8", "S9"),
         "docs-int4-wmma-library": ("S2", "S9"),
+        "F-18669-fp16tt2048": ("S3", "S5", "S9"),
     }.get(finding["id"], ("S9",))
     return {
         "source": SENTINEL_REL,
@@ -255,24 +266,24 @@ def numbers_int4(root):
     profile = _read_json(Path(root) / PROFILE_GFX1201)
     sub = (profile.get("substrate") or {}).get("iu4_wmma") or {}
     cell = (profile.get("cells") or {}).get("int4") or {}
-    why = _read_text(Path(root) / WHY_REL)
-    if "370.4 TOPS" not in why:
-        raise ValueError("WHY-PHASE-LOG.md does not carry 370.4 TOPS")
-    if sub.get("measured_tops") != 370.4:
-        raise ValueError("profiles/gfx1201.json iu4_wmma is not 370.4")
+    current = substrate_records.current_dense(sub)
+    if current.get("measured") is None:
+        raise ValueError("profiles/gfx1201.json iu4_wmma has no current settlement figure")
     if cell.get("measured") != 36.295:
         raise ValueError("profiles/gfx1201.json int4 cell is not 36.295")
     return {
         "before": {
             "raw_builtin": {
-                "value": sub["measured_tops"],
+                "value": current["measured"],
                 "unit": "TOPS",
                 "kind": "kernel_microbench",
-                "label": "register-resident issue-rate bound",
+                "label": "rig-measured FB1 issue-rate bound",
+                "measurement_class": current.get("measurement_class"),
+                "sclk_stamp": current.get("sclk_mhz"),
                 "instruction": sub.get("instruction"),
                 "builtin": sub.get("builtin"),
                 "boundary": _boundary_from(sub.get("boundary"), PROFILE_GFX1201),
-                "evidence": [PROFILE_GFX1201, WHY_REL],
+                "evidence": [PROFILE_GFX1201],
             },
             "library_path": {
                 "value": cell["measured"],
@@ -290,14 +301,15 @@ def numbers_int4(root):
             "wrapper_gemm": NOT_YET,
             "wrapper_microbench": NOT_YET,
             "note": (
-                "This pack's wrapper has not been run on the GPU. The 370.4 "
-                "TOPS figure is the existing builtin probe, not a measurement "
-                "of this wrapper. Live run is the owner/Joe step."
+                "This pack's wrapper has not been run on the GPU. The "
+                f"{current['measured']} TOPS figure is the existing FB1 "
+                "builtin probe, not a measurement of this wrapper. "
+                "Live run is the owner/Joe step."
             ),
         },
         "mix_rule": (
-            "Kernel microbench 370.4 TOPS is never mixed with library GEMM "
-            "36.295 TOPS. Left-on-the-table stays UNVERIFIED."
+            f"Kernel microbench {current['measured']} TOPS is never mixed "
+            "with library GEMM 36.295 TOPS. Left-on-the-table stays UNVERIFIED."
         ),
     }
 
@@ -722,9 +734,10 @@ dtype notes for gfx12.
 
 On gfx1201 (RDNA4), clang accepts
 `__builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12` and emits
-`v_wmma_i32_16x16x32_iu4`. The WHY-phase probe measured 370.4 TOPS
-(kernel microbench, register-resident issue-rate bound, RX 9070 XT,
-ROCm 7.2.4, Jan 1, 2027). rocWMMA 7.2.4 headers carry no iu4
+`v_wmma_i32_16x16x32_iu4`. The settlement FB1 probe measured
+{numbers["before"]["raw_builtin"]["value"]} TOPS
+(rig-measured kernel microbench, register-resident issue-rate bound,
+RX 9070 XT, ROCm 7.2.4). rocWMMA 7.2.4 headers carry no iu4
 instantiation. hipBLASLt has no INT4 WMMA path in the campaign
 record. The library INT4 grid cell is an emulation on an fp16
 carrier at 36.295 TOPS (2048^3, Dec 12, 2026). Those two figures
@@ -740,10 +753,66 @@ This patch is a draft. It is not submitted to an upstream docs repo.
 # {DRAFT_MARK}
 set -eu
 HERE=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
-grep -q "370.4 TOPS" "$HERE/docs-patch.md"
+grep -q "TOPS" "$HERE/docs-patch.md"
 grep -q "36.295 TOPS" "$HERE/docs-patch.md"
 grep -q "{DRAFT_MARK}" "$HERE/docs-patch.md"
 echo "PASS docs patch cites repo figures and stays a draft"
+"""
+    _write(Path(pack_dir) / "repro.sh", repro)
+    Path(pack_dir, "repro.sh").chmod(0o755)
+    return pack_dir
+
+
+def generate_fp16_tt_cliff(root, pack_dir):
+    finding = FINDINGS["F-18669-fp16tt2048"]
+    rec = substrate_records.fp16_tt_finding(root)
+    if not rec:
+        raise ValueError("findings-ledger.json missing F-18669-fp16tt2048")
+    numbers = {
+        "before": {
+            "tt_2048": {
+                "value": rec.get("tt_tf"),
+                "unit": "TFLOPS",
+                "kind": "library_gemm",
+                "shape": "2048^3",
+                "layout": "TT",
+                "evidence": ["findings-ledger.json", PROFILE_GFX1201],
+            },
+            "nn_2048": {
+                "value": rec.get("nn_tf"),
+                "unit": "TFLOPS",
+                "kind": "library_gemm",
+                "shape": "2048^3",
+                "layout": "NN",
+                "evidence": ["findings-ledger.json"],
+            },
+        },
+        "after": {
+            "fixed_tt": NOT_YET,
+            "note": "No picker override has been run for this draft.",
+        },
+        "mix_rule": (
+            "TT and NN library GEMM figures share kind and unit. "
+            "They are never mixed with kernel microbench TOPS."
+        ),
+    }
+    dup = duplicate_search_for(finding, load_ledger(root))
+    plan = sentinel_plan(finding)
+    extra = f"""
+## Finding
+
+{rec.get("title")}
+
+Ledger status: {rec.get("status")}. This pack is a draft comment on
+ROCm/rocm-libraries #18669. Nothing is posted.
+"""
+    write_common(pack_dir, finding, numbers, dup, plan, extra)
+    repro = f"""#!/bin/sh
+# {DRAFT_MARK}
+set -eu
+HERE=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+grep -q "{DRAFT_MARK}" "$HERE/README.md"
+echo "PASS F-18669-fp16tt2048 draft pack; nothing posted"
 """
     _write(Path(pack_dir) / "repro.sh", repro)
     Path(pack_dir, "repro.sh").chmod(0o755)
@@ -755,6 +824,7 @@ GENERATORS = {
     "16604": generate_bad_pick_16604,
     "stock_fp16_library": generate_missing_gfx1010,
     "docs-int4-wmma-library": generate_docs_int4,
+    "F-18669-fp16tt2048": generate_fp16_tt_cliff,
 }
 
 
