@@ -1,15 +1,23 @@
 # AnyChip pricing
 
-Draft pending legal review. The licensor sets the paid price.
+Draft pending legal review. The licensor set these prices.
 
 ## Paid commercial license
 
 Organizations that are not covered by the PolyForm small-business
-grant need a paid commercial license, priced per run. See
+grant, including organizations over $1,000,000 USD annual revenue,
+need a paid commercial license. See
 [`LICENSE-ADDENDUM.md`](LICENSE-ADDENDUM.md) for the draft
-definition of a run and the contact path.
+definitions of a run.
 
-Per-run price: **TBD, to be set by the licensor**.
+- Single-chip run, one device: **$40 USD**
+- Whole-system run, every detected chip in one system in one
+  session: **$120 USD**
+- Annual unlimited license: **$8,000 USD** per organization per year
+
+Chip and hardware vendors, meaning companies that design or sell
+the chips being tested, must contact the licensor for vendor
+pricing.
 
 Contact the licensor to request a commercial license.
 

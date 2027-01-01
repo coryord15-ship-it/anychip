@@ -10,9 +10,12 @@ Any organization that is not covered by the PolyForm small-business
 grant needs a paid commercial license. PolyForm defines that grant
 using the organization's revenue, affiliates, and the other limits
 in `LICENSE`, including the USD 1,000,000 revenue threshold as
-PolyForm states it. The commercial license is priced per run.
-Contact the licensor for that license. The current price line is in
-[`PRICING.md`](PRICING.md).
+PolyForm states it. The commercial license may be bought per
+single-chip run, per whole-system run, or as an annual unlimited
+license. Contact the licensor for that license. Current prices are
+in [`PRICING.md`](PRICING.md). Chip and hardware vendors that
+design or sell the chips being tested must contact the licensor
+for vendor pricing.
 
 ## No AI training
 
@@ -27,5 +30,10 @@ agent on your own hardware is permitted. That use is not training.
 
 ## Run
 
-Draft definition, pending legal review: one **run** is one
-invocation of a battery or suite execution against one device.
+Draft definitions, pending legal review:
+
+- A **single-chip run** is one invocation of a battery or suite
+  execution against one device.
+- A **whole-system run** is one invocation of a battery or suite
+  execution against every detected chip in one system, in one
+  session.
