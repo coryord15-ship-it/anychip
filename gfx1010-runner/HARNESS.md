@@ -44,8 +44,9 @@ scheduler.
 
 ## Submission channel (how anything runs on the box)
 
-GPU work runs as a Joe Link job on the Linux agent
-(`http://100.106.219.110:8799`), submitted from the VM with:
+GPU work runs as a Joe Link job on the Linux agent (endpoint read
+from the `ANYCHIP_BOX_AGENT` environment variable, as in
+`run_verification.py`), submitted from the VM with:
 
 ```sh
 python3 ~/workspace/joe-link/ls-submit.py <job-name> <job-script.py> <wait_s>
