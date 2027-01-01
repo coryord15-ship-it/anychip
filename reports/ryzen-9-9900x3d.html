@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Silicon report card — AMD Ryzen 9 9900X3D</title>
+<style>
+body{font-family:sans-serif;margin:2rem;line-height:1.4;}
+table{border-collapse:collapse;width:100%;margin:1rem 0;}
+th,td{border:1px solid #ccc;padding:.4rem .5rem;text-align:left;vertical-align:top;}
+th{background:#f4f4f4;}
+.MATCH{color:#0a7a28;font-weight:700;}
+.BEATS{color:#0b5cad;font-weight:700;}
+.MISSES{color:#a32020;font-weight:700;}
+.UNVERIFIED{color:#7a5b00;font-weight:700;}
+</style></head><body>
+<h1>Silicon report card — AMD Ryzen 9 9900X3D</h1>
+<ul>
+<li>Device query: <code>9900x3d</code></li>
+<li>Arch: <code>zen5</code></li>
+<li>Spec file: <code>specs/ryzen-9-9900x3d.json</code></li>
+<li>Profile: <code>profiles/cpu.json</code></li>
+<li>Generated: 2027-01-01</li>
+</ul>
+<h2>Tolerance rule</h2>
+<p>MATCH if |measured-claimed|/|claimed| &lt;= 0.05; BEATS if measured &gt; claimed*1.05; MISSES if measured &lt; claimed*0.95; UNVERIFIED if claimed or measured or evidence is missing, units/kinds cannot be compared, or a hold note applies. Exact identity rows MATCH on equality. Missing data is UNVERIFIED.</p>
+<p>Claimed values come only from specs records with a URL and a claims string. A missing measurement is UNVERIFIED, never a guess.</p>
+<h2>Compute per format</h2>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>CPU cores</td><td>12 cores</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>upstream.lock.json records the host CPU name &#x27;AMD Ryzen 9 9900X3D&#x27; and does not store a measured core count. Left UNVERIFIED.</td></tr>
+<tr><td>FP32 library GEMM (CPU profile)</td><td>null (AMD&#x27;s Ryzen 9 9900X3D product page does not publish a peak FP32 TFLOPS figure.)</td><td>1.948495383610839 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td><a href="../profiles/cpu.json">profiles/cpu.json</a></td><td>CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED.</td></tr>
+<tr><td>FP64 library GEMM (CPU profile)</td><td>null</td><td>0.8630053120506092 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td><a href="../profiles/cpu.json">profiles/cpu.json</a></td><td>CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED.</td></tr>
+</tbody></table>
+<h2>Memory hierarchy</h2>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>System memory bandwidth</td><td>null (AMD&#x27;s product page lists dual-channel DDR5 and Max Memory Speed 2x1R/2x2R DDR5-5600. It does not publish a GB/s bandwidth number. 89.6 GB/s is a third-party derivation and is not entered as a claimed value.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Claimed GB/s unpublished; no in-repo STREAM measurement.</td></tr>
+<tr><td>L1 cache</td><td>960 KB</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No measured cache-size probe in the repo record.</td></tr>
+<tr><td>L2 cache</td><td>12 MB</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No measured cache-size probe in the repo record.</td></tr>
+<tr><td>L3 cache</td><td>128 MB</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No measured cache-size probe in the repo record.</td></tr>
+</tbody></table>
+<h2>Clocks / boost</h2>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Max boost clock</td><td>5500 MHz</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No in-repo sustained CPU clock measurement.</td></tr>
+</tbody></table>
+<h2>Power / efficiency</h2>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Default TDP</td><td>120 W</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No in-repo package-power measurement.</td></tr>
+</tbody></table>
+<h2>Graphics / media</h2>
+<p>Placeholder section: claimed codec rows are listed; measured codec support is filled by later phases.</p>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>iGPU graphics frequency</td><td>2200 MHz</td><td>2200.0 MHz</td><td class='MATCH'>MATCH</td><td><a href="../power_state_hold_grades.json">power_state_hold_grades.json</a></td><td>iGPU sustained core clock from power_state_hold_grades.json. Media codec measurement remains a later-phase placeholder.</td></tr>
+<tr><td>H.264 decode</td><td>null (AMD&#x27;s Ryzen 9 9900X3D product page does not list media codec support.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder: media measurement is filled by later phases.</td></tr>
+<tr><td>AV1 decode</td><td>null (AMD&#x27;s Ryzen 9 9900X3D product page does not list media codec support.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder: media measurement is filled by later phases.</td></tr>
+</tbody></table>
+<h2>Exposure gaps</h2>
+<p>Placeholder for Phase 3, with seed rows from the current substrate and library-exposure record.</p>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Phase 3 exposure-gap census</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder for Phase 3.</td></tr>
+</tbody></table>
+</body></html>

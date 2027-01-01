@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Silicon report card — AMD Radeon RX 5700 XT</title>
+<style>
+body{font-family:sans-serif;margin:2rem;line-height:1.4;}
+table{border-collapse:collapse;width:100%;margin:1rem 0;}
+th,td{border:1px solid #ccc;padding:.4rem .5rem;text-align:left;vertical-align:top;}
+th{background:#f4f4f4;}
+.MATCH{color:#0a7a28;font-weight:700;}
+.BEATS{color:#0b5cad;font-weight:700;}
+.MISSES{color:#a32020;font-weight:700;}
+.UNVERIFIED{color:#7a5b00;font-weight:700;}
+</style></head><body>
+<h1>Silicon report card — AMD Radeon RX 5700 XT</h1>
+<ul>
+<li>Device query: <code>gfx1010</code></li>
+<li>Arch: <code>gfx1010</code></li>
+<li>Spec file: <code>specs/rx-5700-xt.json</code></li>
+<li>Profile: <code>profiles/gfx1010.json</code></li>
+<li>Generated: 2027-01-01</li>
+</ul>
+<h2>Tolerance rule</h2>
+<p>MATCH if |measured-claimed|/|claimed| &lt;= 0.05; BEATS if measured &gt; claimed*1.05; MISSES if measured &lt; claimed*0.95; UNVERIFIED if claimed or measured or evidence is missing, units/kinds cannot be compared, or a hold note applies. Exact identity rows MATCH on equality. Missing data is UNVERIFIED.</p>
+<p>Claimed values come only from specs records with a URL and a claims string. A missing measurement is UNVERIFIED, never a guess.</p>
+<h2>Compute per format</h2>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Compute units</td><td>40 CU</td><td>40 CU</td><td class='MATCH'>MATCH</td><td><a href="../upstream.lock.json">upstream.lock.json</a></td><td></td></tr>
+<tr><td>FP32 library GEMM (grid canonical)</td><td>9.75 TFLOPS</td><td>5.344 TFLOPS</td><td class='MISSES'>MISSES</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: native.</td></tr>
+<tr><td>FP16 library GEMM (grid canonical)</td><td>19.51 TFLOPS</td><td>2.866 TFLOPS</td><td class='MISSES'>MISSES</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: native.</td></tr>
+<tr><td>BF16 library GEMM (grid canonical)</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not publish a BF16 peak.)</td><td>2.696 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: shimmed.</td></tr>
+<tr><td>INT8 library GEMM (grid canonical)</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not publish an INT8 TOPS peak.)</td><td>4.532 TOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: native.</td></tr>
+<tr><td>FP64 library GEMM (grid canonical)</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not publish a peak FP64 figure.)</td><td>0.595 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: native.</td></tr>
+<tr><td>INT4 emulated GEMM (profile cell)</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not publish an INT4 TOPS peak.)</td><td>5.18 TOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: emulated.</td></tr>
+<tr><td>FP8 E4M3 emulated GEMM (grid)</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not publish an FP8 peak. spec-5700xt.json peaks are not used as claimed values.)</td><td>2.857 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: emulated.</td></tr>
+</tbody></table>
+<h2>Memory hierarchy</h2>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Memory bandwidth (copy)</td><td>448 GB/s</td><td>400.5 GB/s</td><td class='MISSES'>MISSES</td><td><a href="../campaigns/picker-waves/WAVE4-LOG.md">campaigns/picker-waves/WAVE4-LOG.md</a></td><td>Rerun figure from WAVE4-LOG.md follow-through (400.5 GB/s).</td></tr>
+<tr><td>Memory size</td><td>8 GB</td><td>8 GB</td><td class='MATCH'>MATCH</td><td><a href="../upstream.lock.json">upstream.lock.json</a></td><td></td></tr>
+<tr><td>L2 cache</td><td>4 MB</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No measured cache-size probe in the repo record.</td></tr>
+<tr><td>LDS</td><td>128 KB</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No measured cache-size probe in the repo record.</td></tr>
+<tr><td>Infinity Cache</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not list Infinity Cache. Left null rather than recorded as zero.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No measured cache-size probe in the repo record.</td></tr>
+</tbody></table>
+<h2>Clocks / boost</h2>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Sustained core clock vs claimed boost</td><td>1905 MHz</td><td>1974.0 MHz</td><td class='MATCH'>MATCH</td><td><a href="../power_state_hold_grades.json">power_state_hold_grades.json</a></td><td></td></tr>
+</tbody></table>
+<h2>Power / efficiency</h2>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Typical board power vs measured GEMV-load power</td><td>225 W</td><td>134.0 W</td><td class='UNVERIFIED'>UNVERIFIED</td><td><a href="../power_state_hold_grades.json">power_state_hold_grades.json</a></td><td>134 W-class reading is a GEMV load, not a TBP stress; UNVERIFIED vs TBP.</td></tr>
+</tbody></table>
+<h2>Graphics / media</h2>
+<p>Placeholder section: claimed codec rows are listed; measured codec support is filled by later phases.</p>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>H.264 decode</td><td>yes</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder: media measurement is filled by later phases.</td></tr>
+<tr><td>H.264 encode</td><td>yes</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder: media measurement is filled by later phases.</td></tr>
+<tr><td>HEVC decode</td><td>yes</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder: media measurement is filled by later phases.</td></tr>
+<tr><td>HEVC encode</td><td>yes</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder: media measurement is filled by later phases.</td></tr>
+<tr><td>AV1 decode</td><td>null (AMD&#x27;s RX 5700 XT specifications block lists H264 and HEVC and does not list AV1. Left null rather than recorded as no.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder: media measurement is filled by later phases.</td></tr>
+<tr><td>AV1 encode</td><td>null (AMD&#x27;s RX 5700 XT specifications block lists H264 and HEVC and does not list AV1. Left null rather than recorded as no.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder: media measurement is filled by later phases.</td></tr>
+</tbody></table>
+<h2>Exposure gaps</h2>
+<p>Placeholder for Phase 3, with seed rows from the current substrate and library-exposure record.</p>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Stock ROCm gfx1010 FP16 library path</td><td>present</td><td>absent-stock</td><td class='MISSES'>MISSES</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Profile evidence: stock ROCm 7.2.4 ships no gfx1010 Tensile data for FP16; from-source rocBLAS is the measured route.</td></tr>
+<tr><td>Phase 3 exposure-gap census</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder for Phase 3. Seed rows above are allowed.</td></tr>
+</tbody></table>
+</body></html>

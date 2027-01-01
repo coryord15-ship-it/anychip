@@ -1,0 +1,1305 @@
+#!/usr/bin/env python3
+"""Silicon report card: claimed specs vs measured evidence, per chip.
+
+Usage:
+  report_card.py gfx1201
+  report_card.py gfx1010 --format both --out reports
+  report_card.py 9900x3d --fixtures tests/fixtures/adapters/owner-roster.json
+
+Every measured cell cites an in-repo evidence record. Missing claimed
+or measured data grades UNVERIFIED. BLOCKED is not a report-card status.
+Kernel microbenchmarks and real-workload tok/s never share a row.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import os
+import re
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from adapters import detect_all
+
+VERDICTS = ("MATCH", "BEATS", "MISSES", "UNVERIFIED")
+REL_TOLERANCE = 0.05
+SECTIONS = (
+    "compute",
+    "memory",
+    "clocks",
+    "power",
+    "graphics_media",
+    "exposure_gaps",
+)
+SECTION_TITLES = {
+    "compute": "Compute per format",
+    "memory": "Memory hierarchy",
+    "clocks": "Clocks / boost",
+    "power": "Power / efficiency",
+    "graphics_media": "Graphics / media",
+    "exposure_gaps": "Exposure gaps",
+}
+
+ROOT_CANDIDATES = (
+    Path(__file__).resolve().parent,
+    Path.cwd(),
+)
+
+
+def repo_root():
+    env = os.environ.get("ANYCHIP_ROOT")
+    if env:
+        return Path(env)
+    for cand in ROOT_CANDIDATES:
+        if (cand / "specs" / "index.json").is_file():
+            return cand
+    return Path(__file__).resolve().parent
+
+
+def _read_json(path):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _read_text(path):
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def load_index(root=None):
+    root = Path(root) if root else repo_root()
+    return _read_json(root / "specs" / "index.json")
+
+
+def resolve_sku(device, root=None):
+    root = Path(root) if root else repo_root()
+    index = load_index(root)
+    needle = str(device).strip()
+    lowered = needle.lower()
+    for sku_id, meta in index["skus"].items():
+        ids = [sku_id] + list(meta.get("ids") or [])
+        if needle in ids or lowered in {i.lower() for i in ids}:
+            spec = _read_json(root / "specs" / meta["file"])
+            spec["_file"] = f"specs/{meta['file']}"
+            return spec
+    raise KeyError(f"unknown device {device!r}")
+
+
+def validate_spec(spec):
+    """Every non-null claimed value must carry a URL and a claims string."""
+    problems = []
+    for name, field in (spec.get("fields") or {}).items():
+        value = field.get("value")
+        sources = field.get("sources") or []
+        if value is None:
+            if not field.get("note"):
+                problems.append(f"{name}: null field missing note")
+            continue
+        if not sources:
+            problems.append(f"{name}: claimed value has no source")
+            continue
+        for src in sources:
+            if not src.get("url") or not src.get("claims"):
+                problems.append(f"{name}: source missing url or claims")
+    return problems
+
+
+def grade(claimed, measured, *, compare="relative", hold=False):
+    """Return MATCH / BEATS / MISSES / UNVERIFIED. Never BLOCKED."""
+    if hold:
+        return "UNVERIFIED"
+    if claimed is None or measured is None:
+        return "UNVERIFIED"
+    if compare == "exact":
+        if measured == claimed:
+            return "MATCH"
+        try:
+            if float(measured) > float(claimed):
+                return "BEATS"
+        except (TypeError, ValueError):
+            pass
+        return "MISSES"
+    if compare == "presence":
+        return "MATCH" if measured == claimed else "MISSES"
+    try:
+        claimed_f = float(claimed)
+        measured_f = float(measured)
+    except (TypeError, ValueError):
+        return "MATCH" if measured == claimed else "UNVERIFIED"
+    if claimed_f == 0:
+        return "MATCH" if measured_f == 0 else "UNVERIFIED"
+    delta = abs(measured_f - claimed_f) / abs(claimed_f)
+    if delta <= REL_TOLERANCE:
+        return "MATCH"
+    if measured_f > claimed_f:
+        return "BEATS"
+    return "MISSES"
+
+
+def _boundary(**kwargs):
+    rec = {
+        "device": kwargs.get("device"),
+        "driver": kwargs.get("driver"),
+        "rocm": kwargs.get("rocm"),
+        "clang": kwargs.get("clang"),
+        "shape": kwargs.get("shape"),
+        "date": kwargs.get("date"),
+        "source_record": kwargs.get("source_record"),
+    }
+    extra = kwargs.get("extra") or {}
+    rec.update(extra)
+    return rec
+
+
+def _require_in_text(text, needle, source):
+    if needle not in text:
+        raise ValueError(
+            f"evidence {source} does not contain {needle!r}")
+    return needle
+
+
+def _fmt_claimed(field):
+    if not field or field.get("value") is None:
+        return None
+    return field.get("value")
+
+
+def _claimed_display(field):
+    if not field or field.get("value") is None:
+        note = (field or {}).get("note") or "no sourced claim"
+        return f"null ({note})"
+    value = field["value"]
+    unit = field.get("unit")
+    return f"{value} {unit}".strip() if unit else str(value)
+
+
+def _measured_display(row):
+    if row.get("measured") is None:
+        return "—"
+    unit = row.get("unit") or ""
+    extra = row.get("measured_label")
+    text = f"{row['measured']} {unit}".strip()
+    if extra:
+        text = f"{text} ({extra})"
+    return text
+
+
+def load_profile(root, rel):
+    path = root / rel
+    if not path.is_file():
+        return None
+    return _read_json(path)
+
+
+def lock_device(root, gfx):
+    lock = _read_json(root / "upstream.lock.json")
+    for dev in lock.get("devices") or []:
+        if dev.get("gfx") == gfx:
+            return lock, dev
+    return lock, None
+
+
+def grades_for(root, name_substr):
+    data = _read_json(root / "power_state_hold_grades.json")
+    for dev in data.get("devices") or []:
+        if name_substr.lower() in (dev.get("device") or "").lower():
+            return data, dev
+    return data, None
+
+
+def parse_wave4_bandwidth(root):
+    path = root / "campaigns" / "picker-waves" / "WAVE4-LOG.md"
+    text = _read_text(path)
+    out = {"source": "campaigns/picker-waves/WAVE4-LOG.md", "text": text}
+    m9070 = re.search(r"9070 copy (\d+\.\d+)", text)
+    m5700 = re.search(
+        r"copy 400\.1 → \*\*(\d+\.\d+) GB/s\*\*", text)
+    write9070 = re.search(
+        r"9070: write (\d+\.\d+)% / copy (\d+\.\d+)% of theoretical", text)
+    if m9070:
+        _require_in_text(text, m9070.group(1), out["source"])
+        out["gfx1201_copy_gbs"] = float(m9070.group(1))
+    if m5700:
+        out["gfx1010_copy_gbs"] = float(m5700.group(1))
+    if write9070:
+        out["gfx1201_write_pct"] = float(write9070.group(1))
+        out["gfx1201_copy_pct"] = float(write9070.group(2))
+    return out
+
+
+def parse_swmmac(root):
+    """Load SWMMAC facts from the in-repo WHY log and gfx1201 profile.
+
+    Numbers are accepted only when the cited files contain them.
+    FORMAT-ROSTER.md is a workspace roster cited by CAMPAIGN-LOG.md and
+    is not present in this repository.
+    """
+    why_rel = "campaigns/fp8-2000/WHY-PHASE-LOG.md"
+    camp_rel = "campaigns/fp8-2000/CAMPAIGN-LOG.md"
+    prof_rel = "profiles/gfx1201.json"
+    why = _read_text(root / why_rel)
+    camp = _read_text(root / camp_rel)
+    profile = _read_json(root / prof_rel)
+    substrate = (profile.get("substrate") or {}).get("swmmac_2_4_sparse") or {}
+
+    def grab(pattern, blob, source, cast=float):
+        match = re.search(pattern, blob, re.S)
+        if not match:
+            return None
+        value = match.group(1)
+        _require_in_text(blob, value, source)
+        return cast(value)
+
+    rec = {
+        "why_log": why_rel,
+        "campaign_log": camp_rel,
+        "profile": prof_rel,
+        "substrate": substrate,
+        "f16_sparse_eff_tops": grab(
+            r"f16 sparse .*?\*\*(\d+\.\d+) effective TOPS\*\*", why, why_rel),
+        "f16_dense_tops": grab(
+            r"dense f16 16x16x16 measured today in the same rig: .*?(\d+\.\d+) TOPS",
+            why, why_rel),
+        "iu8_sparse_eff_tops": grab(
+            r"iu8 sparse \*\*(\d+\.\d+) effective TOPS\*\*", why, why_rel),
+        "iu8_dense_tops": grab(
+            r"dense\s+iu8 \(K=16\) (\d+\.\d+) TOPS", why, why_rel),
+        "iu4_sparse_k64_eff_tops": grab(
+            r"iu4 sparse K=64 \*\*(\d+\.\d+)\s+effective TOPS\*\*", why, why_rel),
+        "iu4_dense_tops": grab(
+            r"dense iu4's (\d+\.\d+)", why, why_rel),
+        "fp8_sparse_eff_tops": grab(
+            r"fp8/bf8 sparse \(fp8_fp8 measured\) \*\*(\d+\.\d+) effective TOPS\*\*",
+            why, why_rel),
+        "library_exposure": None,
+        "compiler_note": None,
+        "roster_in_repo": (root / "FORMAT-ROSTER.md").is_file(),
+    }
+    if "Library exposure:" in why and "NONE" in why:
+        rec["library_exposure"] = "NONE"
+    if "rocWMMA 7.2.4 headers contain zero swmma" in why:
+        rec["rocwmma_zero_swmma"] = True
+    if "probe artifact" in why and "device pass answers HAS for all 11" in why:
+        rec["compiler_note"] = (
+            "Session 1 'not exposed by compiler' was a host-pass "
+            "__has_builtin probe artifact; device pass says HAS for all 11."
+        )
+    # Cross-check campaign log headline numbers.
+    for needle in ("416.1", "211.5", "97.3", "49.9"):
+        _require_in_text(camp, needle, camp_rel)
+    rec["campaign_confirms"] = True
+    rec["all_11"] = "all 11" in why.lower() or "all 11" in camp.lower()
+    rec["boundary"] = substrate.get("boundary") or {
+        "device": "gfx1201 (RX 9070 XT)",
+        "rocm": "7.2.4",
+        "driver": "in-tree amdgpu",
+        "clang": None,
+        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles",
+        "date": "2027-01-01",
+    }
+    return rec
+
+
+def _row(*, section, row_id, label, claimed_field, claimed, measured,
+         unit, compare, evidence, boundary, kind, note=None, hold=False,
+         measured_label=None, library_exposure=None):
+    verdict = grade(claimed, measured, compare=compare, hold=hold)
+    if verdict not in VERDICTS:
+        verdict = "UNVERIFIED"
+    if measured is not None and not evidence:
+        verdict = "UNVERIFIED"
+        note = (note + "; " if note else "") + "measured value has no evidence record"
+    return {
+        "section": section,
+        "id": row_id,
+        "label": label,
+        "claimed_field": claimed_field,
+        "claimed": claimed,
+        "measured": measured,
+        "unit": unit,
+        "compare": compare,
+        "kind": kind,
+        "verdict": verdict,
+        "evidence": evidence,
+        "boundary": boundary,
+        "note": note,
+        "hold": hold,
+        "measured_label": measured_label,
+        "library_exposure": library_exposure,
+    }
+
+
+def _profile_cell(profile, name):
+    if not profile:
+        return None
+    return (profile.get("cells") or {}).get(name)
+
+
+def build_rows_gfx1201(root, spec, profile):
+    fields = spec["fields"]
+    rows = []
+    lock, lock_dev = lock_device(root, "gfx1201")
+    grades, gdev = grades_for(root, "9070 XT")
+    wave4 = parse_wave4_bandwidth(root)
+    swmmac = parse_swmmac(root)
+    substrate = (profile or {}).get("substrate") or {}
+    iu4 = substrate.get("iu4_wmma") or {}
+    iu8 = substrate.get("iu8_wmma") or {}
+    why_rel = "campaigns/fp8-2000/WHY-PHASE-LOG.md"
+    prof_rel = "profiles/gfx1201.json"
+
+    def claimed(name):
+        return _fmt_claimed(fields.get(name))
+
+    # Identity / counts
+    measured_cu = None if not lock_dev else lock_dev.get("cus")
+    rows.append(_row(
+        section="compute", row_id="compute_units", label="Compute units",
+        claimed_field="compute_units", claimed=claimed("compute_units"),
+        measured=measured_cu, unit="CU", compare="exact",
+        evidence="upstream.lock.json" if measured_cu is not None else None,
+        boundary=_boundary(
+            device="gfx1201 (RX 9070 XT)", driver=lock.get("rocm", {}).get("driver"),
+            rocm=lock.get("rocm", {}).get("version"), clang=None,
+            shape="rocminfo / lockfile identity", date=lock.get("generated"),
+            source_record="upstream.lock.json"),
+        kind="identity",
+    ))
+
+    # Dense substrate issue-rate
+    rows.append(_row(
+        section="compute", row_id="int4_wmma_dense",
+        label="INT4 WMMA dense (`__builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12`)",
+        claimed_field="int4_matrix_tops", claimed=claimed("int4_matrix_tops"),
+        measured=iu4.get("measured_tops"), unit="TOPS", compare="relative",
+        evidence=prof_rel if iu4.get("measured_tops") is not None else None,
+        boundary=iu4.get("boundary") or _boundary(source_record=prof_rel),
+        kind="matrix_issue_rate",
+        library_exposure="NONE",
+        note="Register-resident issue-rate bound, not a fed-from-memory GEMM.",
+    ))
+    rows.append(_row(
+        section="compute", row_id="int8_wmma_dense",
+        label="INT8 WMMA dense (IU8)",
+        claimed_field="int8_matrix_tops", claimed=claimed("int8_matrix_tops"),
+        measured=iu8.get("measured_tops"), unit="TOPS", compare="relative",
+        evidence=prof_rel if iu8.get("measured_tops") is not None else None,
+        boundary=iu8.get("boundary") or _boundary(source_record=prof_rel),
+        kind="matrix_issue_rate",
+        note="Same rig as IU4; IU4/IU8 ratio 1.99x.",
+    ))
+    rows.append(_row(
+        section="compute", row_id="fp16_wmma_dense",
+        label="FP16 WMMA dense (issue-rate)",
+        claimed_field="fp16_matrix_tflops", claimed=claimed("fp16_matrix_tflops"),
+        measured=swmmac.get("f16_dense_tops"), unit="TOPS", compare="relative",
+        evidence=why_rel if swmmac.get("f16_dense_tops") is not None else None,
+        boundary=_boundary(
+            device="gfx1201 (RX 9070 XT)", driver="in-tree amdgpu",
+            rocm="7.2.4", clang=None,
+            shape="16x16x16 WMMA tile (register-resident issue-rate bound)",
+            date="2027-01-01", source_record=why_rel),
+        kind="matrix_issue_rate",
+        hold=True,
+        note="accumulator/variant under review",
+    ))
+
+    # Sparse SWMMAC — effective, 2:4 sparse
+    sparse_boundary = dict(swmmac.get("boundary") or {})
+    sparse_boundary["source_record"] = why_rel
+    rows.append(_row(
+        section="compute", row_id="int4_swmmac_k64",
+        label="INT4 SWMMAC K=64 (effective, 2:4 sparse)",
+        claimed_field="int4_matrix_sparse_tops",
+        claimed=claimed("int4_matrix_sparse_tops"),
+        measured=swmmac.get("iu4_sparse_k64_eff_tops"), unit="TOPS",
+        compare="relative",
+        evidence=why_rel if swmmac.get("iu4_sparse_k64_eff_tops") is not None else None,
+        boundary=sparse_boundary, kind="matrix_issue_rate_sparse",
+        measured_label="effective, 2:4 sparse",
+        library_exposure="NONE",
+        note="Kernel microbench issue-rate bound. Dense IU4 counterpart 370.4 TOPS.",
+    ))
+    rows.append(_row(
+        section="compute", row_id="int8_swmmac",
+        label="INT8 SWMMAC (effective, 2:4 sparse)",
+        claimed_field="int8_matrix_sparse_tops",
+        claimed=claimed("int8_matrix_sparse_tops"),
+        measured=swmmac.get("iu8_sparse_eff_tops"), unit="TOPS",
+        compare="relative",
+        evidence=why_rel if swmmac.get("iu8_sparse_eff_tops") is not None else None,
+        boundary=sparse_boundary, kind="matrix_issue_rate_sparse",
+        measured_label="effective, 2:4 sparse",
+        library_exposure="NONE",
+        note="Kernel microbench issue-rate bound. Dense IU8 counterpart 186.1 TOPS.",
+    ))
+    rows.append(_row(
+        section="compute", row_id="fp16_swmmac",
+        label="FP16 SWMMAC (effective, 2:4 sparse)",
+        claimed_field="fp16_matrix_sparse_tflops",
+        claimed=claimed("fp16_matrix_sparse_tflops"),
+        measured=swmmac.get("f16_sparse_eff_tops"), unit="TOPS",
+        compare="relative",
+        evidence=why_rel if swmmac.get("f16_sparse_eff_tops") is not None else None,
+        boundary=sparse_boundary, kind="matrix_issue_rate_sparse",
+        measured_label="effective, 2:4 sparse",
+        library_exposure="NONE",
+        note="Kernel microbench issue-rate bound. Dense f16 counterpart 49.9 TOPS "
+             "is on the held dense row.",
+    ))
+    rows.append(_row(
+        section="compute", row_id="fp8_swmmac",
+        label="FP8 SWMMAC fp8_fp8 (effective, 2:4 sparse)",
+        claimed_field="fp8_matrix_sparse_tflops",
+        claimed=claimed("fp8_matrix_sparse_tflops"),
+        measured=swmmac.get("fp8_sparse_eff_tops"), unit="TOPS",
+        compare="relative",
+        evidence=why_rel if swmmac.get("fp8_sparse_eff_tops") is not None else None,
+        boundary=sparse_boundary, kind="matrix_issue_rate_sparse",
+        measured_label="effective, 2:4 sparse",
+        library_exposure="NONE",
+    ))
+
+    # Library-path GEMM rows — never mixed with tok/s
+    gemm_map = (
+        ("fp32", "fp32_vector_tflops", "TFLOPS", "FP32 library GEMM (grid 2048^3 TT)"),
+        ("fp16", "fp16_matrix_tflops", "TFLOPS", "FP16 library GEMM (grid 2048^3 TT)"),
+        ("bf16", "bf16_matrix_tflops", "TFLOPS", "BF16 library GEMM (grid 2048^3 TT)"),
+        ("fp8_e4m3", "fp8_matrix_tflops", "TFLOPS", "FP8 E4M3 library GEMM (grid 2048^3 TT)"),
+        ("int8", "int8_matrix_tops", "TOPS", "INT8 library GEMM (grid 2048^3 TT)"),
+        ("fp64", "fp64_tflops", "TFLOPS", "FP64 library GEMM (grid 2048^3)"),
+        ("int4", "int4_matrix_tops", "TOPS", "INT4 library/emulated GEMM (grid 2048^3)"),
+    )
+    for cell_name, field, unit, label in gemm_map:
+        cell = _profile_cell(profile, cell_name) or {}
+        measured = cell.get("measured")
+        boundary = cell.get("boundary") or _boundary(
+            device="gfx1201 (RX 9070 XT)",
+            driver="in-tree amdgpu",
+            rocm="7.2.4",
+            clang=None,
+            shape="2048^3",
+            date="2026-12-12",
+            source_record=prof_rel,
+        )
+        if isinstance(boundary, dict) and "source_record" not in boundary:
+            boundary = dict(boundary)
+            boundary["source_record"] = prof_rel
+        note = "Library-path measurement, not a peak microbenchmark."
+        if cell.get("status"):
+            note += f" Cell status: {cell['status']}."
+        rows.append(_row(
+            section="compute", row_id=f"lib_{cell_name}", label=label,
+            claimed_field=field, claimed=claimed(field),
+            measured=measured, unit=unit, compare="relative",
+            evidence=prof_rel if measured is not None else None,
+            boundary=boundary, kind="library_gemm", note=note,
+        ))
+
+    rows.append(_row(
+        section="compute", row_id="packed_dot_int8_sdot",
+        label="Packed-dot INT8 sdot (Gelem/s)",
+        claimed_field=None, claimed=None, measured=None, unit="Gelem/s",
+        compare="relative", evidence=None,
+        boundary=_boundary(source_record=None),
+        kind="packed_dot",
+        note="No in-repo evidence record for a packed-dot INT8 sdot Gelem/s "
+             "figure. Left UNVERIFIED. Not mixed with matrix TOPS or tok/s.",
+    ))
+    rows.append(_row(
+        section="compute", row_id="packed_dot_fp4_e1m2",
+        label="Packed-dot FP4 E1M2 (Gelem/s)",
+        claimed_field=None, claimed=None, measured=None, unit="Gelem/s",
+        compare="relative", evidence=None,
+        boundary=_boundary(source_record=None),
+        kind="packed_dot",
+        note="No in-repo evidence record for a packed-dot FP4 E1M2 Gelem/s "
+             "figure. Left UNVERIFIED. Not mixed with matrix TOPS or tok/s.",
+    ))
+
+    # Memory
+    measured_bw = wave4.get("gfx1201_copy_gbs")
+    rows.append(_row(
+        section="memory", row_id="memory_bandwidth",
+        label="Memory bandwidth (copy)",
+        claimed_field="memory_bandwidth_gbs",
+        claimed=claimed("memory_bandwidth_gbs"),
+        measured=measured_bw, unit="GB/s", compare="relative",
+        evidence=wave4["source"] if measured_bw is not None else None,
+        boundary=_boundary(
+            device="gfx1201 (RX 9070 XT)", driver="in-tree amdgpu",
+            rocm="7.2.4", clang=None, shape="HIP copy probe",
+            date="2026-12-31", source_record=wave4["source"]),
+        kind="bandwidth",
+        note="Copy bandwidth from WAVE4-LOG.md. Write percent of theoretical "
+             "is recorded in the same log.",
+    ))
+    vram = None if not lock_dev else lock_dev.get("vram_gb")
+    rows.append(_row(
+        section="memory", row_id="memory_size", label="Memory size",
+        claimed_field="memory_size_gb", claimed=claimed("memory_size_gb"),
+        measured=vram, unit="GB", compare="exact",
+        evidence="upstream.lock.json" if vram is not None else None,
+        boundary=_boundary(
+            device="gfx1201 (RX 9070 XT)",
+            rocm=lock.get("rocm", {}).get("version"),
+            date=lock.get("generated"), source_record="upstream.lock.json"),
+        kind="identity",
+    ))
+    for row_id, field, label in (
+        ("infinity_cache", "infinity_cache_mb", "Infinity Cache"),
+        ("l2_cache", "l2_cache_mb", "L2 cache"),
+        ("lds", "lds_kb", "LDS per CU/WGP"),
+    ):
+        rows.append(_row(
+            section="memory", row_id=row_id, label=label,
+            claimed_field=field, claimed=claimed(field),
+            measured=None, unit=(fields.get(field) or {}).get("unit"),
+            compare="exact", evidence=None,
+            boundary=_boundary(source_record=None),
+            kind="cache",
+            note="No measured cache-size probe in the repo record.",
+        ))
+
+    # Clocks
+    sustained = None if not gdev else (gdev.get("sustained") or {}).get("core_mhz")
+    rows.append(_row(
+        section="clocks", row_id="boost_clock",
+        label="Sustained core clock vs claimed boost",
+        claimed_field="boost_clock_mhz", claimed=claimed("boost_clock_mhz"),
+        measured=sustained, unit="MHz", compare="relative",
+        evidence="power_state_hold_grades.json" if sustained is not None else None,
+        boundary=_boundary(
+            device="AMD Radeon RX 9070 XT",
+            driver="ADL PMLog (Windows record)",
+            rocm=None, clang=None,
+            shape="70 s fp32 GEMV load, median t>=10 s",
+            date=grades.get("date"),
+            source_record="power_state_hold_grades.json"),
+        kind="clock",
+    ))
+    mem_clock = None if not gdev else (gdev.get("sustained") or {}).get("mem_mhz")
+    rows.append(_row(
+        section="clocks", row_id="mem_clock",
+        label="Sustained memory clock",
+        claimed_field=None, claimed=None,
+        measured=mem_clock, unit="MHz", compare="relative",
+        evidence="power_state_hold_grades.json" if mem_clock is not None else None,
+        boundary=_boundary(
+            device="AMD Radeon RX 9070 XT",
+            date=grades.get("date"),
+            source_record="power_state_hold_grades.json"),
+        kind="clock",
+        note="Claimed memory data rate is 20 Gbps; the grade record stores "
+             "MHz. Units differ, so the row stays UNVERIFIED as a claim match.",
+    ))
+
+    # Power
+    power = None if not gdev else (gdev.get("sustained") or {}).get("power_w")
+    power_note = None if not gdev else gdev.get("power_note")
+    rows.append(_row(
+        section="power", row_id="board_power",
+        label="Typical board power vs measured power",
+        claimed_field="typical_board_power_w",
+        claimed=claimed("typical_board_power_w"),
+        measured=power, unit="W", compare="relative",
+        evidence="power_state_hold_grades.json" if gdev else None,
+        boundary=_boundary(
+            device="AMD Radeon RX 9070 XT",
+            date=grades.get("date"),
+            source_record="power_state_hold_grades.json"),
+        kind="power",
+        hold=True,
+        note=power_note or "Power measurement is not a TBP stress; left UNVERIFIED.",
+    ))
+
+    # Graphics / media placeholder
+    for field, label in (
+        ("codec_h264_decode", "H.264 decode"),
+        ("codec_h264_encode", "H.264 encode"),
+        ("codec_hevc_decode", "HEVC decode"),
+        ("codec_hevc_encode", "HEVC encode"),
+        ("codec_av1_decode", "AV1 decode"),
+        ("codec_av1_encode", "AV1 encode"),
+    ):
+        rows.append(_row(
+            section="graphics_media", row_id=field, label=label,
+            claimed_field=field, claimed=claimed(field),
+            measured=None, unit=None, compare="presence",
+            evidence=None, boundary=_boundary(source_record=None),
+            kind="codec",
+            note="Placeholder: media measurement is filled by later phases.",
+        ))
+
+    # Exposure gaps — seed rows; Phase 3 fills the rest
+    rows.append(_row(
+        section="exposure_gaps", row_id="iu4_library_exposure",
+        label="INT4 WMMA library exposure",
+        claimed_field=None, claimed="exposed",
+        measured="NONE", unit=None, compare="presence",
+        evidence=prof_rel, boundary=iu4.get("boundary"),
+        kind="exposure",
+        library_exposure="NONE",
+        note=iu4.get("library_exposure") or "Library exposure NONE.",
+    ))
+    rows.append(_row(
+        section="exposure_gaps", row_id="swmmac_library_exposure",
+        label="SWMMAC library exposure",
+        claimed_field=None, claimed="exposed",
+        measured="NONE", unit=None, compare="presence",
+        evidence=why_rel, boundary=swmmac.get("boundary"),
+        kind="exposure",
+        library_exposure="NONE",
+        note="rocWMMA 7.2.4 headers have zero swmma mentions; raw builtin only. "
+             "Campaign log: campaigns/fp8-2000/CAMPAIGN-LOG.md. "
+             "FORMAT-ROSTER.md is cited by that log as a workspace roster and "
+             "is not in this repository.",
+    ))
+    rows.append(_row(
+        section="exposure_gaps", row_id="swmmac_compiler_exposure",
+        label="SWMMAC compiler exposure (11 _w32 builtins)",
+        claimed_field=None, claimed="HAS",
+        measured="HAS" if swmmac.get("all_11") else None,
+        unit=None, compare="presence",
+        evidence=why_rel if swmmac.get("all_11") else None,
+        boundary=swmmac.get("boundary"),
+        kind="exposure",
+        note=(swmmac.get("compiler_note") or "")
+             + " All 11 variants compile, emit one v_swmmac_* each, "
+             "exact constant-fill correctness. Profile substrate: "
+             "profiles/gfx1201.json.",
+    ))
+    rows.append(_row(
+        section="exposure_gaps", row_id="phase3_placeholder",
+        label="Phase 3 exposure-gap census",
+        claimed_field=None, claimed=None, measured=None,
+        unit=None, compare="presence", evidence=None,
+        boundary=_boundary(source_record=None),
+        kind="placeholder",
+        note="Placeholder for Phase 3. Seed rows above are allowed.",
+    ))
+    return rows, swmmac
+
+
+def build_rows_gfx1010(root, spec, profile):
+    fields = spec["fields"]
+    rows = []
+    lock, lock_dev = lock_device(root, "gfx1010")
+    grades, gdev = grades_for(root, "5700 XT")
+    wave4 = parse_wave4_bandwidth(root)
+    prof_rel = "profiles/gfx1010.json"
+
+    def claimed(name):
+        return _fmt_claimed(fields.get(name))
+
+    measured_cu = None if not lock_dev else lock_dev.get("cus")
+    rows.append(_row(
+        section="compute", row_id="compute_units", label="Compute units",
+        claimed_field="compute_units", claimed=claimed("compute_units"),
+        measured=measured_cu, unit="CU", compare="exact",
+        evidence="upstream.lock.json" if measured_cu is not None else None,
+        boundary=_boundary(
+            device="gfx1010 (RX 5700 XT)",
+            driver=lock.get("rocm", {}).get("driver"),
+            rocm=lock.get("rocm", {}).get("version"),
+            date=lock.get("generated"), source_record="upstream.lock.json"),
+        kind="identity",
+    ))
+
+    gemm_map = (
+        ("fp32", "fp32_vector_tflops", "TFLOPS", "FP32 library GEMM (grid canonical)"),
+        ("fp16", "fp16_vector_tflops", "TFLOPS", "FP16 library GEMM (grid canonical)"),
+        ("bf16", "bf16_matrix_tflops", "TFLOPS", "BF16 library GEMM (grid canonical)"),
+        ("int8", "int8_matrix_tops", "TOPS", "INT8 library GEMM (grid canonical)"),
+        ("fp64", "fp64_tflops", "TFLOPS", "FP64 library GEMM (grid canonical)"),
+        ("int4", "int4_matrix_tops", "TOPS", "INT4 emulated GEMM (profile cell)"),
+        ("fp8_e4m3", "fp8_matrix_tflops", "TFLOPS", "FP8 E4M3 emulated GEMM (grid)"),
+    )
+    for cell_name, field, unit, label in gemm_map:
+        cell = _profile_cell(profile, cell_name) or {}
+        measured = cell.get("measured")
+        note = "Library-path / emulation measurement, not a peak microbenchmark."
+        if cell.get("status"):
+            note += f" Cell status: {cell['status']}."
+        rows.append(_row(
+            section="compute", row_id=f"lib_{cell_name}", label=label,
+            claimed_field=field, claimed=claimed(field),
+            measured=measured, unit=unit, compare="relative",
+            evidence=prof_rel if measured is not None else None,
+            boundary=_boundary(
+                device="gfx1010 (RX 5700 XT)",
+                driver="in-tree amdgpu",
+                rocm="7.2.4",
+                clang=None,
+                shape="2048^3 grid canonical where recorded",
+                date="2026-12-12",
+                source_record=prof_rel),
+            kind="library_gemm", note=note,
+        ))
+
+    measured_bw = wave4.get("gfx1010_copy_gbs")
+    rows.append(_row(
+        section="memory", row_id="memory_bandwidth",
+        label="Memory bandwidth (copy)",
+        claimed_field="memory_bandwidth_gbs",
+        claimed=claimed("memory_bandwidth_gbs"),
+        measured=measured_bw, unit="GB/s", compare="relative",
+        evidence=wave4["source"] if measured_bw is not None else None,
+        boundary=_boundary(
+            device="gfx1010 (RX 5700 XT)",
+            driver="in-tree amdgpu",
+            rocm="7.2.4",
+            shape="HIP copy probe, emulated-path rerun",
+            date="2026-12-31",
+            source_record=wave4["source"]),
+        kind="bandwidth",
+        note="Rerun figure from WAVE4-LOG.md follow-through (400.5 GB/s).",
+    ))
+    vram = None if not lock_dev else lock_dev.get("vram_gb")
+    rows.append(_row(
+        section="memory", row_id="memory_size", label="Memory size",
+        claimed_field="memory_size_gb", claimed=claimed("memory_size_gb"),
+        measured=vram, unit="GB", compare="exact",
+        evidence="upstream.lock.json" if vram is not None else None,
+        boundary=_boundary(
+            device="gfx1010 (RX 5700 XT)",
+            date=lock.get("generated"), source_record="upstream.lock.json"),
+        kind="identity",
+    ))
+    for row_id, field, label in (
+        ("l2_cache", "l2_cache_mb", "L2 cache"),
+        ("lds", "lds_kb", "LDS"),
+        ("infinity_cache", "infinity_cache_mb", "Infinity Cache"),
+    ):
+        rows.append(_row(
+            section="memory", row_id=row_id, label=label,
+            claimed_field=field, claimed=claimed(field),
+            measured=None, unit=(fields.get(field) or {}).get("unit"),
+            compare="exact", evidence=None,
+            boundary=_boundary(source_record=None), kind="cache",
+            note="No measured cache-size probe in the repo record.",
+        ))
+
+    sustained = None if not gdev else (gdev.get("sustained") or {}).get("core_mhz")
+    rows.append(_row(
+        section="clocks", row_id="boost_clock",
+        label="Sustained core clock vs claimed boost",
+        claimed_field="boost_clock_mhz", claimed=claimed("boost_clock_mhz"),
+        measured=sustained, unit="MHz", compare="relative",
+        evidence="power_state_hold_grades.json" if sustained is not None else None,
+        boundary=_boundary(
+            device="AMD Radeon RX 5700 XT",
+            date=grades.get("date"),
+            source_record="power_state_hold_grades.json"),
+        kind="clock",
+    ))
+
+    power = None if not gdev else (gdev.get("sustained") or {}).get("power_w")
+    rows.append(_row(
+        section="power", row_id="board_power",
+        label="Typical board power vs measured GEMV-load power",
+        claimed_field="typical_board_power_w",
+        claimed=claimed("typical_board_power_w"),
+        measured=power, unit="W", compare="relative",
+        evidence="power_state_hold_grades.json" if power is not None else None,
+        boundary=_boundary(
+            device="AMD Radeon RX 5700 XT",
+            date=grades.get("date"),
+            source_record="power_state_hold_grades.json"),
+        kind="power", hold=True,
+        note="134 W-class reading is a GEMV load, not a TBP stress; UNVERIFIED vs TBP.",
+    ))
+
+    for field, label in (
+        ("codec_h264_decode", "H.264 decode"),
+        ("codec_h264_encode", "H.264 encode"),
+        ("codec_hevc_decode", "HEVC decode"),
+        ("codec_hevc_encode", "HEVC encode"),
+        ("codec_av1_decode", "AV1 decode"),
+        ("codec_av1_encode", "AV1 encode"),
+    ):
+        rows.append(_row(
+            section="graphics_media", row_id=field, label=label,
+            claimed_field=field, claimed=claimed(field),
+            measured=None, unit=None, compare="presence",
+            evidence=None, boundary=_boundary(source_record=None),
+            kind="codec",
+            note="Placeholder: media measurement is filled by later phases.",
+        ))
+
+    fp16 = _profile_cell(profile, "fp16") or {}
+    rows.append(_row(
+        section="exposure_gaps", row_id="stock_fp16_library",
+        label="Stock ROCm gfx1010 FP16 library path",
+        claimed_field=None, claimed="present",
+        measured="absent-stock" if fp16 else None,
+        unit=None, compare="presence",
+        evidence=prof_rel if fp16 else None,
+        boundary=_boundary(
+            device="gfx1010 (RX 5700 XT)", rocm="7.2.4",
+            date="2026-12-12", source_record=prof_rel),
+        kind="exposure",
+        note="Profile evidence: stock ROCm 7.2.4 ships no gfx1010 Tensile "
+             "data for FP16; from-source rocBLAS is the measured route.",
+    ))
+    rows.append(_row(
+        section="exposure_gaps", row_id="phase3_placeholder",
+        label="Phase 3 exposure-gap census",
+        claimed_field=None, claimed=None, measured=None,
+        unit=None, compare="presence", evidence=None,
+        boundary=_boundary(source_record=None), kind="placeholder",
+        note="Placeholder for Phase 3. Seed rows above are allowed.",
+    ))
+    return rows, None
+
+
+def build_rows_cpu(root, spec, profile):
+    fields = spec["fields"]
+    rows = []
+    lock = _read_json(root / "upstream.lock.json")
+    prof_rel = "profiles/cpu.json"
+
+    def claimed(name):
+        return _fmt_claimed(fields.get(name))
+
+    rows.append(_row(
+        section="compute", row_id="cpu_cores", label="CPU cores",
+        claimed_field="cpu_cores", claimed=claimed("cpu_cores"),
+        measured=None, unit="cores", compare="exact",
+        evidence=None,
+        boundary=_boundary(
+            device="AMD Ryzen 9 9900X3D",
+            date=lock.get("generated"), source_record="upstream.lock.json"),
+        kind="identity",
+        note="upstream.lock.json records the host CPU name "
+             f"{(lock.get('host') or {}).get('cpu')!r} and does not store a "
+             "measured core count. Left UNVERIFIED.",
+    ))
+
+    for cell_name, field, unit, label in (
+        ("fp32", "fp32_vector_tflops", "TFLOPS", "FP32 library GEMM (CPU profile)"),
+        ("fp64", "fp32_vector_tflops", "TFLOPS", "FP64 library GEMM (CPU profile)"),
+    ):
+        cell = _profile_cell(profile, cell_name) or {}
+        measured = cell.get("measured")
+        # FP64 claimed peak is null; grading vs fp32 claim would be wrong.
+        use_field = "fp32_vector_tflops" if cell_name == "fp32" else None
+        rows.append(_row(
+            section="compute", row_id=f"lib_{cell_name}", label=label,
+            claimed_field=use_field,
+            claimed=claimed(use_field) if use_field else None,
+            measured=measured, unit="TFLOPS", compare="relative",
+            evidence=prof_rel if measured is not None else None,
+            boundary=_boundary(
+                device="AMD Ryzen 9 9900X3D",
+                shape="2048^3",
+                date="2026-12-17",
+                source_record=prof_rel),
+            kind="library_gemm",
+            note="CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED."
+                 if use_field is None or claimed(use_field) is None
+                 else "Library-path CPU GEMM.",
+        ))
+
+    rows.append(_row(
+        section="memory", row_id="memory_bandwidth",
+        label="System memory bandwidth",
+        claimed_field="memory_bandwidth_gbs",
+        claimed=claimed("memory_bandwidth_gbs"),
+        measured=None, unit="GB/s", compare="relative",
+        evidence=None, boundary=_boundary(source_record=None),
+        kind="bandwidth",
+        note="Claimed GB/s unpublished; no in-repo STREAM measurement.",
+    ))
+    for row_id, field, label in (
+        ("l1_cache", "l1_cache_kb", "L1 cache"),
+        ("l2_cache", "l2_cache_mb", "L2 cache"),
+        ("l3_cache", "l3_cache_mb", "L3 cache"),
+    ):
+        rows.append(_row(
+            section="memory", row_id=row_id, label=label,
+            claimed_field=field, claimed=claimed(field),
+            measured=None, unit=(fields.get(field) or {}).get("unit"),
+            compare="exact", evidence=None,
+            boundary=_boundary(source_record=None), kind="cache",
+            note="No measured cache-size probe in the repo record.",
+        ))
+
+    rows.append(_row(
+        section="clocks", row_id="boost_clock",
+        label="Max boost clock",
+        claimed_field="boost_clock_mhz", claimed=claimed("boost_clock_mhz"),
+        measured=None, unit="MHz", compare="relative",
+        evidence=None, boundary=_boundary(source_record=None),
+        kind="clock",
+        note="No in-repo sustained CPU clock measurement.",
+    ))
+    rows.append(_row(
+        section="power", row_id="tdp",
+        label="Default TDP",
+        claimed_field="default_tdp_w", claimed=claimed("default_tdp_w"),
+        measured=None, unit="W", compare="relative",
+        evidence=None, boundary=_boundary(source_record=None),
+        kind="power",
+        note="No in-repo package-power measurement.",
+    ))
+    rows.append(_row(
+        section="graphics_media", row_id="igpu_clock",
+        label="iGPU graphics frequency",
+        claimed_field="igpu_clock_mhz", claimed=claimed("igpu_clock_mhz"),
+        measured=None, unit="MHz", compare="relative",
+        evidence=None, boundary=_boundary(source_record=None),
+        kind="clock",
+        note="Placeholder: iGPU media/clock measurement is filled by later phases. "
+             "power_state_hold_grades.json records the iGPU separately as "
+             "AMD Radeon(TM) Graphics.",
+    ))
+    grades, gdev = grades_for(root, "Radeon(TM) Graphics")
+    if gdev:
+        sustained = (gdev.get("sustained") or {}).get("core_mhz")
+        rows[-1]["measured"] = sustained
+        rows[-1]["evidence"] = "power_state_hold_grades.json"
+        rows[-1]["boundary"] = _boundary(
+            device=gdev.get("device"),
+            date=grades.get("date"),
+            source_record="power_state_hold_grades.json")
+        rows[-1]["verdict"] = grade(
+            claimed("igpu_clock_mhz"), sustained, compare="relative")
+        rows[-1]["note"] = (
+            "iGPU sustained core clock from power_state_hold_grades.json. "
+            "Media codec measurement remains a later-phase placeholder."
+        )
+
+    for field, label in (
+        ("codec_h264_decode", "H.264 decode"),
+        ("codec_av1_decode", "AV1 decode"),
+    ):
+        rows.append(_row(
+            section="graphics_media", row_id=field, label=label,
+            claimed_field=field, claimed=claimed(field),
+            measured=None, unit=None, compare="presence",
+            evidence=None, boundary=_boundary(source_record=None),
+            kind="codec",
+            note="Placeholder: media measurement is filled by later phases.",
+        ))
+    rows.append(_row(
+        section="exposure_gaps", row_id="phase3_placeholder",
+        label="Phase 3 exposure-gap census",
+        claimed_field=None, claimed=None, measured=None,
+        unit=None, compare="presence", evidence=None,
+        boundary=_boundary(source_record=None), kind="placeholder",
+        note="Placeholder for Phase 3.",
+    ))
+    return rows, None
+
+
+def attach_detect(report, fixtures=None):
+    try:
+        detected = detect_all(fixtures=fixtures)
+    except Exception as exc:  # pragma: no cover - defensive
+        report["detect"] = {"status": "wall", "reason": str(exc)}
+        return report
+    report["detect"] = {
+        "fixture": detected.get("fixture"),
+        "devices": [
+            {
+                "name": d.get("name"),
+                "arch": d.get("arch"),
+                "adapter": d.get("adapter"),
+                "id": d.get("id"),
+            }
+            for d in detected.get("devices") or []
+        ],
+    }
+    return report
+
+
+def build_report(device, *, root=None, fixtures=None):
+    root = Path(root) if root else repo_root()
+    spec = resolve_sku(device, root)
+    problems = validate_spec(spec)
+    if problems:
+        raise ValueError("spec validation failed: " + "; ".join(problems))
+    profile = load_profile(root, spec["profile"])
+    sku_id = spec["sku_id"]
+    if sku_id == "rx-9070-xt":
+        rows, extra = build_rows_gfx1201(root, spec, profile)
+    elif sku_id == "rx-5700-xt":
+        rows, extra = build_rows_gfx1010(root, spec, profile)
+    elif sku_id == "ryzen-9-9900x3d":
+        rows, extra = build_rows_cpu(root, spec, profile)
+    else:
+        raise KeyError(sku_id)
+
+    for row in rows:
+        if row["verdict"] not in VERDICTS:
+            row["verdict"] = "UNVERIFIED"
+        blob = json.dumps(row)
+        if "BLOCKED" in blob:
+            raise ValueError(f"BLOCKED leaked into row {row['id']}")
+        if row.get("kind") == "library_gemm" and row.get("unit") in ("tok/s", "t/s"):
+            raise ValueError("tok/s mixed into a compute row")
+
+    report = {
+        "sku": spec["sku"],
+        "sku_id": sku_id,
+        "arch": spec.get("arch"),
+        "device_query": device,
+        "spec_file": spec.get("_file"),
+        "profile": spec.get("profile"),
+        "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "tolerance": {
+            "relative": REL_TOLERANCE,
+            "rule": (
+                "MATCH if |measured-claimed|/|claimed| <= 0.05; "
+                "BEATS if measured > claimed*1.05; "
+                "MISSES if measured < claimed*0.95; "
+                "UNVERIFIED if claimed or measured or evidence is missing, "
+                "units/kinds cannot be compared, or a hold note applies. "
+                "Exact identity rows MATCH on equality. Missing data is "
+                "UNVERIFIED."
+            ),
+        },
+        "fields": spec["fields"],
+        "rows": rows,
+        "sections": {name: [r for r in rows if r["section"] == name]
+                     for name in SECTIONS},
+    }
+    if extra:
+        report["swmmac"] = {
+            "library_exposure": extra.get("library_exposure"),
+            "compiler_note": extra.get("compiler_note"),
+            "why_log": extra.get("why_log"),
+            "campaign_log": extra.get("campaign_log"),
+            "profile": extra.get("profile"),
+            "roster_in_repo": extra.get("roster_in_repo"),
+        }
+    attach_detect(report, fixtures=fixtures)
+    return report
+
+
+def _evidence_link(path, html_mode=False, prefix=""):
+    if not path:
+        return "—"
+    href = prefix + path
+    if html_mode:
+        return f'<a href="{html.escape(href)}">{html.escape(path)}</a>'
+    return f"[`{path}`]({href})"
+
+
+def render_markdown(report, *, link_prefix=""):
+    lines = [
+        f"# Silicon report card — {report['sku']}",
+        "",
+        f"- Device query: `{report['device_query']}`",
+        f"- Arch: `{report.get('arch')}`",
+        f"- Spec file: `{report.get('spec_file')}`",
+        f"- Profile: `{report.get('profile')}`",
+        f"- Generated: {report.get('generated')}",
+        "",
+        "## Tolerance rule",
+        "",
+        report["tolerance"]["rule"],
+        "",
+        "Claimed values come only from `specs/` records with a URL and a "
+        "claims string. A missing measurement is UNVERIFIED, never a guess.",
+        "",
+    ]
+    detect = report.get("detect") or {}
+    if detect.get("devices"):
+        src = "fixture" if detect.get("fixture") else "live adapters"
+        lines.append(f"Adapter listing ({src}):")
+        for dev in detect["devices"]:
+            lines.append(
+                f"- {dev.get('adapter')}: {dev.get('name')} "
+                f"{dev.get('arch') or ''}".rstrip())
+        lines.append("")
+
+    fields = report.get("fields") or {}
+    for section in SECTIONS:
+        lines.append(f"## {SECTION_TITLES[section]}")
+        lines.append("")
+        if section == "graphics_media":
+            lines.append(
+                "Placeholder section: claimed codec rows are listed; "
+                "measured codec support is filled by later phases.")
+            lines.append("")
+        if section == "exposure_gaps":
+            lines.append(
+                "Placeholder for Phase 3, with seed rows from the current "
+                "substrate and library-exposure record.")
+            lines.append("")
+        lines.append(
+            "| Row | Claimed | Measured | Verdict | Evidence | Note |")
+        lines.append("|---|---|---|---|---|---|")
+        for row in report["sections"][section]:
+            field = fields.get(row.get("claimed_field")) if row.get("claimed_field") else None
+            if field:
+                claimed = _claimed_display(field)
+            elif row.get("claimed") is not None:
+                claimed = str(row["claimed"])
+            else:
+                claimed = "null"
+            measured = _measured_display(row)
+            evidence = _evidence_link(row.get("evidence"), prefix=link_prefix)
+            note = (row.get("note") or "").replace("|", "/")
+            if row.get("library_exposure"):
+                note = (note + " " if note else "") + (
+                    f"library exposure {row['library_exposure']}")
+            lines.append(
+                f"| {row['label']} | {claimed} | {measured} | "
+                f"{row['verdict']} | {evidence} | {note} |")
+        lines.append("")
+        # Boundary dump for measured rows
+        measured_rows = [r for r in report["sections"][section]
+                         if r.get("measured") is not None]
+        if measured_rows:
+            lines.append("Boundary fields for measured cells:")
+            lines.append("")
+            for row in measured_rows:
+                b = row.get("boundary") or {}
+                lines.append(
+                    f"- `{row['id']}`: device={b.get('device')}; "
+                    f"driver={b.get('driver')}; rocm={b.get('rocm')}; "
+                    f"clang={b.get('clang')}; shape={b.get('shape')}; "
+                    f"date={b.get('date')}; source={b.get('source_record') or row.get('evidence')}"
+                )
+            lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_html(report, *, link_prefix=""):
+    def esc(value):
+        return html.escape("" if value is None else str(value))
+
+    parts = [
+        "<!DOCTYPE html>",
+        '<html lang="en"><head><meta charset="utf-8">',
+        f"<title>Silicon report card — {esc(report['sku'])}</title>",
+        "<style>",
+        "body{font-family:sans-serif;margin:2rem;line-height:1.4;}",
+        "table{border-collapse:collapse;width:100%;margin:1rem 0;}",
+        "th,td{border:1px solid #ccc;padding:.4rem .5rem;text-align:left;vertical-align:top;}",
+        "th{background:#f4f4f4;}",
+        ".MATCH{color:#0a7a28;font-weight:700;}",
+        ".BEATS{color:#0b5cad;font-weight:700;}",
+        ".MISSES{color:#a32020;font-weight:700;}",
+        ".UNVERIFIED{color:#7a5b00;font-weight:700;}",
+        "</style></head><body>",
+        f"<h1>Silicon report card — {esc(report['sku'])}</h1>",
+        "<ul>",
+        f"<li>Device query: <code>{esc(report['device_query'])}</code></li>",
+        f"<li>Arch: <code>{esc(report.get('arch'))}</code></li>",
+        f"<li>Spec file: <code>{esc(report.get('spec_file'))}</code></li>",
+        f"<li>Profile: <code>{esc(report.get('profile'))}</code></li>",
+        f"<li>Generated: {esc(report.get('generated'))}</li>",
+        "</ul>",
+        "<h2>Tolerance rule</h2>",
+        f"<p>{esc(report['tolerance']['rule'])}</p>",
+        "<p>Claimed values come only from specs records with a URL and a "
+        "claims string. A missing measurement is UNVERIFIED, never a guess.</p>",
+    ]
+    fields = report.get("fields") or {}
+    for section in SECTIONS:
+        parts.append(f"<h2>{esc(SECTION_TITLES[section])}</h2>")
+        if section == "graphics_media":
+            parts.append(
+                "<p>Placeholder section: claimed codec rows are listed; "
+                "measured codec support is filled by later phases.</p>")
+        if section == "exposure_gaps":
+            parts.append(
+                "<p>Placeholder for Phase 3, with seed rows from the current "
+                "substrate and library-exposure record.</p>")
+        parts.append(
+            "<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th>"
+            "<th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>")
+        for row in report["sections"][section]:
+            field = fields.get(row.get("claimed_field")) if row.get("claimed_field") else None
+            if field:
+                claimed = _claimed_display(field)
+            elif row.get("claimed") is not None:
+                claimed = str(row["claimed"])
+            else:
+                claimed = "null"
+            note = row.get("note") or ""
+            if row.get("library_exposure"):
+                note = (note + " " if note else "") + (
+                    f"library exposure {row['library_exposure']}")
+            parts.append(
+                "<tr>"
+                f"<td>{esc(row['label'])}</td>"
+                f"<td>{esc(claimed)}</td>"
+                f"<td>{esc(_measured_display(row))}</td>"
+                f"<td class='{esc(row['verdict'])}'>{esc(row['verdict'])}</td>"
+                f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+                f"<td>{esc(note)}</td>"
+                "</tr>")
+        parts.append("</tbody></table>")
+    parts.append("</body></html>")
+    return "\n".join(parts) + "\n"
+
+
+def write_reports(report, out_dir, *, formats=("md", "html"), link_prefix="../"):
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    stem = report["sku_id"]
+    written = []
+    if "md" in formats:
+        path = out / f"{stem}.md"
+        path.write_text(render_markdown(report, link_prefix=link_prefix),
+                        encoding="utf-8")
+        written.append(path)
+    if "html" in formats:
+        path = out / f"{stem}.html"
+        path.write_text(render_html(report, link_prefix=link_prefix),
+                        encoding="utf-8")
+        written.append(path)
+    return written
+
+
+def parse_formats(value):
+    if value in (None, "both"):
+        return ("md", "html")
+    if value in ("md", "markdown"):
+        return ("md",)
+    if value == "html":
+        return ("html",)
+    raise ValueError(f"unknown format {value!r}")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="AnyChip silicon report card")
+    ap.add_argument("device", help="gfx1201, gfx1010, 9900x3d, or SKU slug")
+    ap.add_argument("--format", default="both",
+                    help="md, html, or both (default both)")
+    ap.add_argument("--out", default=None,
+                    help="write report files to this directory")
+    ap.add_argument("--fixtures", default=None,
+                    help="adapter fixture JSON (CI / no GPU)")
+    ap.add_argument("--json", action="store_true",
+                    help="print the report object as JSON")
+    args = ap.parse_args(argv)
+    try:
+        formats = parse_formats(args.format)
+        report = build_report(args.device, fixtures=args.fixtures)
+    except KeyError as exc:
+        print(f"anychip report: {exc}", file=sys.stderr)
+        return 2
+    except ValueError as exc:
+        print(f"anychip report: {exc}", file=sys.stderr)
+        return 2
+    if args.out:
+        write_reports(report, args.out, formats=formats)
+    if args.json:
+        print(json.dumps(report, indent=2, sort_keys=True, default=str))
+    elif "md" in formats:
+        sys.stdout.write(render_markdown(report))
+    elif "html" in formats:
+        sys.stdout.write(render_html(report))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

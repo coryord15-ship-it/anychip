@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""anychip — suite CLI. Phase 1 adds `detect`.
+"""anychip — suite CLI. Phase 1 adds `detect`. Phase 2 adds `report`.
 
 Existing tools keep their own entry points (anychip-doctor,
 anychip-check, anychip-predict, anychip-battery). This command is the
-adapter-backed device listing.
+adapter-backed device listing and the silicon report card.
 
 Usage:
   anychip detect
   anychip detect --json
   anychip detect --fixtures tests/fixtures/adapters/owner-roster.json
+  anychip report gfx1201
+  anychip report gfx1010 --format both --out reports
 """
 from __future__ import annotations
 
@@ -17,6 +19,7 @@ import json
 import sys
 
 from adapters import ADAPTER_ORDER, detect_all, load_adapters
+import report_card
 
 
 def format_detect(report):
@@ -122,9 +125,28 @@ def main(argv=None):
     det.add_argument("--fixtures", default=None,
                      help="load fake adapters from a JSON fixture")
 
+    rep = sub.add_parser("report", help="silicon report card for one device")
+    rep.add_argument("device", help="gfx1201, gfx1010, 9900x3d, or SKU slug")
+    rep.add_argument("--format", default="both",
+                     help="md, html, or both (default both)")
+    rep.add_argument("--out", default=None,
+                     help="write report files to this directory")
+    rep.add_argument("--fixtures", default=None,
+                     help="adapter fixture JSON (CI / no GPU)")
+    rep.add_argument("--json", action="store_true",
+                     help="print the report object as JSON")
+
     args = ap.parse_args(argv)
     if args.command == "detect":
         return cmd_detect(args)
+    if args.command == "report":
+        return report_card.main([
+            args.device,
+            "--format", args.format,
+            *(["--out", args.out] if args.out else []),
+            *(["--fixtures", args.fixtures] if args.fixtures else []),
+            *(["--json"] if args.json else []),
+        ])
     ap.print_help()
     return 2
 
