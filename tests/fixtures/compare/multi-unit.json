@@ -1,0 +1,170 @@
+{
+  "schema": "anychip.compare.fixture.v1",
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "chip_id": "fixture-gfx",
+  "vendor": "fixture",
+  "settings": [
+    {
+      "id": "fix-stock",
+      "driver_stack": "ROCm 7.2.4",
+      "power_limit": "300W",
+      "memory_clocks": "stock",
+      "cooling": "air",
+      "bios_firmware": "1.0",
+      "resizable_bar": "on",
+      "igpu": "off",
+      "env_overrides": "none",
+      "os_kernel": "linux-fixture"
+    },
+    {
+      "id": "fix-old-stack",
+      "driver_stack": "ROCm 7.1.0",
+      "power_limit": "300W",
+      "memory_clocks": "stock",
+      "cooling": "air",
+      "bios_firmware": "1.0",
+      "resizable_bar": "on",
+      "igpu": "off",
+      "env_overrides": "none",
+      "os_kernel": "linux-fixture"
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "unit_aaaaaaaaaaaaaaaa",
+      "settings_id": "fix-stock",
+      "records": [
+        {
+          "id": "fix-a-iu4",
+          "family": "iu4_wmma",
+          "config": "FB1",
+          "measured": 100.0,
+          "unit": "TOPS",
+          "kind": "kernel",
+          "sclk_stamp": 2500,
+          "counting_basis": "tops_v1",
+          "settings_id": "fix-stock"
+        },
+        {
+          "id": "fix-a-toks",
+          "family": "decode",
+          "config": "batch1",
+          "measured": 40.0,
+          "unit": "tok/s",
+          "kind": "workload",
+          "sclk_stamp": 2500,
+          "settings_id": "fix-stock"
+        }
+      ]
+    },
+    {
+      "unit_id": "unit_bbbbbbbbbbbbbbbb",
+      "settings_id": "fix-stock",
+      "records": [
+        {
+          "id": "fix-b-iu4",
+          "family": "iu4_wmma",
+          "config": "FB1",
+          "measured": 102.0,
+          "unit": "TOPS",
+          "kind": "kernel",
+          "sclk_stamp": 2500,
+          "counting_basis": "tops_v1",
+          "settings_id": "fix-stock"
+        },
+        {
+          "id": "fix-b-toks",
+          "family": "decode",
+          "config": "batch1",
+          "measured": 41.0,
+          "unit": "tok/s",
+          "kind": "workload",
+          "sclk_stamp": 2500,
+          "settings_id": "fix-stock"
+        }
+      ]
+    },
+    {
+      "unit_id": "unit_cccccccccccccccc",
+      "settings_id": "fix-old-stack",
+      "records": [
+        {
+          "id": "fix-c-iu4",
+          "family": "iu4_wmma",
+          "config": "FB1",
+          "measured": 90.0,
+          "unit": "TOPS",
+          "kind": "kernel",
+          "sclk_stamp": 2500,
+          "counting_basis": "tops_v1",
+          "settings_id": "fix-old-stack"
+        },
+        {
+          "id": "fix-c-toks",
+          "family": "decode",
+          "config": "batch1",
+          "measured": 30.0,
+          "unit": "tok/s",
+          "kind": "workload",
+          "sclk_stamp": 2500,
+          "settings_id": "fix-old-stack"
+        }
+      ]
+    },
+    {
+      "unit_id": "unit_dddddddddddddddd",
+      "settings_id": "fix-stock",
+      "records": [
+        {
+          "id": "fix-d-iu4",
+          "family": "iu4_wmma",
+          "config": "FB1",
+          "measured": 80.0,
+          "unit": "TOPS",
+          "kind": "kernel",
+          "sclk_stamp": 2000,
+          "counting_basis": "tops_v1",
+          "settings_id": "fix-stock"
+        },
+        {
+          "id": "fix-d-toks",
+          "family": "decode",
+          "config": "batch1",
+          "measured": 32.0,
+          "unit": "tok/s",
+          "kind": "workload",
+          "sclk_stamp": 2000,
+          "settings_id": "fix-stock"
+        }
+      ]
+    },
+    {
+      "unit_id": "unit_eeeeeeeeeeeeeeee",
+      "settings_id": "fix-stock",
+      "records": [
+        {
+          "id": "fix-e-iu4",
+          "family": "iu4_wmma",
+          "config": "FB1",
+          "measured": 50.0,
+          "unit": "TOPS",
+          "kind": "kernel",
+          "sclk_stamp": 2500,
+          "counting_basis": "tops_v1",
+          "settings_id": "fix-stock"
+        },
+        {
+          "id": "fix-e-toks",
+          "family": "decode",
+          "config": "batch1",
+          "measured": 20.0,
+          "unit": "tok/s",
+          "kind": "workload",
+          "sclk_stamp": 2500,
+          "settings_id": "fix-stock"
+        }
+      ]
+    }
+  ]
+}

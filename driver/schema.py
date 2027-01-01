@@ -200,6 +200,27 @@ VALIDATE_SCHEMA = {
     },
 }
 
+COMPARE_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        **AGENT_PROPS,
+        "chip_id": {"type": "string"},
+        "device": {"type": "string"},
+        "fixture": {
+            "type": "string",
+            "description": "FIXTURE DATA bundle; never copied under chips/",
+        },
+        "write_suggestions": {
+            "type": "boolean",
+            "default": False,
+            "description": (
+                "Write A/B proposals into the chip SETTINGS-AND-SUGGESTIONS.md"
+            ),
+        },
+    },
+}
+
 TOOL_SCHEMAS = {
     "inventory": INVENTORY_SCHEMA,
     "plan": PLAN_SCHEMA,
@@ -212,6 +233,7 @@ TOOL_SCHEMAS = {
     "chip_init": CHIP_INIT_SCHEMA,
     "coverage": COVERAGE_SCHEMA,
     "validate": VALIDATE_SCHEMA,
+    "compare": COMPARE_SCHEMA,
 }
 
 TOOL_DESCRIPTIONS = {
@@ -249,5 +271,11 @@ TOOL_DESCRIPTIONS = {
     ),
     "validate": (
         "Run the same data-validate checks as CI on chips/ records."
+    ),
+    "compare": (
+        "Clock-normalized comparison across units for one chip. Keeps "
+        "every unit. Reports settings-explained vs silicon spread, "
+        "best-known configs with correlation/confirmed labels, and "
+        "single-setting A/B proposals. Correlation is not cause."
     ),
 }

@@ -10,6 +10,7 @@ from chip_layout.paths import chip_dir, repo_root, sanitize_unit_id
 from chip_layout.settings import write_settings
 from inventory.collect import collect_inventory
 from inventory.select import resolve_selection
+from unit_variation.privacy import hash_inventory_stable_id, new_public_unit_id
 
 
 def _write_json(path, data):
@@ -34,7 +35,7 @@ def _readme(facts):
         f"- Arch: `{facts.get('arch')}`",
         f"- PCI: `{facts.get('pci')}`",
         f"- PCI vendor:device: `{facts.get('vendor_id')}:{facts.get('device_id')}`",
-        f"- Inventory stable id (this unit): `{facts.get('unit_id')}`",
+        f"- Public unit id (this unit): `{facts.get('public_unit_id') or facts.get('unit_id')}`",
         f"- Adapter name (not the chip-id): `{facts.get('name')}`",
         "",
         "## How identified",
@@ -65,7 +66,7 @@ def _profile_skeleton(facts):
         "identity": {
             "chip_id": facts["chip_id"],
             "chip_id_source": facts["chip_id_source"],
-            "unit_id": facts["unit_id"],
+            "unit_id": facts.get("public_unit_id") or facts["unit_id"],
         },
     }
 
@@ -91,6 +92,31 @@ def pick_device(inventory, device=None):
     )
 
 
+def _existing_unit_folder(folder, facts, picked):
+    records = folder / "records"
+    if not records.is_dir():
+        return None
+    legacy = facts.get("unit_folder")
+    stable_hash = hash_inventory_stable_id(
+        picked.get("stable_id") or facts.get("stable_id"))
+    for unit in sorted(p for p in records.iterdir() if p.is_dir()):
+        if legacy and unit.name == legacy:
+            return unit
+        unit_json = unit / "unit.json"
+        if not unit_json.is_file():
+            continue
+        try:
+            import json
+            data = json.loads(unit_json.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if stable_hash and data.get("inventory_stable_id_hash") == stable_hash:
+            return unit
+        if data.get("unit_id") == facts.get("unit_id"):
+            return unit
+    return None
+
+
 def init_chip(*, device=None, fixtures=None, root=None, dry_run=False):
     root = Path(root) if root else repo_root()
     inventory = collect_inventory(fixtures=fixtures)
@@ -99,8 +125,24 @@ def init_chip(*, device=None, fixtures=None, root=None, dry_run=False):
     vendor = facts["vendor"]
     chip_id = facts["chip_id"]
     folder = chip_dir(vendor, chip_id, root=root)
-    unit_folder = folder / "records" / facts["unit_folder"]
     existed = folder.is_dir() and (folder / "profile.json").is_file()
+    existing_unit = _existing_unit_folder(folder, facts, picked) if existed else None
+    if existing_unit is not None:
+        public_unit_id = existing_unit.name
+        public_folder = existing_unit.name
+        try:
+            import json
+            meta = json.loads((existing_unit / "unit.json").read_text(encoding="utf-8"))
+            public_unit_id = meta.get("unit_id") or public_unit_id
+        except (OSError, ValueError, FileNotFoundError):
+            pass
+    else:
+        public_unit_id = new_public_unit_id()
+        public_folder = sanitize_unit_id(public_unit_id)
+    facts = dict(facts)
+    facts["public_unit_id"] = public_unit_id
+    facts["unit_folder"] = public_folder
+    unit_folder = folder / "records" / public_folder
     created = []
     unit_created = False
     if dry_run:
@@ -110,7 +152,7 @@ def init_chip(*, device=None, fixtures=None, root=None, dry_run=False):
             "existed": existed,
             "vendor": vendor,
             "chip_id": chip_id,
-            "unit_id": facts["unit_id"],
+            "unit_id": facts.get("public_unit_id") or facts["unit_id"],
             "path": str(folder.relative_to(root)),
             "facts": facts,
             "coverage": coverage,
@@ -142,21 +184,24 @@ def init_chip(*, device=None, fixtures=None, root=None, dry_run=False):
     if not unit_folder.is_dir():
         unit_folder.mkdir(parents=True, exist_ok=True)
         _write_json(unit_folder / "unit.json", {
-            "unit_id": facts["unit_id"],
-            "unit_folder": facts["unit_folder"],
+            "unit_id": public_unit_id,
+            "unit_folder": public_folder,
             "chip_id": chip_id,
             "vendor": vendor,
+            "inventory_stable_id_hash": hash_inventory_stable_id(
+                picked.get("stable_id")),
             "inventory": {
-                "stable_id": picked.get("stable_id"),
-                "pci": picked.get("pci"),
                 "arch": picked.get("arch"),
                 "class": picked.get("class"),
                 "family": facts["family"],
             },
             "settings_id": None,
-            "note": "Unit folder created by chip init. Measurement records land here.",
+            "note": (
+                "Unit folder created by chip init. Public unit_id is random/"
+                "anonymized. Measurement records land here."
+            ),
         })
-        created.append(f"records/{facts['unit_folder']}/")
+        created.append(f"records/{public_folder}/")
         unit_created = True
     coverage = coverage_for_chip(chip_id, root=root) if existed else None
     result = {
@@ -166,8 +211,8 @@ def init_chip(*, device=None, fixtures=None, root=None, dry_run=False):
         "vendor": vendor,
         "chip_id": chip_id,
         "family": facts["family"],
-        "unit_id": facts["unit_id"],
-        "unit_folder": facts["unit_folder"],
+        "unit_id": public_unit_id,
+        "unit_folder": public_folder,
         "path": str(folder.relative_to(root)),
         "created": created,
         "facts": facts,

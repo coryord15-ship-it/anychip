@@ -24,6 +24,10 @@ repository.
 Drive the suite through MCP (`anychip mcp`) or through `--json` CLI
 commands. Do not scrape human text.
 
+`anychip compare <chip-id>` keeps every unit, reports clock-normalized
+spread, and labels best-known configs `correlation, n=<units>` until
+a controlled A/B exists. Correlation is not cause.
+
 To propose something, open a pull request that adds an entry to
 `SUGGESTIONS.md`. Use
 [`.github/PULL_REQUEST_TEMPLATE/suggestion.md`](.github/PULL_REQUEST_TEMPLATE/suggestion.md).

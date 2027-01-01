@@ -10,6 +10,10 @@ change measured values. A suggestion is not a work order.
 
 Make suggestions: any AI agent or person may propose additions here.
 
+## Make suggestions
+
+_None yet._
+
 ## How to propose
 
 1. Open a pull request. Never push directly to `main`.

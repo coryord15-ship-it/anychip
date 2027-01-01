@@ -9,6 +9,7 @@ from unit_variation.common import (
     load_sample_set,
     sku_id_for_device,
 )
+from unit_variation.compare import compare_chip
 from unit_variation.stats import summarize_samples
 
 VARIATION_INTRO = (
@@ -185,4 +186,148 @@ def variation_section(spec, *, root=None, records=None, allow_fixture=False):
         "census": census,
         "expectation": expectation,
         "standing_rule": STANDING_RULE,
+    }
+
+
+ACROSS_INTRO = (
+    "Across-units comparison from `anychip compare`. Every committed unit "
+    "is kept. Spread, confidence intervals, and best-known configs stay "
+    "UNVERIFIED or n=1 when only one unit exists. Best-known configs are "
+    "labelled correlation, n=<units> until a controlled A/B exists. "
+    "Correlation is not cause. Fixture records are never copied onto this "
+    "card. Kernel TF/TOPS stay separate from tok/s."
+)
+
+
+def _chip_id_from_spec(spec):
+    spec = spec or {}
+    profile = str(spec.get("profile") or "")
+    if "/chips/" in profile.replace("\\", "/") or profile.startswith("chips/"):
+        parts = profile.replace("\\", "/").split("/")
+        if len(parts) >= 3 and parts[0] == "chips":
+            return parts[2]
+    arch = spec.get("arch")
+    if arch:
+        return arch
+    return spec.get("sku_id")
+
+
+def across_units_section(spec, *, root=None):
+    """Per-chip Across units report-card section. Real chips only."""
+    chip_id = _chip_id_from_spec(spec)
+    n_units = 0
+    compare = None
+    evidence = None
+    note_n1 = (
+        "Only one committed unit exists for this chip. Spread stays "
+        "UNVERIFIED / n=1. A second anonymized unit is required."
+    )
+    try:
+        compare = compare_chip(chip_id, root=root)
+        n_units = int(compare.get("n_units") or 0)
+        evidence = f"chips/*/{{chip_id}}/records/".replace("{chip_id}", str(chip_id))
+        from chip_layout.paths import find_chip, repo_root
+        from pathlib import Path
+        root_path = Path(root) if root else repo_root()
+        _v, cid, folder = find_chip(chip_id, root=root_path)
+        evidence = str((folder / "records").relative_to(root_path))
+        chip_id = cid
+    except (KeyError, FileNotFoundError, OSError, ValueError):
+        compare = None
+        n_units = 0
+    best = None
+    if compare and compare.get("best_known"):
+        # Prefer a substrate headline family when present.
+        preferred = (
+            "iu4_wmma", "iu8_wmma", "f16_wmma", "swmmac_2_4_sparse",
+        )
+        by_fam = {row.get("family"): row for row in compare["best_known"]}
+        for name in preferred:
+            if name in by_fam:
+                best = by_fam[name]
+                break
+        if best is None:
+            best = compare["best_known"][0]
+    spread_txt = None
+    if compare and n_units >= 2:
+        # Headline group with the most units, kernel only.
+        kernel_groups = [
+            g for g in (compare.get("groups") or [])
+            if g.get("kind") == "kernel"
+        ]
+        if kernel_groups:
+            kernel_groups.sort(key=lambda g: g.get("n_units") or 0, reverse=True)
+            top = kernel_groups[0]
+            summary = top.get("spread") or {}
+            spread_txt = (
+                f"{top.get('family')} n={summary.get('n')} "
+                f"mean={summary.get('mean')} stdev={summary.get('stdev')} "
+                f"min={summary.get('min')} max={summary.get('max')}"
+            )
+    best_txt = None
+    best_label = None
+    if best:
+        best_label = best.get("label")
+        best_txt = (
+            f"{best.get('family')} settings_id={best.get('settings_id')} "
+            f"({best_label})"
+        )
+    rows = [
+        {
+            "id": "unit_count",
+            "label": "Unit count",
+            "measured": n_units if n_units else None,
+            "unit": "units",
+            "verdict": "UNVERIFIED" if n_units < 2 else "UNVERIFIED",
+            "evidence": evidence if n_units else None,
+            "note": (
+                note_n1 if n_units == 1 else
+                ("No committed units." if n_units == 0 else
+                 f"{n_units} committed units; every unit is kept.")
+            ),
+        },
+        {
+            "id": "spread",
+            "label": "Spread across units",
+            "measured": spread_txt,
+            "unit": None,
+            "verdict": "UNVERIFIED",
+            "evidence": evidence if spread_txt else None,
+            "note": (
+                note_n1 if n_units < 2 else
+                "Clock-normalized spread from anychip compare. "
+                "UNVERIFIED until a claimed cross-unit baseline exists."
+            ),
+        },
+        {
+            "id": "best_known",
+            "label": "Best-known config",
+            "measured": best_txt,
+            "unit": None,
+            "verdict": "UNVERIFIED",
+            "evidence": evidence if best_txt else None,
+            "note": (
+                f"Label: {best_label}. Correlation is not cause."
+                if best_label else
+                "No best-known config yet."
+            ),
+        },
+    ]
+    if n_units == 1:
+        rows[0]["measured"] = "n=1"
+        rows[0]["unit"] = None
+        rows[1]["measured"] = "n=1"
+        rows[2]["note"] = (
+            f"Label: {best_label or 'correlation, n=1'}. "
+            "Correlation is not cause. n=1 stays honest."
+        )
+    return {
+        "title": "Across units",
+        "chip_id": chip_id,
+        "n_units": n_units,
+        "intro": ACROSS_INTRO,
+        "rows": rows,
+        "best_known": best,
+        "compare_status": (compare or {}).get("status"),
+        "fixture_copied": False,
     }

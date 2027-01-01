@@ -20,12 +20,20 @@
     "records/<unit-id>/": "measurement records for one physical unit. Other contributors use their own unit subfolders."
   },
   "unit_id": {
-    "source": "inventory stable_id",
-    "folder": "colons and slashes replaced with underscore",
+    "source": "random public id unit_<16 hex> for new units; existing folders may keep a legacy inventory folder name",
+    "folder": "public unit id, with colons and slashes replaced by underscore",
+    "privacy": "public records must not contain serial numbers, hostnames, usernames, or emails. data-validate rejects those fields.",
     "examples": [
+      "unit_0123456789abcdef",
       "pci_0000_03_00.0_1002_744c",
       "cpu_package_0"
     ]
+  },
+  "compare": {
+    "command": "anychip compare <chip-id>",
+    "keeps_every_unit": true,
+    "best_known_label": "correlation, n=<units> until a controlled A/B exists, then confirmed",
+    "kernel_vs_workload": "kernel TF/TOPS stay separate from tok/s"
   },
   "required_record_fields": [
     "id",

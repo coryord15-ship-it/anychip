@@ -81,6 +81,73 @@ def summarize_values(values):
     }
 
 
+CI_METHOD = (
+    "normal approximation: mean +/- 1.96 * sample stdev / sqrt(n); "
+    "null when n < 2"
+)
+OUTLIER_RELATIVE = 0.20
+OUTLIER_METHOD = (
+    "flag when |value - median| / |median| > 0.20; warn-only, never drop a unit"
+)
+
+
+def confidence_interval(summary, *, level=0.95):
+    """Simple mean CI. Reuses summarize_values output. Null when n < 2."""
+    summary = summary or {}
+    n = int(summary.get("n") or 0)
+    mean = summary.get("mean")
+    stdev = summary.get("stdev")
+    empty = {
+        "n": n,
+        "level": level,
+        "low": None,
+        "high": None,
+        "method": CI_METHOD,
+    }
+    if n < 2 or mean is None or stdev is None:
+        return empty
+    half = 1.959963984540054 * float(stdev) / math.sqrt(n)
+    return {
+        "n": n,
+        "level": level,
+        "low": float(mean) - half,
+        "high": float(mean) + half,
+        "method": CI_METHOD,
+    }
+
+
+def outlier_flags(rows, *, value_key="value", id_key="unit_id",
+                  threshold=OUTLIER_RELATIVE):
+    """Flag outliers. Never drops a row. Needs n >= 2."""
+    usable = []
+    for row in rows or []:
+        value = row.get(value_key) if isinstance(row, dict) else row
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            continue
+        usable.append((row, number))
+    flags = []
+    if len(usable) < 2:
+        return flags
+    mid = percentile([n for _r, n in usable], 50)
+    if not mid:
+        return flags
+    for row, number in usable:
+        rel = abs(number - mid) / abs(mid)
+        if rel > threshold:
+            flags.append({
+                "unit_id": row.get(id_key) if isinstance(row, dict) else None,
+                "record_id": row.get("id") if isinstance(row, dict) else None,
+                "value": number,
+                "median": mid,
+                "relative_delta": rel,
+                "threshold": threshold,
+                "method": OUTLIER_METHOD,
+            })
+    return flags
+
+
 def _metric_value(sample, key):
     measurements = sample.get("measurements") or {}
     if key == "throughput":

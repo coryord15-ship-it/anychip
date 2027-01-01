@@ -70,6 +70,7 @@ where that file already said Built.
 | Phase 12 — Expand the 2,000 questions | Built and merged | [#17](https://github.com/coryord15-ship-it/anychip/pull/17) landed via #22; every registry format |
 | Phase 13 — New data-type matrix families | Built and merged | [#19](https://github.com/coryord15-ship-it/anychip/pull/19); families × dtypes |
 | Phase 14 — AI driver | This PR on `main`'s file; code merged | [#21](https://github.com/coryord15-ship-it/anychip/pull/21) merged; #22 landed the stack. MCP server, `--json` CLI, RUNBOOK |
+| Phase 15 — Cross-system compare and best-known configs | This PR | `anychip compare`, best-known configs, A/B suggestions, Across units |
 
 `main`'s stack table listed Phase 14 as **This PR**. GitHub shows #21 merged
 and `a3b9bc7` contains `RUNBOOK.md`, `driver/`, and MCP. Both facts are kept
@@ -540,6 +541,23 @@ the owner to copy when that repo is created.
 
 ---
 
+### Phase 15 — Cross-system difference finder and best-known configs
+
+**Status:** This PR
+
+**Build:**
+
+- Keep every unit's records linked to the settings block they ran under.
+- `anychip compare <chip-id>`: clock-normalized comparison, settings-explained
+  vs silicon spread, sample sizes, confidence intervals, outlier flags.
+- Best-known config per family, labelled `correlation, n=<units>` until a
+  controlled A/B exists, then `confirmed`.
+- A/B experiment generator writes proposals into the chip settings file.
+- Report cards gain an Across units section. n=1 stays honest.
+
+**Done when:** fixture multi-unit data produces a correct diff report and
+best-known-config with confidence labels; real chips show n=1; CI is green.
+
 ## Open questions for Cory
 
 - Report card format: HTML for the site, Markdown in repo, or both?
@@ -560,3 +578,5 @@ the owner to copy when that repo is created.
   kept `main`'s "This PR" label and recorded that #21/#22 landed the driver.
   INT4/IU8 seed numbers updated to `main`'s settlement figures (482.5 /
   240.3 TOPS). Suggestion loop kept.
+- **2027-01-01** — Phase 15 compare and best-known configs. Correlation is
+  not cause. Real chips remain n=1 until a second unit is committed.

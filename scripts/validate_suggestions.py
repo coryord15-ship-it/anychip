@@ -24,7 +24,13 @@ REQUIRED_FIELDS = (
 )
 DECLINED_EXTRA = ("Reason",)
 SECTIONS = ("Open proposals", "Accepted", "Declined")
-SETTINGS_SECTIONS = ("Recorded settings", "Open proposals", "Accepted", "Declined")
+SETTINGS_SECTIONS = (
+    "Recorded settings",
+    "Make suggestions",
+    "Open proposals",
+    "Accepted",
+    "Declined",
+)
 SETTINGS_FIELDS = (
     "Id",
     "Date",
