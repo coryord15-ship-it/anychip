@@ -1,0 +1,516 @@
+{
+  "job": "anychip-packed-dot-v2",
+  "bar_fp32_gelem_s": 108.9,
+  "devices": [
+    {
+      "match": "9070",
+      "decode_checks": [
+        {
+          "set": "house+unit",
+          "format": "fp4_e2m1",
+          "kept": 4006,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "house+unit",
+          "format": "fp4_e1m2",
+          "kept": 3646,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "house+unit",
+          "format": "fp8_e4m3",
+          "kept": 4006,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "house+unit",
+          "format": "fp8_e5m2",
+          "kept": 4006,
+          "decode_mismatches": 0,
+          "dot_rel_err": 6.941235569084487e-08
+        },
+        {
+          "set": "house+unit",
+          "format": "fp8_e3m4",
+          "kept": 4005,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "weight_small",
+          "format": "fp4_e2m1",
+          "kept": 4000,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "weight_small",
+          "format": "fp4_e1m2",
+          "kept": 4000,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "weight_small",
+          "format": "fp8_e4m3",
+          "kept": 4000,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "weight_small",
+          "format": "fp8_e5m2",
+          "kept": 4000,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "weight_small",
+          "format": "fp8_e3m4",
+          "kept": 4000,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "wide",
+          "format": "fp4_e2m1",
+          "kept": 500,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "wide",
+          "format": "fp4_e1m2",
+          "kept": 0,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "wide",
+          "format": "fp8_e4m3",
+          "kept": 500,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "wide",
+          "format": "fp8_e5m2",
+          "kept": 500,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "wide",
+          "format": "fp8_e3m4",
+          "kept": 0,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        }
+      ],
+      "throughput": [
+        {
+          "variant": "v1_fp32",
+          "seconds": 0.00033930002246052027,
+          "gelem_per_s": 98.89310279637331,
+          "sink": 121.91589546203613
+        },
+        {
+          "variant": "v1_fp8_e4m3_scalar",
+          "seconds": 0.0007925000099930912,
+          "gelem_per_s": 42.33997675317697,
+          "sink": 118.81198120117188
+        },
+        {
+          "variant": "v2_fp4_e2m1",
+          "seconds": 0.00020929999300278723,
+          "gelem_per_s": 160.3174062196608,
+          "sink": 0.0
+        },
+        {
+          "variant": "v2_fp4_e1m2",
+          "seconds": 0.00019299998530186713,
+          "gelem_per_s": 173.85717386205098,
+          "sink": 0.0
+        },
+        {
+          "variant": "v2_fp8_e4m3",
+          "seconds": 0.00028909998945891857,
+          "gelem_per_s": 116.06514432186835,
+          "sink": 118.81198120117188
+        },
+        {
+          "variant": "v2_fp8_e5m2",
+          "seconds": 0.00020450001466087997,
+          "gelem_per_s": 164.0803403150994,
+          "sink": 161.60520580410957
+        },
+        {
+          "variant": "v2_fp8_e3m4",
+          "seconds": 0.0002266000083182007,
+          "gelem_per_s": 148.0778056851681,
+          "sink": 156.4765625
+        },
+        {
+          "variant": "int8_sdot",
+          "seconds": 0.00018370000179857016,
+          "gelem_per_s": 182.65885504341446,
+          "sink": 6501088.0,
+          "liveness_dot_rel_err": 0.0,
+          "int8_elem_rel_rms_a": 0.012160051143135842,
+          "int8_elem_rel_rms_b": 0.008361477631041907,
+          "scale_a": 0.0021064137042924084,
+          "scale_b": 0.008778153385668595
+        }
+      ],
+      "device": "AMD Radeon RX 9070 XT",
+      "index": 0,
+      "all_devices": [
+        "AMD Radeon RX 9070 XT",
+        "AMD Radeon(TM) Graphics",
+        "AMD Radeon RX 5700 XT"
+      ],
+      "decode_mismatches_total": 0,
+      "bar": {
+        "bar_fp32_batchA": 108.9,
+        "v1_fp32_same_session": 98.89310279637331,
+        "best_packed_v2": {
+          "variant": "v2_fp4_e1m2",
+          "gelem_per_s": 173.85717386205098
+        },
+        "bar_cleared": true
+      }
+    },
+    {
+      "match": "5700",
+      "decode_checks": [
+        {
+          "set": "house+unit",
+          "format": "fp4_e2m1",
+          "kept": 4006,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "house+unit",
+          "format": "fp4_e1m2",
+          "kept": 3646,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "house+unit",
+          "format": "fp8_e4m3",
+          "kept": 4006,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "house+unit",
+          "format": "fp8_e5m2",
+          "kept": 4006,
+          "decode_mismatches": 0,
+          "dot_rel_err": 6.941235569084487e-08
+        },
+        {
+          "set": "house+unit",
+          "format": "fp8_e3m4",
+          "kept": 4005,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "weight_small",
+          "format": "fp4_e2m1",
+          "kept": 4000,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "weight_small",
+          "format": "fp4_e1m2",
+          "kept": 4000,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "weight_small",
+          "format": "fp8_e4m3",
+          "kept": 4000,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "weight_small",
+          "format": "fp8_e5m2",
+          "kept": 4000,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "weight_small",
+          "format": "fp8_e3m4",
+          "kept": 4000,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "wide",
+          "format": "fp4_e2m1",
+          "kept": 500,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "wide",
+          "format": "fp4_e1m2",
+          "kept": 0,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "wide",
+          "format": "fp8_e4m3",
+          "kept": 500,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "wide",
+          "format": "fp8_e5m2",
+          "kept": 500,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "wide",
+          "format": "fp8_e3m4",
+          "kept": 0,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        }
+      ],
+      "throughput": [
+        {
+          "variant": "v1_fp32",
+          "seconds": 0.0008244000200647861,
+          "gelem_per_s": 40.70163898996885,
+          "sink": 121.91587299108505
+        },
+        {
+          "variant": "v1_fp8_e4m3_scalar",
+          "seconds": 0.0020015000191051513,
+          "gelem_per_s": 16.764642358085922,
+          "sink": 118.81198120117188
+        },
+        {
+          "variant": "v2_fp4_e2m1",
+          "seconds": 0.00036509998608380556,
+          "gelem_per_s": 91.90477479858865,
+          "sink": 0.0
+        },
+        {
+          "variant": "v2_fp4_e1m2",
+          "seconds": 0.0003760000108741224,
+          "gelem_per_s": 89.24050805741435,
+          "sink": 0.0
+        },
+        {
+          "variant": "v2_fp8_e4m3",
+          "seconds": 0.00045419999514706433,
+          "gelem_per_s": 73.87589687035441,
+          "sink": 118.81198120117188
+        },
+        {
+          "variant": "v2_fp8_e5m2",
+          "seconds": 0.00044869998237118125,
+          "gelem_per_s": 74.78144265279363,
+          "sink": 161.60520580410957
+        },
+        {
+          "variant": "v2_fp8_e3m4",
+          "seconds": 0.00044419997720979154,
+          "gelem_per_s": 75.53902233577233,
+          "sink": 156.4765625
+        }
+      ],
+      "device": "AMD Radeon RX 5700 XT",
+      "index": 2,
+      "all_devices": [
+        "AMD Radeon RX 9070 XT",
+        "AMD Radeon(TM) Graphics",
+        "AMD Radeon RX 5700 XT"
+      ],
+      "decode_mismatches_total": 0
+    },
+    {
+      "match": "Graphics",
+      "decode_checks": [
+        {
+          "set": "house+unit",
+          "format": "fp4_e2m1",
+          "kept": 4006,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "house+unit",
+          "format": "fp4_e1m2",
+          "kept": 3646,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "house+unit",
+          "format": "fp8_e4m3",
+          "kept": 4006,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "house+unit",
+          "format": "fp8_e5m2",
+          "kept": 4006,
+          "decode_mismatches": 0,
+          "dot_rel_err": 6.941235569084487e-08
+        },
+        {
+          "set": "house+unit",
+          "format": "fp8_e3m4",
+          "kept": 4005,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "weight_small",
+          "format": "fp4_e2m1",
+          "kept": 4000,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "weight_small",
+          "format": "fp4_e1m2",
+          "kept": 4000,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "weight_small",
+          "format": "fp8_e4m3",
+          "kept": 4000,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "weight_small",
+          "format": "fp8_e5m2",
+          "kept": 4000,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "weight_small",
+          "format": "fp8_e3m4",
+          "kept": 4000,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "wide",
+          "format": "fp4_e2m1",
+          "kept": 500,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "wide",
+          "format": "fp4_e1m2",
+          "kept": 0,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "wide",
+          "format": "fp8_e4m3",
+          "kept": 500,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "wide",
+          "format": "fp8_e5m2",
+          "kept": 500,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        },
+        {
+          "set": "wide",
+          "format": "fp8_e3m4",
+          "kept": 0,
+          "decode_mismatches": 0,
+          "dot_rel_err": 0.0
+        }
+      ],
+      "throughput": [
+        {
+          "variant": "v1_fp32",
+          "seconds": 0.0028136999753769487,
+          "gelem_per_s": 11.925376654810092,
+          "sink": 121.91589546203613
+        },
+        {
+          "variant": "v1_fp8_e4m3_scalar",
+          "seconds": 0.007809200003976002,
+          "gelem_per_s": 4.296782254637605,
+          "sink": 118.81198120117188
+        },
+        {
+          "variant": "v2_fp4_e2m1",
+          "seconds": 0.0015926000196486712,
+          "gelem_per_s": 21.06896369836925,
+          "sink": 0.0
+        },
+        {
+          "variant": "v2_fp4_e1m2",
+          "seconds": 0.001646499993512407,
+          "gelem_per_s": 20.379248182333598,
+          "sink": 0.0
+        },
+        {
+          "variant": "v2_fp8_e4m3",
+          "seconds": 0.0021246000251267105,
+          "gelem_per_s": 15.793293609698994,
+          "sink": 118.81198120117188
+        },
+        {
+          "variant": "v2_fp8_e5m2",
+          "seconds": 0.0020684000046458095,
+          "gelem_per_s": 16.222409555518166,
+          "sink": 161.60520580410957
+        },
+        {
+          "variant": "v2_fp8_e3m4",
+          "seconds": 0.0021686000109184533,
+          "gelem_per_s": 15.472854298192548,
+          "sink": 156.4765625
+        }
+      ],
+      "device": "AMD Radeon(TM) Graphics",
+      "index": 1,
+      "all_devices": [
+        "AMD Radeon RX 9070 XT",
+        "AMD Radeon(TM) Graphics",
+        "AMD Radeon RX 5700 XT"
+      ],
+      "decode_mismatches_total": 0
+    }
+  ],
+  "errors": [
+    "int8 pipeline 5700: VkError: vkCreateDevice failed (VkResult -8)",
+    "int8 pipeline Graphics: VkError: vkCreateDevice failed (VkResult -8)"
+  ]
+}
