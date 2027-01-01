@@ -137,9 +137,11 @@ The gfx1010 verification runner (`gfx1010-runner/`) reads box paths
 from CLI flags, `ANYCHIP_PROBE_FP16` /
 `ANYCHIP_HIPBLASLT_GFX1010_INSTALL`, or a JSON config
 (`gfx1010-runner/box_paths.example.json`). Historical defaults are
-unchanged. The Stage 9 `probe_fp16.cpp` source is not in this repo
-and cannot be reconstructed from the records here; see
-`gfx1010-runner/PROBE-FP16-MISSING.md`.
+unchanged. The Stage 9 probe is committed at
+`gfx1010-runner/probe_fp16.cpp` (byte-exact copy of the box file);
+point `ANYCHIP_PROBE_FP16` at that copy to use it. Provenance is in
+`gfx1010-runner/PROBE-FP16-MISSING.md`. The live harness binding
+spec is `gfx1010-runner/HARNESS.md`.
 
 ## The grading ladder
 

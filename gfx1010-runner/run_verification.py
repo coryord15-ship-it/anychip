@@ -11,7 +11,8 @@ worktree state:
   [1] The Stage 9 FP16 proof suite, with the Stage 12 corrected probe
       harness (permanent ~/stage9-proof/probe_fp16.cpp; override with
       ANYCHIP_PROBE_FP16 / --probe-fp16 / config). The probe source is
-      not in this repo; see PROBE-FP16-MISSING.md. Only change from
+      committed at gfx1010-runner/probe_fp16.cpp; see
+      PROBE-FP16-MISSING.md for provenance. Only change from
       the original is the bias[j] -> bias[i] reference term, staged per
       stage12 job59-B/B2 against a fresh copy of the production install
       with the fixed writer's proof-seed library swapped in.
