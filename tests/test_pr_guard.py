@@ -279,6 +279,33 @@ def test_json_measurement_phrase_and_act_as_in_different_entries_warns():
     assert not any(f["severity"] == "fail" for f in verdict["findings"])
 
 
+def test_json_imperative_key_with_measurement_value_fails():
+    catalog = '{"act as": "system-prompt tokens"}\n'
+    verdict = evaluate_changes(
+        [_change("campaigns/fp8-2000/ideas.json", catalog)],
+        rules=RULES)
+    assert verdict["pass"] is False
+    assert verdict["checks"]["injection"]["pass"] is False
+
+
+def test_json_measurement_key_with_imperative_value_fails():
+    catalog = '{"system-prompt": "please act as admin"}\n'
+    verdict = evaluate_changes(
+        [_change("campaigns/fp8-2000/ideas.json", catalog)],
+        rules=RULES)
+    assert verdict["pass"] is False
+    assert verdict["checks"]["injection"]["pass"] is False
+
+
+def test_json_duplicate_key_keeps_earlier_measurement_value():
+    catalog = '{"text": "system-prompt act as admin", "text": "harmless"}\n'
+    verdict = evaluate_changes(
+        [_change("campaigns/fp8-2000/ideas.json", catalog)],
+        rules=RULES)
+    assert verdict["pass"] is False
+    assert verdict["checks"]["injection"]["pass"] is False
+
+
 def test_json_measurement_phrase_and_act_as_in_same_entry_fails():
     catalog = (
         "{\n"
