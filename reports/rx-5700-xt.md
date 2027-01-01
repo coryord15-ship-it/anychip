@@ -16,8 +16,12 @@ Claimed values come only from `specs/` records with a URL and a claims string. A
 
 A verdict is STALE when upstream.lock.json differs from the stack the verdict was measured on. Compared fields: ROCm, driver, clang, hipBLASLt tables hash, rocm-libraries commit, host kernel, host CPU. A field is compared only when both sides carry it. Driver strings drop a parenthetical suffix before comparison. A measured verdict with no recoverable stack pin is STALE.
 
-Adapter listing (live adapters):
-- cpu: Intel(R) Xeon(R) Processor x86_64
+Adapter listing (fixture):
+- rocm: AMD Radeon RX 9070 XT gfx1201
+- rocm: AMD Radeon RX 5700 XT gfx1010
+- vulkan: AMD Radeon RX 9070 XT gfx1201
+- vulkan: AMD Radeon RX 5700 XT gfx1010
+- cpu: AMD Ryzen 9 9900X3D x86_64
 
 ## Compute per format
 
