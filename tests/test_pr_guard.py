@@ -58,7 +58,7 @@ def test_zero_width_bidi_and_hidden_comment_fail():
 
 def test_secret_fails():
     verdict = evaluate_changes(
-        [_change("config.env", "token = 'ghp_abcdefghijklmnopqrstuvwxyz1234'\n")],
+        [_change("config.env", "token = 'ghp_" + ("a" * 24) + "'\n")],
         rules=RULES)
     assert verdict["pass"] is False
     assert verdict["checks"]["security"]["pass"] is False

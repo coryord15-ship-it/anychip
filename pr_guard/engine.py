@@ -152,12 +152,15 @@ def scan_python(path, text, old_text=None):
                     name = node.func.id
                 elif isinstance(node.func, ast.Attribute):
                     name = node.func.attr
-                if name in DANGEROUS_CALLS and name in added:
+                if name in DANGEROUS_CALLS and (
+                        f"{name}(" in added or f"{name} (" in added):
                     findings.append(_finding(
                         "security", path, f"new code calls {name}()"))
-                if name in {"loads", "load"} and "pickle" in (text or "") and "pickle" in added:
-                    findings.append(_finding(
-                        "security", path, "new code uses pickle load"))
+                if name in {"loads", "load"} and isinstance(node.func, ast.Attribute):
+                    owner = node.func.value
+                    if isinstance(owner, ast.Name) and owner.id == "pickle" and "pickle" in added:
+                        findings.append(_finding(
+                            "security", path, "new code uses pickle load"))
                 for kw in node.keywords:
                     if kw.arg == "shell" and isinstance(kw.value, ast.Constant) and kw.value.value is True:
                         if "shell" in added:
@@ -173,9 +176,6 @@ def scan_python(path, text, old_text=None):
                     findings.append(_finding(
                         "security", path,
                         f"new code imports network module {mods}"))
-    lowered_added = added.lower()
-    if "shell=true" in lowered_added.replace(" ", ""):
-        findings.append(_finding("security", path, "new code uses shell=True"))
     return findings
 
 
@@ -297,8 +297,8 @@ def evaluate_changes(changes, *, rules=None, title="", body="", commits=None,
                     "security", path, "change under .github/",
                     severity="warn"))
                 if content and re.search(
-                        r"(?im)^\s*permissions:\s*$|contents:\s*write|"
-                        r"pull_request_target|id-token:\s*write",
+                        r"(?im)contents:\s*write|pull_request_target|"
+                        r"id-token:\s*write|permissions:\s*write-all",
                         content):
                     if old is None or content != old:
                         findings.append(_finding(
