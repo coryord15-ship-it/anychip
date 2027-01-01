@@ -413,7 +413,8 @@ def _gfx1201_family_evidence(root):
     sw_boundary["source_record"] = WHY_REL
     int4_lib_boundary = dict(int4_cell.get("boundary") or {})
     int4_lib_boundary["source_record"] = PROFILE_GFX1201
-    f16_dense = None  # pre-settlement WHY dense f16 is not a current value
+    f16_entry = (profile.get("substrate") or {}).get("f16_wmma") or {}
+    f16_dense = substrate_records.current_f16_dense(f16_entry).get("f32_acc_tf")
 
     lib_none_iu4 = {
         "status": "NONE",
@@ -550,7 +551,10 @@ def _gfx1201_family_evidence(root):
             "evidence": [PROFILE_GFX1201],
             "note": "gfx1201 fp16 cell status native",
         },
-        "raw": None,
+        "raw": _throughput(
+            f16_dense, "TFLOPS", KIND_MICROBENCH, PROFILE_GFX1201,
+            (f16_entry.get("boundary") or {}),
+            label="rig-measured F16 dense F32-acc, 3072 waves x 4 chains"),
         "library_path": _throughput(
             (cells.get("fp16") or {}).get("measured"), "TFLOPS",
             KIND_LIBRARY_GEMM, PROFILE_GFX1201,

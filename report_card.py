@@ -264,6 +264,10 @@ def parse_swmmac(root):
     iu8_sp = substrate_records.current_sparse(sw, "iu8_16x16x32")
     iu4_sp = substrate_records.current_sparse(sw, "iu4_16x16x64")
     fp8_sp = substrate_records.current_sparse(sw, "fp8_fp8_16x16x32")
+    fp8_bf8 = substrate_records.current_sparse(sw, "fp8_bf8_16x16x32")
+    bf8_fp8 = substrate_records.current_sparse(sw, "bf8_fp8_16x16x32")
+    bf8_bf8 = substrate_records.current_sparse(sw, "bf8_bf8_16x16x32")
+    f16_dense = substrate_records.current_f16_dense(substrate.get("f16_wmma"))
 
     rec = {
         "why_log": why_rel,
@@ -272,8 +276,11 @@ def parse_swmmac(root):
         "substrate": sw,
         "f16_sparse_eff_tops": f16_sp.get("measured"),
         "f16_sparse": f16_sp,
-        # Dense f16 WHY figure is pre-settlement and is not a current value.
-        "f16_dense_tops": None,
+        "f16_dense_tops": f16_dense.get("f32_acc_tf"),
+        "f16_dense": f16_dense,
+        "fp8_bf8_sparse": fp8_bf8,
+        "bf8_fp8_sparse": bf8_fp8,
+        "bf8_bf8_sparse": bf8_bf8,
         "iu8_sparse_eff_tops": iu8_sp.get("measured"),
         "iu8_sparse": iu8_sp,
         "iu8_dense_tops": iu8.get("measured"),
@@ -412,7 +419,8 @@ def build_rows_gfx1201(root, spec, profile):
         measurement_class=iu4_cur.get("measurement_class"),
         sclk_mhz=iu4_cur.get("sclk_mhz"),
         boost_mhz=boost_mhz,
-        note="Register-resident issue-rate bound, not a fed-from-memory GEMM.",
+        note="Register-resident issue-rate bound, not a fed-from-memory GEMM. "
+             "Config: 3,072 waves x 8 chains, feedback-matched (FB1).",
     ))
     rows.append(_row(
         section="compute", row_id="int8_wmma_dense",
@@ -425,23 +433,44 @@ def build_rows_gfx1201(root, spec, profile):
         measurement_class=iu8_cur.get("measurement_class"),
         sclk_mhz=iu8_cur.get("sclk_mhz"),
         boost_mhz=boost_mhz,
-        note="Same FB1 rig family as IU4.",
+        note="Same FB1 rig family as IU4. "
+             "Config: 3,072 waves x 8 chains, feedback-matched (FB1).",
     ))
+    f16_dense = swmmac.get("f16_dense") or {}
+    f16_boundary = dict(f16_dense.get("boundary") or {})
+    f16_boundary["source_record"] = prof_rel
+    # Clock-scale F16 dense at 2535/2970 as requested; settlement stamp is 2516.
+    f16_scale_sclk = 2535
     rows.append(_row(
         section="compute", row_id="fp16_wmma_dense",
-        label="FP16 WMMA dense (issue-rate)",
+        label="FP16 WMMA dense F32-acc (issue-rate)",
         claimed_field="fp16_matrix_tflops", claimed=claimed("fp16_matrix_tflops"),
-        measured=None, unit="TOPS", compare="relative",
-        evidence=None,
-        boundary=_boundary(
-            device="gfx1201 (RX 9070 XT)", driver="in-tree amdgpu",
-            rocm="7.2.4", clang=None,
-            shape="16x16x16 WMMA tile (register-resident issue-rate bound)",
-            date="2027-01-01", source_record=prof_rel),
+        measured=f16_dense.get("f32_acc_tf"), unit="TFLOPS", compare="relative",
+        evidence=prof_rel if f16_dense.get("f32_acc_tf") is not None else None,
+        boundary=f16_boundary or _boundary(source_record=prof_rel),
         kind="matrix_issue_rate",
-        hold=True,
-        note="Pre-settlement WHY dense f16 figure is not a current value; "
-             "accumulator/variant under review",
+        measurement_class=f16_dense.get("measurement_class"),
+        sclk_mhz=f16_scale_sclk,
+        boost_mhz=boost_mhz,
+        note="Config: 3,072 waves x 4 chains (ILP 4). tops_v1 f16 WMMA "
+             "4,096 MACs. Settlement stamp 2,516 MHz; clock-scaled at "
+             "2535/2970. F16-acc counterpart "
+             f"{f16_dense.get('f16_acc_tf')} TFLOPS.",
+    ))
+    rows.append(_row(
+        section="compute", row_id="fp16_wmma_dense_f16acc",
+        label="FP16 WMMA dense F16-acc (issue-rate)",
+        claimed_field="fp16_matrix_tflops", claimed=claimed("fp16_matrix_tflops"),
+        measured=f16_dense.get("f16_acc_tf"), unit="TFLOPS", compare="relative",
+        evidence=prof_rel if f16_dense.get("f16_acc_tf") is not None else None,
+        boundary=f16_boundary or _boundary(source_record=prof_rel),
+        kind="matrix_issue_rate",
+        measurement_class=f16_dense.get("measurement_class"),
+        sclk_mhz=f16_scale_sclk,
+        boost_mhz=boost_mhz,
+        note="Config: 3,072 waves x 4 chains (ILP 4). tops_v1 f16 WMMA "
+             "4,096 MACs. Settlement stamp 2,516 MHz; clock-scaled at "
+             "2535/2970.",
     ))
 
     # Sparse SWMMAC — effective, 2:4 sparse
@@ -462,7 +491,14 @@ def build_rows_gfx1201(root, spec, profile):
         sclk_mhz=(swmmac.get("iu4_sparse") or {}).get("sclk_mhz"),
         boost_mhz=boost_mhz,
         note="Kernel microbench issue-rate bound. Dense IU4 counterpart "
-             f"{iu4_cur.get('measured')} TOPS.",
+             f"{iu4_cur.get('measured')} TOPS. Config: "
+             f"{(swmmac.get('iu4_sparse') or {}).get('config')}. "
+             "Feedback-matched: "
+             f"{(swmmac.get('iu4_sparse') or {}).get('feedback_matched')}. "
+             "Two-add: "
+             f"{(swmmac.get('iu4_sparse') or {}).get('two_add')}. "
+             "Best feedback-matched sparse config: "
+             f"{(swmmac.get('iu4_sparse') or {}).get('best_feedback_matched_config')}.",
     ))
     rows.append(_row(
         section="compute", row_id="int8_swmmac",
@@ -479,7 +515,14 @@ def build_rows_gfx1201(root, spec, profile):
         sclk_mhz=(swmmac.get("iu8_sparse") or {}).get("sclk_mhz"),
         boost_mhz=boost_mhz,
         note="Kernel microbench issue-rate bound. Dense IU8 counterpart "
-             f"{iu8_cur.get('measured')} TOPS.",
+             f"{iu8_cur.get('measured')} TOPS. Config: "
+             f"{(swmmac.get('iu8_sparse') or {}).get('config')}. "
+             "Feedback-matched: "
+             f"{(swmmac.get('iu8_sparse') or {}).get('feedback_matched')}. "
+             "Two-add: "
+             f"{(swmmac.get('iu8_sparse') or {}).get('two_add')}. "
+             "Best feedback-matched sparse config: "
+             f"{(swmmac.get('iu8_sparse') or {}).get('best_feedback_matched_config')}.",
     ))
     rows.append(_row(
         section="compute", row_id="fp16_swmmac",
@@ -495,8 +538,15 @@ def build_rows_gfx1201(root, spec, profile):
         measurement_class=swmmac.get("measurement_class"),
         sclk_mhz=(swmmac.get("f16_sparse") or {}).get("sclk_mhz"),
         boost_mhz=boost_mhz,
-        note="Kernel microbench issue-rate bound. Dense f16 counterpart "
-             "is held UNVERIFIED.",
+        note="Kernel microbench issue-rate bound. Dense f16 F32-acc counterpart "
+             f"{(swmmac.get('f16_dense') or {}).get('f32_acc_tf')} TFLOPS. Config: "
+             f"{(swmmac.get('f16_sparse') or {}).get('config')}. "
+             "Feedback-matched: "
+             f"{(swmmac.get('f16_sparse') or {}).get('feedback_matched')}. "
+             "Two-add: "
+             f"{(swmmac.get('f16_sparse') or {}).get('two_add')}. "
+             "Best feedback-matched sparse config: "
+             f"{(swmmac.get('f16_sparse') or {}).get('best_feedback_matched_config')}.",
     ))
     rows.append(_row(
         section="compute", row_id="fp8_swmmac",
@@ -512,6 +562,19 @@ def build_rows_gfx1201(root, spec, profile):
         measurement_class=swmmac.get("measurement_class"),
         sclk_mhz=(swmmac.get("fp8_sparse") or {}).get("sclk_mhz"),
         boost_mhz=boost_mhz,
+        note="Config: "
+             f"{(swmmac.get('fp8_sparse') or {}).get('config')}. "
+             "Feedback-matched: "
+             f"{(swmmac.get('fp8_sparse') or {}).get('feedback_matched')}. "
+             "Two-add: "
+             f"{(swmmac.get('fp8_sparse') or {}).get('two_add')}. "
+             "Settled FP8 sparse set at (960,1): "
+             f"fp8_fp8 {(swmmac.get('fp8_sparse') or {}).get('measured')}, "
+             f"fp8_bf8 {(swmmac.get('fp8_bf8_sparse') or {}).get('measured')}, "
+             f"bf8_fp8 {(swmmac.get('bf8_fp8_sparse') or {}).get('measured')}, "
+             f"bf8_bf8 {(swmmac.get('bf8_bf8_sparse') or {}).get('measured')} "
+             "effective TOPS. ILP4 FP8 sparse: NOT IN RECORDS. "
+             "Best feedback-matched sparse config: NOT IN RECORDS.",
     ))
 
     # Library-path GEMM rows — never mixed with tok/s

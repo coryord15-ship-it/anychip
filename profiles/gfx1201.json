@@ -508,6 +508,68 @@
         "date": "2027-01-01",
         "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
         "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      },
+      "settlement_config": {
+        "waves": 960,
+        "chains": 1,
+        "label": "960 waves x 1 chain",
+        "sclk_mhz_median_stamped": 2516,
+        "feedback_matched": "NOT IN RECORDS",
+        "two_add": "NOT IN RECORDS",
+        "best_feedback_matched_config": "NOT IN RECORDS",
+        "ilp4_fp8_eff_tops": "NOT IN RECORDS",
+        "note": "Committed profile records only settlement_960w_1chain effective TOPS. ILP4 / best feedback-matched sparse headlines are not in the committed records."
+      }
+    },
+    "f16_wmma": {
+      "status": "native-substrate",
+      "measurement_class": "rig-measured - register-resident chain-rig issue rates; not library figures and not a silicon ceiling (the rig demonstrably sits below library-level issue - see BATTERY-LOG.md, settlement follow-up, point 2)",
+      "instruction_f32_acc": "v_wmma_f32_16x16x16_f16",
+      "instruction_f16_acc": "v_wmma_f16_16x16x16_f16",
+      "builtin_f32_acc": "__builtin_amdgcn_wmma_f32_16x16x16_f16_w32_gfx12",
+      "builtin_f16_acc": "__builtin_amdgcn_wmma_f16_16x16x16_f16_w32_gfx12",
+      "macs_per_instruction": 4096,
+      "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+      "source_commits": [
+        "adc0954",
+        "c9d8ea8"
+      ],
+      "source_note": "Dense F16 WMMA settled figures were recorded in the adc0954 commit message (no substrate entry existed then). c9d8ea8 cites the register-rig 108.5 TF. WHY 49.9 TF is pre-settlement and unstamped.",
+      "settlement": {
+        "config_960w_1chain": {
+          "waves": 960,
+          "chains": 1,
+          "f32_acc_tf": 86.6,
+          "f16_acc_tf": 82.7,
+          "sclk_mhz_median_stamped": 2516
+        },
+        "best_config": {
+          "label": "3072 waves x 4 chains (ILP 4), register-resident",
+          "waves": 3072,
+          "chains": 4,
+          "ilp": 4,
+          "f32_acc_tf": 108.5,
+          "f16_acc_tf": 104.5,
+          "sclk_mhz_median_stamped": 2516,
+          "pct_of_clock_scaled_peak_at_2516": {
+            "f32_acc": 65.7,
+            "f16_acc": 63.3
+          },
+          "clock_scaled_peak_tf_at_2516": 165.2
+        }
+      },
+      "boundary": {
+        "device": "gfx1201 (RX 9070 XT)",
+        "rocm": "7.2.4",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "clang": "22.0.0git roc-7.2.4",
+        "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
+        "layout": "wave32",
+        "accumulator": "fp32 / fp16 by builtin",
+        "clock": "settlement figures stamped sclk median 2,516 MHz",
+        "date": "2027-01-01",
+        "job_id": "settlement session; source commits adc0954 / c9d8ea8",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
       }
     }
   }

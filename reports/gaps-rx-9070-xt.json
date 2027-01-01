@@ -963,8 +963,10 @@
       "id": "v_wmma_f16",
       "label": "FP16 WMMA f16",
       "left_on_table": {
+        "library_kind": "library_gemm",
         "ratio": null,
-        "reason": "raw-path throughput missing from repo evidence",
+        "raw_kind": "kernel_microbench",
+        "reason": "measurement kinds differ (kernel_microbench vs library_gemm); kernel microbench is never mixed with library GEMM or workload numbers",
         "status": "UNVERIFIED"
       },
       "library": {
@@ -1000,7 +1002,26 @@
         "value": 35.99
       },
       "rank": 9,
-      "raw": null,
+      "raw": {
+        "boundary": {
+          "accumulator": "fp32 / fp16 by builtin",
+          "clang": "22.0.0git roc-7.2.4",
+          "clock": "settlement figures stamped sclk median 2,516 MHz",
+          "date": "2027-01-01",
+          "device": "gfx1201 (RX 9070 XT)",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "job_id": "settlement session; source commits adc0954 / c9d8ea8",
+          "layout": "wave32",
+          "rocm": "7.2.4",
+          "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
+          "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+        },
+        "evidence": "profiles/gfx1201.json",
+        "kind": "kernel_microbench",
+        "label": "rig-measured F16 dense F32-acc, 3072 waves x 4 chains",
+        "unit": "TFLOPS",
+        "value": 108.5
+      },
       "rollup": null,
       "silicon": {
         "evidence": "campaigns/fp8-2000/WHY-PHASE-LOG.md",

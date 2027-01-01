@@ -45,6 +45,9 @@ def current_dense(entry):
             "source_field": "settlement.feedback_matched_fb1.best_config_tops",
             "measurement_class": measurement_class(entry),
             "boundary": entry.get("boundary"),
+            "config": fb1.get("best_config") or (
+                "3072 waves x 8 chains, feedback-matched (FB1)"),
+            "feedback": "feedback-matched (FB1)",
         }
     if settlement.get("best_config_tops") is not None:
         return {
@@ -55,6 +58,8 @@ def current_dense(entry):
             "source_field": "settlement.best_config_tops",
             "measurement_class": measurement_class(entry),
             "boundary": entry.get("boundary"),
+            "config": settlement.get("best_config"),
+            "feedback": "two-add",
         }
     return {
         "measured": None,
@@ -69,11 +74,13 @@ def current_sparse(swmmac, key):
     swmmac = swmmac or {}
     block = ((swmmac.get("measured_eff_tops") or {}).get(key) or {})
     value = block.get("settlement_960w_1chain")
-    sclk = None
-    clock = ((swmmac.get("boundary") or {}).get("clock") or "")
-    match = re.search(r"sclk median\s+([0-9,]+)\s*MHz", clock)
-    if match:
-        sclk = int(match.group(1).replace(",", ""))
+    cfg = swmmac.get("settlement_config") or {}
+    sclk = cfg.get("sclk_mhz_median_stamped")
+    if sclk is None:
+        clock = ((swmmac.get("boundary") or {}).get("clock") or "")
+        match = re.search(r"sclk median\s+([0-9,]+)\s*MHz", clock)
+        if match:
+            sclk = int(match.group(1).replace(",", ""))
     return {
         "measured": value,
         "sclk_mhz": sclk,
@@ -81,6 +88,28 @@ def current_sparse(swmmac, key):
         "measurement_class": measurement_class(swmmac),
         "boundary": swmmac.get("boundary"),
         "why_unstamped": block.get("why_session_unstamped"),
+        "config": cfg.get("label") or "960 waves x 1 chain",
+        "feedback_matched": cfg.get("feedback_matched") or "NOT IN RECORDS",
+        "two_add": cfg.get("two_add") or "NOT IN RECORDS",
+        "best_feedback_matched_config": (
+            cfg.get("best_feedback_matched_config") or "NOT IN RECORDS"),
+        "ilp4": cfg.get("ilp4_fp8_eff_tops") or "NOT IN RECORDS",
+    }
+
+
+def current_f16_dense(entry):
+    """Best settled F16 dense figures: 3072 waves x 4 chains (ILP 4)."""
+    entry = entry or {}
+    best = ((entry.get("settlement") or {}).get("best_config") or {})
+    return {
+        "f32_acc_tf": best.get("f32_acc_tf"),
+        "f16_acc_tf": best.get("f16_acc_tf"),
+        "sclk_mhz": best.get("sclk_mhz_median_stamped"),
+        "config": best.get("label") or "3072 waves x 4 chains (ILP 4)",
+        "measurement_class": measurement_class(entry),
+        "boundary": entry.get("boundary"),
+        "macs": entry.get("macs_per_instruction"),
+        "source_commits": entry.get("source_commits"),
     }
 
 

@@ -66,10 +66,9 @@ separate from matrix TOPS. 2:4 sparse SWMMAC rows are labeled
 `effective, 2:4 sparse` and graded against the matching sparse
 claimed peak when that peak is published.
 
-**Hold rule.** The gfx1201 dense f16 WMMA issue-rate row is
-**UNVERIFIED**. The pre-settlement WHY-phase figure is not a current
-value. The note stays `accumulator/variant under review`. It is not
-scored MISSES until that variant is verified.
+**Hold rule.** The pre-settlement WHY-phase dense f16 figure is not a
+current value. Settled F16 dense rows are rig-measured and graded as
+percent of the clock-scaled peak, not MISSES.
 
 Power TBP/TDP is graded only against a comparable board-power or
 package-power measurement. A GEMV-load watt reading is recorded and

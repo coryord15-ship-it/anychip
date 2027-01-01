@@ -54,7 +54,9 @@ def test_swmmac_numbers_come_from_repo_evidence():
     assert rec["iu8_sparse_eff_tops"] == sw["iu8_16x16x32"]["settlement_960w_1chain"]
     assert rec["f16_sparse_eff_tops"] == sw["f16_16x16x32"]["settlement_960w_1chain"]
     assert rec["fp8_sparse_eff_tops"] == sw["fp8_fp8_16x16x32"]["settlement_960w_1chain"]
-    assert rec["f16_dense_tops"] is None
+    f16 = profile["substrate"]["f16_wmma"]["settlement"]["best_config"]
+    assert rec["f16_dense_tops"] == f16["f32_acc_tf"]
+    assert rec["f16_dense"]["f16_acc_tf"] == f16["f16_acc_tf"]
     assert rec["library_exposure"] == "NONE"
     assert rec["measurement_class"] == "rig-measured"
     assert "swmmac_2_4_sparse" in profile["substrate"]
@@ -86,10 +88,18 @@ def test_gfx1201_report_int4_and_swmmac_rows():
     assert rows["int8_swmmac"]["measured"] == sw["iu8_16x16x32"]["settlement_960w_1chain"]
     assert rows["fp16_swmmac"]["measured"] == sw["f16_16x16x32"]["settlement_960w_1chain"]
     dense_f16 = rows["fp16_wmma_dense"]
-    assert dense_f16["measured"] is None
-    assert dense_f16["verdict"] == "UNVERIFIED"
-    assert "accumulator/variant under review" in dense_f16["note"]
+    f16 = profile["substrate"]["f16_wmma"]["settlement"]["best_config"]
+    assert dense_f16["measured"] == f16["f32_acc_tf"]
+    assert dense_f16["measurement_class"] == "rig-measured"
     assert dense_f16["verdict"] != "MISSES"
+    assert "clock-scaled peak" in dense_f16["verdict"]
+    assert "3,072 waves x 4 chains" in dense_f16["note"]
+    dense_f16acc = rows["fp16_wmma_dense_f16acc"]
+    assert dense_f16acc["measured"] == f16["f16_acc_tf"]
+    assert dense_f16acc["verdict"] != "MISSES"
+    assert "3,072 waves x 8 chains, feedback-matched (FB1)" in rows["int4_wmma_dense"]["note"]
+    assert "960 waves x 1 chain" in rows["int4_swmmac_k64"]["note"]
+    assert "NOT IN RECORDS" in rows["fp8_swmmac"]["note"]
     exposure = rows["v_swmmac"]
     assert exposure["measured"] == "NONE"
     assert exposure["library_exposure"] == "NONE"
@@ -112,7 +122,8 @@ def test_gfx1201_report_int4_and_swmmac_rows():
     assert "rig-measured" in md
     assert "370.4" not in md and "370.4" not in html
     assert "effective, 2:4 sparse" in md
-    assert "accumulator/variant under review" in md
+    assert "108.5" in md and "104.5" in md
+    assert "NOT IN RECORDS" in md
     assert "## Compute per format" in md
 
 
