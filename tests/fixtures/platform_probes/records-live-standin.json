@@ -1,0 +1,77 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement. Report-card stand-in bundle.",
+  "sku_id": "rx-9070-xt",
+  "device": "fixture-gfx1201",
+  "families": {
+    "pcie_dma": {
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement.",
+      "family": "pcie_dma",
+      "status": "ok",
+      "metrics": {
+        "links": [{"vendor": "0x1002", "current_gt_s": 16.0, "current_width": 16}],
+        "h2d_pinned_gbs": 12.0,
+        "h2d_pageable_gbs": 8.0,
+        "d2h_pinned_gbs": 12.0,
+        "d2h_pageable_gbs": 8.0,
+        "h2d_pinned_latency_us": 2.0
+      }
+    },
+    "nvme_usb4": {
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement.",
+      "family": "nvme_usb4",
+      "status": "ok",
+      "metrics": {
+        "nvme": {"read_bw_mbs": 1000.0},
+        "usb4": {"read_bw_mbs": 2000.0}
+      }
+    },
+    "power_transients": {
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement.",
+      "family": "power_transients",
+      "status": "ok",
+      "metrics": {
+        "idle_w": 10.0,
+        "peak_w": 40.0,
+        "ramp_w": 25.0,
+        "update": {"interval_s": 0.100, "ms_scale": false}
+      }
+    },
+    "thermals": {
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement.",
+      "family": "thermals",
+      "status": "ok",
+      "metrics": {
+        "edge_c": 40.0,
+        "junction_c": 50.0,
+        "memory_c": 45.0,
+        "throttle": {"behavior": "clock_drop_observed"}
+      }
+    },
+    "error_recovery": {
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement.",
+      "family": "error_recovery",
+      "status": "ok",
+      "metrics": {
+        "clean_recovery": true,
+        "hang_repro_present": false
+      }
+    },
+    "perf_per_watt": {
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement.",
+      "family": "perf_per_watt",
+      "status": "ok",
+      "metrics": {
+        "formats": [
+          {"format": "lib_fp32", "throughput": 10.0, "power_w": 100.0, "perf_per_watt": 0.1}
+        ]
+      }
+    }
+  }
+}

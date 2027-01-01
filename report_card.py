@@ -24,6 +24,7 @@ from pathlib import Path
 from adapters import detect_all
 import exposure_gaps
 import gpu_probes
+import platform_probes
 import regress
 
 VERDICTS = ("MATCH", "BEATS", "MISSES", "UNVERIFIED")
@@ -1014,6 +1015,12 @@ def build_report(device, *, root=None, fixtures=None):
         if row.get("kind") == "library_gemm" and row.get("unit") in ("tok/s", "t/s"):
             raise ValueError("tok/s mixed into a compute row")
 
+    platform_records = platform_probes.load_records(sku_id, root=root)
+    platform_probes.attach_perf_per_watt(
+        rows,
+        power_by_format=platform_probes.power_map_from_records(platform_records),
+    )
+
     lock = _read_json(root / "upstream.lock.json")
     sku_kind = "cpu" if sku_id == "ryzen-9-9900x3d" else "gpu"
     grades_path = root / "power_state_hold_grades.json"
@@ -1086,6 +1093,7 @@ def build_report(device, *, root=None, fixtures=None):
             "roster_in_repo": extra.get("roster_in_repo"),
         }
     attach_detect(report, fixtures=fixtures)
+    report["platform"] = platform_probes.platform_section(spec, root=root)
     if sku_id == "ryzen-9-9900x3d":
         import cpu_probe
         report["cpu_probes"] = cpu_probe.report_card_cpu_probes(root)
@@ -1190,9 +1198,15 @@ def render_markdown(report, *, link_prefix=""):
                     )
                 lines.append("")
             continue
-        lines.append(
-            "| Row | Claimed | Measured | Verdict | Expiry | Evidence | Note |")
-        lines.append("|---|---|---|---|---|---|---|")
+        if section == "compute":
+            lines.append(
+                "| Row | Claimed | Measured | Perf/W | Verdict | Expiry | "
+                "Evidence | Note |")
+            lines.append("|---|---|---|---|---|---|---|---|")
+        else:
+            lines.append(
+                "| Row | Claimed | Measured | Verdict | Expiry | Evidence | Note |")
+            lines.append("|---|---|---|---|---|---|---|")
         for row in report["sections"][section]:
             field = fields.get(row.get("claimed_field")) if row.get("claimed_field") else None
             if field:
@@ -1210,9 +1224,16 @@ def render_markdown(report, *, link_prefix=""):
             expiry = row.get("expiry") or "unmeasured"
             if row.get("stale"):
                 expiry = "STALE"
-            lines.append(
-                f"| {row['label']} | {claimed} | {measured} | "
-                f"{row['verdict']} | {expiry} | {evidence} | {note} |")
+            if section == "compute":
+                perf = row.get("perf_per_watt")
+                perf_s = "UNVERIFIED" if perf is None else str(perf)
+                lines.append(
+                    f"| {row['label']} | {claimed} | {measured} | {perf_s} | "
+                    f"{row['verdict']} | {expiry} | {evidence} | {note} |")
+            else:
+                lines.append(
+                    f"| {row['label']} | {claimed} | {measured} | "
+                    f"{row['verdict']} | {expiry} | {evidence} | {note} |")
         lines.append("")
         # Boundary dump for measured rows
         measured_rows = [r for r in report["sections"][section]
@@ -1229,10 +1250,40 @@ def render_markdown(report, *, link_prefix=""):
                     f"date={b.get('date')}; source={b.get('source_record') or row.get('evidence')}"
                 )
             lines.append("")
+    platform = report.get("platform")
+    if platform:
+        lines.extend(_render_platform_md(platform, link_prefix=link_prefix))
     cpu_probes = report.get("cpu_probes")
     if cpu_probes:
         lines.extend(_render_cpu_probes_md(cpu_probes, link_prefix=link_prefix))
     return "\n".join(lines).rstrip() + "\n"
+
+
+def _render_platform_md(section, *, link_prefix=""):
+    lines = [
+        f"## {section.get('title') or 'Platform'}",
+        "",
+        section.get("intro") or (
+            "Fed from Phase 8 platform probe records. Rows with no live "
+            "measurement are UNVERIFIED."),
+        "",
+        "| Row | Measured | Verdict | Evidence | Note |",
+        "|---|---|---|---|---|",
+    ]
+    for row in section.get("rows") or []:
+        evidence = _evidence_link(row.get("evidence"), prefix=link_prefix)
+        measured = row.get("measured")
+        if measured is None:
+            measured_s = "—"
+        else:
+            unit = row.get("unit") or ""
+            measured_s = f"{measured} {unit}".strip()
+        note = (row.get("note") or "").replace("|", "/")
+        lines.append(
+            f"| {row.get('label')} | {measured_s} | "
+            f"{row.get('verdict') or 'UNVERIFIED'} | {evidence} | {note} |")
+    lines.append("")
+    return lines
 
 
 def _render_cpu_probes_md(section, *, link_prefix=""):
@@ -1364,9 +1415,15 @@ def render_html(report, *, link_prefix=""):
                     "</tr>")
             parts.append("</tbody></table>")
             continue
-        parts.append(
-            "<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th>"
-            "<th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>")
+        if section == "compute":
+            parts.append(
+                "<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th>"
+                "<th>Perf/W</th><th>Verdict</th><th>Expiry</th><th>Evidence</th>"
+                "<th>Note</th></tr></thead><tbody>")
+        else:
+            parts.append(
+                "<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th>"
+                "<th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>")
         for row in report["sections"][section]:
             field = fields.get(row.get("claimed_field")) if row.get("claimed_field") else None
             if field:
@@ -1380,22 +1437,69 @@ def render_html(report, *, link_prefix=""):
                 note = (note + " " if note else "") + (
                     f"library exposure {row['library_exposure']}")
             expiry = "STALE" if row.get("stale") else (row.get("expiry") or "unmeasured")
-            parts.append(
-                "<tr>"
-                f"<td>{esc(row['label'])}</td>"
-                f"<td>{esc(claimed)}</td>"
-                f"<td>{esc(_measured_display(row))}</td>"
-                f"<td class='{esc(row['verdict'])}'>{esc(row['verdict'])}</td>"
-                f"<td class='{esc(expiry)}'>{esc(expiry)}</td>"
-                f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
-                f"<td>{esc(note)}</td>"
-                "</tr>")
+            if section == "compute":
+                perf = row.get("perf_per_watt")
+                perf_s = "UNVERIFIED" if perf is None else str(perf)
+                parts.append(
+                    "<tr>"
+                    f"<td>{esc(row['label'])}</td>"
+                    f"<td>{esc(claimed)}</td>"
+                    f"<td>{esc(_measured_display(row))}</td>"
+                    f"<td class='UNVERIFIED'>{esc(perf_s)}</td>"
+                    f"<td class='{esc(row['verdict'])}'>{esc(row['verdict'])}</td>"
+                    f"<td class='{esc(expiry)}'>{esc(expiry)}</td>"
+                    f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+                    f"<td>{esc(note)}</td>"
+                    "</tr>")
+            else:
+                parts.append(
+                    "<tr>"
+                    f"<td>{esc(row['label'])}</td>"
+                    f"<td>{esc(claimed)}</td>"
+                    f"<td>{esc(_measured_display(row))}</td>"
+                    f"<td class='{esc(row['verdict'])}'>{esc(row['verdict'])}</td>"
+                    f"<td class='{esc(expiry)}'>{esc(expiry)}</td>"
+                    f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+                    f"<td>{esc(note)}</td>"
+                    "</tr>")
         parts.append("</tbody></table>")
+    platform = report.get("platform")
+    if platform:
+        parts.extend(_render_platform_html(platform, link_prefix=link_prefix))
     cpu_probes = report.get("cpu_probes")
     if cpu_probes:
         parts.extend(_render_cpu_probes_html(cpu_probes, link_prefix=link_prefix))
     parts.append("</body></html>")
     return "\n".join(parts) + "\n"
+
+
+def _render_platform_html(section, *, link_prefix=""):
+    def esc(value):
+        return html.escape("" if value is None else str(value))
+
+    parts = [
+        f"<h2>{esc(section.get('title') or 'Platform')}</h2>",
+        f"<p>{esc(section.get('intro') or '')}</p>",
+        "<table><thead><tr><th>Row</th><th>Measured</th><th>Verdict</th>"
+        "<th>Evidence</th><th>Note</th></tr></thead><tbody>",
+    ]
+    for row in section.get("rows") or []:
+        measured = row.get("measured")
+        if measured is None:
+            measured_s = "—"
+        else:
+            unit = row.get("unit") or ""
+            measured_s = f"{measured} {unit}".strip()
+        parts.append(
+            "<tr>"
+            f"<td>{esc(row.get('label'))}</td>"
+            f"<td>{esc(measured_s)}</td>"
+            f"<td class='UNVERIFIED'>{esc(row.get('verdict') or 'UNVERIFIED')}</td>"
+            f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+            f"<td>{esc(row.get('note') or '')}</td>"
+            "</tr>")
+    parts.append("</tbody></table>")
+    return parts
 
 
 def _render_cpu_probes_html(section, *, link_prefix=""):

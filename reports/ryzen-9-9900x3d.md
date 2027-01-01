@@ -25,11 +25,11 @@ Adapter listing (fixture):
 
 ## Compute per format
 
-| Row | Claimed | Measured | Verdict | Expiry | Evidence | Note |
-|---|---|---|---|---|---|---|
-| CPU cores | 12 cores | — | UNVERIFIED | unmeasured | — | upstream.lock.json records the host CPU name 'AMD Ryzen 9 9900X3D' and does not store a measured core count. Left UNVERIFIED. |
-| FP32 library GEMM (CPU profile) | null (AMD's Ryzen 9 9900X3D product page does not publish a peak FP32 TFLOPS figure.) | 1.948495383610839 TFLOPS | UNVERIFIED | current | [`profiles/cpu.json`](../profiles/cpu.json) | CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED. |
-| FP64 library GEMM (CPU profile) | null | 0.8630053120506092 TFLOPS | UNVERIFIED | current | [`profiles/cpu.json`](../profiles/cpu.json) | CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED. |
+| Row | Claimed | Measured | Perf/W | Verdict | Expiry | Evidence | Note |
+|---|---|---|---|---|---|---|---|
+| CPU cores | 12 cores | — | UNVERIFIED | UNVERIFIED | unmeasured | — | upstream.lock.json records the host CPU name 'AMD Ryzen 9 9900X3D' and does not store a measured core count. Left UNVERIFIED. |
+| FP32 library GEMM (CPU profile) | null (AMD's Ryzen 9 9900X3D product page does not publish a peak FP32 TFLOPS figure.) | 1.948495383610839 TFLOPS | UNVERIFIED | UNVERIFIED | current | [`profiles/cpu.json`](../profiles/cpu.json) | CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED. |
+| FP64 library GEMM (CPU profile) | null | 0.8630053120506092 TFLOPS | UNVERIFIED | UNVERIFIED | current | [`profiles/cpu.json`](../profiles/cpu.json) | CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED. |
 
 Boundary fields for measured cells:
 
@@ -89,6 +89,31 @@ Fed from `anychip gaps` / `exposure_gaps.py`. Three levels per instruction famil
 | 10 | FP16 WMMA f16 | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | unmeasured | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
 | 11 | INT4 WMMA iu4 | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | unmeasured | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
 | 12 | INT8 WMMA iu8 | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | unmeasured | — | silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted |
+
+## Platform
+
+Fed from Phase 8 platform probe records (`anychip platform-probes`). Rows with no live measurement are UNVERIFIED. Fixture records are never copied onto this card. Owner rig: ASRock RX 9070 XT Taichi with a 12V-2x6 connector. Millisecond-scale power transients are relevant to connector stress only when the sensor's recorded update interval is itself millisecond-scale. A slower sensor is never reported as ms-scale.
+
+| Row | Measured | Verdict | Evidence | Note |
+|---|---|---|---|---|
+| PCIe link gen/width | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| DMA H2D pinned | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| DMA H2D pageable | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| DMA D2H pinned | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| DMA D2H pageable | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| DMA H2D pinned latency | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| NVMe read throughput | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| USB4 read throughput | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| Idle power draw | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. On the owner's Windows driver, ADL PMLog sensor 23 (power) was not exposed on the RX 9070 XT. Linux hwmon may differ; the live run records whichever power nodes are actually present. |
+| Peak sampled power | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. On the owner's Windows driver, ADL PMLog sensor 23 (power) was not exposed on the RX 9070 XT. Linux hwmon may differ; the live run records whichever power nodes are actually present. |
+| Power ramp | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. On the owner's Windows driver, ADL PMLog sensor 23 (power) was not exposed on the RX 9070 XT. Linux hwmon may differ; the live run records whichever power nodes are actually present. |
+| Power sensor update interval | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. On the owner's Windows driver, ADL PMLog sensor 23 (power) was not exposed on the RX 9070 XT. Linux hwmon may differ; the live run records whichever power nodes are actually present. |
+| Edge temperature | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| Junction / hotspot temperature | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| Memory temperature | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| Throttle onset / behavior | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| Clean recovery after hang/reset | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| hipMemcpy2DAsync hang repro present | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. |
 
 ## CPU probes / CCD comparison
 

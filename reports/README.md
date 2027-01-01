@@ -24,6 +24,12 @@ The Graphics / media section is fed from Phase 6 GPU probe records
 no live field stays UNVERIFIED. Fixture files are not copied onto
 these cards.
 
+The Platform section is fed from Phase 8 records
+(`probes/records/platform-<sku>.json` after the owner's live run).
+A row with no live field stays UNVERIFIED. Compute rows gain a
+Perf/W column; the value is filled only when both throughput and
+power exist.
+
 The 9900X3D card also carries a CPU probes / CCD comparison section.
 Live 9900X3D probe numbers are filled only from
 `profiles/cpu-probes-9900x3d.json` after the owner's `--live` run.

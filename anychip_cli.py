@@ -2,6 +2,7 @@
 """anychip — suite CLI. Phase 1 adds `detect`. Phase 2 adds `report`.
 Phase 3 adds `gaps`. Phase 4 adds `fixpack`. Phase 5 adds `regress`.
 Phase 6 adds `gpu-probes`. Phase 7 adds `cpu-probe`.
+Phase 8 adds `platform-probes`.
 
 Existing tools keep their own entry points (anychip-doctor,
 anychip-check, anychip-predict, anychip-battery). This command is the
@@ -24,6 +25,8 @@ Usage:
   anychip gpu-probes list
   anychip gpu-probes live --family all --device gfx1201 --out probes/records
   anychip cpu-probe --smoke --out /tmp/cpu-smoke
+  anychip platform-probes list
+  anychip platform-probes smoke --out /tmp/platform-smoke
 """
 from __future__ import annotations
 
@@ -35,6 +38,7 @@ from adapters import ADAPTER_ORDER, detect_all, load_adapters
 import cpu_probe
 import exposure_gaps
 import gpu_probes.cli as gpu_probes_cli
+import platform_probes.cli as platform_probes_cli
 import regress
 import report_card
 from fixpacks.generate import main as fixpack_main
@@ -209,6 +213,12 @@ def main(argv=None):
     cp.add_argument("--json", action="store_true")
     cp.add_argument("--list-families", action="store_true")
 
+    pp = sub.add_parser(
+        "platform-probes",
+        help="Phase 8 platform, power, and reliability probes")
+    pp.add_argument("platform_args", nargs=argparse.REMAINDER,
+                    help="list | score | smoke | live | records ...")
+
     args = ap.parse_args(argv)
     if args.command == "detect":
         return cmd_detect(args)
@@ -264,6 +274,11 @@ def main(argv=None):
         if args.list_families:
             argv_cp.append("--list-families")
         return cpu_probe.main(argv_cp)
+    if args.command == "platform-probes":
+        rest = list(args.platform_args or [])
+        if rest and rest[0] == "--":
+            rest = rest[1:]
+        return platform_probes_cli.main(rest or ["list"])
     if args.command == "report":
         return report_card.main([
             args.device,

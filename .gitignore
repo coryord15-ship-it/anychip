@@ -26,3 +26,5 @@ gpu_probes/live/vk_ray_tracing
 gpu_probes/live/fp64_math
 gpu_probes/live/memory_litmus
 probes/records/*.json
+platform_probes/live/pcie_dma
+platform_probes/live/recovery_check

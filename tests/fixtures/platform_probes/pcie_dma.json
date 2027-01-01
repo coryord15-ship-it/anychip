@@ -1,0 +1,33 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement. PCIe/DMA stand-in.",
+  "sku_id": "rx-9070-xt",
+  "device": "fixture-gfx1201",
+  "driver": "fixture-driver",
+  "rocm": "7.2.4-fixture",
+  "clang": "24-fixture",
+  "shape": "pcie-dma",
+  "date": "2027-01-01",
+  "source_record": "tests/fixtures/platform_probes/pcie_dma.json",
+  "pci": [
+    {
+      "bdf": "0000:03:00.0",
+      "vendor": "0x1002",
+      "device": "0xfixture",
+      "class": "0x030000",
+      "current_link_speed": "16.0 GT/s PCIe",
+      "current_link_width": "16",
+      "max_link_speed": "32.0 GT/s PCIe",
+      "max_link_width": "16"
+    }
+  ],
+  "lspci": "03:00.0 VGA compatible controller: Fixture GPU\n\tLnkCap: Port #0, Speed 32GT/s, Width x16\n\tLnkSta: Speed 16GT/s, Width x16\n",
+  "dma": {
+    "h2d_pinned_gbs": 12.0,
+    "h2d_pageable_gbs": 8.0,
+    "d2h_pinned_gbs": 12.0,
+    "d2h_pageable_gbs": 8.0,
+    "h2d_pinned_latency_us": 2.0,
+    "h2d_pageable_latency_us": 4.0
+  }
+}

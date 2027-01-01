@@ -1,0 +1,23 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement. Thermal stand-in.",
+  "sku_id": "rx-9070-xt",
+  "device": "fixture-gfx1201",
+  "shape": "thermals",
+  "date": "2027-01-01",
+  "source_record": "tests/fixtures/platform_probes/thermals.json",
+  "temps": {
+    "edge": {"label": "edge", "kind": "edge", "celsius": 40.0},
+    "junction": {"label": "junction", "kind": "junction", "celsius": 50.0},
+    "memory": {"label": "mem", "kind": "memory", "celsius": 45.0},
+    "labelled": [
+      {"label": "edge", "kind": "edge", "celsius": 40.0},
+      {"label": "junction", "kind": "junction", "celsius": 50.0},
+      {"label": "mem", "kind": "memory", "celsius": 45.0}
+    ]
+  },
+  "samples": [
+    {"t": 0.0, "temp_c": 40.0, "clock_mhz": 2000.0},
+    {"t": 1.0, "temp_c": 80.0, "clock_mhz": 1800.0}
+  ]
+}

@@ -40,6 +40,8 @@ anychip gpu-probes list
                       # Phase 6 non-AI GPU probe families + live commands
 anychip cpu-probe --smoke --out /tmp/cpu-smoke
                       # Phase 7 CPU probes (CI smoke; live is the owner step)
+anychip platform-probes list
+                      # Phase 8 platform / power / reliability families
 anychip-doctor        # runtime health check: layers report PASS / FAIL /
                       # UNKNOWN with evidence (UNKNOWN on a machine
                       # without ROCm — never a fake PASS)
@@ -93,6 +95,17 @@ never as "fine".
   Search existing upstream issues/PRs first and reply there; nothing
   posts without Cory's approval; if upstream does not move in 7 days
   the finding goes to our own page.
+- **Platform probes** (`platform_probes/`, `anychip platform-probes`) —
+  Phase 8 families the battery scheduler can order
+  (`--catalog platform-probes`): PCIe/DMA bandwidth and latency
+  (pinned vs pageable; link gen/width from sysfs/lspci), NVMe and
+  USB4 throughput (fio read-only / temp-file only), power transients
+  with the sensor's real update interval, thermals (edge / junction /
+  memory) and throttle behavior, error/recovery, and perf/W per
+  format. Destructive hang tests default off (`--allow-destructive`).
+  The report card gains a Platform section and a Perf/W column on
+  compute rows. Missing live data is UNVERIFIED. Fixture files are
+  labelled FIXTURE DATA. Live commands are in `platform_probes/LIVE.md`.
 - **CPU probes** (`cpu_probe.py`, `cpu_probes/`, `anychip cpu-probe`) —
   Phase 7 families the battery scheduler can order: instruction
   latency/throughput, cache/memory/core-to-core maps, AVX-512 cost,

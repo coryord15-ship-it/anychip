@@ -1,0 +1,17 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement. Recovery stand-in.",
+  "sku_id": "rx-9070-xt",
+  "device": "fixture-gfx1201",
+  "shape": "error-recovery",
+  "date": "2027-01-01",
+  "source_record": "tests/fixtures/platform_probes/error_recovery.json",
+  "hang_observed": true,
+  "reset_observed": true,
+  "memory_error_observed": false,
+  "recovered": true,
+  "after_reset": {"memcpy_ok": true},
+  "ras": [{"card": "card0", "ras_present": true, "ras_files": ["aca_bank"]}],
+  "hang_repro_hits": [],
+  "destructive_allowed": false
+}
