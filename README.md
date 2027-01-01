@@ -24,6 +24,18 @@ should read
 first. The owner can approve the listed steps for one pinned commit
 before install or tests.
 
+Repository access: this repository may be private, and cloning
+needs read access. The owner can use `gh auth login`, a read-only
+deploy key for that one machine (`ssh-keygen -t ed25519`, add it
+as a deploy key with write access unchecked, then clone over SSH),
+or a fine-grained personal access token limited to this repository
+with Contents read-only. Offline, someone with access can run
+`git bundle create anychip-<sha>.bundle <sha-or-main>`; the runner
+then runs `git bundle verify`, clones from the bundle, and checks
+that `git rev-parse HEAD` equals the approved SHA. Never paste
+tokens into chat, logs, or results files. If an AI runner finds
+no credential, it stops and asks the owner.
+
 ```bash
 git clone https://github.com/coryord15-ship-it/anychip.git
 cd anychip
