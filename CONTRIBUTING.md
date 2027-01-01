@@ -10,7 +10,8 @@ and others). Open a pull request.
 
 ## Outside contributors
 
-Fork the repo, run `anychip chip init` in the fork, and open a PR.
+Fork the repo, run `anychip inventory`, then
+`anychip chip init --device <id-or-alias>` in the fork, and open a PR.
 
 ## Branches
 
