@@ -30,6 +30,12 @@ A row with no live field stays UNVERIFIED. Compute rows gain a
 Perf/W column; the value is filled only when both throughput and
 power exist.
 
+The Unit variation section is fed from Phase 9 sample records
+(`samples/records/<sku>.json` after the owner's live run) and the
+read-only enabled-unit census. A row with no live field stays
+UNVERIFIED. The RX 9070 XT card records the owner expectation
+"full Navi 48, 64 CUs"; that expectation is not a live measurement.
+
 The 9900X3D card also carries a CPU probes / CCD comparison section.
 Live 9900X3D probe numbers are filled only from
 `profiles/cpu-probes-9900x3d.json` after the owner's `--live` run.

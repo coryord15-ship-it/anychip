@@ -26,6 +26,7 @@ import exposure_gaps
 import gpu_probes
 import platform_probes
 import regress
+import unit_variation
 
 VERDICTS = ("MATCH", "BEATS", "MISSES", "UNVERIFIED")
 REL_TOLERANCE = 0.05
@@ -1094,6 +1095,7 @@ def build_report(device, *, root=None, fixtures=None):
         }
     attach_detect(report, fixtures=fixtures)
     report["platform"] = platform_probes.platform_section(spec, root=root)
+    report["unit_variation"] = unit_variation.variation_section(spec, root=root)
     if sku_id == "ryzen-9-9900x3d":
         import cpu_probe
         report["cpu_probes"] = cpu_probe.report_card_cpu_probes(root)
@@ -1253,6 +1255,9 @@ def render_markdown(report, *, link_prefix=""):
     platform = report.get("platform")
     if platform:
         lines.extend(_render_platform_md(platform, link_prefix=link_prefix))
+    variation = report.get("unit_variation")
+    if variation:
+        lines.extend(_render_variation_md(variation, link_prefix=link_prefix))
     cpu_probes = report.get("cpu_probes")
     if cpu_probes:
         lines.extend(_render_cpu_probes_md(cpu_probes, link_prefix=link_prefix))
@@ -1266,6 +1271,34 @@ def _render_platform_md(section, *, link_prefix=""):
         section.get("intro") or (
             "Fed from Phase 8 platform probe records. Rows with no live "
             "measurement are UNVERIFIED."),
+        "",
+        "| Row | Measured | Verdict | Evidence | Note |",
+        "|---|---|---|---|---|",
+    ]
+    for row in section.get("rows") or []:
+        evidence = _evidence_link(row.get("evidence"), prefix=link_prefix)
+        measured = row.get("measured")
+        if measured is None:
+            measured_s = "—"
+        else:
+            unit = row.get("unit") or ""
+            measured_s = f"{measured} {unit}".strip()
+        note = (row.get("note") or "").replace("|", "/")
+        lines.append(
+            f"| {row.get('label')} | {measured_s} | "
+            f"{row.get('verdict') or 'UNVERIFIED'} | {evidence} | {note} |")
+    lines.append("")
+    return lines
+
+
+def _render_variation_md(section, *, link_prefix=""):
+    lines = [
+        f"## {section.get('title') or 'Unit variation'}",
+        "",
+        section.get("intro") or (
+            "Fed from Phase 9 sample records and the read-only "
+            "enabled-unit census. Rows with no live measurement are "
+            "UNVERIFIED."),
         "",
         "| Row | Measured | Verdict | Evidence | Note |",
         "|---|---|---|---|---|",
@@ -1466,6 +1499,9 @@ def render_html(report, *, link_prefix=""):
     platform = report.get("platform")
     if platform:
         parts.extend(_render_platform_html(platform, link_prefix=link_prefix))
+    variation = report.get("unit_variation")
+    if variation:
+        parts.extend(_render_variation_html(variation, link_prefix=link_prefix))
     cpu_probes = report.get("cpu_probes")
     if cpu_probes:
         parts.extend(_render_cpu_probes_html(cpu_probes, link_prefix=link_prefix))
@@ -1479,6 +1515,35 @@ def _render_platform_html(section, *, link_prefix=""):
 
     parts = [
         f"<h2>{esc(section.get('title') or 'Platform')}</h2>",
+        f"<p>{esc(section.get('intro') or '')}</p>",
+        "<table><thead><tr><th>Row</th><th>Measured</th><th>Verdict</th>"
+        "<th>Evidence</th><th>Note</th></tr></thead><tbody>",
+    ]
+    for row in section.get("rows") or []:
+        measured = row.get("measured")
+        if measured is None:
+            measured_s = "—"
+        else:
+            unit = row.get("unit") or ""
+            measured_s = f"{measured} {unit}".strip()
+        parts.append(
+            "<tr>"
+            f"<td>{esc(row.get('label'))}</td>"
+            f"<td>{esc(measured_s)}</td>"
+            f"<td class='UNVERIFIED'>{esc(row.get('verdict') or 'UNVERIFIED')}</td>"
+            f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+            f"<td>{esc(row.get('note') or '')}</td>"
+            "</tr>")
+    parts.append("</tbody></table>")
+    return parts
+
+
+def _render_variation_html(section, *, link_prefix=""):
+    def esc(value):
+        return html.escape("" if value is None else str(value))
+
+    parts = [
+        f"<h2>{esc(section.get('title') or 'Unit variation')}</h2>",
         f"<p>{esc(section.get('intro') or '')}</p>",
         "<table><thead><tr><th>Row</th><th>Measured</th><th>Verdict</th>"
         "<th>Evidence</th><th>Note</th></tr></thead><tbody>",

@@ -2,7 +2,7 @@
 """anychip — suite CLI. Phase 1 adds `detect`. Phase 2 adds `report`.
 Phase 3 adds `gaps`. Phase 4 adds `fixpack`. Phase 5 adds `regress`.
 Phase 6 adds `gpu-probes`. Phase 7 adds `cpu-probe`.
-Phase 8 adds `platform-probes`.
+Phase 8 adds `platform-probes`. Phase 9 adds `samples` and `census`.
 
 Existing tools keep their own entry points (anychip-doctor,
 anychip-check, anychip-predict, anychip-battery). This command is the
@@ -27,6 +27,8 @@ Usage:
   anychip cpu-probe --smoke --out /tmp/cpu-smoke
   anychip platform-probes list
   anychip platform-probes smoke --out /tmp/platform-smoke
+  anychip samples list
+  anychip census --device gfx1201
 """
 from __future__ import annotations
 
@@ -41,6 +43,7 @@ import gpu_probes.cli as gpu_probes_cli
 import platform_probes.cli as platform_probes_cli
 import regress
 import report_card
+import unit_variation.cli as unit_variation_cli
 from fixpacks.generate import main as fixpack_main
 
 
@@ -219,6 +222,19 @@ def main(argv=None):
     pp.add_argument("platform_args", nargs=argparse.REMAINDER,
                     help="list | score | smoke | live | records ...")
 
+    smp = sub.add_parser(
+        "samples",
+        help="Phase 9 multi-sample unit variation")
+    smp.add_argument("sample_args", nargs=argparse.REMAINDER,
+                     help="list | stats | validate | smoke | live | records")
+
+    cen = sub.add_parser(
+        "census",
+        help="Phase 9 read-only enabled-unit census")
+    cen.add_argument("--device", default="gfx1201")
+    cen.add_argument("--fixture", default=None)
+    cen.add_argument("--json", action="store_true")
+
     args = ap.parse_args(argv)
     if args.command == "detect":
         return cmd_detect(args)
@@ -279,6 +295,18 @@ def main(argv=None):
         if rest and rest[0] == "--":
             rest = rest[1:]
         return platform_probes_cli.main(rest or ["list"])
+    if args.command == "samples":
+        rest = list(args.sample_args or [])
+        if rest and rest[0] == "--":
+            rest = rest[1:]
+        return unit_variation_cli.main(rest or ["list"])
+    if args.command == "census":
+        argv_ce = ["census", "--device", args.device]
+        if args.fixture:
+            argv_ce.extend(["--fixture", args.fixture])
+        if args.json:
+            argv_ce.append("--json")
+        return unit_variation_cli.main(argv_ce)
     if args.command == "report":
         return report_card.main([
             args.device,

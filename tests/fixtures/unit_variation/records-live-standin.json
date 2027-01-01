@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "sku_id": "rx-9070-xt",
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "source_record": "tests/fixtures/unit_variation/records-live-standin.json",
+  "samples": [
+    {
+      "schema": 1,
+      "sample_id": "fixture-a",
+      "serial_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sku_id": "rx-9070-xt",
+      "board_vendor": "FIXTURE-VENDOR",
+      "bios_version": "FIXTURE-VBIOS-A",
+      "stack_pin": {"rocm": "0.0.0-fixture", "driver": "fixture-driver"},
+      "origin": "owner",
+      "community": {
+        "submitted": false,
+        "signature": null,
+        "signature_alg": null,
+        "public_key_id": null,
+        "signing_status": "not_applicable"
+      },
+      "measurements": {
+        "clock_mhz": 1900,
+        "voltage_mv": 990,
+        "leakage_proxy_w": 45,
+        "throughput": {"value": 8, "unit": "TFLOPS", "kind": "library_gemm"}
+      },
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement"
+    },
+    {
+      "schema": 1,
+      "sample_id": "fixture-b",
+      "serial_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sku_id": "rx-9070-xt",
+      "board_vendor": "FIXTURE-VENDOR",
+      "bios_version": "FIXTURE-VBIOS-B",
+      "stack_pin": {"rocm": "0.0.0-fixture", "driver": "fixture-driver"},
+      "origin": "owner",
+      "community": {
+        "submitted": false,
+        "signature": null,
+        "signature_alg": null,
+        "public_key_id": null,
+        "signing_status": "not_applicable"
+      },
+      "measurements": {
+        "clock_mhz": 2000,
+        "voltage_mv": 1000,
+        "leakage_proxy_w": 50,
+        "throughput": {"value": 10, "unit": "TFLOPS", "kind": "library_gemm"}
+      },
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement"
+    },
+    {
+      "schema": 1,
+      "sample_id": "fixture-c",
+      "serial_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "sku_id": "rx-9070-xt",
+      "board_vendor": "FIXTURE-VENDOR",
+      "bios_version": "FIXTURE-VBIOS-C",
+      "stack_pin": {"rocm": "0.0.0-fixture", "driver": "fixture-driver"},
+      "origin": "owner",
+      "community": {
+        "submitted": false,
+        "signature": null,
+        "signature_alg": null,
+        "public_key_id": null,
+        "signing_status": "not_applicable"
+      },
+      "measurements": {
+        "clock_mhz": 2100,
+        "voltage_mv": 1010,
+        "leakage_proxy_w": 55,
+        "throughput": {"value": 12, "unit": "TFLOPS", "kind": "library_gemm"}
+      },
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement"
+    }
+  ],
+  "census": {
+    "schema": 1,
+    "kind": "gpu",
+    "sku_id": "rx-9070-xt",
+    "status": "ok",
+    "enabled_cus": 64,
+    "enabled_wgps": 32,
+    "enabled_ses": 4,
+    "reader_used": "rocminfo",
+    "fused_off": {
+      "readable": true,
+      "fused_off": 0,
+      "full_enablement": true,
+      "note": "enabled equals claimed SKU units; no fused-off units versus the SKU claim"
+    },
+    "fixture": true,
+    "label": "FIXTURE DATA - not a real measurement"
+  }
+}

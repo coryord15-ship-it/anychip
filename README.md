@@ -42,6 +42,9 @@ anychip cpu-probe --smoke --out /tmp/cpu-smoke
                       # Phase 7 CPU probes (CI smoke; live is the owner step)
 anychip platform-probes list
                       # Phase 8 platform / power / reliability families
+anychip samples list  # Phase 9 unit-to-unit variation
+anychip census --device gfx1201
+                      # Phase 9 read-only enabled-unit census
 anychip-doctor        # runtime health check: layers report PASS / FAIL /
                       # UNKNOWN with evidence (UNKNOWN on a machine
                       # without ROCm — never a fake PASS)
@@ -106,6 +109,25 @@ never as "fine".
   The report card gains a Platform section and a Perf/W column on
   compute rows. Missing live data is UNVERIFIED. Fixture files are
   labelled FIXTURE DATA. Live commands are in `platform_probes/LIVE.md`.
+- **Unit variation and enabled-unit census** (`samples/`,
+  `unit_variation/`, `anychip samples`, `anychip census`) — Phase 9
+  multi-sample mode for the same SKU: clock, voltage, leakage proxy
+  (power at the observed clock and voltage where sensors allow), and
+  throughput spread. The `samples/` schema stores sample id, serial
+  hash (never raw serials), SKU, board vendor, BIOS/VBIOS version,
+  and stack pin. Statistics are mean, sample stdev, min/max, and
+  percentiles. Community-submitted samples are accepted by the schema
+  with signature fields left null until Phase 10 signing. The
+  enabled-unit census is read-only (rocminfo / KFD topology / DRM
+  sysfs / Vulkan for GPU CUs, WGPs, SEs; cores/CCDs for CPU) and
+  records fused-off units when both enabled and claimed counts are
+  readable. No unlocking, flashing, register writes, or clock/voltage
+  changes. Owner expectation for the RX 9070 XT: full Navi 48, 64
+  CUs; live confirmation is the owner's step. Missing census or
+  sensor paths record a wall and use a fallback reader when a
+  legitimate alternative exists. The report card gains a Unit
+  variation section. Fixture files are labelled FIXTURE DATA. Live
+  commands are in `unit_variation/LIVE.md`.
 - **CPU probes** (`cpu_probe.py`, `cpu_probes/`, `anychip cpu-probe`) —
   Phase 7 families the battery scheduler can order: instruction
   latency/throughput, cache/memory/core-to-core maps, AVX-512 cost,

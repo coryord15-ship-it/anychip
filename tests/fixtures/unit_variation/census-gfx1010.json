@@ -1,0 +1,8 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "device": "gfx1010",
+  "sku_id": "rx-5700-xt",
+  "rocminfo_file": "rocminfo-gfx1201.txt",
+  "kfd_root": "kfd-1010/nodes"
+}

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "sample_id": "community-fixture-1",
+  "serial_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "sku_id": "rx-9070-xt",
+  "sku": "AMD Radeon RX 9070 XT",
+  "board_vendor": "FIXTURE-COMMUNITY",
+  "bios_version": "FIXTURE-VBIOS-COMM",
+  "stack_pin": {
+    "rocm": "0.0.0-fixture",
+    "driver": "fixture-driver",
+    "clang": null,
+    "kernel": null,
+    "lock": null
+  },
+  "origin": "community",
+  "community": {
+    "submitted": true,
+    "signature": null,
+    "signature_alg": null,
+    "public_key_id": null,
+    "signing_status": "phase10_pending"
+  },
+  "measurements": {
+    "clock_mhz": 2050,
+    "voltage_mv": 1005,
+    "leakage_proxy_w": 52,
+    "throughput": {"value": 11, "unit": "TFLOPS", "kind": "library_gemm"}
+  },
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement"
+}

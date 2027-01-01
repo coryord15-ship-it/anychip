@@ -115,6 +115,23 @@ Fed from Phase 8 platform probe records (`anychip platform-probes`). Rows with n
 | Clean recovery after hang/reset | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. |
 | hipMemcpy2DAsync hang repro present | — | UNVERIFIED | — | No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner's step. |
 
+## Unit variation
+
+Fed from Phase 9 sample records (`anychip samples`) and the read-only enabled-unit census (`anychip census`). Same-SKU spread covers clock, voltage, leakage proxy (power at the observed clock and voltage), and throughput. Rows with no live measurement are UNVERIFIED. Fixture records are never copied onto this card. Owner standing rule: for any chip, a function it lacks natively gets an emulation path (probe, test, build, emulate), packaged through the Phase 4 fix-pack system for the relevant upstream repo. Nothing posts without owner approval. If a census or sensor path is missing, record a wall and use a fallback reader when a legitimate read-only alternative exists.
+
+| Row | Measured | Verdict | Evidence | Note |
+|---|---|---|---|---|
+| Sample count | — | UNVERIFIED | — | No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| Clock spread (mean / stdev / min / max / p50) | — | UNVERIFIED | — | No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| Voltage spread (mean / stdev / min / max / p50) | — | UNVERIFIED | — | No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| Leakage proxy spread (power at observed clock/voltage) | — | UNVERIFIED | — | No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| Throughput spread | — | UNVERIFIED | — | No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| Enabled units (CUs or cores) | — | UNVERIFIED | — | No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| Enabled WGPs (GPU) or CCDs (CPU) | — | UNVERIFIED | — | No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| Enabled shader engines | — | UNVERIFIED | — | No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| Fused-off units versus SKU claim | — | UNVERIFIED | — | No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| Owner census expectation | — | UNVERIFIED | — | No owner census expectation is recorded for this SKU. |
+
 ## CPU probes / CCD comparison
 
 V-Cache CCD versus standard CCD. Live 9900X3D measurements are the owner's step. Fixture files are labelled FIXTURE DATA and are not 9900X3D measurements. Rows without live data are UNVERIFIED.

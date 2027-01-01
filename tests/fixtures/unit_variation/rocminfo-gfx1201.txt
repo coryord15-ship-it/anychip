@@ -1,0 +1,24 @@
+*******
+Agent 1
+*******
+  Name:                    AMD Ryzen 9 9900X3D
+*******
+Agent 2
+*******
+  Name:                    gfx1201
+  Marketing Name:          AMD Radeon RX 9070 XT
+  Uuid:                    GPU-FIXTURE-1201
+  Compute Unit:            64
+  SIMDs per CU:            2
+  Shader Engines:          4
+  Shader Arrs. per Eng.:   2
+*******
+Agent 3
+*******
+  Name:                    gfx1010
+  Marketing Name:          AMD Radeon RX 5700 XT
+  Uuid:                    GPU-FIXTURE-1010
+  Compute Unit:            40
+  SIMDs per CU:            2
+  Shader Engines:          2
+  Shader Arrs. per Eng.:   2

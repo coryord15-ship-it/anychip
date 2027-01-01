@@ -1,0 +1,5 @@
+VkPhysicalDeviceShaderCorePropertiesAMD:
+	shaderEngineCount               = 4
+	shaderArraysPerEngineCount      = 2
+	computeUnitsPerShaderArray      = 8
+	simdPerComputeUnit              = 2
