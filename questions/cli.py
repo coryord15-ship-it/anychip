@@ -13,11 +13,32 @@ from questions.walls import resolve_fp8_blocked
 
 
 def _print_source(catalog):
-    if catalog.get("fixture"):
-        print("source: FIXTURE DATA (committed catalog files are absent)")
+    if catalog.get("source") == "derived":
+        prov = catalog.get("tag_provenance") or {}
+        print(
+            "source: DERIVED tags "
+            f"({prov.get('tagger_version')}, GRID-RULES sha "
+            f"{(prov.get('grid_rules_sha256') or '')[:12]})"
+        )
+        designed = prov.get("designed_counts") or {}
+        derived_counts = prov.get("derived_counts") or {}
+        for tag in designed:
+            print(
+                f"tag {tag}: derived {derived_counts.get(tag, 0)} "
+                f"vs designed {designed[tag]}"
+            )
+    elif catalog.get("fixture"):
+        print("source: FIXTURE DATA (committed catalog is incomplete)")
     else:
         print("source: committed catalog")
+    for item in catalog.get("missing") or []:
+        print(f"missing: {item}")
     print(f"questions: {catalog['n']}")
+    print(f"type-specific review: {catalog.get('n_review', 0)}")
+    for qid in (catalog.get("review_ids") or [])[:20]:
+        print(f"  review {qid}")
+    if (catalog.get("n_review") or 0) > 20:
+        print(f"  ... {catalog['n_review'] - 20} more")
     print("tags: " + ", ".join(
         f"{k} {v}" for k, v in (catalog.get("tag_counts") or {}).items()))
     print(f"batch-pointer ledger rows: {catalog.get('batch_pointer_rows')}")
@@ -137,6 +158,7 @@ def cmd_stats(args):
             "accuracy_only": expansion["accuracy_only"],
             "gemm": expansion["gemm"],
             "tag_counts": catalog["tag_counts"],
+            "missing": catalog.get("missing"),
             "gemm_filter": filt,
             "fp8_blocked": {
                 "n_blocked": walls["n_blocked"],
@@ -170,8 +192,14 @@ def cmd_stats(args):
         "catalog_n": catalog["n"],
         "n_formats": expansion["n_formats"],
         "n_instances": expansion["n_instances"],
+        "n_instances_dtype": expansion.get("n_instances_dtype"),
+        "n_grid_families": expansion.get("n_grid_families"),
+        "instance_math": expansion.get("instance_math"),
+        "n_review": catalog.get("n_review"),
+        "review_ids": catalog.get("review_ids"),
         "per_format": expansion["per_format"],
         "tag_counts": catalog["tag_counts"],
+        "missing": catalog.get("missing"),
         "batch_pointer_rows": catalog["batch_pointer_rows"],
         "gemm_filter": filt,
         "fp8_blocked": {
@@ -180,7 +208,7 @@ def cmd_stats(args):
             "n_wall": walls["n_wall"],
         },
         "verification": "UNVERIFIED",
-        "question_axis_cells": expansion["n_instances"],
+        "question_axis_cells": expansion.get("n_instances_dtype"),
     }
     if args.json:
         print(json.dumps(payload, indent=2, sort_keys=True))
@@ -188,6 +216,9 @@ def cmd_stats(args):
     _print_source(catalog)
     print(f"formats: {expansion['n_formats']}")
     print(f"instances: {expansion['n_instances']}")
+    print(f"dtype instances: {expansion.get('n_instances_dtype')}")
+    print(f"grid families: {expansion.get('n_grid_families')}")
+    print(f"instance math: {expansion.get('instance_math')}")
     print("per-format counts (from the expander):")
     for name, n in expansion["per_format"].items():
         print(f"  {name}: {n}")

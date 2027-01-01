@@ -225,9 +225,9 @@ never as "fine".
   pilot, value-per-time full runs, deepest cells last). Dry-run mode
   simulates the battery on CPU. See **Staged battery** below.
 - **Question battery** (`questions/`, `anychip questions`) — Phase 12
-  expands the 2,000-question FP8 catalog to every dtype-registry
+  expands the 2,000-idea type-neutral catalog to every dtype-registry
   format. The loader imports committed `FORMAT-ROSTER.md`,
-  `GRID-RULES.md`, `QUEUE.md`, `fp8-2000-ideas.md`, and `fp8run-*.md`
+  `GRID-RULES.md`, `QUEUE.md`, `ideas.json`, and `fp8run-*.md`
   when those files are present; otherwise it uses FIXTURE DATA keyed
   by the committed FP8 ledger ids and families. The expander writes a
   per-format set with as-is / adapt / format-only applicability and

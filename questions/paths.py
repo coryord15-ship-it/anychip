@@ -14,11 +14,14 @@ REAL_NAMES = (
     "FORMAT-ROSTER.md",
     "GRID-RULES.md",
     "QUEUE.md",
+    "ideas.json",
     "fp8-2000-ideas.md",
 )
 
+# Type-neutral catalog home first. The old fp8-2000 path is a shim.
 SEARCH_DIRS = (
     "",
+    "campaigns/ideas-catalog",
     "campaigns/fp8-2000",
     "questions",
     "questions/catalog",
@@ -81,9 +84,12 @@ def catalog_presence(root=None):
     root = Path(root) if root else repo_root()
     files = {name: find_real_file(name, root=root) for name in REAL_NAMES}
     files["fp8run"] = find_fp8run_files(root=root)
-    files["ledger"] = root / "campaigns" / "fp8-2000" / "LEDGER.md"
-    files["ledger_present"] = files["ledger"].is_file()
-    files["real_catalog"] = bool(
-        files["fp8-2000-ideas.md"] and files["GRID-RULES.md"]
-    )
+    ledger = find_real_file("LEDGER.md", root=root)
+    if ledger is None:
+        legacy = root / "campaigns" / "fp8-2000" / "LEDGER.md"
+        ledger = legacy if legacy.is_file() else root / "campaigns" / "ideas-catalog" / "LEDGER.md"
+    files["ledger"] = ledger
+    files["ledger_present"] = ledger.is_file()
+    files["ideas"] = files["ideas.json"] or files["fp8-2000-ideas.md"]
+    files["real_catalog"] = bool(files["ideas"] and files["GRID-RULES.md"])
     return files
