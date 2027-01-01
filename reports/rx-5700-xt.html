@@ -10,6 +10,7 @@ th{background:#f4f4f4;}
 .BEATS{color:#0b5cad;font-weight:700;}
 .MISSES{color:#a32020;font-weight:700;}
 .UNVERIFIED{color:#7a5b00;font-weight:700;}
+.STALE{color:#8a3b00;font-weight:700;}
 </style></head><body>
 <h1>Silicon report card — AMD Radeon RX 5700 XT</h1>
 <ul>
@@ -18,51 +19,236 @@ th{background:#f4f4f4;}
 <li>Spec file: <code>specs/rx-5700-xt.json</code></li>
 <li>Profile: <code>profiles/gfx1010.json</code></li>
 <li>Generated: 2027-01-01</li>
+<li>Stack: ROCm 7.2.4; driver=in-tree amdgpu (ROCm 7.2.4 usecase install); clang=24</li>
+<li>Stale verdicts: 2</li>
 </ul>
 <h2>Tolerance rule</h2>
 <p>MATCH if |measured-claimed|/|claimed| &lt;= 0.05; BEATS if measured &gt; claimed*1.05; MISSES if measured &lt; claimed*0.95; UNVERIFIED if claimed or measured or evidence is missing, units/kinds cannot be compared, or a hold note applies. Exact identity rows MATCH on equality. Missing data is UNVERIFIED.</p>
 <p>Claimed values come only from specs records with a URL and a claims string. A missing measurement is UNVERIFIED, never a guess.</p>
+<p>A verdict is STALE when upstream.lock.json differs from the stack the verdict was measured on. Compared fields: ROCm, driver, clang, hipBLASLt tables hash, rocm-libraries commit, host kernel, host CPU. A field is compared only when both sides carry it. Driver strings drop a parenthetical suffix before comparison. A measured verdict with no recoverable stack pin is STALE.</p>
 <h2>Compute per format</h2>
-<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
-<tr><td>Compute units</td><td>40 CU</td><td>40 CU</td><td class='MATCH'>MATCH</td><td><a href="../upstream.lock.json">upstream.lock.json</a></td><td></td></tr>
-<tr><td>FP32 library GEMM (grid canonical)</td><td>9.75 TFLOPS</td><td>5.344 TFLOPS</td><td class='MISSES'>MISSES</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: native.</td></tr>
-<tr><td>FP16 library GEMM (grid canonical)</td><td>19.51 TFLOPS</td><td>2.866 TFLOPS</td><td class='MISSES'>MISSES</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: native.</td></tr>
-<tr><td>BF16 library GEMM (grid canonical)</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not publish a BF16 peak.)</td><td>2.696 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: shimmed.</td></tr>
-<tr><td>INT8 library GEMM (grid canonical)</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not publish an INT8 TOPS peak.)</td><td>4.532 TOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: native.</td></tr>
-<tr><td>FP64 library GEMM (grid canonical)</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not publish a peak FP64 figure.)</td><td>0.595 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: native.</td></tr>
-<tr><td>INT4 emulated GEMM (profile cell)</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not publish an INT4 TOPS peak.)</td><td>5.18 TOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: emulated.</td></tr>
-<tr><td>FP8 E4M3 emulated GEMM (grid)</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not publish an FP8 peak. spec-5700xt.json peaks are not used as claimed values.)</td><td>2.857 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: emulated.</td></tr>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Perf/W</th><th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Compute units</td><td>40 CU</td><td>40 CU</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='MATCH'>MATCH</td><td class='current'>current</td><td><a href="../upstream.lock.json">upstream.lock.json</a></td><td></td></tr>
+<tr><td>FP32 library GEMM (grid canonical)</td><td>9.75 TFLOPS</td><td>5.344 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='MISSES'>MISSES</td><td class='current'>current</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: native.</td></tr>
+<tr><td>FP16 library GEMM (grid canonical)</td><td>19.51 TFLOPS</td><td>2.866 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='MISSES'>MISSES</td><td class='current'>current</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: native.</td></tr>
+<tr><td>BF16 library GEMM (grid canonical)</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not publish a BF16 peak.)</td><td>2.696 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='current'>current</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: shimmed.</td></tr>
+<tr><td>INT8 library GEMM (grid canonical)</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not publish an INT8 TOPS peak.)</td><td>4.532 TOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='current'>current</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: native.</td></tr>
+<tr><td>FP64 library GEMM (grid canonical)</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not publish a peak FP64 figure.)</td><td>0.595 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='current'>current</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: native.</td></tr>
+<tr><td>INT4 emulated GEMM (profile cell)</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not publish an INT4 TOPS peak.)</td><td>5.18 TOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='current'>current</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: emulated.</td></tr>
+<tr><td>FP8 E4M3 emulated GEMM (grid)</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not publish an FP8 peak. spec-5700xt.json peaks are not used as claimed values.)</td><td>2.857 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='current'>current</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Library-path / emulation measurement, not a peak microbenchmark. Cell status: emulated.</td></tr>
 </tbody></table>
 <h2>Memory hierarchy</h2>
-<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
-<tr><td>Memory bandwidth (copy)</td><td>448 GB/s</td><td>400.5 GB/s</td><td class='MISSES'>MISSES</td><td><a href="../campaigns/picker-waves/WAVE4-LOG.md">campaigns/picker-waves/WAVE4-LOG.md</a></td><td>Rerun figure from WAVE4-LOG.md follow-through (400.5 GB/s).</td></tr>
-<tr><td>Memory size</td><td>8 GB</td><td>8 GB</td><td class='MATCH'>MATCH</td><td><a href="../upstream.lock.json">upstream.lock.json</a></td><td></td></tr>
-<tr><td>L2 cache</td><td>4 MB</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No measured cache-size probe in the repo record.</td></tr>
-<tr><td>LDS</td><td>128 KB</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No measured cache-size probe in the repo record.</td></tr>
-<tr><td>Infinity Cache</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not list Infinity Cache. Left null rather than recorded as zero.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No measured cache-size probe in the repo record.</td></tr>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Memory bandwidth (copy)</td><td>448 GB/s</td><td>400.5 GB/s</td><td class='MISSES'>MISSES</td><td class='current'>current</td><td><a href="../campaigns/picker-waves/WAVE4-LOG.md">campaigns/picker-waves/WAVE4-LOG.md</a></td><td>Rerun figure from WAVE4-LOG.md follow-through (400.5 GB/s).</td></tr>
+<tr><td>Memory size</td><td>8 GB</td><td>8 GB</td><td class='MATCH'>MATCH</td><td class='current'>current</td><td><a href="../upstream.lock.json">upstream.lock.json</a></td><td></td></tr>
+<tr><td>L2 cache</td><td>4 MB</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No measured cache-size probe in the repo record.</td></tr>
+<tr><td>LDS</td><td>128 KB</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No measured cache-size probe in the repo record.</td></tr>
+<tr><td>Infinity Cache</td><td>null (AMD&#x27;s RX 5700 XT specifications block does not list Infinity Cache. Left null rather than recorded as zero.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No measured cache-size probe in the repo record.</td></tr>
 </tbody></table>
 <h2>Clocks / boost</h2>
-<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
-<tr><td>Sustained core clock vs claimed boost</td><td>1905 MHz</td><td>1974.0 MHz</td><td class='MATCH'>MATCH</td><td><a href="../power_state_hold_grades.json">power_state_hold_grades.json</a></td><td></td></tr>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Sustained core clock vs claimed boost</td><td>1905 MHz</td><td>1974.0 MHz</td><td class='MATCH'>MATCH</td><td class='STALE'>STALE</td><td><a href="../power_state_hold_grades.json">power_state_hold_grades.json</a></td><td></td></tr>
 </tbody></table>
 <h2>Power / efficiency</h2>
-<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
-<tr><td>Typical board power vs measured GEMV-load power</td><td>225 W</td><td>134.0 W</td><td class='UNVERIFIED'>UNVERIFIED</td><td><a href="../power_state_hold_grades.json">power_state_hold_grades.json</a></td><td>134 W-class reading is a GEMV load, not a TBP stress; UNVERIFIED vs TBP.</td></tr>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Typical board power vs measured GEMV-load power</td><td>225 W</td><td>134.0 W</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='STALE'>STALE</td><td><a href="../power_state_hold_grades.json">power_state_hold_grades.json</a></td><td>134 W-class reading is a GEMV load, not a TBP stress; UNVERIFIED vs TBP.</td></tr>
 </tbody></table>
 <h2>Graphics / media</h2>
-<p>Placeholder section: claimed codec rows are listed; measured codec support is filled by later phases.</p>
-<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
-<tr><td>H.264 decode</td><td>yes</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder: media measurement is filled by later phases.</td></tr>
-<tr><td>H.264 encode</td><td>yes</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder: media measurement is filled by later phases.</td></tr>
-<tr><td>HEVC decode</td><td>yes</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder: media measurement is filled by later phases.</td></tr>
-<tr><td>HEVC encode</td><td>yes</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder: media measurement is filled by later phases.</td></tr>
-<tr><td>AV1 decode</td><td>null (AMD&#x27;s RX 5700 XT specifications block lists H264 and HEVC and does not list AV1. Left null rather than recorded as no.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder: media measurement is filled by later phases.</td></tr>
-<tr><td>AV1 encode</td><td>null (AMD&#x27;s RX 5700 XT specifications block lists H264 and HEVC and does not list AV1. Left null rather than recorded as no.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder: media measurement is filled by later phases.</td></tr>
+<p>Fed from Phase 6 GPU probe records (`anychip gpu-probes`). Claimed codec rows stay listed. A row with no live measurement is UNVERIFIED. Fixture records are never copied onto this card. Kernel microbenchmarks are not mixed with real-workload numbers.</p>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>H.264 decode</td><td>yes</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>H.264 encode</td><td>yes</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>HEVC decode</td><td>yes</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>HEVC encode</td><td>yes</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>AV1 decode</td><td>null (AMD&#x27;s RX 5700 XT specifications block lists H264 and HEVC and does not list AV1. Left null rather than recorded as no.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>AV1 encode</td><td>null (AMD&#x27;s RX 5700 XT specifications block lists H264 and HEVC and does not list AV1. Left null rather than recorded as no.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Raster throughput</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Shader throughput</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Texture filtering max abs error</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Shader compiler ISA size</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Shader compiler VGPR use</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Shader compiler spills</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Frame time p50</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Frame time p99</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Frame time p99.9</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Shader-compile stutter p99 ratio</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Ray tracing primary</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Ray tracing shadow</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Ray tracing reflection</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Ray tracing path</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>HEVC quality VMAF at fixed bitrate</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>AV1 quality VMAF at fixed bitrate</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>HEVC quality PSNR at fixed bitrate</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>AV1 quality PSNR at fixed bitrate</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>FP64 kernel throughput</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>FP64 max ULP vs binary64 reference</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Litmus MP forbidden outcomes</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Litmus SB forbidden outcomes</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Litmus IRIW forbidden outcomes</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Atomic-add coherence match</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
 </tbody></table>
 <h2>Exposure gaps</h2>
-<p>Placeholder for Phase 3, with seed rows from the current substrate and library-exposure record.</p>
-<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
-<tr><td>Stock ROCm gfx1010 FP16 library path</td><td>present</td><td>absent-stock</td><td class='MISSES'>MISSES</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>Profile evidence: stock ROCm 7.2.4 ships no gfx1010 Tensile data for FP16; from-source rocBLAS is the measured route.</td></tr>
-<tr><td>Phase 3 exposure-gap census</td><td>null</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Placeholder for Phase 3. Seed rows above are allowed.</td></tr>
+<p>Fed from the exposure-gap census. Three levels per instruction family: silicon/ISA, compiler (device-pass <code>__has_builtin</code> / compile-and-emit), shipping library. Left-on-the-table is UNVERIFIED unless raw and library throughputs share kind and unit.</p>
+<table><thead><tr><th>Rank</th><th>Family</th><th>Silicon</th><th>Compiler</th><th>Library</th><th>Left on table</th><th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>1</td><td>Stock ROCm gfx1010 FP16 library path</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>NONE</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='current'>current</td><td><a href="../profiles/gfx1010.json">profiles/gfx1010.json</a></td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library NONE. library path 2.866 TFLOPS (library_gemm). left on table UNVERIFIED (raw-path throughput missing from repo evidence). Stock ROCm 7.2.4 ships no gfx1010 Tensile data for FP16; from-source rocBLAS is the measured route. Grid canonical 2.866 TF is the from-source path, not stock.. No gfx1010 device-pass compiler census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>2</td><td>MFMA (v_mfma)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>3</td><td>MMAC (v_mmac)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>4</td><td>Sparse MFMA (v_smfmac)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>5</td><td>SWMMAC 2:4 sparse (11 _w32 variants)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>6</td><td>FP16 SWMMAC f16 (effective, 2:4 sparse)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>7</td><td>FP8 SWMMAC fp8_fp8 (effective, 2:4 sparse)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>8</td><td>INT4 SWMMAC iu4 K=64 (effective, 2:4 sparse)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>9</td><td>INT8 SWMMAC iu8 (effective, 2:4 sparse)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>10</td><td>WMMA dense (v_wmma)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>11</td><td>FP16 WMMA f16</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>12</td><td>INT4 WMMA iu4</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>13</td><td>INT8 WMMA iu8</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
 </tbody></table>
+<h2>Platform</h2>
+<p>Fed from Phase 8 platform probe records (`anychip platform-probes`). Rows with no live measurement are UNVERIFIED. Fixture records are never copied onto this card. Owner rig: ASRock RX 9070 XT Taichi with a 12V-2x6 connector. Millisecond-scale power transients are relevant to connector stress only when the sensor&#x27;s recorded update interval is itself millisecond-scale. A slower sensor is never reported as ms-scale.</p>
+<table><thead><tr><th>Row</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>PCIe link gen/width</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>DMA H2D pinned</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>DMA H2D pageable</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>DMA D2H pinned</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>DMA D2H pageable</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>DMA H2D pinned latency</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>NVMe read throughput</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>USB4 read throughput</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Idle power draw</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step. On the owner&#x27;s Windows driver, ADL PMLog sensor 23 (power) was not exposed on the RX 9070 XT. Linux hwmon may differ; the live run records whichever power nodes are actually present.</td></tr>
+<tr><td>Peak sampled power</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step. On the owner&#x27;s Windows driver, ADL PMLog sensor 23 (power) was not exposed on the RX 9070 XT. Linux hwmon may differ; the live run records whichever power nodes are actually present.</td></tr>
+<tr><td>Power ramp</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step. On the owner&#x27;s Windows driver, ADL PMLog sensor 23 (power) was not exposed on the RX 9070 XT. Linux hwmon may differ; the live run records whichever power nodes are actually present.</td></tr>
+<tr><td>Power sensor update interval</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step. On the owner&#x27;s Windows driver, ADL PMLog sensor 23 (power) was not exposed on the RX 9070 XT. Linux hwmon may differ; the live run records whichever power nodes are actually present.</td></tr>
+<tr><td>Edge temperature</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Junction / hotspot temperature</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Memory temperature</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Throttle onset / behavior</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Clean recovery after hang/reset</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>hipMemcpy2DAsync hang repro present</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+</tbody></table>
+<h2>Unit variation</h2>
+<p>Fed from Phase 9 sample records (`anychip samples`) and the read-only enabled-unit census (`anychip census`). Same-SKU spread covers clock, voltage, leakage proxy (power at the observed clock and voltage), and throughput. Rows with no live measurement are UNVERIFIED. Fixture records are never copied onto this card. Owner standing rule: for any chip, a function it lacks natively gets an emulation path (probe, test, build, emulate), packaged through the Phase 4 fix-pack system for the relevant upstream repo. Nothing posts without owner approval. If a census or sensor path is missing, record a wall and use a fallback reader when a legitimate read-only alternative exists.</p>
+<table><thead><tr><th>Row</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Sample count</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Clock spread (mean / stdev / min / max / p50)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Voltage spread (mean / stdev / min / max / p50)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Leakage proxy spread (power at observed clock/voltage)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Throughput spread</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Enabled units (CUs or cores)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Enabled WGPs (GPU) or CCDs (CPU)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Enabled shader engines</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Fused-off units versus SKU claim</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Owner census expectation</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No owner census expectation is recorded for this SKU.</td></tr>
+</tbody></table>
+<h2>Question coverage</h2>
+<p>Phase 12 question coverage per format: asked / answered / wall. Asked counts come from the expander. Answered stays 0 and every row stays UNVERIFIED until a live run. Walls are results. When the committed catalog is absent the expander uses fixture question text, never as a measurement.</p>
+<p>Catalog source: fixture question text (committed catalog files are absent). Not a measurement.</p>
+<p>Asked 124308 / answered 0 / wall 144. Verdict: UNVERIFIED.</p>
+<table><thead><tr><th>Format</th><th>Asked</th><th>Answered</th><th>Wall</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>fp64</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp32</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>tf32</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp16</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>bf16</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp8_e4m3</td><td>1952</td><td>0</td><td>72</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp8_e5m2</td><td>1952</td><td>0</td><td>72</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp4_e2m1</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int4</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int8</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>uint8</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int16</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int32</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>uint32</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int64</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>complex_fp16</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>complex_fp32</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>complex_fp64</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp8_e4m3_fnuz</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp8_e5m2_fnuz</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp6_e3m2</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp6_e2m3</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>mxfp8</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>mxfp6</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>mxfp4</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>mxint8</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>nvfp4</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>uint16</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>uint64</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>ternary</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int2</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int1_binary</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>split_fp32_bf16</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>split_fp64_int8_ozaki</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp64_double_single</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp32_double_half</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>acc_fp16_in_fp32</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>acc_fp16_in_fp16</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>quire_exact_dot</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>sparsity_2_4</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>sparsity_1_4</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>posit8</td><td>760</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>posit16</td><td>760</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>hif8</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>q15_fixed</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>q31_fixed</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>gf2_matrix</td><td>283</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>complex_int16</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>quat_fp32</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp4_e1m2</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp8_e3m4</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>lns16</td><td>760</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>bfp_block32</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>sat_int8</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int256_mod</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>bf16_stochastic</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>cross_processor_split</td><td>283</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>power_state_hold</td><td>283</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>nf4</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>gptq</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>awq</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>exl2</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>exl3</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>hqq</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>smoothquant</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>squeezellm</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>autoround</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>aqlm</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>quip_sharp</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>qtip</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>vptq</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>kivi_kv_asymmetric</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>rotation_incoherence</td><td>283</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+</tbody></table>
+<p>Walls are results.</p>
+<h2>Phase 13 dtype-matrix families</h2>
+<p>Phase 13 dtype-matrix families. Each family crosses the dtype registry after the Phase 12 per-type applicability filter. Every row stays UNVERIFIED until a live run. Fixture harness output is not copied onto this card as a measurement.</p>
+<table><thead><tr><th>Family</th><th>Asked types</th><th>Answered</th><th>Wall</th><th>Emulated</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>Packed SIMD math (v_pk_*) per dtype</td><td>94</td><td>0</td><td>0</td><td>87</td><td>UNVERIFIED</td></tr>
+<tr><td>Wave64 vs wave32 for WMMA / SWMMAC</td><td>93</td><td>0</td><td>93</td><td>0</td><td>UNVERIFIED</td></tr>
+<tr><td>Denormal and flush-to-zero mode bits per format and lane</td><td>54</td><td>0</td><td>0</td><td>51</td><td>UNVERIFIED</td></tr>
+<tr><td>Scale-factor storage dtype: FP32 vs BF16 vs E8M0</td><td>69</td><td>0</td><td>0</td><td>62</td><td>UNVERIFIED</td></tr>
+<tr><td>Asymmetric zero-point integer quantization</td><td>37</td><td>0</td><td>0</td><td>33</td><td>UNVERIFIED</td></tr>
+<tr><td>Conversion throughput for every format pair</td><td>95</td><td>0</td><td>0</td><td>88</td><td>UNVERIFIED</td></tr>
+<tr><td>LDS bank conflicts by element width</td><td>94</td><td>0</td><td>0</td><td>7</td><td>UNVERIFIED</td></tr>
+<tr><td>Grouped GEMM for MoE experts, per format</td><td>93</td><td>0</td><td>0</td><td>86</td><td>UNVERIFIED</td></tr>
+<tr><td>Launch overhead vs kernel time at decode shapes</td><td>94</td><td>0</td><td>0</td><td>87</td><td>UNVERIFIED</td></tr>
+<tr><td>Reduction-order sensitivity per accumulator dtype</td><td>94</td><td>0</td><td>0</td><td>87</td><td>UNVERIFIED</td></tr>
+<tr><td>Atomic throughput and determinism per dtype</td><td>94</td><td>0</td><td>0</td><td>88</td><td>UNVERIFIED</td></tr>
+<tr><td>Shuffle / DPP reductions per dtype</td><td>94</td><td>0</td><td>0</td><td>87</td><td>UNVERIFIED</td></tr>
+<tr><td>Cache hints (GLC / SLC / nontemporal) x format</td><td>95</td><td>0</td><td>0</td><td>7</td><td>UNVERIFIED</td></tr>
+<tr><td>KV-cache dtype with K and V tested separately</td><td>94</td><td>0</td><td>0</td><td>87</td><td>UNVERIFIED</td></tr>
+<tr><td>Rounding-mode matrix per conversion path</td><td>53</td><td>0</td><td>0</td><td>50</td><td>UNVERIFIED</td></tr>
+<tr><td>Signed x unsigned dot-product mixes</td><td>36</td><td>0</td><td>0</td><td>32</td><td>UNVERIFIED</td></tr>
+<tr><td>Perf per watt per format at fixed clocks</td><td>93</td><td>0</td><td>0</td><td>86</td><td>UNVERIFIED</td></tr>
+<tr><td>Host-to-device transfer rate by stored dtype</td><td>95</td><td>0</td><td>0</td><td>7</td><td>UNVERIFIED</td></tr>
+<tr><td>FMA contraction / fast-math effects per format</td><td>35</td><td>0</td><td>0</td><td>32</td><td>UNVERIFIED</td></tr>
+<tr><td>2:4 sparsity metadata patterns x dtype</td><td>93</td><td>0</td><td>93</td><td>0</td><td>UNVERIFIED</td></tr>
+<tr><td>Output-dtype matrix</td><td>81</td><td>0</td><td>0</td><td>74</td><td>UNVERIFIED</td></tr>
+<tr><td>Quantized embedding / gather paths</td><td>42</td><td>0</td><td>0</td><td>36</td><td>UNVERIFIED</td></tr>
+<tr><td>Cost of switching between formats on one GPU</td><td>95</td><td>0</td><td>0</td><td>7</td><td>UNVERIFIED</td></tr>
+<tr><td>Batch invariance</td><td>93</td><td>0</td><td>0</td><td>86</td><td>UNVERIFIED</td></tr>
+<tr><td>Data-dependent timing probe</td><td>94</td><td>0</td><td>0</td><td>87</td><td>UNVERIFIED</td></tr>
+<tr><td>Strix Halo bandwidth-capped roofline model</td><td>93</td><td>0</td><td>0</td><td>7</td><td>UNVERIFIED</td></tr>
+</tbody></table>
+<p>Every row stays UNVERIFIED until a live run.</p>
 </body></html>

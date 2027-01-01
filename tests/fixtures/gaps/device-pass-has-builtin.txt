@@ -1,0 +1,7 @@
+# Fixture reconstructed from WHY-phase session 2 (gfx1201 SWMMAC).
+# Known pitfall: the host pass answers NO; the device pass answers HAS.
+# A host-pass sweep that keeps the NO records a false "not exposed".
+
+builtin: __builtin_amdgcn_swmmac_i32_16x16x64_iu4_w32
+host_pass: NO
+device_pass: HAS

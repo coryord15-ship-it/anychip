@@ -11,11 +11,15 @@ license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.24",
+    "cryptography>=41.0",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=7",
+]
+mcp = [
+    "mcp>=1.0",
 ]
 
 [project.scripts]
@@ -24,13 +28,14 @@ anychip-doctor = "rocm_doctor:main"
 anychip-check = "gfx_target_check2:main"
 anychip-predict = "gemm_predict:main"
 anychip-battery = "battery_scheduler:main"
+anychip-mcp = "driver.server:main"
 
 # The tools are a flat module set with flat cross-imports (conductor imports
 # detector, detector imports gemm_predict, ...). They are shipped as
 # top-level py-modules so those imports keep working unchanged after
 # `pip install -e .`.
 [tool.setuptools]
-packages = ["adapters"]
+packages = ["adapters", "fixpacks", "gpu_probes", "platform_probes", "unit_variation", "trust", "inventory", "questions", "dtype_matrix", "ids", "ai_boxes", "driver"]
 py-modules = [
     "answers",
     "anychip_cli",
@@ -39,13 +44,16 @@ py-modules = [
     "capability_table",
     "ccob_extract",
     "conductor",
+    "cpu_probe",
     "detector",
     "dtype_registry",
+    "exposure_gaps",
     "format_simulator",
     "gemm_predict",
     "gen_ships_matrix",
     "gen_upstream_draft_16604",
     "gen_upstream_draft_checker_corpus",
+    "gen_llvm_znver5_sched",
     "gen_upstream_draft_pr17721",
     "gfx_target_check",
     "gfx_target_check2",
@@ -56,14 +64,28 @@ py-modules = [
     "lib_build",
     "playbook",
     "profile_from_doctor",
+    "regress",
     "report_card",
     "rocm_doctor",
     "rocm_drift",
     "ships_matrix",
+    "substrate_records",
     "type_profiler",
     "type_sweep",
     "winner_registry",
 ]
+
+[tool.setuptools.package-data]
+fixpacks = ["templates/*"]
+gpu_probes = ["live/*", "LIVE.md"]
+platform_probes = ["live/*", "LIVE.md"]
+unit_variation = ["LIVE.md"]
+trust = ["SIGNING.md"]
+questions = ["LIVE.md", "fixtures/*"]
+dtype_matrix = ["LIVE.md", "live/*"]
+ids = ["LIVE.md", "allowlist.json", "known-devices.json"]
+ai_boxes = ["LIVE.md"]
+driver = ["JSON.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

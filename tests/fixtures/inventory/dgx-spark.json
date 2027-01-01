@@ -1,0 +1,40 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "note": "DGX Spark / GB10 unified-memory fixture. IDs are fixture-labelled.",
+  "sightings": [
+    {
+      "source": "cpu",
+      "adapter": "cpu",
+      "kind": "cpu",
+      "name": "FIXTURE GB10 CPU",
+      "vendor": "nvidia",
+      "arch": "aarch64",
+      "cpu_package": 0,
+      "driver": "kernel",
+      "class_signals": {"kind": "cpu", "cpu_package": 0},
+      "status_signals": {"driver": "kernel", "hardware_present": true}
+    },
+    {
+      "source": "cuda",
+      "adapter": "cuda",
+      "kind": "soc-unified",
+      "name": "FIXTURE NVIDIA GB10",
+      "vendor": "nvidia",
+      "arch": "gb10",
+      "pci": "0000:01:00.0",
+      "vendor_id": "0x10de",
+      "device_id": "fixture:gb10",
+      "driver": "nvidia",
+      "memory_kind": "unified",
+      "cuda_index": 0,
+      "class_signals": {
+        "kind": "soc-unified",
+        "unified_memory": true,
+        "memory_kind": "unified",
+        "soc_unified": true
+      },
+      "status_signals": {"driver": "nvidia", "hardware_present": true}
+    }
+  ]
+}

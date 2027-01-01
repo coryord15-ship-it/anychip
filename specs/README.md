@@ -23,6 +23,9 @@ saying why the claim was left blank.
 | `rx-9070-xt.json` | AMD Radeon RX 9070 XT | `gfx1201`, `rx-9070-xt`, `9070xt` |
 | `rx-5700-xt.json` | AMD Radeon RX 5700 XT | `gfx1010`, `rx-5700-xt`, `5700xt` |
 | `ryzen-9-9900x3d.json` | AMD Ryzen 9 9900X3D | `9900x3d`, `ryzen-9-9900x3d`, `cpu` |
+| `strix-halo.json` | AMD Ryzen AI Max+ 395 (Strix Halo) | `strix-halo`, `gfx1151` |
+| `dgx-spark.json` | NVIDIA DGX Spark (GB10) | `dgx-spark`, `gb10` |
+| `apple-m4-max.json` | Apple M4 Max | `apple-m4-max`, `apple-silicon` |
 
 `index.json` maps those ids onto the files.
 
@@ -66,10 +69,9 @@ separate from matrix TOPS. 2:4 sparse SWMMAC rows are labeled
 `effective, 2:4 sparse` and graded against the matching sparse
 claimed peak when that peak is published.
 
-**Hold rule.** The gfx1201 dense f16 WMMA issue-rate row (49.9 TOPS
-in the WHY-phase SWMMAC rig) is **UNVERIFIED** with the note
-`accumulator/variant under review`. It is not scored MISSES until
-that variant is verified.
+**Hold rule.** The pre-settlement WHY-phase dense f16 figure is not a
+current value. Settled F16 dense rows are rig-measured and graded as
+percent of the clock-scaled peak, not MISSES.
 
 Power TBP/TDP is graded only against a comparable board-power or
 package-power measurement. A GEMV-load watt reading is recorded and

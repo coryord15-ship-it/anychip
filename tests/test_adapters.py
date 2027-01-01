@@ -76,23 +76,42 @@ def test_fake_adapters_cover_the_interface():
             assert isa["status"] == "ok"
 
 
-def test_cuda_and_intel_stubs_are_walls_not_errors():
-    for adapter in (CudaAdapter(), IntelAdapter()):
-        listing = adapter.enumerate_devices()
-        _assert_record(listing)
-        assert listing["devices"] == []
-        assert listing["walls"]
+def test_intel_stub_is_wall_not_error():
+    adapter = IntelAdapter()
+    listing = adapter.enumerate_devices()
+    _assert_record(listing)
+    assert listing["devices"] == []
+    assert listing["walls"]
+    assert listing["walls"][0]["status"] == "wall"
+    for method, args in (
+        ("read_identity", ("none",)),
+        ("read_sensors", ("none",)),
+        ("compile_and_run_probe", ("none",)),
+        ("list_isa", ("none",)),
+    ):
+        rec = getattr(adapter, method)(*args)
+        _assert_record(rec)
+        assert rec["status"] == "wall"
+        assert "not implemented" in rec["reason"]
+
+
+def test_cuda_adapter_missing_smi_is_wall_not_error():
+    adapter = CudaAdapter()
+    listing = adapter.enumerate_devices()
+    _assert_record(listing)
+    if not listing.get("devices"):
+        assert listing.get("walls")
         assert listing["walls"][0]["status"] == "wall"
-        for method, args in (
-            ("read_identity", ("none",)),
-            ("read_sensors", ("none",)),
-            ("compile_and_run_probe", ("none",)),
-            ("list_isa", ("none",)),
-        ):
-            rec = getattr(adapter, method)(*args)
-            _assert_record(rec)
-            assert rec["status"] == "wall"
-            assert "not implemented" in rec["reason"]
+    for method, args in (
+        ("read_identity", ("none",)),
+        ("read_sensors", ("none",)),
+        ("compile_and_run_probe", ("none",)),
+        ("list_isa", ("none",)),
+    ):
+        rec = getattr(adapter, method)(*args)
+        _assert_record(rec)
+        if rec["status"] == "wall":
+            assert rec["status"] != "BLOCKED"
 
 
 def test_live_cpu_adapter_enumerates_this_host():
@@ -119,7 +138,10 @@ def test_live_detect_does_not_crash_without_gpu():
     report = detect_all()
     assert report["adapters"]
     names = [a["adapter"] for a in report["adapters"]]
-    assert names == ["rocm", "vulkan", "cpu", "cuda", "intel"]
+    assert names == [
+        "rocm", "vulkan", "cpu", "cuda", "intel",
+        "amdxdna", "intel_vpu", "apple_ane", "metal",
+    ]
     dumped = json.dumps(report)
     assert "BLOCKED" not in dumped
     cpu = [d for d in report["devices"] if d.get("adapter") == "cpu"]

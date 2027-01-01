@@ -1,0 +1,7 @@
+insn_lat
+cache_lat
+membw
+c2c_lat
+avx512_cost
+boost_wake
+mitigation_cost

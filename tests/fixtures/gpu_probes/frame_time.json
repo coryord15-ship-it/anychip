@@ -1,0 +1,18 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement. Frame-time stand-in.",
+  "sku_id": "rx-9070-xt",
+  "device": "fixture-gfx1201",
+  "driver": "fixture-driver",
+  "rocm": "7.2.4-fixture",
+  "clang": "24-fixture",
+  "shape": "present-loop",
+  "date": "2027-01-01",
+  "source_record": "tests/fixtures/gpu_probes/frame_time.json",
+  "series": {
+    "steady": [10.0, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 20.0],
+    "shader_compile": [40.0, 12.0, 11.0, 10.5, 10.4],
+    "paging": [10.2, 10.3, 30.0, 10.4, 10.5],
+    "clock_change": [10.1, 15.0, 18.0, 10.2, 10.3]
+  }
+}

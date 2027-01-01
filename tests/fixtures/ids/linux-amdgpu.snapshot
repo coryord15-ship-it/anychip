@@ -1,0 +1,8 @@
+FIXTURE DATA - not a real measurement
+# offline snapshot for CI; not a live retrieval
+{ 0x1002, 0x744c, gfx1201 }
+{ 0x1002, 0x731f, gfx1010 }
+{ 0x1002, 0x1903, gfx1170 }
+{ 0x1002, 0x190b, gfx1171 }
+{ 0x1002, 0x190d, gfx1172 }
+{ 0x1002, 0x13ff, gfx13xx }

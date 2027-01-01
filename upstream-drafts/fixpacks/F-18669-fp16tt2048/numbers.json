@@ -1,0 +1,31 @@
+{
+  "after": {
+    "fixed_tt": "not yet measured",
+    "note": "No picker override has been run for this draft."
+  },
+  "before": {
+    "nn_2048": {
+      "evidence": [
+        "findings-ledger.json"
+      ],
+      "kind": "library_gemm",
+      "layout": "NN",
+      "shape": "2048^3",
+      "unit": "TFLOPS",
+      "value": 110.64
+    },
+    "tt_2048": {
+      "evidence": [
+        "findings-ledger.json",
+        "profiles/gfx1201.json"
+      ],
+      "kind": "library_gemm",
+      "layout": "TT",
+      "shape": "2048^3",
+      "unit": "TFLOPS",
+      "value": 38.25
+    }
+  },
+  "mix_rule": "TT and NN library GEMM figures share kind and unit. They are never mixed with kernel microbench TOPS.",
+  "status_mark": "DRAFT - NOT POSTED"
+}

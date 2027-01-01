@@ -1,0 +1,7 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "device": "gfx1201",
+  "sku_id": "rx-9070-xt",
+  "rocminfo": "Agent 2\n  Name:                    gfx1201\n  Marketing Name:          AMD Radeon RX 9070 XT\n  Uuid:                    GPU-FIXTURE-FUSED\n  Compute Unit:            56\n  SIMDs per CU:            2\n  Shader Engines:          4\n  Shader Arrs. per Eng.:   2\n"
+}

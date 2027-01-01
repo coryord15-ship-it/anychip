@@ -25,12 +25,19 @@ def _model_unit():
 def test_planned_catalog_is_registry_times_families():
     cells = bs.planned_catalog()
     registry = bs.dtype_registry.load_registry()
-    expected = (len(registry["types"]) * len(bs.PROBE_FAMILIES)
-                * len(bs.DEFAULT_SIZES) * len(bs.DEFAULT_LAYOUTS))
-    assert len(cells) == expected
-    assert 10000 <= len(cells) <= 12000
+    filt = bs.planned_catalog_filter_report(registry)
+    unfiltered = (len(registry["types"]) * len(bs.PROBE_FAMILIES)
+                  * len(bs.DEFAULT_SIZES) * len(bs.DEFAULT_LAYOUTS))
+    assert unfiltered == 10976
+    assert filt["cells_before"] == unfiltered
+    assert filt["cells_removed"] > 0
+    assert len(cells) == filt["cells_after"]
+    assert len(cells) == unfiltered - filt["cells_removed"]
     ids = [c["id"] for c in cells]
     assert len(ids) == len(set(ids))
+    formats = {c["format"] for c in cells}
+    assert "power_state_hold" not in formats
+    assert "rotation_incoherence" not in formats
     assert all("run_path" not in c or c.get("run_path") in bs.RUN_PATHS
                for c in cells)
 

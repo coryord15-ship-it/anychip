@@ -1,0 +1,19 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement. Ray-tracing stand-in.",
+  "sku_id": "rx-9070-xt",
+  "device": "fixture-gfx1201",
+  "driver": "fixture-driver",
+  "rocm": "7.2.4-fixture",
+  "clang": "24-fixture",
+  "shape": "rt-scenes",
+  "date": "2027-01-01",
+  "source_record": "tests/fixtures/gpu_probes/ray_tracing.json",
+  "vulkaninfo": "VK_KHR_ray_tracing_pipeline\nVK_KHR_acceleration_structure\nrayTracingPipeline = true\naccelerationStructure = true\n",
+  "scenes": {
+    "primary": {"mrays_s": 100.0, "rays": 1000000, "hardware_rt": true, "kind": "kernel_microbench"},
+    "shadow": {"mrays_s": 80.0, "rays": 1000000, "hardware_rt": true, "kind": "kernel_microbench"},
+    "reflection": {"mrays_s": 60.0, "rays": 1000000, "hardware_rt": true, "kind": "kernel_microbench"},
+    "path": {"mrays_s": 20.0, "rays": 1000000, "hardware_rt": true, "kind": "kernel_microbench"}
+  }
+}

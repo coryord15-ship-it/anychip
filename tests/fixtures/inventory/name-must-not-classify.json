@@ -1,0 +1,27 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "note": "Marketing name says RX 9070 XT; topology says integrated. Class must be igpu.",
+  "sightings": [
+    {
+      "source": "sysfs",
+      "adapter": "sysfs",
+      "kind": "gpu",
+      "name": "AMD Radeon RX 9070 XT",
+      "vendor": "amd",
+      "arch": "gfx1201",
+      "pci": "0000:0c:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:misnamed-igpu",
+      "driver": "amdgpu",
+      "class_signals": {
+        "kind": "gpu",
+        "vulkan_device_type": "INTEGRATED_GPU",
+        "memory_kind": "shared",
+        "kfd_apu": true,
+        "pci_integrated": true
+      },
+      "status_signals": {"driver": "amdgpu", "hardware_present": true}
+    }
+  ]
+}

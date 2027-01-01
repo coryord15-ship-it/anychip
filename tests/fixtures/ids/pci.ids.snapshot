@@ -1,0 +1,11 @@
+FIXTURE DATA - not a real measurement
+# offline snapshot for CI; not a live retrieval
+1002  AMD
+	744c  Navi 48 [Radeon RX 9070 XT fixture]
+	731f  Navi 10 [Radeon RX 5700 XT fixture]
+	13ff  fixture unknown gfx13xx device
+	1903  fixture pending gfx1170
+10de  NVIDIA
+	2684  AD102 fixture
+8086  Intel
+	56a0  DG2 fixture

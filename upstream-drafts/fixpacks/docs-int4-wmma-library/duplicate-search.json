@@ -1,0 +1,13 @@
+{
+  "ledger_id": null,
+  "ledger_status": null,
+  "matches": [],
+  "note": "Placeholder only. Duplicate search has not been run for this finding in findings-ledger.json. Nothing posted upstream.",
+  "post_url": null,
+  "queries": [
+    "rocWMMA iu4 documentation",
+    "gfx1201 INT4 WMMA library docs"
+  ],
+  "status": "placeholder",
+  "status_mark": "DRAFT - NOT POSTED"
+}

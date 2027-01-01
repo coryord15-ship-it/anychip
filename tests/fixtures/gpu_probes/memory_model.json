@@ -1,0 +1,19 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement. Litmus stand-in.",
+  "sku_id": "rx-9070-xt",
+  "device": "fixture-gfx1201",
+  "driver": "fixture-driver",
+  "rocm": "7.2.4-fixture",
+  "clang": "24-fixture",
+  "shape": "litmus",
+  "date": "2027-01-01",
+  "source_record": "tests/fixtures/gpu_probes/memory_model.json",
+  "tests": {
+    "mp": {"iterations": 1000, "histogram": {"flag1_data1": 900, "flag1_data0": 0, "flag0_data0": 100, "flag0_data1": 0}},
+    "sb": {"iterations": 1000, "histogram": {"r0_0_r1_0": 0, "other": 1000}},
+    "iriw": {"iterations": 1000, "histogram": {"seen_01_10": 0, "other": 1000}},
+    "atomic_add": {"iterations": 1, "histogram": {"final_mismatch": 0}}
+  },
+  "atomic_add": {"final": 1048576, "expected": 1048576}
+}

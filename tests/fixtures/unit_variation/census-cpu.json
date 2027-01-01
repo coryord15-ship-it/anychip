@@ -1,0 +1,8 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "device": "9900x3d",
+  "sku_id": "ryzen-9-9900x3d",
+  "cpuinfo_file": "cpuinfo-9900x3d.txt",
+  "sys_cpu_root": "cpu-sysfs"
+}

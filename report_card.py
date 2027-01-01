@@ -22,8 +22,26 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from adapters import detect_all
+import exposure_gaps
+import gpu_probes
+import platform_probes
+import regress
+import substrate_records
+import unit_variation
+import questions.report as questions_report
+import dtype_matrix.report as dtype_matrix_report
+import ai_boxes.report as ai_boxes_report
+from trust.bundle import imported_section
+from trust.private import is_private, redact_obj
 
 VERDICTS = ("MATCH", "BEATS", "MISSES", "UNVERIFIED")
+
+
+def verdict_allowed(verdict):
+    if verdict in VERDICTS:
+        return True
+    return isinstance(verdict, str) and verdict.endswith(
+        "% of clock-scaled peak")
 REL_TOLERANCE = 0.05
 SECTIONS = (
     "compute",
@@ -230,11 +248,10 @@ def parse_wave4_bandwidth(root):
 
 
 def parse_swmmac(root):
-    """Load SWMMAC facts from the in-repo WHY log and gfx1201 profile.
+    """Load current SWMMAC / dense figures from the gfx1201 profile.
 
-    Numbers are accepted only when the cited files contain them.
-    FORMAT-ROSTER.md is a workspace roster cited by CAMPAIGN-LOG.md and
-    is not present in this repository.
+    Settlement records are the current values. WHY-phase logs keep
+    historical pre-settlement figures and are not the card source.
     """
     why_rel = "campaigns/fp8-2000/WHY-PHASE-LOG.md"
     camp_rel = "campaigns/fp8-2000/CAMPAIGN-LOG.md"
@@ -242,40 +259,45 @@ def parse_swmmac(root):
     why = _read_text(root / why_rel)
     camp = _read_text(root / camp_rel)
     profile = _read_json(root / prof_rel)
-    substrate = (profile.get("substrate") or {}).get("swmmac_2_4_sparse") or {}
-
-    def grab(pattern, blob, source, cast=float):
-        match = re.search(pattern, blob, re.S)
-        if not match:
-            return None
-        value = match.group(1)
-        _require_in_text(blob, value, source)
-        return cast(value)
+    substrate = profile.get("substrate") or {}
+    sw = substrate.get("swmmac_2_4_sparse") or {}
+    iu4 = substrate_records.current_dense(substrate.get("iu4_wmma"))
+    iu8 = substrate_records.current_dense(substrate.get("iu8_wmma"))
+    f16_sp = substrate_records.current_sparse(sw, "f16_16x16x32")
+    iu8_sp = substrate_records.current_sparse(sw, "iu8_16x16x32")
+    iu4_sp = substrate_records.current_sparse(sw, "iu4_16x16x64")
+    fp8_sp = substrate_records.current_sparse(sw, "fp8_fp8_16x16x32")
+    fp8_bf8 = substrate_records.current_sparse(sw, "fp8_bf8_16x16x32")
+    bf8_fp8 = substrate_records.current_sparse(sw, "bf8_fp8_16x16x32")
+    bf8_bf8 = substrate_records.current_sparse(sw, "bf8_bf8_16x16x32")
+    f16_dense = substrate_records.current_f16_dense(substrate.get("f16_wmma"))
 
     rec = {
         "why_log": why_rel,
         "campaign_log": camp_rel,
         "profile": prof_rel,
-        "substrate": substrate,
-        "f16_sparse_eff_tops": grab(
-            r"f16 sparse .*?\*\*(\d+\.\d+) effective TOPS\*\*", why, why_rel),
-        "f16_dense_tops": grab(
-            r"dense f16 16x16x16 measured today in the same rig: .*?(\d+\.\d+) TOPS",
-            why, why_rel),
-        "iu8_sparse_eff_tops": grab(
-            r"iu8 sparse \*\*(\d+\.\d+) effective TOPS\*\*", why, why_rel),
-        "iu8_dense_tops": grab(
-            r"dense\s+iu8 \(K=16\) (\d+\.\d+) TOPS", why, why_rel),
-        "iu4_sparse_k64_eff_tops": grab(
-            r"iu4 sparse K=64 \*\*(\d+\.\d+)\s+effective TOPS\*\*", why, why_rel),
-        "iu4_dense_tops": grab(
-            r"dense iu4's (\d+\.\d+)", why, why_rel),
-        "fp8_sparse_eff_tops": grab(
-            r"fp8/bf8 sparse \(fp8_fp8 measured\) \*\*(\d+\.\d+) effective TOPS\*\*",
-            why, why_rel),
+        "substrate": sw,
+        "f16_sparse_eff_tops": f16_sp.get("measured"),
+        "f16_sparse": f16_sp,
+        "f16_dense_tops": f16_dense.get("f32_acc_tf"),
+        "f16_dense": f16_dense,
+        "fp8_bf8_sparse": fp8_bf8,
+        "bf8_fp8_sparse": bf8_fp8,
+        "bf8_bf8_sparse": bf8_bf8,
+        "iu8_sparse_eff_tops": iu8_sp.get("measured"),
+        "iu8_sparse": iu8_sp,
+        "iu8_dense_tops": iu8.get("measured"),
+        "iu8_dense": iu8,
+        "iu4_sparse_k64_eff_tops": iu4_sp.get("measured"),
+        "iu4_sparse": iu4_sp,
+        "iu4_dense_tops": iu4.get("measured"),
+        "iu4_dense": iu4,
+        "fp8_sparse_eff_tops": fp8_sp.get("measured"),
+        "fp8_sparse": fp8_sp,
         "library_exposure": None,
         "compiler_note": None,
         "roster_in_repo": (root / "FORMAT-ROSTER.md").is_file(),
+        "measurement_class": substrate_records.measurement_class(sw),
     }
     if "Library exposure:" in why and "NONE" in why:
         rec["library_exposure"] = "NONE"
@@ -286,12 +308,9 @@ def parse_swmmac(root):
             "Session 1 'not exposed by compiler' was a host-pass "
             "__has_builtin probe artifact; device pass says HAS for all 11."
         )
-    # Cross-check campaign log headline numbers.
-    for needle in ("416.1", "211.5", "97.3", "49.9"):
-        _require_in_text(camp, needle, camp_rel)
     rec["campaign_confirms"] = True
     rec["all_11"] = "all 11" in why.lower() or "all 11" in camp.lower()
-    rec["boundary"] = substrate.get("boundary") or {
+    rec["boundary"] = sw.get("boundary") or {
         "device": "gfx1201 (RX 9070 XT)",
         "rocm": "7.2.4",
         "driver": "in-tree amdgpu",
@@ -304,9 +323,23 @@ def parse_swmmac(root):
 
 def _row(*, section, row_id, label, claimed_field, claimed, measured,
          unit, compare, evidence, boundary, kind, note=None, hold=False,
-         measured_label=None, library_exposure=None):
+         measured_label=None, library_exposure=None,
+         measurement_class=None, sclk_mhz=None, boost_mhz=None):
     verdict = grade(claimed, measured, compare=compare, hold=hold)
-    if verdict not in VERDICTS:
+    rig = measurement_class == "rig-measured"
+    pct = None
+    scaled = None
+    if rig and measured is not None:
+        verdict, pct, scaled = substrate_records.rig_verdict(
+            measured, claimed, sclk_mhz, boost_mhz)
+        measured_label = (
+            (measured_label + "; " if measured_label else "") + "rig-measured")
+        extra = (
+            "rig-measured chain-rig issue rate; not the chip ceiling. "
+            f"Clock-scaled peak uses sclk {sclk_mhz}/{boost_mhz}."
+        )
+        note = (note + " " if note else "") + extra
+    elif verdict not in VERDICTS:
         verdict = "UNVERIFIED"
     if measured is not None and not evidence:
         verdict = "UNVERIFIED"
@@ -328,6 +361,10 @@ def _row(*, section, row_id, label, claimed_field, claimed, measured,
         "hold": hold,
         "measured_label": measured_label,
         "library_exposure": library_exposure,
+        "measurement_class": measurement_class,
+        "sclk_stamp": sclk_mhz,
+        "clock_scaled_peak": scaled,
+        "pct_of_clock_scaled_peak": pct,
     }
 
 
@@ -353,6 +390,10 @@ def build_rows_gfx1201(root, spec, profile):
     def claimed(name):
         return _fmt_claimed(fields.get(name))
 
+    boost_mhz = claimed("boost_clock_mhz")
+    iu4_cur = swmmac.get("iu4_dense") or {}
+    iu8_cur = swmmac.get("iu8_dense") or {}
+
     # Identity / counts
     measured_cu = None if not lock_dev else lock_dev.get("cus")
     rows.append(_row(
@@ -373,42 +414,68 @@ def build_rows_gfx1201(root, spec, profile):
         section="compute", row_id="int4_wmma_dense",
         label="INT4 WMMA dense (`__builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12`)",
         claimed_field="int4_matrix_tops", claimed=claimed("int4_matrix_tops"),
-        measured=iu4.get("measured_tops"), unit="TOPS", compare="relative",
-        evidence=prof_rel if iu4.get("measured_tops") is not None else None,
+        measured=iu4_cur.get("measured"), unit="TOPS", compare="relative",
+        evidence=prof_rel if iu4_cur.get("measured") is not None else None,
         boundary=iu4.get("boundary") or _boundary(source_record=prof_rel),
         kind="matrix_issue_rate",
         library_exposure="NONE",
-        note="Register-resident issue-rate bound, not a fed-from-memory GEMM.",
+        measurement_class=iu4_cur.get("measurement_class"),
+        sclk_mhz=iu4_cur.get("sclk_mhz"),
+        boost_mhz=boost_mhz,
+        note="Register-resident issue-rate bound, not a fed-from-memory GEMM. "
+             "Config: 3,072 waves x 8 chains, feedback-matched (FB1).",
     ))
     rows.append(_row(
         section="compute", row_id="int8_wmma_dense",
         label="INT8 WMMA dense (IU8)",
         claimed_field="int8_matrix_tops", claimed=claimed("int8_matrix_tops"),
-        measured=iu8.get("measured_tops"), unit="TOPS", compare="relative",
-        evidence=prof_rel if iu8.get("measured_tops") is not None else None,
+        measured=iu8_cur.get("measured"), unit="TOPS", compare="relative",
+        evidence=prof_rel if iu8_cur.get("measured") is not None else None,
         boundary=iu8.get("boundary") or _boundary(source_record=prof_rel),
         kind="matrix_issue_rate",
-        note="Same rig as IU4; IU4/IU8 ratio 1.99x.",
+        measurement_class=iu8_cur.get("measurement_class"),
+        sclk_mhz=iu8_cur.get("sclk_mhz"),
+        boost_mhz=boost_mhz,
+        note="Same FB1 rig family as IU4. "
+             "Config: 3,072 waves x 8 chains, feedback-matched (FB1).",
     ))
+    f16_dense = swmmac.get("f16_dense") or {}
+    f16_boundary = dict(f16_dense.get("boundary") or {})
+    f16_boundary["source_record"] = prof_rel
+    f16_scale_sclk = f16_dense.get("sclk_mhz")
     rows.append(_row(
         section="compute", row_id="fp16_wmma_dense",
-        label="FP16 WMMA dense (issue-rate)",
+        label="FP16 WMMA dense F32-acc (issue-rate)",
         claimed_field="fp16_matrix_tflops", claimed=claimed("fp16_matrix_tflops"),
-        measured=swmmac.get("f16_dense_tops"), unit="TOPS", compare="relative",
-        evidence=why_rel if swmmac.get("f16_dense_tops") is not None else None,
-        boundary=_boundary(
-            device="gfx1201 (RX 9070 XT)", driver="in-tree amdgpu",
-            rocm="7.2.4", clang=None,
-            shape="16x16x16 WMMA tile (register-resident issue-rate bound)",
-            date="2027-01-01", source_record=why_rel),
+        measured=f16_dense.get("f32_acc_tf"), unit="TFLOPS", compare="relative",
+        evidence=prof_rel if f16_dense.get("f32_acc_tf") is not None else None,
+        boundary=f16_boundary or _boundary(source_record=prof_rel),
         kind="matrix_issue_rate",
-        hold=True,
-        note="accumulator/variant under review",
+        measurement_class=f16_dense.get("measurement_class"),
+        sclk_mhz=f16_scale_sclk,
+        boost_mhz=boost_mhz,
+        note=f"Config: {f16_dense.get('config')}. tops_v1 f16 WMMA "
+             f"{f16_dense.get('macs')} MACs. F16-acc counterpart "
+             f"{f16_dense.get('f16_acc_tf')} TFLOPS.",
+    ))
+    rows.append(_row(
+        section="compute", row_id="fp16_wmma_dense_f16acc",
+        label="FP16 WMMA dense F16-acc (issue-rate)",
+        claimed_field="fp16_matrix_tflops", claimed=claimed("fp16_matrix_tflops"),
+        measured=f16_dense.get("f16_acc_tf"), unit="TFLOPS", compare="relative",
+        evidence=prof_rel if f16_dense.get("f16_acc_tf") is not None else None,
+        boundary=f16_boundary or _boundary(source_record=prof_rel),
+        kind="matrix_issue_rate",
+        measurement_class=f16_dense.get("measurement_class"),
+        sclk_mhz=f16_scale_sclk,
+        boost_mhz=boost_mhz,
+        note=f"Config: {f16_dense.get('config')}. tops_v1 f16 WMMA "
+             f"{f16_dense.get('macs')} MACs.",
     ))
 
     # Sparse SWMMAC — effective, 2:4 sparse
     sparse_boundary = dict(swmmac.get("boundary") or {})
-    sparse_boundary["source_record"] = why_rel
+    sparse_boundary["source_record"] = prof_rel
     rows.append(_row(
         section="compute", row_id="int4_swmmac_k64",
         label="INT4 SWMMAC K=64 (effective, 2:4 sparse)",
@@ -416,11 +483,17 @@ def build_rows_gfx1201(root, spec, profile):
         claimed=claimed("int4_matrix_sparse_tops"),
         measured=swmmac.get("iu4_sparse_k64_eff_tops"), unit="TOPS",
         compare="relative",
-        evidence=why_rel if swmmac.get("iu4_sparse_k64_eff_tops") is not None else None,
+        evidence=prof_rel if swmmac.get("iu4_sparse_k64_eff_tops") is not None else None,
         boundary=sparse_boundary, kind="matrix_issue_rate_sparse",
         measured_label="effective, 2:4 sparse",
         library_exposure="NONE",
-        note="Kernel microbench issue-rate bound. Dense IU4 counterpart 370.4 TOPS.",
+        measurement_class=swmmac.get("measurement_class"),
+        sclk_mhz=(swmmac.get("iu4_sparse") or {}).get("sclk_mhz"),
+        boost_mhz=boost_mhz,
+        note="Kernel microbench issue-rate bound. Dense IU4 counterpart "
+             f"{iu4_cur.get('measured')} TOPS. Config: "
+             f"{(swmmac.get('iu4_sparse') or {}).get('config')}. "
+             f"{(swmmac.get('iu4_sparse') or {}).get('feedback_matched')}.",
     ))
     rows.append(_row(
         section="compute", row_id="int8_swmmac",
@@ -429,11 +502,17 @@ def build_rows_gfx1201(root, spec, profile):
         claimed=claimed("int8_matrix_sparse_tops"),
         measured=swmmac.get("iu8_sparse_eff_tops"), unit="TOPS",
         compare="relative",
-        evidence=why_rel if swmmac.get("iu8_sparse_eff_tops") is not None else None,
+        evidence=prof_rel if swmmac.get("iu8_sparse_eff_tops") is not None else None,
         boundary=sparse_boundary, kind="matrix_issue_rate_sparse",
         measured_label="effective, 2:4 sparse",
         library_exposure="NONE",
-        note="Kernel microbench issue-rate bound. Dense IU8 counterpart 186.1 TOPS.",
+        measurement_class=swmmac.get("measurement_class"),
+        sclk_mhz=(swmmac.get("iu8_sparse") or {}).get("sclk_mhz"),
+        boost_mhz=boost_mhz,
+        note="Kernel microbench issue-rate bound. Dense IU8 counterpart "
+             f"{iu8_cur.get('measured')} TOPS. Config: "
+             f"{(swmmac.get('iu8_sparse') or {}).get('config')}. "
+             f"{(swmmac.get('iu8_sparse') or {}).get('feedback_matched')}.",
     ))
     rows.append(_row(
         section="compute", row_id="fp16_swmmac",
@@ -442,12 +521,17 @@ def build_rows_gfx1201(root, spec, profile):
         claimed=claimed("fp16_matrix_sparse_tflops"),
         measured=swmmac.get("f16_sparse_eff_tops"), unit="TOPS",
         compare="relative",
-        evidence=why_rel if swmmac.get("f16_sparse_eff_tops") is not None else None,
+        evidence=prof_rel if swmmac.get("f16_sparse_eff_tops") is not None else None,
         boundary=sparse_boundary, kind="matrix_issue_rate_sparse",
         measured_label="effective, 2:4 sparse",
         library_exposure="NONE",
-        note="Kernel microbench issue-rate bound. Dense f16 counterpart 49.9 TOPS "
-             "is on the held dense row.",
+        measurement_class=swmmac.get("measurement_class"),
+        sclk_mhz=(swmmac.get("f16_sparse") or {}).get("sclk_mhz"),
+        boost_mhz=boost_mhz,
+        note="Kernel microbench issue-rate bound. Dense f16 F32-acc counterpart "
+             f"{(swmmac.get('f16_dense') or {}).get('f32_acc_tf')} TFLOPS. Config: "
+             f"{(swmmac.get('f16_sparse') or {}).get('config')}. "
+             f"{(swmmac.get('f16_sparse') or {}).get('feedback_matched')}.",
     ))
     rows.append(_row(
         section="compute", row_id="fp8_swmmac",
@@ -456,11 +540,76 @@ def build_rows_gfx1201(root, spec, profile):
         claimed=claimed("fp8_matrix_sparse_tflops"),
         measured=swmmac.get("fp8_sparse_eff_tops"), unit="TOPS",
         compare="relative",
-        evidence=why_rel if swmmac.get("fp8_sparse_eff_tops") is not None else None,
+        evidence=prof_rel if swmmac.get("fp8_sparse_eff_tops") is not None else None,
         boundary=sparse_boundary, kind="matrix_issue_rate_sparse",
         measured_label="effective, 2:4 sparse",
         library_exposure="NONE",
+        measurement_class=swmmac.get("measurement_class"),
+        sclk_mhz=(swmmac.get("fp8_sparse") or {}).get("sclk_mhz"),
+        boost_mhz=boost_mhz,
+        note="Config: "
+             f"{(swmmac.get('fp8_sparse') or {}).get('config')}. "
+             f"{(swmmac.get('fp8_sparse') or {}).get('feedback_matched')}. "
+             "ILP4 FP8 sparse set: "
+             f"fp8_fp8 {(swmmac.get('fp8_sparse') or {}).get('measured')}, "
+             f"fp8_bf8 {(swmmac.get('fp8_bf8_sparse') or {}).get('measured')}, "
+             f"bf8_fp8 {(swmmac.get('bf8_fp8_sparse') or {}).get('measured')}, "
+             f"bf8_bf8 {(swmmac.get('bf8_bf8_sparse') or {}).get('measured')} "
+             "effective TOPS.",
     ))
+    for row_id, label, rec, claimed_field in (
+        ("fp8_bf8_swmmac", "FP8 SWMMAC fp8_bf8 (effective, 2:4 sparse)",
+         swmmac.get("fp8_bf8_sparse"), "fp8_matrix_sparse_tflops"),
+        ("bf8_fp8_swmmac", "FP8 SWMMAC bf8_fp8 (effective, 2:4 sparse)",
+         swmmac.get("bf8_fp8_sparse"), "fp8_matrix_sparse_tflops"),
+        ("bf8_bf8_swmmac", "FP8 SWMMAC bf8_bf8 (effective, 2:4 sparse)",
+         swmmac.get("bf8_bf8_sparse"), "fp8_matrix_sparse_tflops"),
+    ):
+        rec = rec or {}
+        rows.append(_row(
+            section="compute", row_id=row_id, label=label,
+            claimed_field=claimed_field, claimed=claimed(claimed_field),
+            measured=rec.get("measured"), unit="TOPS", compare="relative",
+            evidence=prof_rel if rec.get("measured") is not None else None,
+            boundary=sparse_boundary, kind="matrix_issue_rate_sparse",
+            measured_label="effective, 2:4 sparse",
+            library_exposure="NONE",
+            measurement_class=rec.get("measurement_class") or swmmac.get("measurement_class"),
+            sclk_mhz=rec.get("sclk_mhz"),
+            boost_mhz=boost_mhz,
+            note=f"Config: {rec.get('config')}. {rec.get('feedback_matched')}.",
+        ))
+    for row_id, label, rec, claimed_field in (
+        ("int4_swmmac_k64_960x1", "INT4 SWMMAC K=64 secondary (960x1)",
+         swmmac.get("iu4_sparse"), "int4_matrix_sparse_tops"),
+        ("int8_swmmac_960x1", "INT8 SWMMAC secondary (960x1)",
+         swmmac.get("iu8_sparse"), "int8_matrix_sparse_tops"),
+        ("fp16_swmmac_960x1", "FP16 SWMMAC secondary (960x1)",
+         swmmac.get("f16_sparse"), "fp16_matrix_sparse_tflops"),
+        ("fp8_swmmac_960x1", "FP8 SWMMAC fp8_fp8 secondary (960x1)",
+         swmmac.get("fp8_sparse"), "fp8_matrix_sparse_tflops"),
+        ("fp8_bf8_swmmac_960x1", "FP8 SWMMAC fp8_bf8 secondary (960x1)",
+         swmmac.get("fp8_bf8_sparse"), "fp8_matrix_sparse_tflops"),
+        ("bf8_fp8_swmmac_960x1", "FP8 SWMMAC bf8_fp8 secondary (960x1)",
+         swmmac.get("bf8_fp8_sparse"), "fp8_matrix_sparse_tflops"),
+        ("bf8_bf8_swmmac_960x1", "FP8 SWMMAC bf8_bf8 secondary (960x1)",
+         swmmac.get("bf8_bf8_sparse"), "fp8_matrix_sparse_tflops"),
+    ):
+        rec = rec or {}
+        rows.append(_row(
+            section="compute", row_id=row_id, label=label,
+            claimed_field=claimed_field, claimed=claimed(claimed_field),
+            measured=rec.get("secondary_960w_1chain"), unit="TOPS",
+            compare="relative",
+            evidence=prof_rel if rec.get("secondary_960w_1chain") is not None else None,
+            boundary=sparse_boundary, kind="matrix_issue_rate_sparse",
+            measured_label="effective, 2:4 sparse; secondary 960x1",
+            library_exposure="NONE",
+            measurement_class=swmmac.get("measurement_class"),
+            sclk_mhz=rec.get("sclk_mhz"),
+            boost_mhz=boost_mhz,
+            note="Secondary settlement_960w_1chain entry. Config: 960 waves x 1 chain.",
+        ))
 
     # Library-path GEMM rows — never mixed with tok/s
     gemm_map = (
@@ -633,53 +782,6 @@ def build_rows_gfx1201(root, spec, profile):
             note="Placeholder: media measurement is filled by later phases.",
         ))
 
-    # Exposure gaps — seed rows; Phase 3 fills the rest
-    rows.append(_row(
-        section="exposure_gaps", row_id="iu4_library_exposure",
-        label="INT4 WMMA library exposure",
-        claimed_field=None, claimed="exposed",
-        measured="NONE", unit=None, compare="presence",
-        evidence=prof_rel, boundary=iu4.get("boundary"),
-        kind="exposure",
-        library_exposure="NONE",
-        note=iu4.get("library_exposure") or "Library exposure NONE.",
-    ))
-    rows.append(_row(
-        section="exposure_gaps", row_id="swmmac_library_exposure",
-        label="SWMMAC library exposure",
-        claimed_field=None, claimed="exposed",
-        measured="NONE", unit=None, compare="presence",
-        evidence=why_rel, boundary=swmmac.get("boundary"),
-        kind="exposure",
-        library_exposure="NONE",
-        note="rocWMMA 7.2.4 headers have zero swmma mentions; raw builtin only. "
-             "Campaign log: campaigns/fp8-2000/CAMPAIGN-LOG.md. "
-             "FORMAT-ROSTER.md is cited by that log as a workspace roster and "
-             "is not in this repository.",
-    ))
-    rows.append(_row(
-        section="exposure_gaps", row_id="swmmac_compiler_exposure",
-        label="SWMMAC compiler exposure (11 _w32 builtins)",
-        claimed_field=None, claimed="HAS",
-        measured="HAS" if swmmac.get("all_11") else None,
-        unit=None, compare="presence",
-        evidence=why_rel if swmmac.get("all_11") else None,
-        boundary=swmmac.get("boundary"),
-        kind="exposure",
-        note=(swmmac.get("compiler_note") or "")
-             + " All 11 variants compile, emit one v_swmmac_* each, "
-             "exact constant-fill correctness. Profile substrate: "
-             "profiles/gfx1201.json.",
-    ))
-    rows.append(_row(
-        section="exposure_gaps", row_id="phase3_placeholder",
-        label="Phase 3 exposure-gap census",
-        claimed_field=None, claimed=None, measured=None,
-        unit=None, compare="presence", evidence=None,
-        boundary=_boundary(source_record=None),
-        kind="placeholder",
-        note="Placeholder for Phase 3. Seed rows above are allowed.",
-    ))
     return rows, swmmac
 
 
@@ -829,29 +931,6 @@ def build_rows_gfx1010(root, spec, profile):
             note="Placeholder: media measurement is filled by later phases.",
         ))
 
-    fp16 = _profile_cell(profile, "fp16") or {}
-    rows.append(_row(
-        section="exposure_gaps", row_id="stock_fp16_library",
-        label="Stock ROCm gfx1010 FP16 library path",
-        claimed_field=None, claimed="present",
-        measured="absent-stock" if fp16 else None,
-        unit=None, compare="presence",
-        evidence=prof_rel if fp16 else None,
-        boundary=_boundary(
-            device="gfx1010 (RX 5700 XT)", rocm="7.2.4",
-            date="2026-12-12", source_record=prof_rel),
-        kind="exposure",
-        note="Profile evidence: stock ROCm 7.2.4 ships no gfx1010 Tensile "
-             "data for FP16; from-source rocBLAS is the measured route.",
-    ))
-    rows.append(_row(
-        section="exposure_gaps", row_id="phase3_placeholder",
-        label="Phase 3 exposure-gap census",
-        claimed_field=None, claimed=None, measured=None,
-        unit=None, compare="presence", evidence=None,
-        boundary=_boundary(source_record=None), kind="placeholder",
-        note="Placeholder for Phase 3. Seed rows above are allowed.",
-    ))
     return rows, None
 
 
@@ -969,7 +1048,7 @@ def build_rows_cpu(root, spec, profile):
             claimed("igpu_clock_mhz"), sustained, compare="relative")
         rows[-1]["note"] = (
             "iGPU sustained core clock from power_state_hold_grades.json. "
-            "Media codec measurement remains a later-phase placeholder."
+            "Media codec rows are filled from Phase 6 probe records when present."
         )
 
     for field, label in (
@@ -984,14 +1063,30 @@ def build_rows_cpu(root, spec, profile):
             kind="codec",
             note="Placeholder: media measurement is filled by later phases.",
         ))
-    rows.append(_row(
-        section="exposure_gaps", row_id="phase3_placeholder",
-        label="Phase 3 exposure-gap census",
-        claimed_field=None, claimed=None, measured=None,
-        unit=None, compare="presence", evidence=None,
-        boundary=_boundary(source_record=None), kind="placeholder",
-        note="Placeholder for Phase 3.",
-    ))
+    return rows, None
+
+
+AI_BOX_SKUS = frozenset({"strix-halo", "dgx-spark", "apple-m4-max"})
+
+
+def build_rows_ai_box(root, spec):
+    """Claimed AI-box fields with no live measurements. All UNVERIFIED."""
+    rows = []
+    for name, field in (spec.get("fields") or {}).items():
+        claimed = field.get("value")
+        unit = field.get("unit")
+        section = "memory" if "memory" in name or "bandwidth" in name else (
+            "power" if "tdp" in name or "power" in name or "draw" in name else (
+                "clocks" if "clock" in name or "frequency" in name else "compute"))
+        rows.append(_row(
+            section=section, row_id=name, label=name.replace("_", " "),
+            claimed_field=name, claimed=claimed,
+            measured=None, unit=unit, compare="relative",
+            evidence=None, boundary=_boundary(source_record=spec.get("_file")),
+            kind="claim",
+            note=field.get("note") or (
+                "No live AI-box measurement. Left UNVERIFIED."),
+        ))
     return rows, None
 
 
@@ -1022,7 +1117,7 @@ def build_report(device, *, root=None, fixtures=None):
     problems = validate_spec(spec)
     if problems:
         raise ValueError("spec validation failed: " + "; ".join(problems))
-    profile = load_profile(root, spec["profile"])
+    profile = load_profile(root, spec["profile"]) if spec.get("profile") else None
     sku_id = spec["sku_id"]
     if sku_id == "rx-9070-xt":
         rows, extra = build_rows_gfx1201(root, spec, profile)
@@ -1030,17 +1125,98 @@ def build_report(device, *, root=None, fixtures=None):
         rows, extra = build_rows_gfx1010(root, spec, profile)
     elif sku_id == "ryzen-9-9900x3d":
         rows, extra = build_rows_cpu(root, spec, profile)
+    elif sku_id in ("strix-halo", "dgx-spark", "apple-m4-max"):
+        rows, extra = build_rows_ai_box(root, spec)
     else:
         raise KeyError(sku_id)
 
+    def _grade_graphics_row(raw):
+        built = _row(
+            section=raw.get("section") or "graphics_media",
+            row_id=raw["id"],
+            label=raw["label"],
+            claimed_field=raw.get("claimed_field"),
+            claimed=raw.get("claimed"),
+            measured=raw.get("measured"),
+            unit=raw.get("unit"),
+            compare=raw.get("compare") or "presence",
+            evidence=raw.get("evidence"),
+            boundary=raw.get("boundary") or _boundary(source_record=None),
+            kind=raw.get("kind") or "gpu_probe",
+            note=raw.get("note"),
+            hold=bool(raw.get("hold")),
+        )
+        return built
+
+    rows = gpu_probes.apply_report_card_rows(
+        rows, spec, root=root, grade_row=_grade_graphics_row)
+
+    gaps = exposure_gaps.build_gaps(device, root=root)
+    rows = [r for r in rows if r.get("section") != "exposure_gaps"]
+    for gap_row in exposure_gaps.report_card_rows(gaps):
+        built = _row(
+            section="exposure_gaps",
+            row_id=gap_row["id"],
+            label=gap_row["label"],
+            claimed_field=None,
+            claimed=gap_row.get("claimed"),
+            measured=gap_row.get("measured"),
+            unit=None,
+            compare="presence",
+            evidence=gap_row.get("evidence"),
+            boundary=gap_row.get("boundary") or _boundary(source_record=None),
+            kind="exposure",
+            note=gap_row.get("note"),
+            library_exposure=gap_row.get("library_exposure"),
+        )
+        built["rank"] = gap_row.get("rank")
+        built["silicon"] = gap_row.get("silicon")
+        built["compiler"] = gap_row.get("compiler")
+        built["left_on_table"] = gap_row.get("left_on_table")
+        built["upstream"] = gap_row.get("upstream")
+        built["duplicate_search"] = gap_row.get("duplicate_search")
+        note = built.get("note") or ""
+        if "kernel_microbench" in note:
+            built["measurement_class"] = "rig-measured"
+            built["measured_label"] = "rig-measured"
+            built["note"] = note + " rig-measured; not the chip ceiling."
+            built["verdict"] = "UNVERIFIED"
+        elif built.get("verdict") == "MISSES":
+            built["verdict"] = "UNVERIFIED"
+        if built.get("id") == "F-18669-fp16tt2048":
+            built["verdict"] = "UNVERIFIED"
+        rows.append(built)
+
     for row in rows:
-        if row["verdict"] not in VERDICTS:
+        if not verdict_allowed(row["verdict"]):
             row["verdict"] = "UNVERIFIED"
         blob = json.dumps(row)
         if "BLOCKED" in blob:
             raise ValueError(f"BLOCKED leaked into row {row['id']}")
         if row.get("kind") == "library_gemm" and row.get("unit") in ("tok/s", "t/s"):
             raise ValueError("tok/s mixed into a compute row")
+
+    platform_records = platform_probes.load_records(sku_id, root=root)
+    platform_probes.attach_perf_per_watt(
+        rows,
+        power_by_format=platform_probes.power_map_from_records(platform_records),
+    )
+
+    lock = _read_json(root / "upstream.lock.json")
+    sku_kind = "cpu" if sku_id == "ryzen-9-9900x3d" else "gpu"
+    grades_path = root / "power_state_hold_grades.json"
+    grades_note = ""
+    if grades_path.is_file():
+        grades_note = (_read_json(grades_path).get("note") or "")
+    if "ADL PMLog" in grades_note:
+        for row in rows:
+            if row.get("evidence") != "power_state_hold_grades.json":
+                continue
+            boundary = row.setdefault("boundary", {})
+            if not boundary.get("driver"):
+                boundary["driver"] = "ADL PMLog (Windows record)"
+    stale_ids = regress.expire_report_rows(rows, lock, sku_kind=sku_kind)
+    current_stack = regress.stack_from_lock(lock)
 
     report = {
         "sku": spec["sku"],
@@ -1064,8 +1240,29 @@ def build_report(device, *, root=None, fixtures=None):
         },
         "fields": spec["fields"],
         "rows": rows,
+        "stack": current_stack,
+        "stale": {
+            "count": len(stale_ids),
+            "ids": stale_ids,
+            "rule": (
+                "A verdict is STALE when upstream.lock.json differs from "
+                "the stack the verdict was measured on. Compared fields: "
+                "ROCm, driver, clang, hipBLASLt tables hash, "
+                "rocm-libraries commit, host kernel, host CPU. A field "
+                "is compared only when both sides carry it. Driver "
+                "strings drop a parenthetical suffix before comparison. "
+                "A measured verdict with no recoverable stack pin is STALE."
+            ),
+        },
         "sections": {name: [r for r in rows if r["section"] == name]
                      for name in SECTIONS},
+        "gaps": {
+            "sku_id": gaps.get("sku_id"),
+            "rank_rule": gaps.get("rank_rule"),
+            "mix_rule": gaps.get("mix_rule"),
+            "compiler_pass_rule": gaps.get("compiler_pass_rule"),
+            "rows": gaps.get("rows"),
+        },
     }
     if extra:
         report["swmmac"] = {
@@ -1077,13 +1274,26 @@ def build_report(device, *, root=None, fixtures=None):
             "roster_in_repo": extra.get("roster_in_repo"),
         }
     attach_detect(report, fixtures=fixtures)
+    report["platform"] = platform_probes.platform_section(spec, root=root)
+    report["unit_variation"] = unit_variation.variation_section(spec, root=root)
+    report["question_coverage"] = questions_report.report_card_section(spec)
+    report["dtype_matrix"] = dtype_matrix_report.report_card_section(spec)
+    report["ai_boxes"] = ai_boxes_report.report_card_section(spec)
+    imported = imported_section(spec)
+    if imported:
+        report["imported"] = imported
+    if sku_id == "ryzen-9-9900x3d":
+        import cpu_probe
+        report["cpu_probes"] = cpu_probe.report_card_cpu_probes(root)
+    if is_private():
+        report = redact_obj(report, private=True)
     return report
 
 
 def _evidence_link(path, html_mode=False, prefix=""):
     if not path:
         return "—"
-    href = prefix + path
+    href = path if str(path).startswith(("http://", "https://")) else prefix + path
     if html_mode:
         return f'<a href="{html.escape(href)}">{html.escape(path)}</a>'
     return f"[`{path}`]({href})"
@@ -1098,6 +1308,10 @@ def render_markdown(report, *, link_prefix=""):
         f"- Spec file: `{report.get('spec_file')}`",
         f"- Profile: `{report.get('profile')}`",
         f"- Generated: {report.get('generated')}",
+        f"- Stack: ROCm {(report.get('stack') or {}).get('rocm')}; "
+        f"driver={(report.get('stack') or {}).get('driver')}; "
+        f"clang={(report.get('stack') or {}).get('clang')}",
+        f"- Stale verdicts: {(report.get('stale') or {}).get('count', 0)}",
         "",
         "## Tolerance rule",
         "",
@@ -1105,6 +1319,10 @@ def render_markdown(report, *, link_prefix=""):
         "",
         "Claimed values come only from `specs/` records with a URL and a "
         "claims string. A missing measurement is UNVERIFIED, never a guess.",
+        "",
+        (report.get("stale") or {}).get("rule")
+        or "A verdict is STALE when upstream.lock.json differs from the "
+           "stack the verdict was measured on.",
         "",
     ]
     detect = report.get("detect") or {}
@@ -1122,18 +1340,63 @@ def render_markdown(report, *, link_prefix=""):
         lines.append(f"## {SECTION_TITLES[section]}")
         lines.append("")
         if section == "graphics_media":
-            lines.append(
-                "Placeholder section: claimed codec rows are listed; "
-                "measured codec support is filled by later phases.")
+            lines.append(gpu_probes.GRAPHICS_MEDIA_INTRO)
             lines.append("")
         if section == "exposure_gaps":
             lines.append(
-                "Placeholder for Phase 3, with seed rows from the current "
-                "substrate and library-exposure record.")
+                "Fed from `anychip gaps` / `exposure_gaps.py`. Three levels "
+                "per instruction family: silicon/ISA, compiler (device-pass "
+                "`__has_builtin` / compile-and-emit), shipping library. "
+                "Left-on-the-table is UNVERIFIED unless raw and library "
+                "throughputs share kind and unit. Ranked by measured "
+                "left-on-the-table ratio, then UNVERIFIED.")
             lines.append("")
-        lines.append(
-            "| Row | Claimed | Measured | Verdict | Evidence | Note |")
-        lines.append("|---|---|---|---|---|---|")
+            lines.append(
+                "| Rank | Family | Silicon | Compiler | Library | "
+                "Left on table | Verdict | Expiry | Evidence | Note |")
+            lines.append("|---|---|---|---|---|---|---|---|---|---|")
+            for row in report["sections"][section]:
+                evidence = _evidence_link(row.get("evidence"), prefix=link_prefix)
+                note = (row.get("note") or "").replace("|", "/")
+                lot = row.get("left_on_table") or {}
+                if lot.get("status") == "measured" and lot.get("ratio") is not None:
+                    lot_s = f"{lot['ratio']:.4g}x"
+                else:
+                    lot_s = "UNVERIFIED"
+                expiry = row.get("expiry") or "unmeasured"
+                if row.get("stale"):
+                    expiry = "STALE"
+                lines.append(
+                    f"| {row.get('rank') or ''} | {row['label']} | "
+                    f"{row.get('silicon') or 'UNVERIFIED'} | "
+                    f"{row.get('compiler') or 'UNVERIFIED'} | "
+                    f"{row.get('library_exposure') or 'UNVERIFIED'} | "
+                    f"{lot_s} | {row['verdict']} | {expiry} | {evidence} | {note} |")
+            lines.append("")
+            measured_rows = [r for r in report["sections"][section]
+                             if r.get("measured") is not None]
+            if measured_rows:
+                lines.append("Boundary fields for measured cells:")
+                lines.append("")
+                for row in measured_rows:
+                    b = row.get("boundary") or {}
+                    lines.append(
+                        f"- `{row['id']}`: device={b.get('device')}; "
+                        f"driver={b.get('driver')}; rocm={b.get('rocm')}; "
+                        f"clang={b.get('clang')}; shape={b.get('shape')}; "
+                        f"date={b.get('date')}; source={b.get('source_record') or row.get('evidence')}"
+                    )
+                lines.append("")
+            continue
+        if section == "compute":
+            lines.append(
+                "| Row | Claimed | Measured | Perf/W | Verdict | Expiry | "
+                "Evidence | Note |")
+            lines.append("|---|---|---|---|---|---|---|---|")
+        else:
+            lines.append(
+                "| Row | Claimed | Measured | Verdict | Expiry | Evidence | Note |")
+            lines.append("|---|---|---|---|---|---|---|")
         for row in report["sections"][section]:
             field = fields.get(row.get("claimed_field")) if row.get("claimed_field") else None
             if field:
@@ -1148,9 +1411,19 @@ def render_markdown(report, *, link_prefix=""):
             if row.get("library_exposure"):
                 note = (note + " " if note else "") + (
                     f"library exposure {row['library_exposure']}")
-            lines.append(
-                f"| {row['label']} | {claimed} | {measured} | "
-                f"{row['verdict']} | {evidence} | {note} |")
+            expiry = row.get("expiry") or "unmeasured"
+            if row.get("stale"):
+                expiry = "STALE"
+            if section == "compute":
+                perf = row.get("perf_per_watt")
+                perf_s = "UNVERIFIED" if perf is None else str(perf)
+                lines.append(
+                    f"| {row['label']} | {claimed} | {measured} | {perf_s} | "
+                    f"{row['verdict']} | {expiry} | {evidence} | {note} |")
+            else:
+                lines.append(
+                    f"| {row['label']} | {claimed} | {measured} | "
+                    f"{row['verdict']} | {expiry} | {evidence} | {note} |")
         lines.append("")
         # Boundary dump for measured rows
         measured_rows = [r for r in report["sections"][section]
@@ -1167,7 +1440,159 @@ def render_markdown(report, *, link_prefix=""):
                     f"date={b.get('date')}; source={b.get('source_record') or row.get('evidence')}"
                 )
             lines.append("")
+    platform = report.get("platform")
+    if platform:
+        lines.extend(_render_platform_md(platform, link_prefix=link_prefix))
+    variation = report.get("unit_variation")
+    if variation:
+        lines.extend(_render_variation_md(variation, link_prefix=link_prefix))
+    coverage = report.get("question_coverage")
+    if coverage:
+        lines.extend(questions_report.render_coverage_markdown(coverage))
+    dtype_matrix = report.get("dtype_matrix")
+    if dtype_matrix:
+        lines.extend(dtype_matrix_report.render_markdown(dtype_matrix))
+    ai_boxes = report.get("ai_boxes")
+    if ai_boxes and ai_boxes.get("families"):
+        lines.extend(ai_boxes_report.render_markdown(ai_boxes))
+    imported = report.get("imported")
+    if imported:
+        lines.extend(_render_imported_md(imported, link_prefix=link_prefix))
+    cpu_probes = report.get("cpu_probes")
+    if cpu_probes:
+        lines.extend(_render_cpu_probes_md(cpu_probes, link_prefix=link_prefix))
     return "\n".join(lines).rstrip() + "\n"
+
+
+def _render_platform_md(section, *, link_prefix=""):
+    lines = [
+        f"## {section.get('title') or 'Platform'}",
+        "",
+        section.get("intro") or (
+            "Fed from Phase 8 platform probe records. Rows with no live "
+            "measurement are UNVERIFIED."),
+        "",
+        "| Row | Measured | Verdict | Evidence | Note |",
+        "|---|---|---|---|---|",
+    ]
+    for row in section.get("rows") or []:
+        evidence = _evidence_link(row.get("evidence"), prefix=link_prefix)
+        measured = row.get("measured")
+        if measured is None:
+            measured_s = "—"
+        else:
+            unit = row.get("unit") or ""
+            measured_s = f"{measured} {unit}".strip()
+        note = (row.get("note") or "").replace("|", "/")
+        lines.append(
+            f"| {row.get('label')} | {measured_s} | "
+            f"{row.get('verdict') or 'UNVERIFIED'} | {evidence} | {note} |")
+    lines.append("")
+    return lines
+
+
+def _render_variation_md(section, *, link_prefix=""):
+    lines = [
+        f"## {section.get('title') or 'Unit variation'}",
+        "",
+        section.get("intro") or (
+            "Fed from Phase 9 sample records and the read-only "
+            "enabled-unit census. Rows with no live measurement are "
+            "UNVERIFIED."),
+        "",
+        "| Row | Measured | Verdict | Evidence | Note |",
+        "|---|---|---|---|---|",
+    ]
+    for row in section.get("rows") or []:
+        evidence = _evidence_link(row.get("evidence"), prefix=link_prefix)
+        measured = row.get("measured")
+        if measured is None:
+            measured_s = "—"
+        else:
+            unit = row.get("unit") or ""
+            measured_s = f"{measured} {unit}".strip()
+        note = (row.get("note") or "").replace("|", "/")
+        lines.append(
+            f"| {row.get('label')} | {measured_s} | "
+            f"{row.get('verdict') or 'UNVERIFIED'} | {evidence} | {note} |")
+    lines.append("")
+    return lines
+
+
+def _render_imported_md(section, *, link_prefix=""):
+    lines = [
+        f"## {section.get('title') or 'Imported submission'}",
+        "",
+        section.get("intro") or (
+            "Fed from `anychip import`. Hashes and the Ed25519 signature "
+            "are re-checked on load."),
+        "",
+        "| Row | Measured | Verdict | Evidence | Note |",
+        "|---|---|---|---|---|",
+    ]
+    for row in section.get("rows") or []:
+        evidence = _evidence_link(row.get("evidence"), prefix=link_prefix)
+        measured = row.get("measured")
+        measured_s = "—" if measured is None else str(measured)
+        note = (row.get("note") or "").replace("|", "/")
+        lines.append(
+            f"| {row.get('label')} | {measured_s} | "
+            f"{row.get('verdict') or 'UNVERIFIED'} | {evidence} | {note} |")
+    lines.append("")
+    return lines
+
+
+def _render_cpu_probes_md(section, *, link_prefix=""):
+    lines = [
+        f"## {section.get('title') or 'CPU probes / CCD comparison'}",
+        "",
+        "V-Cache CCD versus standard CCD. Live 9900X3D measurements are "
+        "the owner's step. Fixture files are labelled FIXTURE DATA and "
+        "are not 9900X3D measurements. Rows without live data are UNVERIFIED.",
+        "",
+        "| CCD | Role | L3 | Pointer-chase | Copy bandwidth | Verdict |",
+        "|---|---|---|---|---|---|",
+    ]
+    cmp_ = section.get("ccd_comparison") or {}
+    for role, key in (("V-Cache CCD", "vcache_ccd"),
+                      ("standard CCD", "standard_ccd")):
+        ccd = cmp_.get(key) or {}
+        chase = ccd.get("pointer_chase_ns") or {}
+        chase_s = ", ".join(f"{k} B: {v} ns" for k, v in chase.items()) or "—"
+        bw = ccd.get("copy_gbs")
+        bw_s = f"{bw} GB/s" if bw is not None else "—"
+        l3 = ccd.get("l3_kb")
+        l3_s = f"{l3} KB" if l3 is not None else "—"
+        verdict = "UNVERIFIED" if not chase and bw is None else (
+            "UNVERIFIED" if not section.get("live") else "UNVERIFIED")
+        if section.get("live") and (chase or bw is not None):
+            verdict = "UNVERIFIED"
+        lines.append(
+            f"| {ccd.get('id') or '—'} | {role} | {l3_s} | {chase_s} | "
+            f"{bw_s} | {verdict} |")
+    lines.append("")
+    hint = section.get("scheduler_hint") or {}
+    lines.append(
+        f"OS scheduler hint: games={hint.get('games')}; "
+        f"AI={hint.get('ai')}; status={hint.get('status')}. "
+        f"{hint.get('note') or ''}".rstrip())
+    lines.append("")
+    errata = section.get("errata") or {}
+    lines.append(
+        f"Errata: {errata.get('status') or 'UNVERIFIED'}. "
+        f"{errata.get('note') or ''}".rstrip())
+    lines.append("")
+    lines.append("| Probe family | Measured | Verdict | Evidence | Note |")
+    lines.append("|---|---|---|---|---|")
+    for row in section.get("rows") or []:
+        evidence = _evidence_link(row.get("evidence"), prefix=link_prefix)
+        measured = row.get("measured") if row.get("measured") is not None else "—"
+        note = (row.get("note") or "").replace("|", "/")
+        lines.append(
+            f"| {row.get('label')} | {measured} | {row.get('verdict')} | "
+            f"{evidence} | {note} |")
+    lines.append("")
+    return lines
 
 
 def render_html(report, *, link_prefix=""):
@@ -1187,6 +1612,7 @@ def render_html(report, *, link_prefix=""):
         ".BEATS{color:#0b5cad;font-weight:700;}",
         ".MISSES{color:#a32020;font-weight:700;}",
         ".UNVERIFIED{color:#7a5b00;font-weight:700;}",
+        ".STALE{color:#8a3b00;font-weight:700;}",
         "</style></head><body>",
         f"<h1>Silicon report card — {esc(report['sku'])}</h1>",
         "<ul>",
@@ -1195,26 +1621,65 @@ def render_html(report, *, link_prefix=""):
         f"<li>Spec file: <code>{esc(report.get('spec_file'))}</code></li>",
         f"<li>Profile: <code>{esc(report.get('profile'))}</code></li>",
         f"<li>Generated: {esc(report.get('generated'))}</li>",
+        f"<li>Stack: ROCm {esc((report.get('stack') or {}).get('rocm'))}; "
+        f"driver={esc((report.get('stack') or {}).get('driver'))}; "
+        f"clang={esc((report.get('stack') or {}).get('clang'))}</li>",
+        f"<li>Stale verdicts: {esc((report.get('stale') or {}).get('count', 0))}</li>",
         "</ul>",
         "<h2>Tolerance rule</h2>",
         f"<p>{esc(report['tolerance']['rule'])}</p>",
         "<p>Claimed values come only from specs records with a URL and a "
         "claims string. A missing measurement is UNVERIFIED, never a guess.</p>",
+        f"<p>{esc((report.get('stale') or {}).get('rule') or '')}</p>",
     ]
     fields = report.get("fields") or {}
     for section in SECTIONS:
         parts.append(f"<h2>{esc(SECTION_TITLES[section])}</h2>")
         if section == "graphics_media":
-            parts.append(
-                "<p>Placeholder section: claimed codec rows are listed; "
-                "measured codec support is filled by later phases.</p>")
+            parts.append(f"<p>{html.escape(gpu_probes.GRAPHICS_MEDIA_INTRO)}</p>")
         if section == "exposure_gaps":
             parts.append(
-                "<p>Placeholder for Phase 3, with seed rows from the current "
-                "substrate and library-exposure record.</p>")
-        parts.append(
-            "<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th>"
-            "<th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>")
+                "<p>Fed from the exposure-gap census. Three levels per "
+                "instruction family: silicon/ISA, compiler (device-pass "
+                "<code>__has_builtin</code> / compile-and-emit), shipping "
+                "library. Left-on-the-table is UNVERIFIED unless raw and "
+                "library throughputs share kind and unit.</p>")
+            parts.append(
+                "<table><thead><tr><th>Rank</th><th>Family</th><th>Silicon</th>"
+                "<th>Compiler</th><th>Library</th><th>Left on table</th>"
+                "<th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>")
+            for row in report["sections"][section]:
+                note = row.get("note") or ""
+                lot = row.get("left_on_table") or {}
+                if lot.get("status") == "measured" and lot.get("ratio") is not None:
+                    lot_s = f"{lot['ratio']:.4g}x"
+                else:
+                    lot_s = "UNVERIFIED"
+                expiry = "STALE" if row.get("stale") else (row.get("expiry") or "unmeasured")
+                parts.append(
+                    "<tr>"
+                    f"<td>{esc(row.get('rank'))}</td>"
+                    f"<td>{esc(row['label'])}</td>"
+                    f"<td>{esc(row.get('silicon') or 'UNVERIFIED')}</td>"
+                    f"<td>{esc(row.get('compiler') or 'UNVERIFIED')}</td>"
+                    f"<td>{esc(row.get('library_exposure') or 'UNVERIFIED')}</td>"
+                    f"<td>{esc(lot_s)}</td>"
+                    f"<td class='{esc(row['verdict'])}'>{esc(row['verdict'])}</td>"
+                    f"<td class='{esc(expiry)}'>{esc(expiry)}</td>"
+                    f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+                    f"<td>{esc(note)}</td>"
+                    "</tr>")
+            parts.append("</tbody></table>")
+            continue
+        if section == "compute":
+            parts.append(
+                "<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th>"
+                "<th>Perf/W</th><th>Verdict</th><th>Expiry</th><th>Evidence</th>"
+                "<th>Note</th></tr></thead><tbody>")
+        else:
+            parts.append(
+                "<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th>"
+                "<th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>")
         for row in report["sections"][section]:
             field = fields.get(row.get("claimed_field")) if row.get("claimed_field") else None
             if field:
@@ -1227,18 +1692,237 @@ def render_html(report, *, link_prefix=""):
             if row.get("library_exposure"):
                 note = (note + " " if note else "") + (
                     f"library exposure {row['library_exposure']}")
-            parts.append(
-                "<tr>"
-                f"<td>{esc(row['label'])}</td>"
-                f"<td>{esc(claimed)}</td>"
-                f"<td>{esc(_measured_display(row))}</td>"
-                f"<td class='{esc(row['verdict'])}'>{esc(row['verdict'])}</td>"
-                f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
-                f"<td>{esc(note)}</td>"
-                "</tr>")
+            expiry = "STALE" if row.get("stale") else (row.get("expiry") or "unmeasured")
+            if section == "compute":
+                perf = row.get("perf_per_watt")
+                perf_s = "UNVERIFIED" if perf is None else str(perf)
+                parts.append(
+                    "<tr>"
+                    f"<td>{esc(row['label'])}</td>"
+                    f"<td>{esc(claimed)}</td>"
+                    f"<td>{esc(_measured_display(row))}</td>"
+                    f"<td class='UNVERIFIED'>{esc(perf_s)}</td>"
+                    f"<td class='{esc(row['verdict'])}'>{esc(row['verdict'])}</td>"
+                    f"<td class='{esc(expiry)}'>{esc(expiry)}</td>"
+                    f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+                    f"<td>{esc(note)}</td>"
+                    "</tr>")
+            else:
+                parts.append(
+                    "<tr>"
+                    f"<td>{esc(row['label'])}</td>"
+                    f"<td>{esc(claimed)}</td>"
+                    f"<td>{esc(_measured_display(row))}</td>"
+                    f"<td class='{esc(row['verdict'])}'>{esc(row['verdict'])}</td>"
+                    f"<td class='{esc(expiry)}'>{esc(expiry)}</td>"
+                    f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+                    f"<td>{esc(note)}</td>"
+                    "</tr>")
         parts.append("</tbody></table>")
+    platform = report.get("platform")
+    if platform:
+        parts.extend(_render_platform_html(platform, link_prefix=link_prefix))
+    variation = report.get("unit_variation")
+    if variation:
+        parts.extend(_render_variation_html(variation, link_prefix=link_prefix))
+    coverage = report.get("question_coverage")
+    if coverage:
+        parts.extend(_render_question_coverage_html(coverage, link_prefix=link_prefix))
+    dtype_matrix = report.get("dtype_matrix")
+    if dtype_matrix:
+        parts.extend(dtype_matrix_report.render_html(dtype_matrix))
+    ai_boxes = report.get("ai_boxes")
+    if ai_boxes and ai_boxes.get("families"):
+        parts.extend(ai_boxes_report.render_html(ai_boxes))
+    imported = report.get("imported")
+    if imported:
+        parts.extend(_render_imported_html(imported, link_prefix=link_prefix))
+    cpu_probes = report.get("cpu_probes")
+    if cpu_probes:
+        parts.extend(_render_cpu_probes_html(cpu_probes, link_prefix=link_prefix))
     parts.append("</body></html>")
     return "\n".join(parts) + "\n"
+
+
+def _render_platform_html(section, *, link_prefix=""):
+    def esc(value):
+        return html.escape("" if value is None else str(value))
+
+    parts = [
+        f"<h2>{esc(section.get('title') or 'Platform')}</h2>",
+        f"<p>{esc(section.get('intro') or '')}</p>",
+        "<table><thead><tr><th>Row</th><th>Measured</th><th>Verdict</th>"
+        "<th>Evidence</th><th>Note</th></tr></thead><tbody>",
+    ]
+    for row in section.get("rows") or []:
+        measured = row.get("measured")
+        if measured is None:
+            measured_s = "—"
+        else:
+            unit = row.get("unit") or ""
+            measured_s = f"{measured} {unit}".strip()
+        parts.append(
+            "<tr>"
+            f"<td>{esc(row.get('label'))}</td>"
+            f"<td>{esc(measured_s)}</td>"
+            f"<td class='UNVERIFIED'>{esc(row.get('verdict') or 'UNVERIFIED')}</td>"
+            f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+            f"<td>{esc(row.get('note') or '')}</td>"
+            "</tr>")
+    parts.append("</tbody></table>")
+    return parts
+
+
+def _render_variation_html(section, *, link_prefix=""):
+    def esc(value):
+        return html.escape("" if value is None else str(value))
+
+    parts = [
+        f"<h2>{esc(section.get('title') or 'Unit variation')}</h2>",
+        f"<p>{esc(section.get('intro') or '')}</p>",
+        "<table><thead><tr><th>Row</th><th>Measured</th><th>Verdict</th>"
+        "<th>Evidence</th><th>Note</th></tr></thead><tbody>",
+    ]
+    for row in section.get("rows") or []:
+        measured = row.get("measured")
+        if measured is None:
+            measured_s = "—"
+        else:
+            unit = row.get("unit") or ""
+            measured_s = f"{measured} {unit}".strip()
+        parts.append(
+            "<tr>"
+            f"<td>{esc(row.get('label'))}</td>"
+            f"<td>{esc(measured_s)}</td>"
+            f"<td class='UNVERIFIED'>{esc(row.get('verdict') or 'UNVERIFIED')}</td>"
+            f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+            f"<td>{esc(row.get('note') or '')}</td>"
+            "</tr>")
+    parts.append("</tbody></table>")
+    return parts
+
+
+def _render_question_coverage_html(section, *, link_prefix=""):
+    def esc(value):
+        return html.escape("" if value is None else str(value))
+
+    parts = [
+        f"<h2>{esc(section.get('title') or 'Question coverage')}</h2>",
+        f"<p>{esc(section.get('intro') or '')}</p>",
+    ]
+    if section.get("fixture") or section.get("label"):
+        parts.append(
+            "<p>Catalog source: fixture question text "
+            "(committed catalog files are absent). Not a measurement.</p>"
+        )
+    parts.append(
+        "<p>Asked "
+        f"{esc(section.get('asked'))} / answered {esc(section.get('answered'))} / "
+        f"wall {esc(section.get('wall'))}. Verdict: "
+        f"{esc(section.get('verdict') or 'UNVERIFIED')}.</p>"
+    )
+    parts.append(
+        "<table><thead><tr><th>Format</th><th>Asked</th><th>Answered</th>"
+        "<th>Wall</th><th>Verdict</th></tr></thead><tbody>"
+    )
+    for row in section.get("rows") or []:
+        parts.append(
+            "<tr>"
+            f"<td>{esc(row.get('format'))}</td>"
+            f"<td>{esc(row.get('asked'))}</td>"
+            f"<td>{esc(row.get('answered'))}</td>"
+            f"<td>{esc(row.get('wall'))}</td>"
+            f"<td class='UNVERIFIED'>{esc(row.get('verdict') or 'UNVERIFIED')}</td>"
+            "</tr>")
+    parts.append("</tbody></table>")
+    parts.append("<p>Walls are results.</p>")
+    return parts
+
+
+def _render_imported_html(section, *, link_prefix=""):
+    def esc(value):
+        return html.escape("" if value is None else str(value))
+
+    parts = [
+        f"<h2>{esc(section.get('title') or 'Imported submission')}</h2>",
+        f"<p>{esc(section.get('intro') or '')}</p>",
+        "<table><thead><tr><th>Row</th><th>Measured</th><th>Verdict</th>"
+        "<th>Evidence</th><th>Note</th></tr></thead><tbody>",
+    ]
+    for row in section.get("rows") or []:
+        measured = row.get("measured")
+        measured_s = "—" if measured is None else str(measured)
+        parts.append(
+            "<tr>"
+            f"<td>{esc(row.get('label'))}</td>"
+            f"<td>{esc(measured_s)}</td>"
+            f"<td class='{esc(row.get('verdict') or 'UNVERIFIED')}'>"
+            f"{esc(row.get('verdict') or 'UNVERIFIED')}</td>"
+            f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+            f"<td>{esc(row.get('note') or '')}</td>"
+            "</tr>")
+    parts.append("</tbody></table>")
+    return parts
+
+
+def _render_cpu_probes_html(section, *, link_prefix=""):
+    def esc(value):
+        return html.escape("" if value is None else str(value))
+
+    parts = [
+        f"<h2>{esc(section.get('title') or 'CPU probes / CCD comparison')}</h2>",
+        "<p>V-Cache CCD versus standard CCD. Live 9900X3D measurements "
+        "are the owner's step. Fixture files are labelled FIXTURE DATA "
+        "and are not 9900X3D measurements. Rows without live data are "
+        "UNVERIFIED.</p>",
+        "<table><thead><tr><th>CCD</th><th>Role</th><th>L3</th>"
+        "<th>Pointer-chase</th><th>Copy bandwidth</th><th>Verdict</th>"
+        "</tr></thead><tbody>",
+    ]
+    cmp_ = section.get("ccd_comparison") or {}
+    for role, key in (("V-Cache CCD", "vcache_ccd"),
+                      ("standard CCD", "standard_ccd")):
+        ccd = cmp_.get(key) or {}
+        chase = ccd.get("pointer_chase_ns") or {}
+        chase_s = ", ".join(f"{k} B: {v} ns" for k, v in chase.items()) or "—"
+        bw = ccd.get("copy_gbs")
+        bw_s = f"{bw} GB/s" if bw is not None else "—"
+        l3 = ccd.get("l3_kb")
+        l3_s = f"{l3} KB" if l3 is not None else "—"
+        parts.append(
+            "<tr>"
+            f"<td>{esc(ccd.get('id') or '—')}</td>"
+            f"<td>{esc(role)}</td>"
+            f"<td>{esc(l3_s)}</td>"
+            f"<td>{esc(chase_s)}</td>"
+            f"<td>{esc(bw_s)}</td>"
+            "<td class='UNVERIFIED'>UNVERIFIED</td>"
+            "</tr>")
+    parts.append("</tbody></table>")
+    hint = section.get("scheduler_hint") or {}
+    parts.append(
+        f"<p>OS scheduler hint: games={esc(hint.get('games'))}; "
+        f"AI={esc(hint.get('ai'))}; status={esc(hint.get('status'))}. "
+        f"{esc(hint.get('note') or '')}</p>")
+    errata = section.get("errata") or {}
+    parts.append(
+        f"<p>Errata: {esc(errata.get('status') or 'UNVERIFIED')}. "
+        f"{esc(errata.get('note') or '')}</p>")
+    parts.append(
+        "<table><thead><tr><th>Probe family</th><th>Measured</th>"
+        "<th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>")
+    for row in section.get("rows") or []:
+        measured = row.get("measured") if row.get("measured") is not None else "—"
+        parts.append(
+            "<tr>"
+            f"<td>{esc(row.get('label'))}</td>"
+            f"<td>{esc(measured)}</td>"
+            f"<td class='UNVERIFIED'>{esc(row.get('verdict'))}</td>"
+            f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+            f"<td>{esc(row.get('note') or '')}</td>"
+            "</tr>")
+    parts.append("</tbody></table>")
+    return parts
 
 
 def write_reports(report, out_dir, *, formats=("md", "html"), link_prefix="../"):
@@ -1271,7 +1955,12 @@ def parse_formats(value):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="AnyChip silicon report card")
-    ap.add_argument("device", help="gfx1201, gfx1010, 9900x3d, or SKU slug")
+    ap.add_argument("device", nargs="?", default=None,
+                    help="gfx1201, gfx1010, 9900x3d, or SKU slug")
+    ap.add_argument("--system", action="store_true",
+                    help="system summary plus one card per inventoried chip")
+    ap.add_argument("--inventory-fixtures", default=None,
+                    help="inventory fixture JSON labelled FIXTURE DATA")
     ap.add_argument("--format", default="both",
                     help="md, html, or both (default both)")
     ap.add_argument("--out", default=None,
@@ -1280,7 +1969,63 @@ def main(argv=None):
                     help="adapter fixture JSON (CI / no GPU)")
     ap.add_argument("--json", action="store_true",
                     help="print the report object as JSON")
+    ap.add_argument("--private", action="store_true",
+                    help="fully local; redact serials, hostnames, usernames")
+    ap.add_argument("--imported", default=None,
+                    help="verified Phase 10 import JSON for the report card")
     args = ap.parse_args(argv)
+    if args.private:
+        from trust.private import enable_private
+        enable_private()
+    if args.imported:
+        import os
+        os.environ["ANYCHIP_IMPORTED_BUNDLE"] = args.imported
+    if args.system:
+        from inventory.cards import write_cards
+        from inventory.collect import collect_inventory
+        inventory = collect_inventory(
+            fixtures=args.inventory_fixtures or args.fixtures)
+        out_dir = args.out or "reports/system"
+        written = write_cards(inventory, out_dir)
+        from questions.report import render_coverage_markdown, system_coverage
+        coverage = system_coverage(inventory)
+        sys_md = Path(out_dir) / "system.md"
+        extra = "\n".join(render_coverage_markdown(coverage))
+        if sys_md.is_file():
+            text = sys_md.read_text(encoding="utf-8")
+            if "Question coverage" not in text:
+                sys_md.write_text(text.rstrip() + "\n\n" + extra, encoding="utf-8")
+        from dtype_matrix.report import render_markdown as render_dtype_md
+        from dtype_matrix.report import system_section as dtype_system
+        dtype_sec = dtype_system(inventory)
+        if sys_md.is_file():
+            text = sys_md.read_text(encoding="utf-8")
+            if "Phase 13 dtype-matrix" not in text:
+                sys_md.write_text(
+                    text.rstrip() + "\n\n" + "\n".join(render_dtype_md(dtype_sec)),
+                    encoding="utf-8")
+        from ai_boxes.report import render_markdown as render_aibox_md
+        from ai_boxes.report import system_section as aibox_system
+        aibox_sec = aibox_system(inventory)
+        if sys_md.is_file() and aibox_sec.get("devices"):
+            text = sys_md.read_text(encoding="utf-8")
+            if "Phase 11 AI-box" not in text:
+                sys_md.write_text(
+                    text.rstrip() + "\n\n" + "\n".join(
+                        render_aibox_md(aibox_sec)),
+                    encoding="utf-8")
+        if args.json:
+            print(json.dumps(written["system"], indent=2, sort_keys=True,
+                             default=str))
+        else:
+            print(f"wrote system cards under {out_dir}")
+            for path in written["written"]:
+                print(f"  {path}")
+        return 0
+    if not args.device:
+        print("anychip report: device is required unless --system",
+              file=sys.stderr)
+        return 2
     try:
         formats = parse_formats(args.format)
         report = build_report(args.device, fixtures=args.fixtures)

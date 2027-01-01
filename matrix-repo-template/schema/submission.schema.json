@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/coryord15-ship-it/anychip-matrix/schema/submission.schema.json",
+  "title": "AnyChip public submission bundle",
+  "description": "DATA ONLY. Versioned JSON records + boundary fields + Ed25519 signature + Phase 9 samples with serial hashes only. Executable submissions are refused.",
+  "type": "object",
+  "required": [
+    "schema",
+    "schema_version",
+    "environment",
+    "boundary",
+    "records",
+    "samples",
+    "environment_hash",
+    "result_hash",
+    "signature"
+  ],
+  "properties": {
+    "schema": { "const": "anychip.submission.v1" },
+    "schema_version": { "const": 1 },
+    "environment_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "result_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "signature": {
+      "type": "object",
+      "required": ["alg", "public_key", "public_key_id", "value"],
+      "properties": {
+        "alg": { "const": "ed25519" }
+      }
+    },
+    "samples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "not": {
+          "anyOf": [
+            { "required": ["serial"] },
+            { "required": ["serial_number"] },
+            { "required": ["unique_id"] }
+          ]
+        }
+      }
+    }
+  }
+}

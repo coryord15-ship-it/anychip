@@ -1,0 +1,7 @@
+cpu_cores_count 0
+simd_count 80
+array_count 4
+simd_arrays_per_engine 2
+cu_per_simd_array 10
+simd_per_cu 2
+wave_front_size 64

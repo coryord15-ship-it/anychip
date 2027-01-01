@@ -1,0 +1,26 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "keys": [
+    {
+      "key_type": "hw_model",
+      "hw_model": "Mac15,9"
+    },
+    {
+      "key_type": "chip_brand",
+      "chip_brand": "Apple M3 Max"
+    },
+    {
+      "key_type": "ioreg_gpu_cores",
+      "ioreg_gpu_cores": 40
+    },
+    {
+      "key_type": "ane_presence",
+      "ane_presence": true
+    },
+    {
+      "key_type": "metal_gpu_family",
+      "metal_gpu_family": "apple9"
+    }
+  ]
+}

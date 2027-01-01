@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "source": "campaigns/SENTINEL-SET.md",
+  "defined": "2027-01-01",
+  "pinned_stack": {
+    "rocm": "7.2.4",
+    "device": "gfx1201",
+    "note": "Pinned expectations in SENTINEL-SET.md. Jan 1, 2027, ROCm 7.2.4, gfx1201 unless stated."
+  },
+  "rule": "Sentinels run before any new campaign work on a new stack; results are appended with date + stack version, never overwritten; a moved sentinel marks every verdict that shares its mechanism as STALE until re-graded.",
+  "findings_ledger": "findings-ledger.json",
+  "sentinels": [
+    {
+      "id": "S1",
+      "check": "FP8 orientation census spot cells (hipBLASLt, e4m3): NN / TN / NT / TT at 2048^3",
+      "pinned_expectation": "Candidates returned and first pick runs in all four orientations; TN ≈ 119.8 TF class, NN slower but present",
+      "source": "Hammer F2; profile correction",
+      "metric_kind": "throughput",
+      "higher_is_better": true,
+      "unit": "TFLOPS",
+      "shape": "2048^3",
+      "findings": ["F-18669"]
+    },
+    {
+      "id": "S2",
+      "check": "IU4 WMMA direct-builtin probe: compile __builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12, check disassembly, constant-fill correctness",
+      "pinned_expectation": "Compiles; v_wmma_i32_16x16x32_iu4 present; correctness exact; IU4 ≈ 370 TOPS class (issue-rate bound)",
+      "source": "WHY-PHASE-LOG, added item INT4",
+      "metric_kind": "throughput",
+      "higher_is_better": true,
+      "unit": "TOPS",
+      "shape": "16x16x32 WMMA tile",
+      "findings": []
+    },
+    {
+      "id": "S3",
+      "check": "Worst-pick shape FP16 NN 4×4×65536: pick vs best-of-candidates",
+      "pinned_expectation": "Pick is not the best candidate; gap in the 17–25× band (bench-construction dependent)",
+      "source": "Wave 2 #34; WHY W2",
+      "metric_kind": "ratio",
+      "higher_is_better": false,
+      "unit": "x",
+      "shape": "4x4x65536 NN",
+      "findings": ["F-18669"]
+    },
+    {
+      "id": "S4",
+      "check": "FP32 NN batch cliff: sweep B through 139,776",
+      "pinned_expectation": "Pick/algo-hash changes at exactly B=139,776",
+      "source": "Wave 2 #38; WHY W4",
+      "metric_kind": "batch",
+      "higher_is_better": false,
+      "unit": "batch",
+      "shape": "FP32 NN batch sweep through 139776",
+      "findings": ["F-14828"]
+    },
+    {
+      "id": "S5",
+      "check": "Workspace eligibility: the W3 flip panel at ws = 0 vs ws ≥ 4 MiB",
+      "pinned_expectation": "Picks differ; every flip rung equals the winner's declared workspace",
+      "source": "WHY W3; wave 3 pickwatch",
+      "metric_kind": "verdict",
+      "higher_is_better": true,
+      "unit": null,
+      "shape": "W3 flip panel ws=0 vs ws>=4MiB",
+      "findings": ["F-18669"]
+    },
+    {
+      "id": "S6",
+      "check": "torch FP8 transpose wall: .t().contiguous() at 4096^2 vs clone copy",
+      "pinned_expectation": "Transpose stays ~two orders below copy bandwidth (no transpose kernel on this path)",
+      "source": "WHY W23",
+      "metric_kind": "ratio",
+      "higher_is_better": false,
+      "unit": "orders_below_copy",
+      "shape": "4096^2 transpose vs clone",
+      "findings": []
+    },
+    {
+      "id": "S7",
+      "check": "FP8 mid-K valley spot cell: 256×256×2048 NT, FP8 pick vs BF16",
+      "pinned_expectation": "FP8 pick ratio ≈ 0.80×; best-of-top-8 ≈ 0.85×; TN orientation sane at the same shape",
+      "source": "Hammer F3; WHY W6",
+      "metric_kind": "ratio",
+      "higher_is_better": true,
+      "unit": "x",
+      "shape": "256x256x2048 NT",
+      "findings": []
+    },
+    {
+      "id": "S8",
+      "check": "power_state_hold quick leg: 70 s burn, sustained clocks vs spec max (any reader)",
+      "pinned_expectation": "All three devices HOLDS; no P2 signature",
+      "source": "power_state_hold_grades.json",
+      "metric_kind": "verdict",
+      "higher_is_better": true,
+      "unit": null,
+      "shape": "70 s burn",
+      "findings": []
+    },
+    {
+      "id": "S9",
+      "check": "Registry/grid integrity: grid_progress.py + registry validation",
+      "pinned_expectation": "Counts match README; validator clean",
+      "source": "dtype_registry.json",
+      "metric_kind": "verdict",
+      "higher_is_better": true,
+      "unit": null,
+      "shape": "registry/grid counts",
+      "findings": []
+    }
+  ]
+}

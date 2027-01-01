@@ -1,0 +1,57 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "note": "Apple Silicon unified-memory fixture. IDs are fixture-labelled.",
+  "sightings": [
+    {
+      "source": "cpu",
+      "adapter": "cpu",
+      "kind": "cpu",
+      "name": "FIXTURE Apple Silicon CPU",
+      "vendor": "apple",
+      "arch": "arm64",
+      "cpu_package": 0,
+      "driver": "kernel",
+      "class_signals": {"kind": "cpu", "cpu_package": 0},
+      "status_signals": {"driver": "kernel", "hardware_present": true}
+    },
+    {
+      "source": "metal",
+      "adapter": "metal",
+      "kind": "soc-unified",
+      "name": "FIXTURE Apple M4 Max",
+      "vendor": "apple",
+      "arch": "apple9",
+      "platform_path": "apple-silicon",
+      "driver": "metal",
+      "memory_kind": "unified",
+      "class_signals": {
+        "kind": "soc-unified",
+        "unified_memory": true,
+        "memory_kind": "unified",
+        "soc_unified": true
+      },
+      "status_signals": {"driver": "metal", "hardware_present": true}
+    },
+    {
+      "source": "apple_ane",
+      "adapter": "apple_ane",
+      "kind": "npu",
+      "name": "FIXTURE Apple Neural Engine",
+      "vendor": "apple",
+      "arch": "ane",
+      "platform_path": "ane",
+      "driver": "ane",
+      "class_signals": {
+        "kind": "npu",
+        "npu_driver": "ane",
+        "unsupported": true
+      },
+      "status_signals": {
+        "driver": "ane",
+        "unsupported": true,
+        "unsupported_reason": "NPU detected; probe runs are not implemented"
+      }
+    }
+  ]
+}

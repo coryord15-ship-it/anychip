@@ -1,0 +1,31 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "family": "asymmetric_zero_point",
+  "values": [
+    1,
+    2,
+    3,
+    4,
+    0,
+    8
+  ],
+  "tiny": 1e-45,
+  "zero_point": 3,
+  "scale": 0.5,
+  "pairs": [
+    [
+      "fp16",
+      "fp32"
+    ],
+    [
+      "fp32",
+      "fp16"
+    ],
+    [
+      "int8",
+      "fp16"
+    ]
+  ],
+  "note": "CPU harness fixture. Not a GPU measurement."
+}

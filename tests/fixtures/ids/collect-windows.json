@@ -1,0 +1,11 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "keys": [
+    {
+      "key_type": "pci_id",
+      "pci_id": "10de:2684",
+      "provenance": "driver-reported"
+    }
+  ]
+}
