@@ -86,6 +86,11 @@
       "driver": "amdgpu",
       "driver_version": "fixture",
       "memory_kind": "dedicated",
+      "shader_engines": 4,
+      "shader_arrays_per_engine": 2,
+      "compute_units_per_shader_array": 8,
+      "enabled_cus": 64,
+      "topology_source": "driver",
       "class_signals": {
         "kind": "gpu",
         "vulkan_device_type": "DISCRETE_GPU",

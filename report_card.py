@@ -29,6 +29,7 @@ import regress
 import substrate_records
 import unit_variation
 import questions.report as questions_report
+import dtype_matrix.report as dtype_matrix_report
 from trust.bundle import imported_section
 from trust.private import is_private, redact_obj
 
@@ -1218,6 +1219,7 @@ def build_report(device, *, root=None, fixtures=None):
     report["platform"] = platform_probes.platform_section(spec, root=root)
     report["unit_variation"] = unit_variation.variation_section(spec, root=root)
     report["question_coverage"] = questions_report.report_card_section(spec)
+    report["dtype_matrix"] = dtype_matrix_report.report_card_section(spec)
     imported = imported_section(spec)
     if imported:
         report["imported"] = imported
@@ -1388,6 +1390,9 @@ def render_markdown(report, *, link_prefix=""):
     coverage = report.get("question_coverage")
     if coverage:
         lines.extend(questions_report.render_coverage_markdown(coverage))
+    dtype_matrix = report.get("dtype_matrix")
+    if dtype_matrix:
+        lines.extend(dtype_matrix_report.render_markdown(dtype_matrix))
     imported = report.get("imported")
     if imported:
         lines.extend(_render_imported_md(imported, link_prefix=link_prefix))
@@ -1661,6 +1666,9 @@ def render_html(report, *, link_prefix=""):
     coverage = report.get("question_coverage")
     if coverage:
         parts.extend(_render_question_coverage_html(coverage, link_prefix=link_prefix))
+    dtype_matrix = report.get("dtype_matrix")
+    if dtype_matrix:
+        parts.extend(dtype_matrix_report.render_html(dtype_matrix))
     imported = report.get("imported")
     if imported:
         parts.extend(_render_imported_html(imported, link_prefix=link_prefix))
@@ -1922,6 +1930,15 @@ def main(argv=None):
             text = sys_md.read_text(encoding="utf-8")
             if "Question coverage" not in text:
                 sys_md.write_text(text.rstrip() + "\n\n" + extra, encoding="utf-8")
+        from dtype_matrix.report import render_markdown as render_dtype_md
+        from dtype_matrix.report import system_section as dtype_system
+        dtype_sec = dtype_system(inventory)
+        if sys_md.is_file():
+            text = sys_md.read_text(encoding="utf-8")
+            if "Phase 13 dtype-matrix" not in text:
+                sys_md.write_text(
+                    text.rstrip() + "\n\n" + "\n".join(render_dtype_md(dtype_sec)),
+                    encoding="utf-8")
         if args.json:
             print(json.dumps(written["system"], indent=2, sort_keys=True,
                              default=str))

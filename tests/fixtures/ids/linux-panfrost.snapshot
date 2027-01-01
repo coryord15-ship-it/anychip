@@ -1,0 +1,3 @@
+FIXTURE DATA - not a real measurement
+# offline snapshot for CI; not a live retrieval
+compatible arm,mali-g710 gpu_id 0xa862

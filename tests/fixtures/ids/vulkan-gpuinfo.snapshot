@@ -1,0 +1,4 @@
+FIXTURE DATA - not a real measurement
+# offline snapshot for CI; not a live retrieval
+pci 1002:744c gfx1201
+pci 10de:2684

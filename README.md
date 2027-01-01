@@ -28,6 +28,10 @@ anychip detect        # list devices via every vendor adapter
 anychip inventory     # every chip, merged across adapters; --device/--class/--system
 anychip questions stats
                       # Phase 12 per-format question counts from the expander
+anychip dtype-matrix stats
+                      # Phase 13 family x dtype cell counts
+anychip ids resolve --offline --query pci_id=1002:13ff
+                      # allowlisted ID lookup (CI uses FIXTURE snapshots)
 anychip report gfx1201
                       # silicon report card: claimed vs measured,
                       # Markdown + HTML (also gfx1010, 9900x3d)
@@ -69,6 +73,8 @@ python3 -m pytest     # the suite is CPU-only; GPU-marked tests skip
 
 python3 battery_scheduler.py --dry-run --out /tmp/battery-dry
                       # staged all-format battery, simulated on CPU
+python3 battery_scheduler.py --dry-run --catalog dtype-matrix --plan-only --out /tmp/dtype-plan
+                      # Phase 13 dtype-matrix cells after the applicability filter
 ```
 
 Reading the doctor's output: each section names the layer it checked,
@@ -213,6 +219,23 @@ never as "fine".
   get a native/built/emulated path or a recorded wall). Report cards
   show asked / answered / wall per format. Every row stays
   UNVERIFIED until a live run. Live commands: `questions/LIVE.md`.
+- **Dtype-matrix families** (`dtype_matrix/`, `anychip dtype-matrix`) —
+  Phase 13 registers packed SIMD, WMMA/SWMMAC wave size, denormal/FTZ,
+  scale-factor storage, asymmetric zero-point, conversion pairs, LDS
+  banks, grouped MoE GEMM, decode launch overhead, reduction order,
+  atomics, shuffle/DPP, cache hints, KV-cache K vs V, rounding modes,
+  signed/unsigned dots, perf/watt, H2D rate, FMA contraction, 2:4
+  sparsity, output dtype, quantized gather, format-switch cost, plus
+  batch invariance, a data-dependent timing probe, and a Strix Halo
+  bandwidth-capped roofline model. The Phase 12 per-type filter drops
+  cells that do not apply. Live commands: `dtype_matrix/LIVE.md`.
+  Strix Halo live data stays UNVERIFIED until the box exists.
+- **ID resolver** (`ids/`, `anychip ids resolve`) — unknown PCI IDs,
+  gfx targets, CPUID, and the other platform identity keys are looked
+  up only in the allowlisted sources in `ids/allowlist.json`. Results
+  are provenance `looked-up`. Hardware facts win. New matches are a
+  PR diff against `ids/known-devices.json`, never auto-pushed. Live
+  commands: `ids/LIVE.md`.
 - **Readiness checker** (`gfx_target_check2.py`) — checks a gfx target layer
   by layer (compiler, device libraries, rocBLAS, Tensile, installed
   libraries). Any layer can independently break enablement; each gets its own

@@ -6,6 +6,7 @@ Phase 8 adds `platform-probes`. Phase 9 adds `samples` and `census`.
 Phase 10 adds `export`, `verify`, `import`, `keygen`, and `--private`.
 System inventory adds `inventory` and `--device` / `--class` / `--system`.
 Phase 12 adds `questions expand|list|stats`.
+Phase 13 adds `dtype-matrix` and `ids resolve`.
 
 Existing tools keep their own entry points (anychip-doctor,
 anychip-check, anychip-predict, anychip-battery). This command is the
@@ -43,6 +44,8 @@ Usage:
   anychip questions stats
   anychip questions expand --format fp16
   anychip questions list --format fp16
+  anychip dtype-matrix stats
+  anychip ids resolve --offline --query pci_id=1002:13ff
 """
 from __future__ import annotations
 
@@ -61,6 +64,8 @@ import unit_variation.cli as unit_variation_cli
 import trust.cli as trust_cli
 import inventory.cli as inventory_cli
 import questions.cli as questions_cli
+import dtype_matrix.cli as dtype_matrix_cli
+import ids.cli as ids_cli
 from fixpacks.generate import main as fixpack_main
 from trust.private import enable_private
 
@@ -182,6 +187,18 @@ def main(argv=None):
         help="Phase 12 question catalog: expand, list, stats")
     qs.add_argument("questions_args", nargs=argparse.REMAINDER,
                     help="expand | list | stats [--format F]")
+
+    dm = sub.add_parser(
+        "dtype-matrix",
+        help="Phase 13 dtype-matrix families")
+    dm.add_argument("dtype_args", nargs=argparse.REMAINDER,
+                    help="list | stats | harness | live | model")
+
+    ids_p = sub.add_parser(
+        "ids",
+        help="allowlisted ID resolver for unknown inventory keys")
+    ids_p.add_argument("ids_args", nargs=argparse.REMAINDER,
+                       help="resolve | collect")
 
     det = sub.add_parser("detect", help="list devices via all adapters")
     det.add_argument("--json", action="store_true",
@@ -341,6 +358,16 @@ def main(argv=None):
         if rest and rest[0] == "--":
             rest = rest[1:]
         return questions_cli.main(rest or ["stats"])
+    if args.command == "dtype-matrix":
+        rest = list(args.dtype_args or [])
+        if rest and rest[0] == "--":
+            rest = rest[1:]
+        return dtype_matrix_cli.main(rest or ["list"])
+    if args.command == "ids":
+        rest = list(args.ids_args or [])
+        if rest and rest[0] == "--":
+            rest = rest[1:]
+        return ids_cli.main(rest or ["resolve", "--help"])
     if args.command == "detect":
         return cmd_detect(args)
     if args.command == "gaps":

@@ -37,6 +37,7 @@ Stdlib only. Usage:
   python3 battery_scheduler.py --dry-run --out /tmp/battery-dry
   python3 battery_scheduler.py --dry-run --catalog planned --plan-only
   python3 battery_scheduler.py --dry-run --catalog questions --plan-only
+  python3 battery_scheduler.py --dry-run --catalog dtype-matrix --plan-only
   python3 battery_scheduler.py --resume --out /tmp/battery-dry
 """
 from __future__ import annotations
@@ -877,6 +878,9 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
     elif catalog == "questions":
         from questions.scheduler import question_cells
         cells = question_cells()
+    elif catalog == "dtype-matrix":
+        from dtype_matrix.scheduler import dtype_matrix_cells
+        cells = dtype_matrix_cells()
     else:
         raise ValueError(f"unknown catalog {catalog!r}")
 
@@ -1171,6 +1175,7 @@ def main(argv=None):
     ap.add_argument("--catalog", default=None,
                     help="fake = small dry-run catalog; planned = registry x families; "
                          "questions = Phase 12 question axis; "
+                         "dtype-matrix = Phase 13 dtype-matrix families; "
                          "gpu-probes = Phase 6 non-AI GPU families; "
                          "platform-probes = Phase 8 platform families")
     ap.add_argument("--gpu-probes", action="store_true",
@@ -1309,6 +1314,11 @@ def main(argv=None):
     except ImportError as exc:
         print(f"battery_scheduler: questions catalog not registered: {exc}",
               file=sys.stderr)
+    try:
+        import dtype_matrix  # noqa: F401  registers the dtype-matrix catalog
+    except ImportError as exc:
+        print(f"battery_scheduler: dtype_matrix catalog not registered: {exc}",
+              file=sys.stderr)
 
     dry_run = args.dry_run or args.catalog == "fake"
     catalog = args.catalog or ("fake" if dry_run else "planned")
@@ -1381,6 +1391,30 @@ def main(argv=None):
                     "per_format": expansion["per_format"],
                     "verification": "UNVERIFIED",
                     "gemm_filter": planned_catalog_filter_report(),
+                }, fh, indent=2, sort_keys=True)
+                fh.write("\n")
+        if catalog == "dtype-matrix":
+            from dtype_matrix.scheduler import cell_counts, filter_report
+            counts = cell_counts()
+            filt = filter_report()
+            print("dtype-matrix axis: Phase 13 families x applicable dtypes")
+            print(f"dtype-matrix cells: {counts['n_cells']}")
+            print(f"applicability filter removed {filt['cells_removed']} type-slots")
+            print("per-family counts:")
+            for name, n in counts["per_family"].items():
+                print(f"  {name}: {n}")
+            print("per-dtype counts:")
+            for name, n in counts["per_dtype"].items():
+                print(f"  {name}: {n}")
+            plan_path = os.path.join(args.out, "dtype-matrix-axis.json")
+            with open(plan_path, "w", encoding="utf-8") as fh:
+                json.dump({
+                    "axis": "dtype_matrix",
+                    "n_cells": counts["n_cells"],
+                    "per_family": counts["per_family"],
+                    "per_dtype": counts["per_dtype"],
+                    "filter": filt,
+                    "verification": "UNVERIFIED",
                 }, fh, indent=2, sort_keys=True)
                 fh.write("\n")
         return 0

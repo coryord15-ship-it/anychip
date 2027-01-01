@@ -37,6 +37,14 @@ def format_table(report):
             f"{dev.get('name') or dev.get('stable_id')}"
         )
         lines.append(f"  id: {dev.get('stable_id')}")
+        if dev.get("family"):
+            lines.append(f"  family: {dev.get('family')}")
+        if dev.get("shader_engines") is not None:
+            lines.append(
+                f"  topology: {dev.get('shader_engines')} x "
+                f"{dev.get('shader_arrays_per_engine')} x "
+                f"{dev.get('compute_units_per_shader_array')} "
+                f"= {dev.get('enabled_cus')} CU (driver)")
         if dev.get("status") != "available":
             lines.append(
                 f"  wall: {dev.get('status')} "

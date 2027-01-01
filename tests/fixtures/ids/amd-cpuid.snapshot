@@ -1,0 +1,5 @@
+FIXTURE DATA - not a real measurement
+# offline snapshot for CI; not a live retrieval
+family 26 model 8 Ryzen fixture
+26:8 AMD family/model fixture
+family 25 model 97 fixture
