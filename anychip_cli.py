@@ -7,6 +7,7 @@ Phase 10 adds `export`, `verify`, `import`, `keygen`, and `--private`.
 System inventory adds `inventory` and `--device` / `--class` / `--system`.
 Phase 12 adds `questions expand|list|stats`.
 Phase 13 adds `dtype-matrix` and `ids resolve`.
+Phase 11 adds `ai-boxes`.
 
 Existing tools keep their own entry points (anychip-doctor,
 anychip-check, anychip-predict, anychip-battery). This command is the
@@ -46,6 +47,8 @@ Usage:
   anychip questions list --format fp16
   anychip dtype-matrix stats
   anychip ids resolve --offline --query pci_id=1002:13ff
+  anychip ai-boxes list
+  anychip ai-boxes report --box all --out /tmp/ai-box-cards
 """
 from __future__ import annotations
 
@@ -66,6 +69,7 @@ import inventory.cli as inventory_cli
 import questions.cli as questions_cli
 import dtype_matrix.cli as dtype_matrix_cli
 import ids.cli as ids_cli
+import ai_boxes.cli as ai_boxes_cli
 from fixpacks.generate import main as fixpack_main
 from trust.private import enable_private
 
@@ -199,6 +203,12 @@ def main(argv=None):
         help="allowlisted ID resolver for unknown inventory keys")
     ids_p.add_argument("ids_args", nargs=argparse.REMAINDER,
                        help="resolve | collect")
+
+    ab = sub.add_parser(
+        "ai-boxes",
+        help="Phase 11 AI-box families for Strix Halo, DGX Spark, Apple Silicon")
+    ab.add_argument("aibox_args", nargs=argparse.REMAINDER,
+                    help="list | harness | report | live | community")
 
     det = sub.add_parser("detect", help="list devices via all adapters")
     det.add_argument("--json", action="store_true",
@@ -487,6 +497,11 @@ def main(argv=None):
         if args.allow_unsigned:
             argv_im.append("--allow-unsigned")
         return trust_cli.main(argv_im)
+    if args.command == "ai-boxes":
+        rest = list(args.aibox_args or [])
+        if rest and rest[0] == "--":
+            rest = rest[1:]
+        return ai_boxes_cli.main(rest or ["list"])
     if args.command == "report":
         argv_rp = []
         if getattr(args, "system", False):

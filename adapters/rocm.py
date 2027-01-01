@@ -310,6 +310,14 @@ class RocmAdapter(Adapter):
         }
         if arch == "gfx1010":
             device["gfx1010_libraries"] = gfx1010_library_status()
+        # gfx1151 is the ROCm LLVM target for Ryzen AI Max APUs
+        # (unified / dynamic+carveout memory). Classification uses this
+        # ISA id, never a marketing name.
+        if arch == "gfx1151":
+            device["memory_kind"] = "unified"
+            device["unified_memory"] = True
+            device["soc_unified"] = True
+            device["kind"] = "soc-unified"
         return device
 
     def _resolve(self, device_id):

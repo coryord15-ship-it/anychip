@@ -1,0 +1,18 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "family": "two_box_clustering",
+  "values": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "note": "CPU harness fixture. Not a live AI-box measurement.",
+  "live_data": "UNVERIFIED",
+  "links": [
+    "usb4",
+    "thunderbolt",
+    "ethernet"
+  ]
+}

@@ -34,8 +34,9 @@ Do not push from the resolver.
 
 ## Collectors
 
-Linux and Windows PCI collectors exist now. Apple, Android, and
-device-tree collectors parse fixture output.
+Linux and Windows PCI collectors exist now. The Apple collector
+reads fixture output in CI and, on macOS, sysctl / system_profiler /
+ioreg. Android and device-tree collectors parse fixture output.
 
 ```bash
 anychip ids collect --platform linux --fixtures tests/fixtures/ids/collect-linux.json

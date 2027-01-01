@@ -10,6 +10,7 @@ KNOWN_GFX_FAMILY = {
     "gfx1100": "rdna3",
     "gfx1036": "rdna2",
     "gfx1010": "rdna1",
+    "gfx1151": "rdna3.5",
 }
 
 PENDING_GFX = frozenset({"gfx1170", "gfx1171", "gfx1172", "gfx13xx"})

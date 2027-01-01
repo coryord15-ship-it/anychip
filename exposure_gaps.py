@@ -776,6 +776,11 @@ def family_evidence_for(sku_id, root):
             "CPU device: AMDGPU matrix instruction families are not "
             "applicable; no CPU SIMD exposure census in the repo record",
         )
+    if sku_id in ("strix-halo", "dgx-spark", "apple-m4-max"):
+        return _generic_unverified_evidence(
+            sku_id,
+            "AI-box exposure census is unmeasured; missing stays UNVERIFIED",
+        )
     raise KeyError(sku_id)
 
 

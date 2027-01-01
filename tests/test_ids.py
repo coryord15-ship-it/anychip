@@ -135,7 +135,8 @@ def test_collectors_linux_windows_and_stubs():
     windows = collect("windows", fixtures=str(FIX / "collect-windows.json"))
     assert windows["stub"] is False
     apple = collect("apple", fixtures=str(FIX / "collect-apple.json"))
-    assert apple["stub"] is True
+    assert apple["stub"] is False
+    assert apple["keys"]
     android = collect("android", fixtures=str(FIX / "collect-android.json"))
     assert android["stub"] is True
     dt = collect("device-tree", fixtures=str(FIX / "collect-dt.json"))

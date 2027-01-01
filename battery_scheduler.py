@@ -38,6 +38,7 @@ Stdlib only. Usage:
   python3 battery_scheduler.py --dry-run --catalog planned --plan-only
   python3 battery_scheduler.py --dry-run --catalog questions --plan-only
   python3 battery_scheduler.py --dry-run --catalog dtype-matrix --plan-only
+  python3 battery_scheduler.py --dry-run --catalog ai-boxes --plan-only
   python3 battery_scheduler.py --resume --out /tmp/battery-dry
 """
 from __future__ import annotations
@@ -881,6 +882,9 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
     elif catalog == "dtype-matrix":
         from dtype_matrix.scheduler import dtype_matrix_cells
         cells = dtype_matrix_cells()
+    elif catalog == "ai-boxes":
+        from ai_boxes.scheduler import ai_box_cells
+        cells = ai_box_cells()
     else:
         raise ValueError(f"unknown catalog {catalog!r}")
 
@@ -1319,6 +1323,11 @@ def main(argv=None):
     except ImportError as exc:
         print(f"battery_scheduler: dtype_matrix catalog not registered: {exc}",
               file=sys.stderr)
+    try:
+        import ai_boxes  # noqa: F401  registers the ai-boxes catalog
+    except ImportError as exc:
+        print(f"battery_scheduler: ai_boxes catalog not registered: {exc}",
+              file=sys.stderr)
 
     dry_run = args.dry_run or args.catalog == "fake"
     catalog = args.catalog or ("fake" if dry_run else "planned")
@@ -1414,6 +1423,29 @@ def main(argv=None):
                     "per_family": counts["per_family"],
                     "per_dtype": counts["per_dtype"],
                     "filter": filt,
+                    "verification": "UNVERIFIED",
+                }, fh, indent=2, sort_keys=True)
+                fh.write("\n")
+        if catalog == "ai-boxes":
+            from ai_boxes.families import FAMILIES
+            from ai_boxes.scheduler import cell_counts
+            counts = cell_counts()
+            print("ai-boxes axis: Phase 11 families x boxes")
+            print(f"ai-boxes cells: {counts['n_cells']}")
+            print("per-family counts:")
+            for name, n in counts["per_family"].items():
+                print(f"  {name}: {n}")
+            print("per-box counts:")
+            for name, n in counts["per_box"].items():
+                print(f"  {name}: {n}")
+            print("families: " + ", ".join(FAMILIES))
+            plan_path = os.path.join(args.out, "ai-boxes-axis.json")
+            with open(plan_path, "w", encoding="utf-8") as fh:
+                json.dump({
+                    "axis": "ai_boxes",
+                    "n_cells": counts["n_cells"],
+                    "per_family": counts["per_family"],
+                    "per_box": counts["per_box"],
                     "verification": "UNVERIFIED",
                 }, fh, indent=2, sort_keys=True)
                 fh.write("\n")

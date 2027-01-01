@@ -1,11 +1,13 @@
 """Identity-key collectors.
 
-Linux and Windows collectors exist now. Apple, Android, and
-device-tree collectors are stubs that parse fixture output.
+Linux and Windows collectors exist now. Apple collectors parse
+fixture output in CI and, on Darwin, read sysctl / system_profiler /
+ioreg. Android and device-tree collectors parse fixture output.
 """
 from __future__ import annotations
 
 import json
+import platform
 from pathlib import Path
 
 
@@ -95,7 +97,55 @@ def _stub(platform, fixtures):
 
 
 def collect_apple(*, fixtures=None):
-    return _stub("apple", fixtures)
+    if fixtures:
+        data = _load_fixture(fixtures)
+        return {
+            "platform": "apple",
+            "collector": "apple",
+            "stub": False,
+            "keys": data.get("keys") or [],
+            "fixture": True,
+            "label": data.get("label"),
+        }
+    if platform.system() != "Darwin":
+        return {
+            "platform": "apple",
+            "collector": "apple",
+            "stub": False,
+            "keys": [],
+            "wall": "Apple collector live path requires macOS",
+            "fixture": False,
+        }
+    from adapters.metal import MetalAdapter
+    facts = MetalAdapter().collect_facts()
+    keys = []
+    mapping = (
+        ("hw_model", facts.get("hw_model")),
+        ("chip_brand", facts.get("chip_brand")),
+        ("ioreg_gpu_cores", facts.get("ioreg_gpu_cores")),
+        ("ane_presence", facts.get("ane_presence")),
+        ("metal_gpu_family", facts.get("metal_gpu_family")),
+    )
+    for key_type, value in mapping:
+        if value in (None, ""):
+            continue
+        keys.append({
+            "key_type": key_type,
+            key_type: value,
+            "provenance": "driver-reported",
+        })
+    rec = {
+        "platform": "apple",
+        "collector": "apple",
+        "stub": False,
+        "keys": keys,
+        "fixture": False,
+    }
+    if facts.get("walls"):
+        rec["walls"] = facts["walls"]
+    if not keys:
+        rec["wall"] = "Apple identity keys unread"
+    return rec
 
 
 def collect_android(*, fixtures=None):
