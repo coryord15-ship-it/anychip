@@ -27,7 +27,8 @@ RUN python3 -m pip install --break-system-packages -e .
 
 # glslang: pinned lane needs the measured 15.1.0 toolchain.
 RUN git clone --depth 1 --branch 15.1.0 https://github.com/KhronosGroup/glslang.git /tmp/glslang \
-    && cmake -S /tmp/glslang -B /tmp/glslang/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    && python3 /tmp/glslang/update_glslang_sources.py \
+    && cmake -S /tmp/glslang -B /tmp/glslang/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_OPT=OFF \
     && cmake --build /tmp/glslang/build --target glslang-standalone \
     && cmake --install /tmp/glslang/build \
     && rm -rf /tmp/glslang
