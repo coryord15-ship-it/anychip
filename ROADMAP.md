@@ -18,6 +18,14 @@ using [`.github/PULL_REQUEST_TEMPLATE/suggestion.md`](.github/PULL_REQUEST_TEMPL
 Entries are proposals, not instructions. The maintainer
 (`coryord15-ship-it`) reviews them.
 
+Open suggestions, not committed phases:
+
+1. Perf per watt: records capture board power and clocks during runs so the matrix ranks efficiency, not just speed.
+2. Accuracy scoring next to speed for every emulation and quant format (error vs a spec-exact reference), so fastest-but-wrong never wins the dispatcher.
+3. Regression alerts: when the latest lane picks up a new driver or library, rerun a short canary battery and flag speed or accuracy regressions with the exact versions.
+4. Run-condition capture (temps, sustained vs boost clocks, power limits) so different people's numbers can be normalized in Phase 15 compare.
+5. A public matrix site from the repo data (GitHub Pages), pending Cory's yes.
+
 **Where the code lives today.** `main` at `a3b9bc7` contains Phases 1–14,
 the scheduler, and system inventory. Settlement records on `main` supersede
 the earlier `c9d8ea8` snapshot. Live measurements remain the owner step.
@@ -71,6 +79,7 @@ where that file already said Built.
 | Phase 13 — New data-type matrix families | Built and merged | [#19](https://github.com/coryord15-ship-it/anychip/pull/19); families × dtypes |
 | Phase 14 — AI driver | This PR on `main`'s file; code merged | [#21](https://github.com/coryord15-ship-it/anychip/pull/21) merged; #22 landed the stack. MCP server, `--json` CLI, RUNBOOK |
 | Phase 15 — Cross-system compare and best-known configs | This PR | `anychip compare`, best-known configs, A/B suggestions, Across units |
+| Phase 16 — Cross-platform type and op emulation | Planned | every type on every platform; docs only |
 
 `main`'s stack table listed Phase 14 as **This PR**. GitHub shows #21 merged
 and `a3b9bc7` contains `RUNBOOK.md`, `driver/`, and MCP. Both facts are kept
@@ -567,6 +576,23 @@ the owner to copy when that repo is created.
 **Done when:** fixture multi-unit data produces a correct diff report and
 best-known-config with confidence labels; real chips show n=1; CI is green.
 
+### Phase 16 — Cross-platform type and op emulation
+
+**Status:** Planned. Docs only; no code in this change.
+
+**Scope:** every type on every platform: Metal, Vulkan/SPIR-V, ROCm/HIP, CUDA/PTX, oneAPI/Xe, CPU ISAs including x86 AVX-512/AMX and Arm SVE/SME, and WebGPU. AnyChip is the compute back end only.
+
+**Build:**
+
+1. Universal type table from specs (MSL and Apple GPU family tables, SPIR-V/Vulkan and extensions, PTX ISA, AMD RDNA/CDNA ISA guides, Intel oneAPI/Xe docs, IEEE 754, OCP FP8/MX): bit layout, rounding, NaN/Inf, denormals, saturation per type per platform.
+2. Op semantics table, including simdgroup/wave matrix ops, dot products, and packed int.
+3. Reuse existing translators (SPIRV-Cross, MoltenVK, Tint/Dawn, Naga, chipStar, ZLUDA, HIPIFY, Metal Shader Converter, MLIR) to reach a common IR. AnyChip detects target gaps via the capability matrix and substitutes emulations.
+4. First-contact flow for never-seen chips: paper row from IDs/specs, probed row from API queries plus the probe battery, generic chip-neutral emulations for gaps (correctness-tested), tuned paths later from submitted matrices.
+5. Differential verification: native run vs emulated run must match bit-exact or within the type table's stated bound, with a spec-exact software reference when native hardware is unavailable. Promotion from submitted to verified after 2 units by different people.
+6. Dispatch library picks native, then best verified emulation, then reference at runtime, released as versioned snapshots pinned to the dependency manifest.
+
+**Done when:** the type table, op table, and first-contact flow are specified well enough to implement, and CI stays green.
+
 ## Open questions for Cory
 
 - Report card format: HTML for the site, Markdown in repo, or both?
@@ -589,3 +615,5 @@ best-known-config with confidence labels; real chips show n=1; CI is green.
   240.3 TOPS). Suggestion loop kept.
 - **2027-01-01** — Phase 15 compare and best-known configs. Correlation is
   not cause. Real chips remain n=1 until a second unit is committed.
+- **2027-01-01** — Phase 16 planned: cross-platform type and op emulation.
+  Five follow-on suggestions recorded, not committed.
