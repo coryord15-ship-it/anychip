@@ -33,9 +33,31 @@ Approved write locations: the clone, `.venv` inside the clone, and
 Network for the listed steps is git clone/fetch and pip only.
 None of the listed steps use sudo.
 
+#### Repository access
+
+The repository may be private. Cloning needs read access. These
+are human-owner setup steps. If no credential is present, the AI
+runner stops and asks the owner. Never paste tokens into chat,
+logs, or results files.
+
+Options:
+
+1. `gh auth login`, then clone.
+2. A read-only deploy key for that one machine:
+   `ssh-keygen -t ed25519`, add the public key as a deploy key
+   with write access unchecked, and clone with
+   `git clone git@github.com:coryord15-ship-it/anychip.git`.
+3. A fine-grained personal access token limited to this
+   repository with Contents read-only.
+4. Offline: someone with access runs
+   `git bundle create anychip-<sha>.bundle <sha-or-main>`.
+   The runner runs `git bundle verify anychip-<sha>.bundle`,
+   clones from the bundle, and checks that `git rev-parse HEAD`
+   equals the approved SHA.
+
 | Step | Command | Touches | Network | GPU | sudo |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `git clone https://github.com/coryord15-ship-it/anychip.git` | new clone directory | git | no | none |
+| 1 | `git clone https://github.com/coryord15-ship-it/anychip.git` after repository access is set up, or clone from an offline bundle | new clone directory | git, or none for a bundle | no | none |
 | 2 | `cd anychip` then `git checkout --detach <SHA>` then `git rev-parse HEAD` | clone checkout | none after the clone | no | none |
 | 3 | `python3 -m venv .venv` then `. .venv/bin/activate` then `python3 -m pip install -e .[dev]` | `.venv`, package metadata in the clone | pip | no | none |
 | 4 | `anychip --version` | none | none | no | none |
@@ -98,7 +120,10 @@ command, exit code, `HEAD`, and whether the step finished.
 
 1. Ask the owner for the approval sentence and the `<SHA>`. Do not
    start the clone until that sentence is given for this session.
-2. Clone, check out `<SHA>`, and verify `HEAD`. Append the log.
+2. If the repository is private and no read credential or bundle
+   is present, STOP-AND-ASK. Do not ask anyone to paste a token
+   into chat, logs, or results files. Otherwise clone, check out
+   `<SHA>`, and verify `HEAD`. Append the log.
 3. Create `.venv` and install with `python3 -m pip install -e .[dev]`.
    Append the log.
 4. Run `anychip --version`, `anychip deps check`,
