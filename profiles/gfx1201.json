@@ -8,7 +8,7 @@
       "status": "native",
       "measured": 35.99,
       "error": 0.000271,
-      "evidence": "Grid protocol (2048^3, TT, stock pick): 35.99 TF, rel-RMS err 2.71e-04 vs CPU FP64 anchor - discovery stage job04 (20261212-175913-discovery-9070-natives). Dec 11 dtype matrix (job 20261211-232325-dtype-probes5, memory/2026-12-11.md): correctness PASS vs FP64 anchor at 64^3 all layouts; NN/TN ~110-120 TF at 2048x4096x2048, NT/TT collapse ~36-38 TF. Torch gate (job 20261211-232524-framework-gates): 104.2 TF at 2048^3. Orientation dependence is real and large on this card; the grid figure is the campaign's canonical TT number.",
+      "evidence": "Grid protocol (2048^3, TT, stock pick): 35.99 TF, rel-RMS err 2.71e-04 vs CPU FP64 anchor - discovery stage job04 (20261212-175913-discovery-9070-natives). Dec 11 dtype matrix (job 20261211-232325-dtype-probes5, memory/2026-12-11.md): correctness PASS vs FP64 anchor at 64^3 all layouts; NN/TN ~110-120 TF at 2048x4096x2048, NT/TT collapse ~36-38 TF. Torch gate (job 20261211-232524-framework-gates): 104.2 TF at 2048^3. Orientation dependence is real and large on this card; the grid figure is the campaign's canonical TT number. SETTLEMENT ADDENDUM (Jan 1, 2027): orientation sweep by the torch lane at 2048^3 (pinned high, randn, event-timed loops, sclk ~2,523 MHz during loops) reads NN 110.64 TF, NT 111.71, TN 108.46, TT 38.25 - the TT arm confirms this cell's band and provenance (TT stock pick), the NN arm confirms the torch-gate band noted above. At 4096^3 NN the same method reads 135.41 TF; battery session 1's census figure for that shape (100.84 TF) does not reproduce under this method and is flagged for the Layer-1 tail recheck (the census record stores ms + tflops only).",
       "boundary": {
         "device": "gfx1201 (RX 9070 XT)",
         "rocm": "7.2.4",
@@ -170,7 +170,7 @@
       "status": "emulated",
       "measured": 36.295,
       "error": 0.9252281810949601,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier; kit per-tensor symmetric int quantization - per-tensor int4 on full-range weights is coarse (operand rel-RMS 0.408); block-scaled int4 (B4-X1) is the viable form, see stage report Drop 8. SUBSTRATE NOTE (Jan 1, 2027, WHY phase session 1): this cell is an EMULATION measurement (int4 grid on an fp16 carrier) and stays labeled as such. The silicon itself has a native INT4 matrix path the libraries do not expose - see the profile-level 'substrate' field (iu4_wmma, 370.4 TOPS).",
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier; kit per-tensor symmetric int quantization - per-tensor int4 on full-range weights is coarse (operand rel-RMS 0.408); block-scaled int4 (B4-X1) is the viable form, see stage report Drop 8. SUBSTRATE NOTE (Jan 1, 2027, WHY phase session 1): this cell is an EMULATION measurement (int4 grid on an fp16 carrier) and stays labeled as such. The silicon itself has a native INT4 matrix path the libraries do not expose - see the profile-level 'substrate' field (iu4_wmma, 185.2 TOPS).",
       "boundary": {
         "device": "gfx1201 (RX 9070 XT)",
         "rocm": "7.2.4",
@@ -381,55 +381,107 @@
     "note": "Substrate facts measured BELOW the library layer (direct compiler builtins + disassembly), recorded separately from the per-type cells above: a type can be emulated at the cell level while the silicon carries a native path no shipped library exposes.",
     "iu4_wmma": {
       "status": "native-substrate",
-      "measured_tops": 370.4,
+      "measured_tops": 185.2,
+      "correction": "CORRECTION (Jan 1, 2027; verified by battery session 1, settled by the settlement session): the originally recorded 370.4 TOPS carried a 2x MAC-count error - the WHY session-1 rig printed 16,384 MACs for the K=32 IU4 WMMA; the correct count is 8,192 (ops = 2 x 8,192 = 16,384 per instruction). The Gops/s underneath were sound (11.30); 185.2 TOPS is the same session value at the correct count, NOT a re-measurement, and its clock is UNSTAMPED (the WHY sessions recorded no clock state). STAMP CORRECTION: battery session 1's comparison condition was reported as 'pinned-high, sclk 2,200 MHz flat' - that sampling read card3 (the iGPU, PCI 0000:7f:00.0); the 9070 XT's own sclk under these loads is median 2,516 MHz (settlement attribution, card1/PCI 0000:03:00.0). Settlement re-measurement at stamped clocks: 305.1 TOPS at the WHY config (960 waves, single dependent chain), best 374.2 TOPS (3,072 waves, 8 independent chains) = 56.7% of the clock-scaled peak (659.9 TOPS at 2,516/2,970 of the 779 TOPS boost peak).",
       "instruction": "v_wmma_i32_16x16x32_iu4",
       "builtin": "__builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12",
       "correctness": "exact on constant-fill checks, signed and unsigned arms (WHY-PHASE-LOG, added item INT4)",
-      "library_exposure": "NONE: no hipBLASLt path in the campaign record, no rocWMMA iu4 instantiation in the ROCm 7.2.4 headers; raw builtin only",
+      "settlement": {
+        "why_config_960w_1chain_tops": 305.1,
+        "best_config_tops": 374.2,
+        "best_config": "3072 waves x 8 independent accumulator chains, register-resident",
+        "pct_of_clock_scaled_peak": 56.7,
+        "clock_scaled_peak_tops": 659.9,
+        "sclk_mhz_median_stamped": 2516
+      },
       "boundary": {
         "device": "gfx1201 (RX 9070 XT)",
         "rocm": "7.2.4",
-        "driver": "in-tree amdgpu",
-        "clang": null,
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "clang": "22.0.0git roc-7.2.4",
         "shape": "16x16x32 WMMA tile (register-resident issue-rate bound)",
         "layout": "wave32",
         "accumulator": "int32",
+        "clock": "WHY figure UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
         "date": "2027-01-01",
-        "job_id": "20270101-105949/110002/110011-why-int4-main; disasm 20270101-110028-why-int4-disasm",
+        "job_id": "WHY: 20270101-105949/110002/110011-why-int4-main; settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
         "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
       }
     },
     "iu8_wmma": {
       "status": "native-substrate",
-      "measured_tops": 186.1,
+      "measured_tops": 93.1,
+      "correction": "CORRECTION (Jan 1, 2027; verified by battery session 1, settled by the settlement session): the originally recorded 186.1 TOPS carried a 2x MAC-count error - the WHY rig used 8,192x2 ops for the K=16 IU8 WMMA; the correct count is 4,096 MACs (8,192 ops per instruction). The Gops/s underneath were sound (11.36); 93.1 TOPS is the same session value at the correct count, NOT a re-measurement, clock UNSTAMPED. STAMP CORRECTION as in iu4_wmma (session 1's '2,200 MHz' was the iGPU; the 9070 runs these loads at sclk median 2,516 MHz). Settlement re-measurement at stamped clocks: 162.7 TOPS at the WHY config (960 waves, single dependent chain), best 186.9 TOPS (3,072 waves, 8 independent chains) = 56.7% of the clock-scaled peak (329.5 TOPS at 2,516/2,970 of the 389 TOPS boost peak). Note: the settlement best (186.9) and session 1's occupancy figure (186.1) are numerically near the WHY log's erroneous 186.1 by coincidence - different quantities (22.8 Gops/s x 8,192 ops vs 11.36 Gops/s x 16,384 ops).",
       "instruction": "v_wmma_i32_16x16x16_iu8",
-      "note": "Same rig as iu4_wmma; IU4/IU8 ratio 1.99x. Library-exposed via the int8 cell above.",
+      "note": "Same rig family as iu4_wmma. Library-exposed via the int8 cell above.",
+      "settlement": {
+        "why_config_960w_1chain_tops": 162.7,
+        "best_config_tops": 186.9,
+        "best_config": "3072 waves x 8 independent accumulator chains, register-resident",
+        "pct_of_clock_scaled_peak": 56.7,
+        "clock_scaled_peak_tops": 329.5,
+        "sclk_mhz_median_stamped": 2516
+      },
       "boundary": {
         "device": "gfx1201 (RX 9070 XT)",
         "rocm": "7.2.4",
-        "driver": "in-tree amdgpu",
-        "clang": null,
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "clang": "22.0.0git roc-7.2.4",
         "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
         "layout": "wave32",
         "accumulator": "int32",
+        "clock": "WHY figure UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
         "date": "2027-01-01",
-        "job_id": "20270101-105949/110002/110011-why-int4-main",
+        "job_id": "WHY: 20270101-105949/110002/110011-why-int4-main; settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
         "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
       }
     },
     "swmmac_2_4_sparse": {
       "status": "native-substrate",
-      "note": "First probed spellings (__builtin_amdgcn_swmma_*_w32_gfx12 family) are NOT accepted by ROCm 7.2.4 clang (WHY session 1, capped). With the exact signatures supplied by Grok (relayed by Cory Jan 1, 2027, 11:05 AM ET), WHY session 2 CONFIRMED all 11 swmmac variants on gfx1201 (f16/bf16/iu8/iu4/fp8/bf8 forms). Compiler-accepted: YES (correct spellings). Library-exposed: no BLAS path in the record.",
+      "note": "First probed spellings (__builtin_amdgcn_swmma_*_w32_gfx12 family) are NOT accepted by ROCm 7.2.4 clang (WHY session 1, capped - later shown to be a probe artifact: the sweep read the host pass). With the exact signatures supplied by Grok (relayed by Cory Jan 1, 2027, 11:05 AM ET), WHY session 2 CONFIRMED all 11 swmmac variants on gfx1201 (f16/bf16/iu8/iu4/fp8/bf8 forms). Compiler-accepted: YES (correct spellings). Library-exposed: no BLAS path in the record. Rates below are EFFECTIVE TOPS (dense-equivalent span; kept-only is half). Settlement (Jan 1, 2027): at matched rig conditions sparse issues at the dense arms' rate - the effective advantage is the 2:4 span factor, and feedback-matched sparse/dense ratios sit at or under the span ceiling (iu8 1.80-1.98x of a 2.0x ceiling; iu4 K=64 1.82-1.92x; iu4 K=32 0.96-1.03x at equal span; f16 1.95-1.97x). Ratios above the ceiling in earlier records trace to the dense integer rig's second accumulator-feedback add (a rig property, measured: removing it lifts dense integer issue 27-37% to parity).",
+      "measured_eff_tops": {
+        "f16_16x16x32": {
+          "why_session_unstamped": 97.3,
+          "settlement_960w_1chain": 170.5
+        },
+        "iu8_16x16x32": {
+          "why_session_unstamped": 211.5,
+          "settlement_960w_1chain": 371.9
+        },
+        "iu4_16x16x32": {
+          "why_session_unstamped": 236.3,
+          "settlement_960w_1chain": 403.0
+        },
+        "iu4_16x16x64": {
+          "why_session_unstamped": 416.1,
+          "settlement_960w_1chain": 759.9
+        },
+        "fp8_fp8_16x16x32": {
+          "why_session_unstamped": 192.8,
+          "why_status": "SUPERSEDED - the session's 11.77 Gops/s does not reproduce (20.5-20.8 in both battery rigs)",
+          "settlement_960w_1chain": 336.6
+        },
+        "fp8_bf8_16x16x32": {
+          "settlement_960w_1chain": 339.3
+        },
+        "bf8_fp8_16x16x32": {
+          "settlement_960w_1chain": 337.4
+        },
+        "bf8_bf8_16x16x32": {
+          "settlement_960w_1chain": 345.2
+        }
+      },
       "boundary": {
         "device": "gfx1201 (RX 9070 XT)",
         "rocm": "7.2.4",
-        "driver": "in-tree amdgpu",
-        "clang": null,
-        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles",
-        "layout": "wave32, 2:4 sparsity metadata index",
-        "accumulator": "per-variant",
+        "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+        "clang": "22.0.0git roc-7.2.4",
+        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles (register-resident issue-rate bound)",
+        "layout": "wave32",
+        "accumulator": "int32 / float32 by variant",
+        "clock": "WHY figures UNSTAMPED; settlement figures stamped sclk median 2,516 MHz, perflevel pinned high",
         "date": "2027-01-01",
-        "job_id": "why2 swmmac jobs, Jan 1, 2027 (see campaigns/fp8-2000/WHY-PHASE-LOG.md)",
+        "job_id": "WHY session 2 swmma jobs (see WHY-PHASE-LOG); settlement: 20270101-125937-settle-rig, 20270101-130054-settle-clock",
         "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
       }
     }
