@@ -5,7 +5,9 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from trust.attribution import live_inventory, refuse_sign_on_mismatch
 from trust.canonical import sha256_id
+from trust.counting import stamp_throughput_record
 from trust.env import collect_environment, environment_hash, repo_root
 from trust.keys import load_or_create_keypair
 from trust.private import is_private, redact_obj
@@ -90,7 +92,8 @@ def export_bundle(*, records=None, samples=None, records_path=None,
                   samples_path=None, device=None, sku_id=None,
                   sclk_stamp=None, sign=False, key_path=None,
                   private=False, root=None, extra_identity=None,
-                  fixture=False, label=None):
+                  fixture=False, label=None, attribution=None,
+                  inventory=None):
     root = Path(root) if root else repo_root()
     private = bool(private or is_private())
     record_list = list(records) if records is not None else _load_records(
@@ -98,6 +101,7 @@ def export_bundle(*, records=None, samples=None, records_path=None,
     sample_list = list(samples) if samples is not None else _load_samples(
         samples_path)
     sample_list = [sanitize_sample(s) for s in sample_list]
+    inventory = inventory if inventory is not None else live_inventory()
     environment = collect_environment(
         root=root,
         device=device,
@@ -120,6 +124,19 @@ def export_bundle(*, records=None, samples=None, records_path=None,
         "sclk_stamp": sclk_stamp,
         "date": utc_date(),
     }
+    stamped = []
+    for record in record_list:
+        rec = stamp_throughput_record(
+            record, sclk_stamp=sclk_stamp, boundary=boundary)
+        if attribution and isinstance(rec, dict) and "attribution" not in rec:
+            rec["attribution"] = dict(attribution)
+        stamped.append(rec)
+    record_list = stamped
+    mismatch = refuse_sign_on_mismatch(record_list, inventory)
+    if mismatch and sign:
+        raise ValueError(
+            "refuse to sign: attribution mismatch: "
+            + str(mismatch.get("detail") or mismatch.get("reason")))
     bundle = {
         "schema": SCHEMA_ID,
         "schema_version": SCHEMA_VERSION,
@@ -133,6 +150,8 @@ def export_bundle(*, records=None, samples=None, records_path=None,
         "environment_hash": env_hash,
         "fixture": bool(fixture),
         "label": label,
+        "attribution": attribution,
+        "attribution_wall": mismatch,
     }
     if private:
         bundle = redact_obj(bundle, private=True)

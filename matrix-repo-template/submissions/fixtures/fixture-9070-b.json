@@ -59,26 +59,88 @@
   "public_key_id": "sha256:615c238e586ddd81ad7ba6787168ef06f8546da5f8b2a060b5776d57d6b4f5a0",
   "records": [
     {
+      "boundary": {
+        "clang": "fixture-clang",
+        "date": "2027-01-01",
+        "device": "gfx1201",
+        "driver": "fixture-driver",
+        "os": "FIXTURE OS",
+        "rocm": "0.0.0-fixture",
+        "sclk_stamp": 2501,
+        "stack_pin": {
+          "clang": "fixture-clang",
+          "cpu": "fixture-cpu",
+          "driver": "fixture-driver",
+          "kernel": "fixture",
+          "lock_file": "upstream.lock.json",
+          "lock_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "os": "FIXTURE OS",
+          "rocm": "0.0.0-fixture"
+        },
+        "tool_commit": "fixture-commit",
+        "tool_version": "0.1.0"
+      },
       "cell_status": "NATIVE",
       "column": "fp16_wmma_kernel",
+      "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+      "counting_basis_id": "tops_v1",
       "fixture": true,
       "id": "fp16_wmma_kernel",
       "kind": "kernel_microbench",
       "label": "rig-measured; not a chip ceiling; FIXTURE DATA",
+      "mac_table": {
+        "f16_wmma": 4096,
+        "iu4_wmma": 8192,
+        "iu8_wmma": 4096,
+        "swmmac_16x16x32": 8192,
+        "swmmac_iu4_16x16x64": 16384
+      },
       "measured": 1.1,
       "record_url": "submissions/fixtures/fixture-9070-b.json",
+      "sclk_stamp": 2501,
       "sku_id": "rx-9070-xt",
       "unit": "TFLOPS"
     },
     {
+      "boundary": {
+        "clang": "fixture-clang",
+        "date": "2027-01-01",
+        "device": "gfx1201",
+        "driver": "fixture-driver",
+        "os": "FIXTURE OS",
+        "rocm": "0.0.0-fixture",
+        "sclk_stamp": 2501,
+        "stack_pin": {
+          "clang": "fixture-clang",
+          "cpu": "fixture-cpu",
+          "driver": "fixture-driver",
+          "kernel": "fixture",
+          "lock_file": "upstream.lock.json",
+          "lock_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "os": "FIXTURE OS",
+          "rocm": "0.0.0-fixture"
+        },
+        "tool_commit": "fixture-commit",
+        "tool_version": "0.1.0"
+      },
       "cell_status": "NATIVE",
       "column": "int8_wmma_kernel",
+      "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+      "counting_basis_id": "tops_v1",
       "fixture": true,
       "id": "int8_wmma_kernel",
       "kind": "kernel_microbench",
       "label": "rig-measured; not a chip ceiling; FIXTURE DATA",
+      "mac_table": {
+        "f16_wmma": 4096,
+        "iu4_wmma": 8192,
+        "iu8_wmma": 4096,
+        "swmmac_16x16x32": 8192,
+        "swmmac_iu4_16x16x64": 16384
+      },
       "measured": 3.1,
       "record_url": "submissions/fixtures/fixture-9070-b.json",
+      "sclk_stamp": 2501,
       "sku_id": "rx-9070-xt",
       "unit": "TOPS"
     },
@@ -96,14 +158,45 @@
       "unit": "TOPS"
     },
     {
+      "boundary": {
+        "clang": "fixture-clang",
+        "date": "2027-01-01",
+        "device": "gfx1201",
+        "driver": "fixture-driver",
+        "os": "FIXTURE OS",
+        "rocm": "0.0.0-fixture",
+        "sclk_stamp": 2501,
+        "stack_pin": {
+          "clang": "fixture-clang",
+          "cpu": "fixture-cpu",
+          "driver": "fixture-driver",
+          "kernel": "fixture",
+          "lock_file": "upstream.lock.json",
+          "lock_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "os": "FIXTURE OS",
+          "rocm": "0.0.0-fixture"
+        },
+        "tool_commit": "fixture-commit",
+        "tool_version": "0.1.0"
+      },
       "cell_status": "NATIVE",
       "column": "fp16_library_gemm",
+      "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+      "counting_basis_id": "tops_v1",
       "fixture": true,
       "id": "fp16_library_gemm",
       "kind": "library_gemm",
       "label": "FIXTURE DATA - not a real measurement",
+      "mac_table": {
+        "f16_wmma": 4096,
+        "iu4_wmma": 8192,
+        "iu8_wmma": 4096,
+        "swmmac_16x16x32": 8192,
+        "swmmac_iu4_16x16x64": 16384
+      },
       "measured": 2.1,
       "record_url": "submissions/fixtures/fixture-9070-b.json",
+      "sclk_stamp": 2501,
       "sku_id": "rx-9070-xt",
       "unit": "TFLOPS"
     },
@@ -120,7 +213,7 @@
       "wall": true
     }
   ],
-  "result_hash": "sha256:98303e8f2e6989383cc89bc05cf12190f6d3a6fe8a91f923f466d0df42dfa871",
+  "result_hash": "sha256:50d195706ccfd168dd8f37d0b7548aa0d0ed06957d1e4a9e1d9348035ee9ba62",
   "samples": [
     {
       "bios_version": "FIXTURE-VBIOS",
@@ -144,7 +237,7 @@
     "alg": "ed25519",
     "public_key": "Zz3lerZWyFPQqOZKywz7r5FNstpDgEGuKRrsyvoxOAg=",
     "public_key_id": "sha256:615c238e586ddd81ad7ba6787168ef06f8546da5f8b2a060b5776d57d6b4f5a0",
-    "value": "mgTYxCvpEk048qSWzyXJ/IcPxwJIg63ydB0Z+KOaiWtHPx90GeOdF0NzHSpPUdL2CISpfDvydn6EwNAk7u2MAA=="
+    "value": "a/KnFtK1ZTLDXVy5GpzDYjY2st7hjCzfQV5PEeyUtSxb0hdbya/drCFdmqTWTxkbeE6Bm7kpuTMV8JBYJo13AA=="
   },
   "sku_id": "rx-9070-xt"
 }

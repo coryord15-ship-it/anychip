@@ -1,0 +1,24 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "devices": [
+    {
+      "drm_card": "card1",
+      "pci": "0000:03:00.0",
+      "hwmon": "hwmon2",
+      "hip_index": 0,
+      "sku_id": "rx-9070-xt",
+      "kind": "dgpu",
+      "name": "AMD Radeon RX 9070 XT"
+    },
+    {
+      "drm_card": "card3",
+      "pci": "0000:0c:00.0",
+      "hwmon": "hwmon4",
+      "hip_index": 1,
+      "sku_id": "radeon-graphics-9900x3d",
+      "kind": "igpu",
+      "name": "AMD Radeon Graphics"
+    }
+  ]
+}

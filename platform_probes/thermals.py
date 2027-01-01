@@ -22,8 +22,47 @@ from platform_probes.common import (
 FAMILY = "thermals"
 
 
-def classify_temps(nodes=None):
+def classify_temps(nodes=None, *, attribution=None, inventory=None):
     nodes = nodes if nodes is not None else hwmon_nodes()
+    if attribution is not None or inventory is not None:
+        from trust.attribution import build_inventory, stamp_allowed
+        inventory = inventory or build_inventory()
+        devices = inventory.get("devices") or []
+        target_hwmon = None
+        if attribution:
+            ok, verdict = stamp_allowed(attribution, inventory)
+            if not ok:
+                return {
+                    "labelled": [],
+                    "edge": None,
+                    "junction": None,
+                    "memory": None,
+                    "other": [],
+                    "status": "wall",
+                    "reason": "attribution mismatch",
+                    "wall": verdict,
+                }
+            target_hwmon = (verdict.get("device") or {}).get("hwmon")
+        elif len(devices) > 1:
+            return {
+                "labelled": [],
+                "edge": None,
+                "junction": None,
+                "memory": None,
+                "other": [],
+                "status": "wall",
+                "reason": "attribution mismatch",
+            }
+        elif len(devices) == 1:
+            target_hwmon = devices[0].get("hwmon")
+        if target_hwmon:
+            filtered = []
+            for node in nodes:
+                path = str(node.get("path") or "")
+                name = path.rstrip("/").split("/")[-1] if path else None
+                if name == target_hwmon:
+                    filtered.append(node)
+            nodes = filtered
     buckets = {"edge": None, "junction": None, "memory": None, "other": []}
     labelled = []
     for node in nodes:
@@ -46,12 +85,37 @@ def classify_temps(nodes=None):
     return {"labelled": labelled, **buckets}
 
 
-def read_drm_clocks(sysfs_root="/sys/class/drm"):
+def read_drm_clocks(sysfs_root="/sys/class/drm", *, attribution=None,
+                   inventory=None, hwmon_root="/sys/class/hwmon"):
     root = Path(sysfs_root)
     if not root.is_dir():
         return []
+    target_card = None
+    if attribution is not None or inventory is not None:
+        from trust.attribution import build_inventory, stamp_allowed
+        inventory = inventory or build_inventory(
+            drm_root=str(root), hwmon_root=hwmon_root)
+        devices = inventory.get("devices") or []
+        if attribution:
+            ok, verdict = stamp_allowed(attribution, inventory)
+            if not ok:
+                return [{
+                    "status": "wall",
+                    "reason": "attribution mismatch",
+                    "wall": verdict,
+                }]
+            target_card = (verdict.get("device") or {}).get("drm_card")
+        elif len(devices) > 1:
+            return [{
+                "status": "wall",
+                "reason": "attribution mismatch",
+            }]
+        elif len(devices) == 1:
+            target_card = devices[0].get("drm_card")
     rows = []
     for card in sorted(root.glob("card[0-9]*")):
+        if target_card and card.name != target_card:
+            continue
         device = card / "device"
         busy = (read_text(device / "gpu_busy_percent") or "").strip() or None
         sclk = (read_text(device / "pp_dpm_sclk") or "").strip() or None

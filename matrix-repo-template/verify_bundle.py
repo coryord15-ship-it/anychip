@@ -15,6 +15,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from canonical import canonical_bytes, sha256_id
+from counting import validate_throughput_records
 
 SCHEMA_ID = "anychip.submission.v1"
 RAW_SERIAL_KEYS = (
@@ -79,6 +80,19 @@ def validate_schema(bundle):
                     problems.append(
                         f"samples[{i}].serial_hash must be sha256:<64 hex>")
     _walk_serials(bundle, problems)
+    if isinstance(bundle.get("records"), list):
+        problems.extend(validate_throughput_records(bundle.get("records")))
+        for i, record in enumerate(bundle.get("records") or []):
+            wall = record.get("attribution_wall") if isinstance(record, dict) else None
+            if isinstance(wall, dict) and wall.get("reason") == "attribution mismatch":
+                problems.append(
+                    f"records[{i}]: attribution mismatch; refuse to accept")
+    boundary = bundle.get("boundary")
+    if isinstance(boundary, dict):
+        for field in ("device", "driver", "rocm", "clang", "os", "stack_pin",
+                      "tool_version", "tool_commit", "sclk_stamp", "date"):
+            if field not in boundary:
+                problems.append(f"boundary.{field} missing")
     if "BLOCKED" in json.dumps(bundle):
         problems.append("BLOCKED is not a submission status")
     return problems

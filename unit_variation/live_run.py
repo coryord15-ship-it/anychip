@@ -39,8 +39,13 @@ def _read_hwmon_number(path):
     return parse_int(raw)
 
 
-def read_gpu_sensors(*, drm_root=None, hwmon_root=None):
-    """Read clock, voltage, and power. Never writes DPM or OD nodes."""
+def read_gpu_sensors(*, drm_root=None, hwmon_root=None, attribution=None,
+                     inventory=None, hip_devices=None):
+    """Read clock, voltage, and power. Never writes DPM or OD nodes.
+
+    Cross-checks hwmon, PCI, HIP index, and DRM card. On mismatch,
+    records a wall 'attribution mismatch' and does not stamp a clock.
+    """
     drm_root = Path(drm_root) if drm_root else DRM_ROOT
     hwmon_root = Path(hwmon_root) if hwmon_root else HWMON_ROOT
     walls = []
@@ -48,10 +53,78 @@ def read_gpu_sensors(*, drm_root=None, hwmon_root=None):
     voltage_mv = None
     power_w = None
     sources = {}
+    target_card = None
+    target_hwmon = None
+
+    try:
+        from trust.attribution import (
+            MISMATCH,
+            build_inventory,
+            stamp_allowed,
+        )
+        inventory = inventory or build_inventory(
+            drm_root=str(drm_root),
+            hwmon_root=str(hwmon_root),
+            hip_devices=hip_devices,
+        )
+        devices = inventory.get("devices") or []
+        if attribution:
+            ok, verdict = stamp_allowed(attribution, inventory)
+            if not ok:
+                walls.append(wall(
+                    MISMATCH,
+                    path="attribution",
+                    reader="attribution"))
+                return {
+                    "clock_mhz": None,
+                    "voltage_mv": None,
+                    "power_w": None,
+                    "leakage_proxy_w": None,
+                    "leakage_note": MISMATCH,
+                    "sources": {},
+                    "walls": walls,
+                    "read_only": True,
+                    "attribution": verdict,
+                    "stamped": False,
+                }
+            device = verdict.get("device") or {}
+            target_card = device.get("drm_card")
+            target_hwmon = device.get("hwmon")
+        elif len(devices) > 1:
+            walls.append(wall(
+                MISMATCH,
+                path="attribution",
+                reader="attribution"))
+            return {
+                "clock_mhz": None,
+                "voltage_mv": None,
+                "power_w": None,
+                "leakage_proxy_w": None,
+                "leakage_note": (
+                    "attribution mismatch: multiple devices and no "
+                    "hwmon/PCI/HIP/DRM claim; refusing to stamp"
+                ),
+                "sources": {},
+                "walls": walls,
+                "read_only": True,
+                "attribution": {
+                    "status": "wall",
+                    "reason": MISMATCH,
+                    "detail": "multiple devices, no attribution claim",
+                },
+                "stamped": False,
+            }
+        elif len(devices) == 1:
+            target_card = devices[0].get("drm_card")
+            target_hwmon = devices[0].get("hwmon")
+    except Exception:
+        inventory = None
 
     if drm_root.is_dir():
         for card in sorted(drm_root.iterdir()):
             if not card.name.startswith("card") or not card.name[4:].isdigit():
+                continue
+            if target_card and card.name != target_card:
                 continue
             dpm = read_text(card / "device" / "pp_dpm_sclk")
             if dpm:
@@ -77,6 +150,8 @@ def read_gpu_sensors(*, drm_root=None, hwmon_root=None):
 
     if hwmon_root.is_dir():
         for node in sorted(hwmon_root.iterdir()):
+            if target_hwmon and node.name != target_hwmon:
+                continue
             if voltage_mv is None:
                 for child in sorted(node.glob("in*_input")):
                     raw = _read_hwmon_number(child)
@@ -134,6 +209,9 @@ def read_gpu_sensors(*, drm_root=None, hwmon_root=None):
         "sources": sources,
         "walls": walls,
         "read_only": True,
+        "stamped": clock_mhz is not None,
+        "attribution_card": target_card,
+        "attribution_hwmon": target_hwmon,
     }
 
 

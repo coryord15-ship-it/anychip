@@ -373,7 +373,8 @@ def _pick_gpu_reader(attempts):
 
 
 def census_gpu(*, device="gfx1201", rocminfo_text=None, kfd_root=None,
-               drm_root=None, vulkaninfo_text=None, live=False):
+               drm_root=None, vulkaninfo_text=None, live=False,
+               attribution=None, hwmon_root=None, hip_devices=None):
     sku_id = sku_id_for_device(device)
     arch = {
         "rx-9070-xt": "gfx1201",
@@ -477,12 +478,54 @@ def census_gpu(*, device="gfx1201", rocminfo_text=None, kfd_root=None,
     claimed = (CLAIMED_UNITS.get(sku_id) or {}).get("cus")
     fused = _fused_off(enabled_cus, claimed)
     drm0 = None
-    for card in drm_cards:
-        if (card.get("vendor") or "").lower() in ("0x1002", "1002"):
-            drm0 = card
-            break
-    if drm0 is None and drm_cards:
-        drm0 = drm_cards[0]
+    attribution_verdict = None
+    try:
+        from trust.attribution import (
+            MISMATCH,
+            build_inventory,
+            check_attribution,
+            drm_card_name,
+        )
+        inventory = build_inventory(
+            drm_root=drm_root or "/sys/class/drm",
+            hwmon_root=hwmon_root or "/sys/class/hwmon",
+            hip_devices=hip_devices,
+        )
+        if attribution:
+            attribution_verdict = check_attribution(attribution, inventory)
+            if not attribution_verdict.get("ok"):
+                walls.append(wall(
+                    MISMATCH,
+                    path="attribution",
+                    reader="attribution"))
+                rec_status_mismatch = True
+            else:
+                rec_status_mismatch = False
+                matched = drm_card_name(
+                    (attribution_verdict.get("device") or {}).get("drm_card"))
+                for card in drm_cards:
+                    if card.get("card") == matched:
+                        drm0 = card
+                        break
+        else:
+            rec_status_mismatch = False
+            if len(inventory.get("devices") or []) > 1 and live:
+                # Multiple cards: do not silently take the first AMD node.
+                walls.append(wall(
+                    "multiple DRM cards present; pass attribution "
+                    "(hwmon, PCI, HIP index, DRM card) before stamping",
+                    path="attribution",
+                    reader="attribution"))
+    except Exception:
+        rec_status_mismatch = False
+        inventory = {"devices": []}
+    if drm0 is None:
+        for card in drm_cards:
+            if (card.get("vendor") or "").lower() in ("0x1002", "1002"):
+                drm0 = card
+                break
+        if drm0 is None and drm_cards:
+            drm0 = drm_cards[0]
 
     rec = {
         "schema": 1,
@@ -514,6 +557,7 @@ def census_gpu(*, device="gfx1201", rocminfo_text=None, kfd_root=None,
             or (roc or {}).get("uuid_hash")
         ),
         "bios_version": (drm0 or {}).get("vbios_version"),
+        "attribution": attribution_verdict,
         "walls": walls,
         "fallbacks": fallbacks,
         "expectation": EXPECTATIONS.get(sku_id),
@@ -531,7 +575,10 @@ def census_gpu(*, device="gfx1201", rocminfo_text=None, kfd_root=None,
             ),
         },
     }
-    if rec["status"] == "wall":
+    if rec_status_mismatch:
+        rec["status"] = "wall"
+        rec["wall_reason"] = "attribution mismatch"
+    elif rec["status"] == "wall":
         rec["wall_reason"] = (
             "no read-only CU reader returned an enabled count"
         )
@@ -597,7 +644,8 @@ def census_device(device, **kwargs):
             device=device,
             **{k: kwargs[k] for k in cpu_keys if k in kwargs})
     gpu_keys = (
-        "rocminfo_text", "kfd_root", "drm_root", "vulkaninfo_text", "live")
+        "rocminfo_text", "kfd_root", "drm_root", "vulkaninfo_text", "live",
+        "attribution", "hwmon_root", "hip_devices")
     return census_gpu(
         device=device,
         **{k: kwargs[k] for k in gpu_keys if k in kwargs})

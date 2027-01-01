@@ -63,7 +63,21 @@
         "date"
       ]
     },
-    "records": { "type": "array" },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "counting_basis": {
+            "type": "string",
+            "description": "Required on every throughput record. tops_v1: instr/s x dense-equivalent MACs x 2"
+          },
+          "mac_table": { "type": "object" },
+          "sclk_stamp": {},
+          "boundary": { "type": "object" }
+        }
+      }
+    },
     "samples": {
       "type": "array",
       "items": {

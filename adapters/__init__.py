@@ -74,6 +74,15 @@ def detect_all(*, fixtures=None, names=None):
         report["adapters"].append(entry)
         report["devices"].extend(entry["devices"])
         report["walls"].extend(entry["walls"])
+    try:
+        from trust.attribution import attach_detect_attribution
+        attach_detect_attribution(report)
+    except Exception as exc:
+        report.setdefault("walls", []).append({
+            "adapter": "attribution",
+            "reason": f"attribution check unread: {exc}",
+            "status": "wall",
+        })
     return report
 
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from trust.canonical import sha256_id
+from trust.counting import validate_throughput_records
 from unit_variation.common import RAW_SERIAL_KEYS, SERIAL_HASH_RE
 
 SCHEMA_ID = "anychip.submission.v1"
@@ -95,6 +96,19 @@ def validate_bundle(bundle, *, require_signature=False):
                     problems.append(
                         f"samples[{i}].serial_hash must be sha256:<64 hex>")
     _walk_raw_serials(bundle, "", problems)
+    if isinstance(bundle.get("records"), list):
+        problems.extend(validate_throughput_records(bundle.get("records")))
+        for i, record in enumerate(bundle.get("records") or []):
+            if isinstance(record, dict) and record.get("attribution_wall"):
+                reason = (record.get("attribution_wall") or {}).get("reason")
+                if reason == "attribution mismatch":
+                    problems.append(
+                        f"records[{i}]: attribution mismatch; refuse to sign")
+    env = bundle.get("environment") or {}
+    if isinstance(env, dict) and env.get("attribution_wall"):
+        reason = (env.get("attribution_wall") or {}).get("reason")
+        if reason == "attribution mismatch":
+            problems.append("environment attribution mismatch; refuse to sign")
     signature = bundle.get("signature")
     if require_signature and not signature:
         problems.append("signature required")

@@ -23,11 +23,44 @@ from platform_probes.common import (
 FAMILY = "power_transients"
 
 
-def pick_power_sensor(nodes=None):
+def pick_power_sensor(nodes=None, *, attribution=None, inventory=None):
     nodes = nodes if nodes is not None else hwmon_nodes()
+    target_hwmon = None
+    if attribution is not None or inventory is not None:
+        from trust.attribution import (
+            MISMATCH,
+            build_inventory,
+            hwmon_name,
+            stamp_allowed,
+        )
+        inventory = inventory or build_inventory()
+        devices = inventory.get("devices") or []
+        if attribution:
+            ok, verdict = stamp_allowed(attribution, inventory)
+            if not ok:
+                return {
+                    "status": "wall",
+                    "reason": MISMATCH,
+                    "detail": verdict,
+                }
+            target_hwmon = (verdict.get("device") or {}).get("hwmon")
+        elif len(devices) > 1:
+            return {
+                "status": "wall",
+                "reason": MISMATCH,
+                "detail": "multiple devices, no attribution claim",
+            }
+        elif len(devices) == 1:
+            target_hwmon = devices[0].get("hwmon")
     preferred = []
     other = []
     for node in nodes:
+        node_hwmon = None
+        path = node.get("path") or ""
+        if path:
+            node_hwmon = path.rstrip("/").split("/")[-1]
+        if target_hwmon and node_hwmon and node_hwmon != target_hwmon:
+            continue
         bucket = preferred if node.get("name") == "amdgpu" else other
         for power in node.get("powers") or []:
             bucket.append({**power, "hwmon": node.get("name"),
@@ -122,8 +155,16 @@ def read_sensor_watts(sensor):
         return None
 
 
-def live_sample(*, timeout_s=1.0):
-    sensor = pick_power_sensor()
+def live_sample(*, timeout_s=1.0, attribution=None, inventory=None):
+    sensor = pick_power_sensor(attribution=attribution, inventory=inventory)
+    if isinstance(sensor, dict) and sensor.get("reason") == "attribution mismatch":
+        return None, {
+            "changed": False,
+            "interval_s": None,
+            "ms_scale": False,
+            "note": "attribution mismatch",
+            "wall": sensor,
+        }
     if sensor is None:
         return None, {
             "changed": False,

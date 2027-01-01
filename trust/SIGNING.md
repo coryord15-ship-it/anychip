@@ -27,6 +27,15 @@ Environment hash inputs:
 - stack pin from `upstream.lock.json` (including the lockfile hash)
 - tool version and git commit
 - sclk stamp
+- counting basis `tops_v1: instr/s x dense-equivalent MACs x 2`
+  and the per-instruction MAC table (iu4 wmma 8192, iu8 wmma 4096,
+  f16 wmma 4096, swmmac 16x16x32 8192 effective, swmmac iu4
+  16x16x64 16384 effective)
+
+Device attribution is checked before a stamp or signature: hwmon
+path, PCI address, HIP/ROCm device index, and DRM card node must
+name the same device. A mismatch records a wall `attribution mismatch`
+and the record is not signed.
 
 Result hash inputs:
 

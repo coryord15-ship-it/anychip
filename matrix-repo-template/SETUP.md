@@ -4,13 +4,23 @@ The AnyChip tree ships this directory as a starter. Create a **separate
 public GitHub repository**, copy these files to its root, and enable
 the settings below. Nothing in this checklist is applied automatically.
 
+## When the public repo may open
+
+The public matrix repo opens **only after** the fresh full battery
+run records exist to fill its first rows. Owner decision: rerun
+fresh, all reports at once, rebuild in one move. Do not open the
+public repo on fixture rows or on a partial older session.
+
+Until those records exist, keep this starter in the AnyChip tree.
+
 ## Create the repository
 
-1. Create a new **public** GitHub repository (suggested name:
+1. Wait until the fresh full battery run records exist (see above).
+2. Create a new **public** GitHub repository (suggested name:
    `anychip-matrix`).
-2. Copy the contents of `matrix-repo-template/` to the new repo root
+3. Copy the contents of `matrix-repo-template/` to the new repo root
    (including `.github/`).
-3. Push `main`.
+4. Push `main`.
 
 ## Settings the owner must enable
 

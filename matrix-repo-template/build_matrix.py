@@ -93,6 +93,14 @@ def collect_cells(bundles):
             sku_id = cell.get("sku_id")
             if not column or not sku_id:
                 continue
+            if rec.get("measured") is not None:
+                from counting import validate_throughput_record
+                problems = validate_throughput_record(
+                    rec, path=f"{path}:{column}")
+                if problems:
+                    raise ValueError("; ".join(problems))
+                cell["counting_basis"] = rec.get("counting_basis")
+                cell["sclk_stamp"] = rec.get("sclk_stamp")
             cells[(sku_id, column)] = cell
         for extra in bundle.get("matrix_cells") or []:
             rec = dict(extra)

@@ -348,6 +348,53 @@ def test_matrix_template_security_docs_and_workflows():
     assert (TEMPLATE / ".github" / "CODEOWNERS").is_file()
 
 
+def test_setup_requires_fresh_battery_before_public_repo():
+    setup = (TEMPLATE / "SETUP.md").read_text(encoding="utf-8")
+    collapsed = " ".join(setup.split())
+    assert "fresh full battery" in collapsed
+    assert "rerun fresh" in collapsed
+    assert "all reports at once" in collapsed
+    assert "rebuild in one move" in collapsed
+
+
+def test_counting_basis_required_on_throughput_records(tmp_path):
+    key = _key(tmp_path)
+    bundle = export_bundle(
+        records_path=FIX / "records-fixture.json",
+        samples_path=SAMPLES,
+        device="gfx1201",
+        sku_id="rx-9070-xt",
+        sclk_stamp=2516,
+        sign=True,
+        key_path=key,
+        fixture=True,
+        label="FIXTURE DATA - not a real measurement",
+        root=ROOT,
+    )
+    rec = bundle["records"][0]
+    assert rec["counting_basis"] == (
+        "tops_v1: instr/s x dense-equivalent MACs x 2")
+    assert rec["mac_table"]["iu4_wmma"] == 8192
+    assert rec["mac_table"]["iu8_wmma"] == 4096
+    assert rec["mac_table"]["f16_wmma"] == 4096
+    assert rec["mac_table"]["swmmac_16x16x32"] == 8192
+    assert rec["mac_table"]["swmmac_iu4_16x16x64"] == 16384
+    assert rec["sclk_stamp"] == 2516
+    assert rec["boundary"]["sclk_stamp"] == 2516
+    stripped = json.loads(json.dumps(bundle))
+    stripped["records"][0].pop("counting_basis")
+    verdict = verify_bundle(stripped, require_signature=True)
+    assert verdict["ok"] is False
+    sys.path.insert(0, str(TEMPLATE))
+    from verify_bundle import verify_bundle as template_verify
+    fixture = json.loads(
+        (TEMPLATE / "submissions" / "fixtures" / "fixture-9070-a.json")
+        .read_text(encoding="utf-8"))
+    assert template_verify(fixture, require_signature=True)["ok"] is True
+    fixture["records"][0].pop("counting_basis", None)
+    assert template_verify(fixture, require_signature=True)["ok"] is False
+
+
 def test_actionlint_template_workflows():
     actionlint = None
     for cand in ("actionlint", "/usr/local/bin/actionlint"):
