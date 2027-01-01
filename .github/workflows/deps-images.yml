@@ -62,6 +62,8 @@ jobs:
             --build-arg ANYCHIP_SNAPSHOT="${DATE}" \
             -t "$IMAGE" -t "$TAG" .
           echo "built $IMAGE $TAG"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           {
             echo "## deps-images ${{ matrix.lane }}"
             echo ""
@@ -73,7 +75,5 @@ jobs:
       - name: Push tags
         if: github.event_name != 'pull_request'
         run: |
-          docker push "ghcr.io/${{ github.repository }}:${{ matrix.lane }}"
-          docker images --format '{{.Repository}}:{{.Tag}}' | grep "rocm" | while read -r tag; do
-            docker push "$tag"
-          done
+          docker push "${{ steps.build.outputs.image }}"
+          docker push "${{ steps.build.outputs.tag }}"
