@@ -1,0 +1,8 @@
+{
+  "chip_id": "gfx1201",
+  "legacy_profile": "profiles/gfx1201.json",
+  "settings_id": "owner-rig-rocm-7.2.4",
+  "unit_folder": "pci_0000_03_00.0_1002_744c",
+  "unit_id": "pci:0000:03:00.0:1002:744c",
+  "vendor": "amd"
+}

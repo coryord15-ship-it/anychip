@@ -35,8 +35,8 @@ NOT_YET = "not yet measured"
 LEDGER_REL = "findings-ledger.json"
 SENTINEL_REL = "campaigns/SENTINEL-SET.md"
 WINNERS_REL = "winners.json"
-PROFILE_GFX1201 = "profiles/gfx1201.json"
-PROFILE_GFX1010 = "profiles/gfx1010.json"
+PROFILE_GFX1201 = "chips/amd/gfx1201/profile.json"
+PROFILE_GFX1010 = "chips/amd/gfx1010/profile.json"
 WHY_REL = "campaigns/fp8-2000/WHY-PHASE-LOG.md"
 
 import substrate_records
@@ -268,9 +268,9 @@ def numbers_int4(root):
     cell = (profile.get("cells") or {}).get("int4") or {}
     current = substrate_records.current_dense(sub)
     if current.get("measured") is None:
-        raise ValueError("profiles/gfx1201.json iu4_wmma has no current settlement figure")
+        raise ValueError("chips/amd/gfx1201/profile.json iu4_wmma has no current settlement figure")
     if cell.get("measured") != 36.295:
-        raise ValueError("profiles/gfx1201.json int4 cell is not 36.295")
+        raise ValueError("chips/amd/gfx1201/profile.json int4 cell is not 36.295")
     return {
         "before": {
             "raw_builtin": {
@@ -372,7 +372,7 @@ def numbers_gfx1010_fp16(root):
     profile = _read_json(Path(root) / PROFILE_GFX1010)
     cell = (profile.get("cells") or {}).get("fp16") or {}
     if cell.get("measured") != 2.866:
-        raise ValueError("profiles/gfx1010.json fp16 is not 2.866")
+        raise ValueError("chips/amd/gfx1010/profile.json fp16 is not 2.866")
     evidence = cell.get("evidence") or ""
     if "107/107" not in evidence:
         raise ValueError("gfx1010 fp16 evidence does not carry 107/107")
@@ -668,7 +668,7 @@ def generate_missing_gfx1010(root, pack_dir):
 Follows the gfx1010 stack pattern: confirm the absence, build or emulate
 into a side prefix, leave stock ROCm untouched, grade against a CPU
 anchor. `emulation-fallback.md` records the INT4-via-INT8 emulation
-route from `profiles/gfx1010.json` and the from-source rocBLAS FP16
+route from `chips/amd/gfx1010/profile.json` and the from-source rocBLAS FP16
 route. `lib_build.py` already emits the side-prefix plan.
 """
     write_common(pack_dir, finding, numbers, dup, plan, extra)
@@ -743,7 +743,7 @@ record. The library INT4 grid cell is an emulation on an fp16
 carrier at 36.295 TOPS (2048^3, Dec 12, 2026). Those two figures
 have different measurement kinds and are not a speedup ratio.
 
-Evidence: `profiles/gfx1201.json` substrate `iu4_wmma`,
+Evidence: `chips/amd/gfx1201/profile.json` substrate `iu4_wmma`,
 `campaigns/fp8-2000/WHY-PHASE-LOG.md`.
 
 This patch is a draft. It is not submitted to an upstream docs repo.

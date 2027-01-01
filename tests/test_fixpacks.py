@@ -92,7 +92,7 @@ def test_generate_int4_pack_end_to_end(tmp_path):
     assert "7 days" in readme
     numbers = json.loads((pack / "numbers.json").read_text(encoding="utf-8"))
     assert numbers["status_mark"] == DRAFT_MARK
-    profile = json.loads((ROOT / "profiles" / "gfx1201.json").read_text(encoding="utf-8"))
+    profile = json.loads((ROOT / "chips" / "amd" / "gfx1201" / "profile.json").read_text(encoding="utf-8"))
     current = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"]
     assert numbers["before"]["raw_builtin"]["value"] == current
     assert numbers["before"]["raw_builtin"]["kind"] == "kernel_microbench"
@@ -176,7 +176,7 @@ def test_other_finding_types_generate(tmp_path):
             assert "107/107" in numbers["before"]["stock_path"]["value"]
         if fid == "docs-int4-wmma-library":
             text = (pack / needle).read_text(encoding="utf-8")
-            profile = json.loads((ROOT / "profiles" / "gfx1201.json").read_text(encoding="utf-8"))
+            profile = json.loads((ROOT / "chips" / "amd" / "gfx1201" / "profile.json").read_text(encoding="utf-8"))
             current = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"]
             assert f"{current} TOPS" in text
             assert "370.4" not in text

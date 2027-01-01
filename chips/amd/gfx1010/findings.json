@@ -1,0 +1,40 @@
+{
+ "schema": 1,
+ "vendor": "amd",
+ "chip_id": "gfx1010",
+ "source": "per-chip findings; findings-ledger.json is a generated index",
+ "entries": [
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12-28"
+   },
+   "decision": "new_issue",
+   "duplicate_search": {
+    "matches": [],
+    "queries": []
+   },
+   "id": "F-5700-issue2",
+   "kind": "new_issue",
+   "movement_deadline": "2027-01-04",
+   "movement_definition": "n/a - own repo",
+   "movement_observed": "CLOSED (comment 8170664896; commit 373f7d82)",
+   "page_posted": null,
+   "post_url": "https://github.com/coryord15-ship-it/rx5700xt-rocm/issues/2",
+   "posted_at": "2026-12-28",
+   "repo": "coryord15-ship-it/rx5700xt-rocm",
+   "title": "rx5700xt-rocm issue #2 (own repo): posted Dec 28, 2026; CLOSED with comment",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  }
+ ]
+}

@@ -1,0 +1,347 @@
+{
+ "schema": 1,
+ "vendor": "amd",
+ "chip_id": "gfx1201",
+ "source": "per-chip findings; findings-ledger.json is a generated index",
+ "entries": [
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12-31 (posted same day at his go; exact approval time in the main-chat record, not in the repo source files)"
+   },
+   "decision": "new_issue",
+   "duplicate_search": {
+    "matches": [
+     "#14828 covers the tiny-batch cliff (that part went there as a comment instead - see F-14828)"
+    ],
+    "queries": [
+     "hipBLASLt worst pick gfx1201",
+     "workspace size kernel pick flip",
+     "solution selection heuristic slow shape"
+    ]
+   },
+   "id": "F-18669",
+   "kind": "new_issue",
+   "movement_deadline": "2027-01-07",
+   "movement_definition": "maintainer response, label, linked fix PR, or closure",
+   "movement_note": "not tracked before this ledger existed",
+   "movement_observed": null,
+   "page_posted": "2026-12-31 (AI & Chip Findings Board; public snapshot re-publish pending Cory)",
+   "post_url": "https://github.com/ROCm/rocm-libraries/issues/18669",
+   "posted_at": "2026-12-31T12:55:00-05:00",
+   "repo": "ROCm/rocm-libraries",
+   "title": "hipBLASLt picker findings on gfx1201: worst picks (#34, up to 17.1x), workspace-size pick flips (#37), pickwatch panel context (#41), honest decode-panel bound (#42, <=1.6x)",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12-31 (approved the drafted comment before posting)"
+   },
+   "decision": "comment_on_existing",
+   "duplicate_search": {
+    "matches": [
+     "the PR itself is the thread; Cory's Dec 19 validation is already in it"
+    ],
+    "queries": [
+     "16616 NT revalidation gfx1201"
+    ]
+   },
+   "id": "F-16616",
+   "kind": "pr_comment",
+   "movement_deadline": "2027-01-07",
+   "movement_definition": "maintainer response, merge, or further table changes",
+   "movement_note": "not tracked before this ledger existed",
+   "movement_observed": null,
+   "page_posted": null,
+   "post_url": "https://github.com/ROCm/rocm-libraries/pull/16616#issuecomment-8252310937",
+   "posted_at": "2026-12-31T06:10:00-05:00",
+   "repo": "ROCm/rocm-libraries",
+   "title": "PR #16616 gfx1201 NT entries re-validation: all 22 entries confirmed on the 9070 XT (head efb03a14 vs merge-base 25644278), correctness clean, nothing slower (BF16 NT long-K geomean 1.97x, FP32 NT 2.96x, FP32 NN prefill 4.21x, FP16 TN point 34.9x)",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12-30 (ordered set, posted 8:43 AM ET)"
+   },
+   "decision": "comment_on_existing",
+   "duplicate_search": {
+    "matches": [
+     "the issue itself is the thread"
+    ],
+    "queries": [
+     "18474 solution 70726 wrong results gfx1201"
+    ]
+   },
+   "id": "F-18474-r1",
+   "kind": "comment",
+   "known_defect": "this comment's disclosure line says 'AI-assisted (Claude)'; the standing disclosure is 'AI-assisted (Muse)'. Editing it is Cory's call (asked Dec 31, 2026; unanswered at ledger creation).",
+   "movement_deadline": "2027-01-06",
+   "movement_definition": "maintainer or reporter response",
+   "movement_observed": "Techlm77 replied Dec 31, 2026 (comment 8254948572): called it a clear confirmation and asked for the workaround validation run",
+   "page_posted": null,
+   "post_url": "https://github.com/ROCm/rocm-libraries/issues/18474#issuecomment-8222811258",
+   "posted_at": "2026-12-30T08:43:00-05:00",
+   "repo": "ROCm/rocm-libraries",
+   "title": "#18474 round 1: hipBLASLt solution 70726 wrong-results report NOT reproduced on this stack; scoping finding - this stack's hipBLASLt never selects solution 70726 for the reporter's shape",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "note": "Cory tapped 'Hold it for now' Dec 31, 2026, 10:56 AM ET. Do not post unless he releases it.",
+    "timestamp": null
+   },
+   "decision": "comment_on_existing",
+   "draft_location": "~/workspace/contribution-scout-20261227/REPRO-18474.md",
+   "duplicate_search": {
+    "matches": [],
+    "queries": []
+   },
+   "id": "F-18474-workaround-reply",
+   "kind": "comment",
+   "movement_deadline": null,
+   "movement_definition": null,
+   "movement_observed": null,
+   "page_posted": null,
+   "post_url": null,
+   "posted_at": null,
+   "repo": "ROCm/rocm-libraries",
+   "status": "HELD - NOT POSTED",
+   "title": "#18474 workaround validation reply to Techlm77: workaround HOLDS (59 gfx1201 tables patched, 22,621 entries moved, 1 FP8 entry unpatchable; 0 wrong in 1,329,336 products; solution 70726 selected zero times)",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-12-30 (ordered set)"
+   },
+   "decision": "comment_on_existing",
+   "duplicate_search": {
+    "matches": [
+     "the issue itself is the thread"
+    ],
+    "queries": [
+     "28867 threshold slower gfx1201"
+    ]
+   },
+   "id": "F-28867",
+   "kind": "comment",
+   "movement_deadline": "2027-01-06",
+   "movement_definition": "maintainer response or closure",
+   "movement_note": "not tracked before this ledger existed",
+   "movement_observed": null,
+   "page_posted": null,
+   "post_url": "https://github.com/ggml-org/llama.cpp/issues/28867#issuecomment-8222815651",
+   "posted_at": "2026-12-30T08:43:00-05:00",
+   "repo": "ggml-org/llama.cpp",
+   "title": "llama.cpp #28867 scout comment: threshold raise measured slower on the 9070 XT",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": "Cory",
+    "timestamp": "2026-11-28 (posted by Cory's account at the time)"
+   },
+   "decision": "comment_on_existing",
+   "duplicate_search": {
+    "matches": [
+     "filed by shensedejiyi Nov 25, 2026; Cory confirmed in-thread"
+    ],
+    "queries": [
+     "windows rocm zip missing hipblas dll silent cpu fallback"
+    ]
+   },
+   "id": "F-33039",
+   "kind": "comment",
+   "movement_deadline": "2026-12-05 (long past at ledger creation)",
+   "movement_definition": "maintainer response, packaging fix, or closure",
+   "movement_observed": "TrevTron confirmed Dec 31, 2026 the defect persists in b13876 and cited Cory's b12818 comment as the reference finding; issue still open at ledger creation",
+   "page_posted": null,
+   "post_url": "https://github.com/ggml-org/llama.cpp/issues/33039",
+   "posted_at": "2026-11-28",
+   "repo": "ggml-org/llama.cpp",
+   "title": "llama.cpp #33039: Windows ROCm release zips missing ROCm libraries -> silent CPU fallback; Cory's comment was the first reply (Nov 28, 2026), confirming on the 9070 XT at build b12818",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": null,
+    "timestamp": null
+   },
+   "decision": "undecided - held",
+   "draft_location": "~/workspace/fp8-lane-schism/ (WRITEUP.md, draft-pytorch.md, draft-triton.md)",
+   "duplicate_search": {
+    "matches": [
+     "pytorch/pytorch #154028 already reports the behaviour in substance (open). Our added value: systematic four-lane sweep with exact counts, CPU/GPU parity, ROCm 7.2.4/gfx1201 evidence, and the _scaled_mm row-poisoning consequence. Loose end: a commit titled 'Properly saturate E4M3 on finite-overflow...' was seen on PR #177870's page via search fragment - NOT verified by reading the PR; check before any posting."
+    ],
+    "queries": [
+     "E4M3FN saturate finite overflow NaN"
+    ]
+   },
+   "id": "F-lane-schism-pytorch",
+   "kind": "comment",
+   "movement_deadline": null,
+   "movement_definition": null,
+   "movement_observed": null,
+   "page_posted": null,
+   "post_url": null,
+   "posted_at": null,
+   "repo": "pytorch/pytorch",
+   "status": "DRAFT - NOT POSTED (Cory's order Dec 31, 2026: write it up, do not post yet)",
+   "title": "FP8 conversion-lane schism, PyTorch arm: torch casts E4M3FN over-range to NaN where Triton and the hardware intrinsic saturate (OCP FN semantics say saturate)",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": null,
+    "timestamp": null
+   },
+   "decision": "undecided - held",
+   "draft_location": "~/workspace/fp8-lane-schism/ (WRITEUP.md, draft-triton.md)",
+   "duplicate_search": {
+    "matches": [
+     "triton-lang/triton #5927 reports it for the NVIDIA path (open); pytorch/pytorch #206898 reports it for Inductor (open). No prior report found for the AMD ROCm/gfx1201 Triton path - absence-of-find, not proof."
+    ],
+    "queries": [
+     "triton e5m2 inf clamp saturate"
+    ]
+   },
+   "id": "F-lane-schism-triton",
+   "kind": "comment",
+   "movement_deadline": null,
+   "movement_definition": null,
+   "movement_observed": null,
+   "page_posted": null,
+   "post_url": null,
+   "posted_at": null,
+   "repo": "triton-lang/triton",
+   "status": "DRAFT - NOT POSTED (Cory's order Dec 31, 2026)",
+   "title": "FP8 conversion-lane schism, Triton arm: Triton clamps genuine +Inf on E5M2 casts (E5M2 legitimately has Inf)",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D"
+   }
+  },
+  {
+   "approval": {
+    "by": null,
+    "note": "Ledger entry created Jan 1, 2027 at Grok's request (relayed by Cory) so a fix pack can be generated from it. No posting is approved or drafted; anything posted remains Cory's call, per this ledger's rules.",
+    "timestamp": null
+   },
+   "decision": "comment_on_existing",
+   "duplicate_search": {
+    "matches": [
+     "No ledger entry records this defect. F-18669 covers the hipBLASLt picker class at other named shapes (#34/#37/#41/#42) and its recorded matches name only #14828's tiny-batch cliff; the 2048^3 FP16 TT case is a distinct shape/orientation measurement, adjacent to F-18669 - if posted, it belongs in that thread as a comment (precedent: F-18669-46, F-18669-48), not as a new issue.",
+     "Upstream searches (GitHub connector, ROCm/rocm-libraries) returned picker-class issues on other architectures only: #18069 (gfx1153 batch-one FP32/BF16/FP16 throughput) and #15034 (gfx1151 BF16 TN small-tile pick) - adjacent class, different cards, shapes and orientations. No upstream issue records the gfx1201 2048^3 FP16 TT case."
+    ],
+    "queries": [
+     "in-ledger: FP16 TT 2048 / orientation cliff / 35.99 / layout cliff (all 16 entries)",
+     "repo:ROCm/rocm-libraries FP16 TT 2048 hipBLASLt slow pick gfx1201",
+     "repo:ROCm/rocm-libraries gfx1201 FP16 TT orientation slow pick"
+    ]
+   },
+   "id": "F-18669-fp16tt2048",
+   "kind": "comment",
+   "movement_deadline": null,
+   "movement_definition": null,
+   "movement_observed": null,
+   "page_posted": null,
+   "post_url": null,
+   "posted_at": null,
+   "repo": "ROCm/rocm-libraries",
+   "status": "RECORDED - NOT POSTED",
+   "title": "FP16 2048^3 orientation cliff on gfx1201 (torch lane, settlement-measured Jan 1, 2027): TT 38.25 TF vs NN 110.64 TF (2.9x at the same shape) - the TT stock pick (35.99 TF, this repo's fp16 cell, Dec 12 grid protocol) sits ~3x under the same-shape NN rate. Full record: anychip-suite BATTERY-LOG.md, settlement session point 3 and settlement follow-up point 3.",
+   "measured_on": {
+    "lock": "upstream.lock.json",
+    "lock_generated": "2026-12-11",
+    "rocm": "7.2.4",
+    "driver": "in-tree amdgpu (ROCm 7.2.4 usecase install)",
+    "clang": "24",
+    "hipblaslt_tables_sha256": "d0839b094dcab87dba2c074f51cc0a5d7d755b3fd0babcfa55bbe470ebf676e8",
+    "rocm_libraries": "a834f960",
+    "host_kernel": "7.0.0-44-generic",
+    "host_cpu": "AMD Ryzen 9 9900X3D",
+    "note": "Settlement-measured Jan 1, 2027; stack pin copied from the ledger stack block"
+   }
+  }
+ ]
+}

@@ -205,7 +205,11 @@ def _measured_display(row):
 
 
 def load_profile(root, rel):
-    path = root / rel
+    from chip_layout.paths import resolve_profile
+    try:
+        path = resolve_profile(rel, root=root, missing_ok=True)
+    except Exception:
+        path = root / rel
     if not path.is_file():
         return None
     return _read_json(path)
@@ -255,7 +259,7 @@ def parse_swmmac(root):
     """
     why_rel = "campaigns/fp8-2000/WHY-PHASE-LOG.md"
     camp_rel = "campaigns/fp8-2000/CAMPAIGN-LOG.md"
-    prof_rel = "profiles/gfx1201.json"
+    prof_rel = "chips/amd/gfx1201/profile.json"
     why = _read_text(root / why_rel)
     camp = _read_text(root / camp_rel)
     profile = _read_json(root / prof_rel)
@@ -385,7 +389,7 @@ def build_rows_gfx1201(root, spec, profile):
     iu4 = substrate.get("iu4_wmma") or {}
     iu8 = substrate.get("iu8_wmma") or {}
     why_rel = "campaigns/fp8-2000/WHY-PHASE-LOG.md"
-    prof_rel = "profiles/gfx1201.json"
+    prof_rel = "chips/amd/gfx1201/profile.json"
 
     def claimed(name):
         return _fmt_claimed(fields.get(name))
@@ -791,7 +795,7 @@ def build_rows_gfx1010(root, spec, profile):
     lock, lock_dev = lock_device(root, "gfx1010")
     grades, gdev = grades_for(root, "5700 XT")
     wave4 = parse_wave4_bandwidth(root)
-    prof_rel = "profiles/gfx1010.json"
+    prof_rel = "chips/amd/gfx1010/profile.json"
 
     def claimed(name):
         return _fmt_claimed(fields.get(name))
@@ -938,7 +942,7 @@ def build_rows_cpu(root, spec, profile):
     fields = spec["fields"]
     rows = []
     lock = _read_json(root / "upstream.lock.json")
-    prof_rel = "profiles/cpu.json"
+    prof_rel = "chips/amd/cpu-package-0/profile.json"
 
     def claimed(name):
         return _fmt_claimed(fields.get(name))

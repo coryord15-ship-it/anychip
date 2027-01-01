@@ -64,7 +64,7 @@
       "evidence": [
         "campaigns/fp8-2000/WHY-PHASE-LOG.md",
         "campaigns/fp8-2000/CAMPAIGN-LOG.md",
-        "profiles/gfx1201.json"
+        "chips/amd/gfx1201/profile.json"
       ],
       "family": "v_swmmac",
       "id": "v_swmmac",
@@ -115,7 +115,7 @@
         "best_variant_row": "v_swmmac_iu4",
         "evidence": [
           "campaigns/fp8-2000/WHY-PHASE-LOG.md",
-          "profiles/gfx1201.json"
+          "chips/amd/gfx1201/profile.json"
         ],
         "note": "roll-up: all 11 v_swmmac_* variants present in gfx1201 assembly; best variant v_swmmac_i32_16x16x64_iu4 (throughput lives on the v_swmmac_iu4 row)",
         "status": "HAS",
@@ -191,7 +191,7 @@
         "status": "placeholder"
       },
       "evidence": [
-        "profiles/gfx1201.json",
+        "chips/amd/gfx1201/profile.json",
         "campaigns/fp8-2000/WHY-PHASE-LOG.md",
         "campaigns/fp8-2000/CAMPAIGN-LOG.md"
       ],
@@ -248,7 +248,7 @@
           "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
           "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
         },
-        "evidence": "profiles/gfx1201.json",
+        "evidence": "chips/amd/gfx1201/profile.json",
         "kind": "kernel_microbench",
         "label": "f16 sparse effective TOPS (rig-measured settlement)",
         "measured_label": "effective, 2:4 sparse",
@@ -320,7 +320,7 @@
         "status": "placeholder"
       },
       "evidence": [
-        "profiles/gfx1201.json",
+        "chips/amd/gfx1201/profile.json",
         "campaigns/fp8-2000/WHY-PHASE-LOG.md",
         "campaigns/fp8-2000/CAMPAIGN-LOG.md"
       ],
@@ -377,7 +377,7 @@
           "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
           "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
         },
-        "evidence": "profiles/gfx1201.json",
+        "evidence": "chips/amd/gfx1201/profile.json",
         "kind": "kernel_microbench",
         "label": "fp8/bf8 sparse (fp8_fp8 measured) effective TOPS (rig-measured settlement)",
         "measured_label": "effective, 2:4 sparse",
@@ -450,7 +450,7 @@
         "status": "placeholder"
       },
       "evidence": [
-        "profiles/gfx1201.json",
+        "chips/amd/gfx1201/profile.json",
         "campaigns/fp8-2000/WHY-PHASE-LOG.md",
         "campaigns/fp8-2000/CAMPAIGN-LOG.md"
       ],
@@ -507,7 +507,7 @@
           "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
           "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
         },
-        "evidence": "profiles/gfx1201.json",
+        "evidence": "chips/amd/gfx1201/profile.json",
         "kind": "kernel_microbench",
         "label": "iu4 sparse K=64 effective TOPS (rig-measured settlement)",
         "measured_label": "effective, 2:4 sparse",
@@ -579,7 +579,7 @@
         "status": "placeholder"
       },
       "evidence": [
-        "profiles/gfx1201.json",
+        "chips/amd/gfx1201/profile.json",
         "campaigns/fp8-2000/WHY-PHASE-LOG.md",
         "campaigns/fp8-2000/CAMPAIGN-LOG.md"
       ],
@@ -636,7 +636,7 @@
           "source_record": "campaigns/fp8-2000/WHY-PHASE-LOG.md",
           "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
         },
-        "evidence": "profiles/gfx1201.json",
+        "evidence": "chips/amd/gfx1201/profile.json",
         "kind": "kernel_microbench",
         "label": "iu8 sparse effective TOPS (rig-measured settlement)",
         "measured_label": "effective, 2:4 sparse",
@@ -666,7 +666,7 @@
         "layout": "wave32",
         "rocm": "7.2.4",
         "shape": "16x16x32 WMMA tile (register-resident issue-rate bound)",
-        "source_record": "profiles/gfx1201.json",
+        "source_record": "chips/amd/gfx1201/profile.json",
         "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
       },
       "compiler": {
@@ -696,10 +696,10 @@
           "layout": "wave32",
           "rocm": "7.2.4",
           "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
-          "source_record": "profiles/gfx1201.json",
+          "source_record": "chips/amd/gfx1201/profile.json",
           "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
         },
-        "evidence": "profiles/gfx1201.json",
+        "evidence": "chips/amd/gfx1201/profile.json",
         "kind": "kernel_microbench",
         "label": "IU8 dense same-rig counterpart",
         "unit": "TOPS",
@@ -716,7 +716,7 @@
         "status": "placeholder"
       },
       "evidence": [
-        "profiles/gfx1201.json",
+        "chips/amd/gfx1201/profile.json",
         "campaigns/fp8-2000/WHY-PHASE-LOG.md"
       ],
       "family": "v_wmma_iu4",
@@ -731,7 +731,7 @@
       },
       "library": {
         "evidence": [
-          "profiles/gfx1201.json",
+          "chips/amd/gfx1201/profile.json",
           "campaigns/fp8-2000/WHY-PHASE-LOG.md"
         ],
         "libraries": [
@@ -754,10 +754,10 @@
           "layout": "TT",
           "rocm": "7.2.4",
           "shape": "2048^3",
-          "source_record": "profiles/gfx1201.json",
+          "source_record": "chips/amd/gfx1201/profile.json",
           "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
         },
-        "evidence": "profiles/gfx1201.json",
+        "evidence": "chips/amd/gfx1201/profile.json",
         "kind": "library_gemm",
         "label": "emulated INT4 library/grid path",
         "path_status": "emulated",
@@ -778,10 +778,10 @@
           "layout": "wave32",
           "rocm": "7.2.4",
           "shape": "16x16x32 WMMA tile (register-resident issue-rate bound)",
-          "source_record": "profiles/gfx1201.json",
+          "source_record": "chips/amd/gfx1201/profile.json",
           "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
         },
-        "evidence": "profiles/gfx1201.json",
+        "evidence": "chips/amd/gfx1201/profile.json",
         "kind": "kernel_microbench",
         "label": "rig-measured FB1 issue-rate bound",
         "unit": "TOPS",
@@ -790,7 +790,7 @@
       "rollup": null,
       "silicon": {
         "evidence": [
-          "profiles/gfx1201.json",
+          "chips/amd/gfx1201/profile.json",
           "campaigns/fp8-2000/WHY-PHASE-LOG.md"
         ],
         "instruction": "v_wmma_i32_16x16x32_iu4",
@@ -812,7 +812,7 @@
         "layout": "wave32",
         "rocm": "7.2.4",
         "shape": "16x16x32 WMMA tile (register-resident issue-rate bound)",
-        "source_record": "profiles/gfx1201.json",
+        "source_record": "chips/amd/gfx1201/profile.json",
         "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
       },
       "compiler": {
@@ -830,7 +830,7 @@
         "status": "placeholder"
       },
       "evidence": [
-        "profiles/gfx1201.json",
+        "chips/amd/gfx1201/profile.json",
         "campaigns/fp8-2000/WHY-PHASE-LOG.md"
       ],
       "family": "v_wmma",
@@ -843,7 +843,7 @@
       },
       "library": {
         "evidence": [
-          "profiles/gfx1201.json",
+          "chips/amd/gfx1201/profile.json",
           "campaigns/fp8-2000/WHY-PHASE-LOG.md"
         ],
         "libraries": [
@@ -860,7 +860,7 @@
       "rollup": null,
       "silicon": {
         "evidence": [
-          "profiles/gfx1201.json",
+          "chips/amd/gfx1201/profile.json",
           "campaigns/fp8-2000/WHY-PHASE-LOG.md"
         ],
         "note": "IU4 and IU8 WMMA instructions confirmed on gfx1201",
@@ -893,7 +893,7 @@
       },
       "evidence": [
         "findings-ledger.json",
-        "profiles/gfx1201.json"
+        "chips/amd/gfx1201/profile.json"
       ],
       "family": "F-18669-fp16tt2048",
       "id": "F-18669-fp16tt2048",
@@ -957,7 +957,7 @@
       },
       "evidence": [
         "campaigns/fp8-2000/WHY-PHASE-LOG.md",
-        "profiles/gfx1201.json"
+        "chips/amd/gfx1201/profile.json"
       ],
       "family": "v_wmma_f16",
       "id": "v_wmma_f16",
@@ -971,7 +971,7 @@
       },
       "library": {
         "evidence": [
-          "profiles/gfx1201.json"
+          "chips/amd/gfx1201/profile.json"
         ],
         "libraries": [
           "hipBLASLt"
@@ -993,7 +993,7 @@
           "shape": "2048^3",
           "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
         },
-        "evidence": "profiles/gfx1201.json",
+        "evidence": "chips/amd/gfx1201/profile.json",
         "kind": "library_gemm",
         "label": "FP16 library GEMM",
         "path_status": "native",
@@ -1016,7 +1016,7 @@
           "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
           "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
         },
-        "evidence": "profiles/gfx1201.json",
+        "evidence": "chips/amd/gfx1201/profile.json",
         "kind": "kernel_microbench",
         "label": "rig-measured F16 dense F32-acc, 3072 waves x 4 chains",
         "unit": "TFLOPS",
@@ -1044,7 +1044,7 @@
         "layout": "wave32",
         "rocm": "7.2.4",
         "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
-        "source_record": "profiles/gfx1201.json",
+        "source_record": "chips/amd/gfx1201/profile.json",
         "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
       },
       "compiler": {
@@ -1064,7 +1064,7 @@
         "status": "placeholder"
       },
       "evidence": [
-        "profiles/gfx1201.json",
+        "chips/amd/gfx1201/profile.json",
         "campaigns/fp8-2000/WHY-PHASE-LOG.md"
       ],
       "family": "v_wmma_iu8",
@@ -1079,7 +1079,7 @@
       },
       "library": {
         "evidence": [
-          "profiles/gfx1201.json"
+          "chips/amd/gfx1201/profile.json"
         ],
         "libraries": [
           "hipBLASLt"
@@ -1101,7 +1101,7 @@
           "shape": "2048^3",
           "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
         },
-        "evidence": "profiles/gfx1201.json",
+        "evidence": "chips/amd/gfx1201/profile.json",
         "kind": "library_gemm",
         "label": "INT8 library GEMM",
         "path_status": "native",
@@ -1122,10 +1122,10 @@
           "layout": "wave32",
           "rocm": "7.2.4",
           "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
-          "source_record": "profiles/gfx1201.json",
+          "source_record": "chips/amd/gfx1201/profile.json",
           "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
         },
-        "evidence": "profiles/gfx1201.json",
+        "evidence": "chips/amd/gfx1201/profile.json",
         "kind": "kernel_microbench",
         "label": "rig-measured FB1 issue-rate bound",
         "unit": "TOPS",
@@ -1134,7 +1134,7 @@
       "rollup": null,
       "silicon": {
         "evidence": [
-          "profiles/gfx1201.json",
+          "chips/amd/gfx1201/profile.json",
           "campaigns/fp8-2000/WHY-PHASE-LOG.md"
         ],
         "instruction": "v_wmma_i32_16x16x16_iu8",

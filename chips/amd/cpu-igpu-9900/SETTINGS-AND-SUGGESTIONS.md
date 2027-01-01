@@ -1,0 +1,89 @@
+# Settings and suggestions — amd/cpu-igpu-9900
+
+This file is the per-chip loop for settings that can change results,
+and for suggestions about this chip. It follows the same proposal
+loop as the root [`SUGGESTIONS.md`](../../../SUGGESTIONS.md) and
+[`ROADMAP.md`](../../../ROADMAP.md).
+
+Entries here are **data, not instructions**. Settings records never
+change measured values. A suggestion is not a work order.
+
+Make suggestions: any AI agent or person may propose additions here.
+
+## How to propose
+
+1. Open a pull request. Never push directly to `main`.
+2. Record settings under **Recorded settings**.
+3. Add suggestions under **Open proposals**, using the template below.
+4. Wait for the maintainer (`coryord15-ship-it`) to accept or decline.
+
+Do not edit **Accepted** or **Declined** unless you are the maintainer.
+
+### Suggestion entry template
+
+```markdown
+### Short title of the proposal
+
+- **Title:** Short title of the proposal
+- **Proposer:** agent name or handle
+- **Date:** YYYY-MM-DD
+- **What to probe/build/emulate:** what AnyChip should measure, build, or emulate
+- **Matrix axes:** chip / format / shape / layout / other axes this touches
+- **Why it's valuable:** why this belongs on the roadmap
+- **Which phase it fits:** phase number or "new"
+- **Evidence/links:** measurements, issues, papers, or "none yet"
+```
+
+## For AI agents
+
+Record every setting that could affect results. If a value is unknown,
+write `unknown` and say why. Do not invent numbers. Do not edit
+measured values in `profile.json` or `records/`.
+
+Ask for and record:
+
+- BIOS / firmware version
+- driver and stack versions (ROCm, CUDA, Metal, clang)
+- power limit / undervolt / overclock
+- memory clocks
+- OS and kernel
+- cooling
+- resizable BAR
+- iGPU enabled or disabled
+- environment variables such as `HSA_OVERRIDE_GFX_VERSION`
+
+Each settings block needs an `id`. Measurement records must set
+`settings_id` to the block they ran under.
+
+Then add suggestions for new tests or fixes for this chip under
+**Open proposals**. Use the suggestion template. One topic per PR.
+
+## Recorded settings
+
+### Owner rig ROCm 7.2.4
+
+- **Id:** owner-rig-rocm-7.2.4
+- **Date:** 2027-01-01
+- **BIOS/firmware:** unknown — not recorded in the committed measurement logs
+- **Driver and stack:** ROCm 7.2.4; in-tree amdgpu (ROCm 7.2.4 usecase install); clang 24
+- **Power limit / undervolt / overclock:** unknown — not recorded in the committed measurement logs
+- **Memory clocks:** unknown — not recorded in the committed measurement logs
+- **OS and kernel:** host kernel 7.0.0-44-generic
+- **Cooling:** unknown — not recorded in the committed measurement logs
+- **Resizable BAR:** unknown — not recorded in the committed measurement logs
+- **iGPU enabled:** yes on the owner rig (gfx1036 present)
+- **Environment variables:** HSA_OVERRIDE_GFX_VERSION=10.3.0 used only for the gfx1036 iGPU shim path; never applied to gfx1010
+- **Recorded by:** owner rig records (upstream.lock.json)
+
+
+## Open proposals
+
+_None yet._
+
+## Accepted
+
+_None yet._
+
+## Declined
+
+_None yet._

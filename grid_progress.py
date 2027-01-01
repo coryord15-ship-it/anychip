@@ -82,7 +82,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GOAL_HIDDEN = os.path.expanduser(
     "~/workspace/goals/"
     "amd-tools-polish-readiness-checker-then-hipblaslt-tool/hidden_files")
-DEFAULT_SCAN_DIRS = (HERE, os.path.join(HERE, "profiles"), GOAL_HIDDEN)
+DEFAULT_SCAN_DIRS = (HERE, os.path.join(HERE, "profiles"),
+                     os.path.join(HERE, "chips"), GOAL_HIDDEN)
 
 # Campaign roster: (match kind, match value, display label).
 # kind "device" matches the profile's device id exactly; kind "cpu"
@@ -112,6 +113,9 @@ def discover_profiles(scan_dirs=DEFAULT_SCAN_DIRS):
     found = []
     for d in scan_dirs:
         for path in sorted(glob.glob(os.path.join(d, "*.json"))):
+            if looks_like_profile(path):
+                found.append(path)
+        for path in sorted(glob.glob(os.path.join(d, "*", "*", "profile.json"))):
             if looks_like_profile(path):
                 found.append(path)
     return found

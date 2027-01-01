@@ -39,7 +39,7 @@ that exact path. Invented figures are refused.
   "tt_2048": {
     "evidence": [
       "findings-ledger.json",
-      "profiles/gfx1201.json"
+      "chips/amd/gfx1201/profile.json"
     ],
     "kind": "library_gemm",
     "layout": "TT",

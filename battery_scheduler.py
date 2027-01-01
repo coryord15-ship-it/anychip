@@ -501,14 +501,25 @@ def census_from_profiles(profile_dir=None, registry=None):
     if registry is None:
         registry = dtype_registry.load_registry()
     if profile_dir is None:
-        profile_dir = os.path.join(HERE, "profiles")
+        profile_dir = os.path.join(HERE, "chips")
     formats = {}
     sources = []
     if os.path.isdir(profile_dir):
-        for name in sorted(os.listdir(profile_dir)):
-            if not name.endswith(".json"):
-                continue
-            path = os.path.join(profile_dir, name)
+        profile_files = []
+        if os.path.basename(profile_dir) == "chips":
+            for vendor in sorted(os.listdir(profile_dir)):
+                vendor_dir = os.path.join(profile_dir, vendor)
+                if not os.path.isdir(vendor_dir):
+                    continue
+                for chip in sorted(os.listdir(vendor_dir)):
+                    cand = os.path.join(vendor_dir, chip, "profile.json")
+                    if os.path.isfile(cand):
+                        profile_files.append(cand)
+        else:
+            for name in sorted(os.listdir(profile_dir)):
+                if name.endswith(".json"):
+                    profile_files.append(os.path.join(profile_dir, name))
+        for path in profile_files:
             try:
                 with open(path, encoding="utf-8") as fh:
                     data = json.load(fh)
@@ -1221,7 +1232,66 @@ def main(argv=None):
                     help="with --system, run devices together and record interference")
     ap.add_argument("--fixtures", default=None,
                     help="inventory fixture JSON labelled FIXTURE DATA")
+    ap.add_argument("--gaps-only", action="store_true",
+                    help="plan only missing / UNVERIFIED coverage gaps")
+    ap.add_argument("--confirm-subset", action="store_true",
+                    help="plan the headline confirmation subset plus clock/attribution")
+    ap.add_argument("--rerun-all", action="store_true",
+                    help="plan a full rerun of every family")
+    ap.add_argument("--chip", default=None,
+                    help="chip-id for coverage-aware modes")
     args = ap.parse_args(argv)
+
+    if args.gaps_only or args.confirm_subset or args.rerun_all:
+        from chip_layout.coverage import coverage_for_chip, CONFIRM_SUBSET
+        chip_id = args.chip or args.device or "gfx1201"
+        try:
+            coverage = coverage_for_chip(chip_id)
+        except KeyError as exc:
+            print(f"battery_scheduler: {exc}", file=sys.stderr)
+            return 2
+        if args.rerun_all:
+            mode = "rerun-all"
+            cells = [{"id": row.get("family"), "kind": "rerun"}
+                     for row in coverage.get("done") or []]
+            cells.extend({"id": row.get("item"), "kind": "gap"}
+                         for row in coverage.get("missing") or [])
+        elif args.gaps_only and args.confirm_subset:
+            mode = "gaps-plus-confirm-subset"
+            cells = [{"id": row.get("item"), "kind": "gap"}
+                     for row in (coverage.get("recommended_plan") or {}).get("gaps") or []]
+            cells.extend({"id": row.get("id"), "kind": "confirm",
+                          "why": row.get("why")}
+                         for row in CONFIRM_SUBSET)
+        elif args.gaps_only:
+            mode = "gaps-only"
+            cells = [{"id": row.get("item"), "kind": "gap"}
+                     for row in (coverage.get("recommended_plan") or {}).get("gaps") or []]
+        else:
+            mode = "confirm-subset"
+            cells = [{"id": row.get("id"), "kind": "confirm",
+                      "why": row.get("why")}
+                     for row in CONFIRM_SUBSET]
+        plan = {
+            "mode": mode,
+            "chip_id": coverage.get("chip_id"),
+            "dry_run": True,
+            "n_cells": len(cells),
+            "cells": cells,
+            "coverage": coverage,
+            "note": "coverage-aware scheduler mode; dry-run default",
+        }
+        from pathlib import Path as _P
+        out_dir = _P(args.out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "plan.json").write_text(
+            json.dumps(plan, indent=2, sort_keys=True, default=str) + "\n",
+            encoding="utf-8")
+        if args.json:
+            print(json.dumps(plan, indent=2, sort_keys=True, default=str))
+        else:
+            print(f"coverage mode {mode}: {len(cells)} planned cells for {chip_id}")
+        return 0
 
     if args.device or args.device_class or args.system:
         from inventory.collect import collect_inventory, write_inventory

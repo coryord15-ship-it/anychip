@@ -2,7 +2,7 @@
 
 Every cell below was MEASURED on the device named — native, shimmed, or emulated —
 or is marked absent only after a failed attempt. Unmeasured is never guessed.
-Source: `profiles/*.json` in this repo (the same files the tools read and write).
+Source: `chips/<vendor>/<chip-id>/profile.json` in this repo (the same files the tools read and write).
 Devices: gfx1201 = RX 9070 XT, gfx1010 = RX 5700 XT, gfx1036 = Ryzen iGPU,
 cpu = Ryzen 9 9900X3D, cpu+igpu9900 = the combined CPU+iGPU device.
 

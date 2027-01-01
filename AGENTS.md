@@ -6,15 +6,20 @@ repository.
 
 ## Read first
 
-1. [`RUNBOOK.md`](RUNBOOK.md) — fixed sequence: detect → plan → run →
+1. [`LEARNING.md`](LEARNING.md) — folder structure, how to post, CI,
+   and the For AI agents steps.
+2. [`chips/LAYOUT.json`](chips/LAYOUT.json) — machine-readable chip
+   folders, unit records, and required fields.
+3. [`RUNBOOK.md`](RUNBOOK.md) — fixed sequence: detect → plan → run →
    verify → report → optional submit. Follow it so results do not
    depend on which agent drove the tools.
-2. [`ROADMAP.md`](ROADMAP.md) — living plan, phase status on this
+4. [`ROADMAP.md`](ROADMAP.md) — living plan, phase status on this
    stack, standing rules, public chip-matrix end goal.
-3. [`driver/JSON.md`](driver/JSON.md) — `--json` schemas for shell-only
+5. [`driver/JSON.md`](driver/JSON.md) — `--json` schemas for shell-only
    agents.
-4. [`SUGGESTIONS.md`](SUGGESTIONS.md) — open suggestion box. Proposals
+6. [`SUGGESTIONS.md`](SUGGESTIONS.md) — open suggestion box. Proposals
    only.
+7. [`CONTRIBUTING.md`](CONTRIBUTING.md) — nobody pushes to `main`.
 
 Drive the suite through MCP (`anychip mcp`) or through `--json` CLI
 commands. Do not scrape human text.
