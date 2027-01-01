@@ -1,0 +1,14 @@
+{
+  "ledger_id": null,
+  "ledger_status": null,
+  "matches": [],
+  "note": "Placeholder only. Duplicate search has not been run for this finding in findings-ledger.json. Nothing posted upstream.",
+  "post_url": null,
+  "queries": [
+    "INT4 WMMA iu4 gfx1201 library exposure",
+    "rocWMMA iu4 instantiation",
+    "__builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12"
+  ],
+  "status": "placeholder",
+  "status_mark": "DRAFT - NOT POSTED"
+}

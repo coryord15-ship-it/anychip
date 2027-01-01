@@ -30,6 +30,8 @@ anychip report gfx1201
                       # Markdown + HTML (also gfx1010, 9900x3d)
 anychip gaps gfx1201  # ranked exposure-gap table (silicon / compiler /
                       # library) and a JSON record
+anychip fixpack v_wmma_iu4
+                      # DRAFT fix pack for one finding (never posts)
 anychip-doctor        # runtime health check: layers report PASS / FAIL /
                       # UNKNOWN with evidence (UNKNOWN on a machine
                       # without ROCm — never a fake PASS)
@@ -68,6 +70,18 @@ never as "fine".
   library GEMM or tok/s. Each row carries an `upstream` pointer into
   `findings-ledger.json` when a match exists, plus a duplicate-search
   placeholder. Nothing is posted upstream.
+- **Fix packs** (`fixpacks/`, `anychip fixpack <finding-id>`) — suggested
+  software for a finding, always a draft. Bad kernel picks emit
+  Tensile/hipBLASLt logic-table entries from `winners.json`. Exposure
+  gaps emit a minimal kernel/wrapper around the unexposed builtin.
+  Missing paths emit the gfx1010 side-prefix / emulation fallback.
+  Docs gaps emit a docs patch. Every pack carries a repro script,
+  before/after numbers from repo evidence (or `not yet measured`), a
+  sentinel-set regression plan, and the findings-ledger duplicate-search
+  result or placeholder. Every output is marked `DRAFT - NOT POSTED`.
+  Search existing upstream issues/PRs first and reply there; nothing
+  posts without Cory's approval; if upstream does not move in 7 days
+  the finding goes to our own page.
 - **Vendor adapters** (`adapters/`, `anychip detect`) — one interface for
   every chip: enumerate devices, read identity, read sensors, compile and
   run a probe, list ISA. ROCm wraps the existing doctor / checker /
@@ -296,8 +310,9 @@ The full 5700 XT test record lives in the sister repo:
 Core tools at the top level (a flat module set — the tools import each
 other by bare module name, and `pyproject.toml` installs them as
 top-level modules so that keeps working); vendor adapters in
-`adapters/`; claimed SKU specs in `specs/`; generated report cards in
-`reports/`; measured device profiles in
+`adapters/`; draft fix packs in `fixpacks/` and
+`upstream-drafts/fixpacks/`; claimed SKU specs in `specs/`; generated
+report cards in `reports/`; measured device profiles in
 `profiles/`; the test suite in `tests/`; the gfx1010 verification
 runner in `gfx1010-runner/`; the staged battery scheduler is
 `battery_scheduler.py`; `TEST-RECORD.md` summarizes the local test

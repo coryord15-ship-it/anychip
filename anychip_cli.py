@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """anychip — suite CLI. Phase 1 adds `detect`. Phase 2 adds `report`.
-Phase 3 adds `gaps`.
+Phase 3 adds `gaps`. Phase 4 adds `fixpack`.
 
 Existing tools keep their own entry points (anychip-doctor,
 anychip-check, anychip-predict, anychip-battery). This command is the
-adapter-backed device listing, the silicon report card, and the
-exposure-gap table.
+adapter-backed device listing, the silicon report card, the
+exposure-gap table, and draft fix-pack generation.
 
 Usage:
   anychip detect
@@ -15,6 +15,8 @@ Usage:
   anychip report gfx1010 --format both --out reports
   anychip gaps gfx1201
   anychip gaps gfx1201 --json --out reports
+  anychip fixpack v_wmma_iu4
+  anychip fixpack --list
 """
 from __future__ import annotations
 
@@ -25,6 +27,7 @@ import sys
 from adapters import ADAPTER_ORDER, detect_all, load_adapters
 import exposure_gaps
 import report_card
+from fixpacks.generate import main as fixpack_main
 
 
 def format_detect(report):
@@ -151,6 +154,18 @@ def main(argv=None):
     gaps.add_argument("--no-write", action="store_true",
                       help="print only; do not write the JSON record")
 
+    fix = sub.add_parser(
+        "fixpack",
+        help="generate a DRAFT fix pack for one finding (never posts)")
+    fix.add_argument("finding_id", nargs="?", default=None,
+                     help="finding id (v_wmma_iu4, 16604, ...)")
+    fix.add_argument("--list", action="store_true",
+                     help="list known finding ids")
+    fix.add_argument("--out", default=None,
+                     help="output directory (default upstream-drafts/fixpacks/<id>)")
+    fix.add_argument("--json", action="store_true",
+                     help="print the pack record as JSON")
+
     args = ap.parse_args(argv)
     if args.command == "detect":
         return cmd_detect(args)
@@ -161,6 +176,17 @@ def main(argv=None):
             *(["--json"] if args.json else []),
             *(["--no-write"] if args.no_write else []),
         ])
+    if args.command == "fixpack":
+        argv_fix = []
+        if args.finding_id:
+            argv_fix.append(args.finding_id)
+        if args.list:
+            argv_fix.append("--list")
+        if args.out:
+            argv_fix.extend(["--out", args.out])
+        if args.json:
+            argv_fix.append("--json")
+        return fixpack_main(argv_fix)
     if args.command == "report":
         return report_card.main([
             args.device,

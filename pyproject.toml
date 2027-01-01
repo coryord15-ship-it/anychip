@@ -30,7 +30,7 @@ anychip-battery = "battery_scheduler:main"
 # top-level py-modules so those imports keep working unchanged after
 # `pip install -e .`.
 [tool.setuptools]
-packages = ["adapters"]
+packages = ["adapters", "fixpacks"]
 py-modules = [
     "answers",
     "anychip_cli",
@@ -65,6 +65,9 @@ py-modules = [
     "type_sweep",
     "winner_registry",
 ]
+
+[tool.setuptools.package-data]
+fixpacks = ["templates/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
