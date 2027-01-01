@@ -1,0 +1,372 @@
+{
+  "schema": 1,
+  "sku_id": "rx-9070-xt",
+  "sku": "AMD Radeon RX 9070 XT",
+  "kind": "gpu",
+  "vendor": "amd",
+  "arch": "gfx1201",
+  "adapter": "rocm",
+  "profile": "profiles/gfx1201.json",
+  "device_ids": ["gfx1201", "rx-9070-xt", "rx9070xt", "9070xt", "9070-xt"],
+  "fields": {
+    "architecture": {
+      "value": "RDNA 4",
+      "sources": [
+        {
+          "url": "https://www.amd.com/content/dam/amd/en/documents/corporate/events/radeon-9000-series-qrg-competitive.pdf",
+          "claims": "AMD Radeon RX 9070 XT GPU architecture AMD RDNA 4"
+        },
+        {
+          "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html",
+          "claims": "Radeon RX 9070 XT architecture RDNA4, LLVM target gfx1201"
+        }
+      ]
+    },
+    "llvm_target": {
+      "value": "gfx1201",
+      "sources": [
+        {
+          "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html",
+          "claims": "Radeon RX 9070 XT LLVM target name gfx1201"
+        }
+      ]
+    },
+    "navi_codename": {
+      "value": null,
+      "sources": [],
+      "note": "AMD's RX 9070 XT product page and the Radeon 9000-series quick reference guide fetched for this file do not name a Navi codename. Left null rather than inferred."
+    },
+    "compute_units": {
+      "value": 64,
+      "unit": "CU",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Compute Units 64"
+        }
+      ]
+    },
+    "stream_processors": {
+      "value": 4096,
+      "unit": "SP",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Stream Processors 4096"
+        }
+      ]
+    },
+    "ray_accelerators": {
+      "value": 64,
+      "unit": "RA",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Ray Accelerators 64"
+        }
+      ]
+    },
+    "ai_accelerators": {
+      "value": 128,
+      "unit": "AI accelerators",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "AI Accelerators 128"
+        }
+      ]
+    },
+    "fp32_vector_tflops": {
+      "value": 48.7,
+      "unit": "TFLOPS",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Peak Single Precision (FP32 Vector) Performance 48.7 TFLOPs"
+        }
+      ]
+    },
+    "fp16_vector_tflops": {
+      "value": 48.7,
+      "unit": "TFLOPS",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Peak Half Precision (FP16 Vector) Performance 48.7 TFLOPs"
+        }
+      ]
+    },
+    "fp16_matrix_tflops": {
+      "value": 195,
+      "unit": "TFLOPS",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Peak Half Precision (FP16 Matrix) Performance 195 TFLOPs"
+        }
+      ]
+    },
+    "fp16_matrix_sparse_tflops": {
+      "value": 389,
+      "unit": "TFLOPS",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Peak Half Precision (FP16 Matrix) Performance with Structured Sparsity 389 TFLOPs"
+        }
+      ]
+    },
+    "bf16_matrix_tflops": {
+      "value": null,
+      "unit": "TFLOPS",
+      "sources": [],
+      "note": "AMD's RX 9070 XT product page publishes FP16 matrix peaks and does not publish a BF16 matrix TFLOPS figure. AMD GPUOpen lists 1024 BF16 FLOPS/clock/CU for the RX 9070 XT (https://gpuopen.com/learn/using_matrix_core_amd_rdna4/); that rate is not converted into a SKU TFLOPS claim here."
+    },
+    "fp8_matrix_tflops": {
+      "value": 389,
+      "unit": "TFLOPS",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Peak 8-bit Precision (FP8 Matrix) Performance (E5M2, E4M3) 389 TFLOPs"
+        }
+      ]
+    },
+    "fp8_matrix_sparse_tflops": {
+      "value": 779,
+      "unit": "TFLOPS",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Peak 8-bit Precision (FP8 Matrix) Performance with Structured Sparsity (E5M2, E4M3) 779 TFLOPs"
+        }
+      ]
+    },
+    "int8_matrix_tops": {
+      "value": 389,
+      "unit": "TOPS",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Peak 8-bit Precision (INT8 Matrix) Performance 389 TOPs"
+        }
+      ]
+    },
+    "int8_matrix_sparse_tops": {
+      "value": 779,
+      "unit": "TOPS",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Peak 8-bit Precision (INT8 Matrix) Performance with Structured Sparsity 779 TOPs"
+        }
+      ]
+    },
+    "int4_matrix_tops": {
+      "value": 779,
+      "unit": "TOPS",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Peak 4-bit Precision (INT4 Matrix) Performance 779 TOPs"
+        }
+      ]
+    },
+    "int4_matrix_sparse_tops": {
+      "value": 1557,
+      "unit": "TOPS",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Peak 4-bit Precision (INT4 Matrix) Performance with Structured Sparsity 1557 TOPs"
+        }
+      ]
+    },
+    "fp64_tflops": {
+      "value": null,
+      "unit": "TFLOPS",
+      "sources": [],
+      "note": "AMD's RX 9070 XT product page does not publish a peak FP64 figure."
+    },
+    "tf32_tflops": {
+      "value": null,
+      "unit": "TFLOPS",
+      "sources": [],
+      "note": "AMD's RX 9070 XT product page does not publish a TF32 peak."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 640,
+      "unit": "GB/s",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Memory Bandwidth Up to 640 GB/s"
+        }
+      ]
+    },
+    "memory_size_gb": {
+      "value": 16,
+      "unit": "GB",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Max Memory Size 16 GB"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Memory Type GDDR6"
+        }
+      ]
+    },
+    "memory_interface_bits": {
+      "value": 256,
+      "unit": "bit",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Memory Interface 256-bit"
+        }
+      ]
+    },
+    "memory_speed_gbps": {
+      "value": 20,
+      "unit": "Gbps",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Memory Speed Up to 20 Gbps"
+        }
+      ]
+    },
+    "infinity_cache_mb": {
+      "value": 64,
+      "unit": "MB",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "AMD Infinity Cache Technology 64 MB"
+        },
+        {
+          "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html",
+          "claims": "Radeon RX 9070 XT Infinity Cache 64 MiB"
+        }
+      ]
+    },
+    "l2_cache_mb": {
+      "value": 8,
+      "unit": "MB",
+      "sources": [
+        {
+          "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html",
+          "claims": "Radeon RX 9070 XT L2 Cache 8 MiB"
+        }
+      ]
+    },
+    "lds_kb": {
+      "value": 128,
+      "unit": "KB",
+      "sources": [
+        {
+          "url": "https://rocmdocs.amd.com/en/latest/reference/gpu-specs.html",
+          "claims": "Radeon RX 9070 XT LDS 128 KiB"
+        }
+      ]
+    },
+    "boost_clock_mhz": {
+      "value": 2970,
+      "unit": "MHz",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Boost Frequency Up to 2970 MHz"
+        }
+      ],
+      "note": "AMD IR launch table (2025-02-28) listed boost Up to 3.0 GHz. The current product page figure 2970 MHz is the claim used here."
+    },
+    "game_clock_mhz": {
+      "value": 2400,
+      "unit": "MHz",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Game Frequency 2400 MHz"
+        }
+      ]
+    },
+    "base_clock_mhz": {
+      "value": null,
+      "unit": "MHz",
+      "sources": [],
+      "note": "AMD's RX 9070 XT product page lists Game Frequency and Boost Frequency and does not list a base clock."
+    },
+    "typical_board_power_w": {
+      "value": 304,
+      "unit": "W",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "Typical Board Power (Desktop) 304W"
+        }
+      ]
+    },
+    "codec_h264_decode": {
+      "value": "yes",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "4K H264 Decode Yes"
+        }
+      ]
+    },
+    "codec_h264_encode": {
+      "value": "yes",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "4K H264 Encode Yes"
+        }
+      ]
+    },
+    "codec_hevc_decode": {
+      "value": "yes",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "H265/HEVC Decode Yes"
+        }
+      ]
+    },
+    "codec_hevc_encode": {
+      "value": "yes",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "H265/HEVC Encode Yes"
+        }
+      ]
+    },
+    "codec_av1_decode": {
+      "value": "yes",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "AV1 Decode Yes"
+        }
+      ]
+    },
+    "codec_av1_encode": {
+      "value": "yes",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+          "claims": "AV1 Encode Yes"
+        }
+      ]
+    }
+  }
+}

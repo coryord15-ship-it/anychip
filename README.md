@@ -25,6 +25,9 @@ pip install -e .[dev]
 
 anychip detect        # list devices via every vendor adapter
                       # (ROCm, Vulkan, CPU; CUDA and Intel record a wall)
+anychip report gfx1201
+                      # silicon report card: claimed vs measured,
+                      # Markdown + HTML (also gfx1010, 9900x3d)
 anychip-doctor        # runtime health check: layers report PASS / FAIL /
                       # UNKNOWN with evidence (UNKNOWN on a machine
                       # without ROCm — never a fake PASS)
@@ -47,6 +50,11 @@ never as "fine".
 
 ## What it does
 
+- **Silicon report card** (`specs/`, `report_card.py`, `anychip report`) —
+  claimed vs measured per chip, graded MATCH / BEATS / MISSES / UNVERIFIED
+  under the 5% tolerance in `specs/README.md`. Claimed numbers are entered
+  only with a source URL. Missing data is UNVERIFIED, never a guess.
+  Sample cards live in `reports/`.
 - **Vendor adapters** (`adapters/`, `anychip detect`) — one interface for
   every chip: enumerate devices, read identity, read sensors, compile and
   run a probe, list ISA. ROCm wraps the existing doctor / checker /
@@ -275,7 +283,8 @@ The full 5700 XT test record lives in the sister repo:
 Core tools at the top level (a flat module set — the tools import each
 other by bare module name, and `pyproject.toml` installs them as
 top-level modules so that keeps working); vendor adapters in
-`adapters/`; measured device profiles in
+`adapters/`; claimed SKU specs in `specs/`; generated report cards in
+`reports/`; measured device profiles in
 `profiles/`; the test suite in `tests/`; the gfx1010 verification
 runner in `gfx1010-runner/`; the staged battery scheduler is
 `battery_scheduler.py`; `TEST-RECORD.md` summarizes the local test

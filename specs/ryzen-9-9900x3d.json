@@ -1,0 +1,215 @@
+{
+  "schema": 1,
+  "sku_id": "ryzen-9-9900x3d",
+  "sku": "AMD Ryzen 9 9900X3D",
+  "kind": "cpu",
+  "vendor": "amd",
+  "arch": "zen5",
+  "adapter": "cpu",
+  "profile": "profiles/cpu.json",
+  "device_ids": ["9900x3d", "9900X3D", "ryzen-9-9900x3d", "cpu"],
+  "fields": {
+    "architecture": {
+      "value": "Zen 5",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+          "claims": "Processor Architecture Zen 5"
+        }
+      ]
+    },
+    "cpu_cores": {
+      "value": 12,
+      "unit": "cores",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+          "claims": "# of CPU Cores 12"
+        }
+      ]
+    },
+    "cpu_threads": {
+      "value": 24,
+      "unit": "threads",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+          "claims": "# of Threads 24"
+        }
+      ]
+    },
+    "fp32_vector_tflops": {
+      "value": null,
+      "unit": "TFLOPS",
+      "sources": [],
+      "note": "AMD's Ryzen 9 9900X3D product page does not publish a peak FP32 TFLOPS figure."
+    },
+    "fp16_vector_tflops": {
+      "value": null,
+      "unit": "TFLOPS",
+      "sources": [],
+      "note": "AMD's Ryzen 9 9900X3D product page does not publish a peak FP16 TFLOPS figure."
+    },
+    "bf16_matrix_tflops": {
+      "value": null,
+      "unit": "TFLOPS",
+      "sources": [],
+      "note": "AMD's Ryzen 9 9900X3D product page does not publish a BF16 peak."
+    },
+    "int8_tops": {
+      "value": null,
+      "unit": "TOPS",
+      "sources": [],
+      "note": "AMD's Ryzen 9 9900X3D product page does not publish an INT8 TOPS figure."
+    },
+    "int4_tops": {
+      "value": null,
+      "unit": "TOPS",
+      "sources": [],
+      "note": "AMD's Ryzen 9 9900X3D product page does not publish an INT4 TOPS figure."
+    },
+    "memory_bandwidth_gbs": {
+      "value": null,
+      "unit": "GB/s",
+      "sources": [],
+      "note": "AMD's product page lists dual-channel DDR5 and Max Memory Speed 2x1R/2x2R DDR5-5600. It does not publish a GB/s bandwidth number. 89.6 GB/s is a third-party derivation and is not entered as a claimed value."
+    },
+    "memory_type": {
+      "value": "DDR5",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+          "claims": "System Memory Type DDR5"
+        }
+      ]
+    },
+    "memory_channels": {
+      "value": 2,
+      "unit": "channels",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+          "claims": "Memory Channels 2"
+        }
+      ]
+    },
+    "max_memory_speed": {
+      "value": "DDR5-5600 (2 DIMMs)",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+          "claims": "Max Memory Speed 2x1R DDR5-5600; 2x2R DDR5-5600; 4x1R DDR5-3600; 4x2R DDR5-3600"
+        }
+      ]
+    },
+    "max_memory_gb": {
+      "value": 256,
+      "unit": "GB",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+          "claims": "Max. Memory 256 GB"
+        }
+      ]
+    },
+    "l1_cache_kb": {
+      "value": 960,
+      "unit": "KB",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+          "claims": "L1 Cache 960 KB"
+        }
+      ]
+    },
+    "l2_cache_mb": {
+      "value": 12,
+      "unit": "MB",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+          "claims": "L2 Cache 12 MB"
+        }
+      ]
+    },
+    "l3_cache_mb": {
+      "value": 128,
+      "unit": "MB",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+          "claims": "L3 Cache 128 MB"
+        }
+      ]
+    },
+    "boost_clock_mhz": {
+      "value": 5500,
+      "unit": "MHz",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+          "claims": "Max. Boost Clock Up to 5.5 GHz"
+        }
+      ]
+    },
+    "base_clock_mhz": {
+      "value": 4400,
+      "unit": "MHz",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+          "claims": "Base Clock 4.4 GHz"
+        }
+      ]
+    },
+    "default_tdp_w": {
+      "value": 120,
+      "unit": "W",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+          "claims": "Default TDP 120W"
+        }
+      ]
+    },
+    "igpu_model": {
+      "value": "AMD Radeon Graphics",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+          "claims": "Graphics Model AMD Radeon Graphics"
+        }
+      ]
+    },
+    "igpu_cores": {
+      "value": 2,
+      "unit": "graphics cores",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+          "claims": "Graphics Core Count 2"
+        }
+      ]
+    },
+    "igpu_clock_mhz": {
+      "value": 2200,
+      "unit": "MHz",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+          "claims": "Graphics Frequency 2200 MHz"
+        }
+      ]
+    },
+    "codec_h264_decode": {
+      "value": null,
+      "sources": [],
+      "note": "AMD's Ryzen 9 9900X3D product page does not list media codec support."
+    },
+    "codec_av1_decode": {
+      "value": null,
+      "sources": [],
+      "note": "AMD's Ryzen 9 9900X3D product page does not list media codec support."
+    }
+  }
+}

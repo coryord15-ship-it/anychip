@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "note": "Device-id aliases for claimed-spec files. Report cards resolve gfx names, SKU slugs, and short names through this table.",
+  "skus": {
+    "rx-9070-xt": {
+      "file": "rx-9070-xt.json",
+      "ids": ["gfx1201", "rx-9070-xt", "rx9070xt", "9070xt", "9070-xt", "AMD Radeon RX 9070 XT"]
+    },
+    "rx-5700-xt": {
+      "file": "rx-5700-xt.json",
+      "ids": ["gfx1010", "rx-5700-xt", "rx5700xt", "5700xt", "5700-xt", "AMD Radeon RX 5700 XT"]
+    },
+    "ryzen-9-9900x3d": {
+      "file": "ryzen-9-9900x3d.json",
+      "ids": ["9900x3d", "9900X3D", "ryzen-9-9900x3d", "cpu", "AMD Ryzen 9 9900X3D"]
+    }
+  }
+}

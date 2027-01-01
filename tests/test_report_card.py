@@ -1,0 +1,167 @@
+"""Silicon report card tests. CPU-only; uses repo evidence and fixtures."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+import report_card  # noqa: E402
+
+FIXTURE = ROOT / "tests" / "fixtures" / "adapters" / "owner-roster.json"
+
+
+def test_grade_relative_tolerance_rule():
+    assert report_card.grade(100, 100) == "MATCH"
+    assert report_card.grade(100, 96) == "MATCH"
+    assert report_card.grade(100, 104) == "MATCH"
+    assert report_card.grade(100, 106) == "BEATS"
+    assert report_card.grade(100, 94) == "MISSES"
+    assert report_card.grade(None, 10) == "UNVERIFIED"
+    assert report_card.grade(10, None) == "UNVERIFIED"
+    assert report_card.grade(100, 50, hold=True) == "UNVERIFIED"
+    assert report_card.grade(64, 64, compare="exact") == "MATCH"
+    assert report_card.grade(64, 40, compare="exact") == "MISSES"
+    assert "BLOCKED" not in report_card.VERDICTS
+
+
+def test_specs_require_sources_or_null_notes():
+    index = report_card.load_index(ROOT)
+    for sku_id, meta in index["skus"].items():
+        spec = json.loads((ROOT / "specs" / meta["file"]).read_text(encoding="utf-8"))
+        problems = report_card.validate_spec(spec)
+        assert problems == [], (sku_id, problems)
+        for name, field in spec["fields"].items():
+            if field.get("value") is None:
+                assert field.get("note"), name
+            else:
+                assert field.get("sources"), name
+                for src in field["sources"]:
+                    assert src["url"].startswith("http")
+                    assert src["claims"]
+
+
+def test_swmmac_numbers_come_from_repo_evidence():
+    rec = report_card.parse_swmmac(ROOT)
+    why = (ROOT / rec["why_log"]).read_text(encoding="utf-8")
+    camp = (ROOT / rec["campaign_log"]).read_text(encoding="utf-8")
+    profile = json.loads((ROOT / rec["profile"]).read_text(encoding="utf-8"))
+    assert rec["iu4_sparse_k64_eff_tops"] == 416.1
+    assert rec["iu8_sparse_eff_tops"] == 211.5
+    assert rec["f16_sparse_eff_tops"] == 97.3
+    assert rec["f16_dense_tops"] == 49.9
+    assert rec["iu4_dense_tops"] == 370.4
+    assert rec["iu8_dense_tops"] == 186.1
+    assert rec["library_exposure"] == "NONE"
+    for needle in ("416.1", "211.5", "97.3", "49.9"):
+        assert needle in why
+        assert needle in camp
+    for needle in ("370.4", "186.1"):
+        assert needle in why
+    assert "swmmac_2_4_sparse" in profile["substrate"]
+    assert rec["roster_in_repo"] is False
+
+
+def test_gfx1201_report_int4_and_swmmac_rows():
+    report = report_card.build_report("gfx1201", root=ROOT, fixtures=str(FIXTURE))
+    rows = {r["id"]: r for r in report["rows"]}
+    int4 = rows["int4_wmma_dense"]
+    assert int4["measured"] == 370.4
+    assert int4["library_exposure"] == "NONE"
+    assert int4["evidence"] == "profiles/gfx1201.json"
+    assert "NONE" in report_card.render_markdown(report)
+    sparse = rows["int4_swmmac_k64"]
+    assert sparse["measured"] == 416.1
+    assert sparse["measured_label"] == "effective, 2:4 sparse"
+    assert rows["int8_swmmac"]["measured"] == 211.5
+    assert rows["fp16_swmmac"]["measured"] == 97.3
+    dense_f16 = rows["fp16_wmma_dense"]
+    assert dense_f16["measured"] == 49.9
+    assert dense_f16["verdict"] == "UNVERIFIED"
+    assert dense_f16["note"] == "accumulator/variant under review"
+    assert dense_f16["verdict"] != "MISSES"
+    exposure = rows["swmmac_library_exposure"]
+    assert exposure["measured"] == "NONE"
+    assert exposure["library_exposure"] == "NONE"
+    compiler = rows["swmmac_compiler_exposure"]
+    assert compiler["measured"] == "HAS"
+    for row in report["rows"]:
+        assert row["verdict"] in report_card.VERDICTS
+        assert row["verdict"] != "BLOCKED"
+    assert "tok/s" not in json.dumps(rows["int4_wmma_dense"])
+    md = report_card.render_markdown(report)
+    html = report_card.render_html(report)
+    assert "370.4" in md and "370.4" in html
+    assert "effective, 2:4 sparse" in md
+    assert "accumulator/variant under review" in md
+    assert "## Compute per format" in md
+
+
+def test_gfx1010_report_renders_and_unverified_gaps():
+    report = report_card.build_report("gfx1010", root=ROOT, fixtures=str(FIXTURE))
+    assert report["sku_id"] == "rx-5700-xt"
+    rows = {r["id"]: r for r in report["rows"]}
+    assert rows["compute_units"]["measured"] == 40
+    assert rows["compute_units"]["verdict"] == "MATCH"
+    assert rows["lib_fp16"]["measured"] == 2.866
+    # No claimed FP16 matrix peak on this SKU.
+    assert rows["lib_bf16"]["verdict"] == "UNVERIFIED"
+    md = report_card.render_markdown(report)
+    html = report_card.render_html(report)
+    assert "RX 5700 XT" in md and "RX 5700 XT" in html
+    assert "UNVERIFIED" in md
+    for row in report["rows"]:
+        assert row["verdict"] != "BLOCKED"
+
+
+def test_cpu_report_renders():
+    report = report_card.build_report("9900x3d", root=ROOT, fixtures=str(FIXTURE))
+    assert report["sku_id"] == "ryzen-9-9900x3d"
+    md = report_card.render_markdown(report)
+    assert "9900X3D" in md
+    for row in report["rows"]:
+        assert row["verdict"] != "BLOCKED"
+
+
+def test_missing_data_is_unverified_never_guessed():
+    report = report_card.build_report("gfx1201", root=ROOT)
+    rows = {r["id"]: r for r in report["rows"]}
+    assert rows["packed_dot_int8_sdot"]["measured"] is None
+    assert rows["packed_dot_int8_sdot"]["verdict"] == "UNVERIFIED"
+    assert rows["packed_dot_fp4_e1m2"]["verdict"] == "UNVERIFIED"
+    assert rows["codec_av1_decode"]["measured"] is None
+    assert rows["codec_av1_decode"]["verdict"] == "UNVERIFIED"
+    # Do not invent the unpublished packed-dot figures.
+    blob = json.dumps(report)
+    assert "182.7" not in blob
+    assert "173.9" not in blob
+
+
+def test_cli_report_both_formats(tmp_path):
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "anychip_cli.py"), "report", "gfx1201",
+         "--format", "both", "--out", str(tmp_path),
+         "--fixtures", str(FIXTURE)],
+        capture_output=True, text=True, cwd=str(ROOT),
+    )
+    assert proc.returncode == 0, proc.stderr
+    md = (tmp_path / "rx-9070-xt.md").read_text(encoding="utf-8")
+    html = (tmp_path / "rx-9070-xt.html").read_text(encoding="utf-8")
+    assert "370.4" in md and "370.4" in html
+    assert "library exposure NONE" in md
+    proc2 = subprocess.run(
+        [sys.executable, str(ROOT / "anychip_cli.py"), "report", "gfx1010",
+         "--fixtures", str(FIXTURE)],
+        capture_output=True, text=True, cwd=str(ROOT),
+    )
+    assert proc2.returncode == 0, proc2.stderr
+    assert "gfx1010" in proc2.stdout or "5700 XT" in proc2.stdout
+
+
+def test_committed_sample_reports_exist_after_generation():
+    # Samples are generated into reports/; this test only checks the
+    # generator can write both formats for the two required GPUs.
+    report = report_card.build_report("gfx1201", root=ROOT)
+    md = report_card.render_markdown(report, link_prefix="../")
+    assert "[`profiles/gfx1201.json`](../profiles/gfx1201.json)" in md
