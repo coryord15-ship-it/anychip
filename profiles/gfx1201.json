@@ -8,7 +8,19 @@
       "status": "native",
       "measured": 35.99,
       "error": 0.000271,
-      "evidence": "Grid protocol (2048^3, TT, stock pick): 35.99 TF, rel-RMS err 2.71e-04 vs CPU FP64 anchor - discovery stage job04 (20261212-175913-discovery-9070-natives). Dec 11 dtype matrix (job 20261211-232325-dtype-probes5, memory/2026-12-11.md): correctness PASS vs FP64 anchor at 64^3 all layouts; NN/TN ~110-120 TF at 2048x4096x2048, NT/TT collapse ~36-38 TF. Torch gate (job 20261211-232524-framework-gates): 104.2 TF at 2048^3. Orientation dependence is real and large on this card; the grid figure is the campaign's canonical TT number."
+      "evidence": "Grid protocol (2048^3, TT, stock pick): 35.99 TF, rel-RMS err 2.71e-04 vs CPU FP64 anchor - discovery stage job04 (20261212-175913-discovery-9070-natives). Dec 11 dtype matrix (job 20261211-232325-dtype-probes5, memory/2026-12-11.md): correctness PASS vs FP64 anchor at 64^3 all layouts; NN/TN ~110-120 TF at 2048x4096x2048, NT/TT collapse ~36-38 TF. Torch gate (job 20261211-232524-framework-gates): 104.2 TF at 2048^3. Orientation dependence is real and large on this card; the grid figure is the campaign's canonical TT number.",
+      "boundary": {
+        "device": "gfx1201 (RX 9070 XT)",
+        "rocm": "7.2.4",
+        "driver": "in-tree amdgpu",
+        "clang": null,
+        "shape": "2048^3",
+        "layout": "TT",
+        "accumulator": "fp32",
+        "date": "2026-12-12",
+        "job_id": "20261212-175913-discovery-9070-natives (job04)",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      }
     },
     "bf16": {
       "status": "native",
@@ -32,19 +44,55 @@
       "status": "native",
       "measured": 76.47,
       "error": 0.07,
-      "evidence": "Grid protocol (2048^3, TT, int32 accumulate): 76.47 TF, rel-RMS err 7.00e-02 (per-tensor scales, real weights) - discovery stage job04. Dec 11 dtype matrix (job 20261211-232325-dtype-probes5): TN 201.4 TF at 2048x4096x2048, 124.7 TF at 1024^3 - correct ONLY with int32 alpha/beta (COMPUTE_32I); a float alpha reads garbage (maxrel ~1.18e8), Joe's bug, fixed in-run."
+      "evidence": "Grid protocol (2048^3, TT, int32 accumulate): 76.47 TF, rel-RMS err 7.00e-02 (per-tensor scales, real weights) - discovery stage job04. Dec 11 dtype matrix (job 20261211-232325-dtype-probes5): TN 201.4 TF at 2048x4096x2048, 124.7 TF at 1024^3 - correct ONLY with int32 alpha/beta (COMPUTE_32I); a float alpha reads garbage (maxrel ~1.18e8), Joe's bug, fixed in-run.",
+      "boundary": {
+        "device": "gfx1201 (RX 9070 XT)",
+        "rocm": "7.2.4",
+        "driver": "in-tree amdgpu",
+        "clang": null,
+        "shape": "2048^3",
+        "layout": "TT",
+        "accumulator": "int32 (COMPUTE_32I)",
+        "date": "2026-12-12",
+        "job_id": "20261212-175913-discovery-9070-natives (job04)",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      }
     },
     "fp8_e4m3": {
       "status": "native",
       "measured": 82.64,
       "error": 0.0346,
-      "evidence": "Grid protocol (2048^3, TT, per-tensor scales): 82.64 TF, rel-RMS err 3.46e-02 - discovery stage job04. ANOMALY NOTE: Dec 11 dtype matrix (job 20261211-232325-dtype-probes5) read FP8 E4M3 NN at only 49.6-49.7 TF at 1024^3, flagged suspect Dec 12. This stage's full orientation scan (job04c, 20261212-180713-discovery-9070-fp8scan) RESOLVED it: NN has no fast FP8 kernel on gfx1201 (46-52 TF across ALL 24 algos - not a pick artifact); TN reaches 119.8 TF, NT 88.2, TT ~58. Orientation property of the shipped library."
+      "evidence": "Grid protocol (2048^3, TT, per-tensor scales): 82.64 TF, rel-RMS err 3.46e-02 - discovery stage job04. ANOMALY NOTE: Dec 11 dtype matrix (job 20261211-232325-dtype-probes5) read FP8 E4M3 NN at only 49.6-49.7 TF at 1024^3, flagged suspect Dec 12. This stage's full orientation scan (job04c, 20261212-180713-discovery-9070-fp8scan) RESOLVED it: NN has no fast FP8 kernel on gfx1201 (46-52 TF across ALL 24 algos - not a pick artifact); TN reaches 119.8 TF, NT 88.2, TT ~58. Orientation property of the shipped library. CORRECTION (Dec 31, 2026, FP8 Hammer F2 census, 320 cells): the Dec 12 job04c conclusion 'NN has no fast FP8 kernel' is SUPERSEDED. NN FP8 kernels EXIST in every orientation on gfx1201 - all 320 census cells (every orientation x format x shape, incl. ragged M/N and K in {1..1000}) return heuristic candidates and every first pick runs. NN is slower, not absent: NN's worst F1 pick is 2.02x, mid-pack mean; FP8's problem orientation is TT (worst pick 6.01x, e5m2 TT at 1x6656x4096), not NN. The 'no fast NN kernel' framing is dead by measurement and must not be posted as an absence claim. Record: campaigns/fp8-hammer/FP8-HAMMER-VERDICTS.md.",
+      "boundary": {
+        "device": "gfx1201 (RX 9070 XT)",
+        "rocm": "7.2.4",
+        "driver": "in-tree amdgpu",
+        "clang": null,
+        "shape": "2048^3",
+        "layout": "TT (grid cell); orientation scan in evidence",
+        "accumulator": "fp32 (per-tensor scales)",
+        "date": "2026-12-12",
+        "job_id": "20261212-175913-discovery-9070-natives (job04); scan 20261212-180713-discovery-9070-fp8scan (job04c); correction: FP8 Hammer jobs, Dec 31, 2026",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      }
     },
     "fp8_e5m2": {
       "status": "native",
       "measured": 83.17,
       "error": 0.069,
-      "evidence": "Grid protocol (2048^3, TT, per-tensor scales): 83.17 TF, rel-RMS err 6.90e-02 vs CPU FP64 anchor - discovery stage job04 (20261212-175913-discovery-9070-natives). No Dec 11 E5M2 cell existed."
+      "evidence": "Grid protocol (2048^3, TT, per-tensor scales): 83.17 TF, rel-RMS err 6.90e-02 vs CPU FP64 anchor - discovery stage job04 (20261212-175913-discovery-9070-natives). No Dec 11 E5M2 cell existed.",
+      "boundary": {
+        "device": "gfx1201 (RX 9070 XT)",
+        "rocm": "7.2.4",
+        "driver": "in-tree amdgpu",
+        "clang": null,
+        "shape": "2048^3",
+        "layout": "TT",
+        "accumulator": "fp32 (per-tensor scales)",
+        "date": "2026-12-12",
+        "job_id": "20261212-175913-discovery-9070-natives (job04)",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      }
     },
     "fp4_e2m1": {
       "status": "emulated",
@@ -122,7 +170,19 @@
       "status": "emulated",
       "measured": 36.295,
       "error": 0.9252281810949601,
-      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier; kit per-tensor symmetric int quantization - per-tensor int4 on full-range weights is coarse (operand rel-RMS 0.408); block-scaled int4 (B4-X1) is the viable form, see stage report Drop 8."
+      "evidence": "Grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor): operands quantized to the type's grid with kit semantics, dequantized to the carrier, GEMM on gfx1201 - job 20261212-181818-discovery-9070-emulated (rerun of job05; first attempt 20261212-181304 failed on a driver bug, no data banked). fp16 carrier; kit per-tensor symmetric int quantization - per-tensor int4 on full-range weights is coarse (operand rel-RMS 0.408); block-scaled int4 (B4-X1) is the viable form, see stage report Drop 8. SUBSTRATE NOTE (Jan 1, 2027, WHY phase session 1): this cell is an EMULATION measurement (int4 grid on an fp16 carrier) and stays labeled as such. The silicon itself has a native INT4 matrix path the libraries do not expose - see the profile-level 'substrate' field (iu4_wmma, 370.4 TOPS).",
+      "boundary": {
+        "device": "gfx1201 (RX 9070 XT)",
+        "rocm": "7.2.4",
+        "driver": "in-tree amdgpu",
+        "clang": null,
+        "shape": "2048^3",
+        "layout": "TT",
+        "accumulator": "fp32 (fp16 carrier)",
+        "date": "2026-12-12",
+        "job_id": "20261212-181818-discovery-9070-emulated (job05 rerun)",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      }
     },
     "uint8": {
       "status": "emulated",
@@ -315,6 +375,63 @@
       "measured": 0.634,
       "error": 0.0,
       "evidence": "ISA-composite type measured as an EMULATION of its semantics (charter correction, Dec 12, 6:58 PM) on gfx1201's carrier pipes, grid protocol (2048^3, real Qwen4 operands, CPU FP64 anchor) - job 20261212-192349-discovery-isa-emu-1201b. SVE fp64 vector semantics, executed on the card's fp64 GEMM carrier (rocBLAS dgemm)."
+    }
+  },
+  "substrate": {
+    "note": "Substrate facts measured BELOW the library layer (direct compiler builtins + disassembly), recorded separately from the per-type cells above: a type can be emulated at the cell level while the silicon carries a native path no shipped library exposes.",
+    "iu4_wmma": {
+      "status": "native-substrate",
+      "measured_tops": 370.4,
+      "instruction": "v_wmma_i32_16x16x32_iu4",
+      "builtin": "__builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12",
+      "correctness": "exact on constant-fill checks, signed and unsigned arms (WHY-PHASE-LOG, added item INT4)",
+      "library_exposure": "NONE: no hipBLASLt path in the campaign record, no rocWMMA iu4 instantiation in the ROCm 7.2.4 headers; raw builtin only",
+      "boundary": {
+        "device": "gfx1201 (RX 9070 XT)",
+        "rocm": "7.2.4",
+        "driver": "in-tree amdgpu",
+        "clang": null,
+        "shape": "16x16x32 WMMA tile (register-resident issue-rate bound)",
+        "layout": "wave32",
+        "accumulator": "int32",
+        "date": "2027-01-01",
+        "job_id": "20270101-105949/110002/110011-why-int4-main; disasm 20270101-110028-why-int4-disasm",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      }
+    },
+    "iu8_wmma": {
+      "status": "native-substrate",
+      "measured_tops": 186.1,
+      "instruction": "v_wmma_i32_16x16x16_iu8",
+      "note": "Same rig as iu4_wmma; IU4/IU8 ratio 1.99x. Library-exposed via the int8 cell above.",
+      "boundary": {
+        "device": "gfx1201 (RX 9070 XT)",
+        "rocm": "7.2.4",
+        "driver": "in-tree amdgpu",
+        "clang": null,
+        "shape": "16x16x16 WMMA tile (register-resident issue-rate bound)",
+        "layout": "wave32",
+        "accumulator": "int32",
+        "date": "2027-01-01",
+        "job_id": "20270101-105949/110002/110011-why-int4-main",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      }
+    },
+    "swmmac_2_4_sparse": {
+      "status": "native-substrate",
+      "note": "First probed spellings (__builtin_amdgcn_swmma_*_w32_gfx12 family) are NOT accepted by ROCm 7.2.4 clang (WHY session 1, capped). With the exact signatures supplied by Grok (relayed by Cory Jan 1, 2027, 11:05 AM ET), WHY session 2 CONFIRMED all 11 swmmac variants on gfx1201 (f16/bf16/iu8/iu4/fp8/bf8 forms). Compiler-accepted: YES (correct spellings). Library-exposed: no BLAS path in the record.",
+      "boundary": {
+        "device": "gfx1201 (RX 9070 XT)",
+        "rocm": "7.2.4",
+        "driver": "in-tree amdgpu",
+        "clang": null,
+        "shape": "16x16x32 / 16x16x64 sparse WMMA tiles",
+        "layout": "wave32, 2:4 sparsity metadata index",
+        "accumulator": "per-variant",
+        "date": "2027-01-01",
+        "job_id": "why2 swmmac jobs, Jan 1, 2027 (see campaigns/fp8-2000/WHY-PHASE-LOG.md)",
+        "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
+      }
     }
   }
 }
