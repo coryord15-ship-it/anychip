@@ -196,6 +196,7 @@ def test_dockerfiles_generated_from_manifest():
     assert "7.2.4-complete" in pinned
     assert "ANYCHIP_LANE=pinned" in pinned
     assert "update_glslang_sources.py" in pinned
+    assert "cd /tmp/glslang" in pinned
     assert "RUN anychip deps check --lane pinned --container --strict" in pinned
     assert "unknown instruction" not in pinned
     assert "\nif [" not in pinned

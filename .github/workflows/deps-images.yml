@@ -1,7 +1,7 @@
 name: deps-images
 
-# Not a required check. Builds what hosted GPU-less runners can build
-# and marks the rest deferred. A failure here must not block merge.
+# Not a required check. A failed image build must show as failed, not
+# silent green. Deferred pieces are named in the job summary.
 on:
   pull_request:
     paths:
@@ -26,7 +26,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
@@ -43,8 +42,8 @@ jobs:
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
       - name: Build ${{ matrix.lane }} image
         id: build
-        continue-on-error: true
         run: |
+          set -euo pipefail
           ROCM=$(python3 - <<'PY'
           import json
           m=json.load(open("dependencies/manifest.json"))
@@ -63,17 +62,18 @@ jobs:
             --build-arg ANYCHIP_SNAPSHOT="${DATE}" \
             -t "$IMAGE" -t "$TAG" .
           echo "built $IMAGE $TAG"
+          {
+            echo "## deps-images ${{ matrix.lane }}"
+            echo ""
+            echo "- Result: built"
+            echo "- Tags: \`$IMAGE\`, \`$TAG\`"
+            echo "- Deferred inside the image: host GPU driver, Vulkan/RADV, hipBLASLt/rocBLAS source pair, ASAN builds"
+            echo "- This workflow is not a required check."
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Push tags
-        if: github.event_name != 'pull_request' && steps.build.outcome == 'success'
-        continue-on-error: true
+        if: github.event_name != 'pull_request'
         run: |
           docker push "ghcr.io/${{ github.repository }}:${{ matrix.lane }}"
           docker images --format '{{.Repository}}:{{.Tag}}' | grep "rocm" | while read -r tag; do
-            docker push "$tag" || true
+            docker push "$tag"
           done
-      - name: Record deferred builds
-        if: steps.build.outcome != 'success'
-        run: |
-          echo "Image build for ${{ matrix.lane }} did not complete on this runner."
-          echo "Deferred: GPU driver stays on the host; huge source builds stay marked deferred."
-          echo "This workflow is not a required check."
