@@ -147,6 +147,10 @@
       "check": {
         "kind": "command",
         "commands": [
+          "clang",
+          "amdclang",
+          "/opt/rocm/llvm/bin/clang",
+          "/opt/rocm-7.2.4/llvm/bin/clang",
           "hipcc",
           "/opt/rocm-7.2.4/bin/hipcc"
         ],

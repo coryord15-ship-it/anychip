@@ -197,6 +197,8 @@ def test_dockerfiles_generated_from_manifest():
     assert "ANYCHIP_LANE=pinned" in pinned
     assert "update_glslang_sources.py" in pinned
     assert "cd /tmp/glslang" in pinned
+    assert "download.pytorch.org/whl/rocm7.2" in pinned
+    assert "torch==2.11.0" in pinned
     assert "RUN anychip deps check --lane pinned --container --strict" in pinned
     assert "unknown instruction" not in pinned
     assert "\nif [" not in pinned

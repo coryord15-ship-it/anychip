@@ -37,13 +37,24 @@ def render_dockerfile(lane, *, root=None):
     torch = "2.11.0" if lane == "pinned" else (
         str(next(e["latest_version"] for e in manifest["entries"] if e["id"] == "pytorch-rocm")).lstrip("v")
     )
+    torch_index = "https://download.pytorch.org/whl/rocm7.2" if lane == "pinned" else None
     deferred = ",".join(_deferred_ids(manifest, lane))
     if lane == "pinned":
         check_run = "RUN anychip deps check --lane pinned --container --strict"
+        torch_install = (
+            "RUN python3 -m pip install --break-system-packages "
+            f"'torch=={torch}' --index-url {torch_index}"
+        )
     else:
         check_run = (
             "RUN anychip deps check --lane latest --container "
             "|| echo latest-lane check did not fully match"
+        )
+        torch_install = (
+            "RUN python3 -m pip install --break-system-packages "
+            f"'torch=={torch}' "
+            "|| python3 -c \"open('/opt/anychip/TORCH_DEFERRED','w')"
+            ".write('torch install deferred\\\\n')\""
         )
     return f"""# Generated from dependencies/manifest.json. Do not edit by hand.
 # Lane: {lane}. Host needs the GPU driver plus this image.
@@ -62,6 +73,7 @@ LABEL anychip.deferred="{deferred}"
 ENV ANYCHIP_CONTAINER=1
 ENV ANYCHIP_LANE={lane}
 ENV DEBIAN_FRONTEND=noninteractive
+ENV PATH="/opt/rocm/bin:/opt/rocm/llvm/bin:${{PATH}}"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \\
         python3 python3-pip python3-venv git cmake ninja-build g++ \\
@@ -81,10 +93,9 @@ RUN git clone --depth 1 --branch {glslang} https://github.com/KhronosGroup/glsla
     && cmake --install /tmp/glslang/build \\
     && rm -rf /tmp/glslang
 
-# Torch lane. If the wheel is unavailable on this runner, mark deferred
-# in the versions file rather than inventing a different pin.
-RUN python3 -m pip install --break-system-packages 'torch=={torch}' \\
-    || python3 -c "open('/opt/anychip/TORCH_DEFERRED','w').write('torch install deferred\\\\n')"
+# Torch lane. Pinned installs the cited ROCm wheel. Do not fall back to
+# the default CUDA wheel; that is a different pin.
+{torch_install}
 
 RUN python3 - <<'PY'
 import json, os
