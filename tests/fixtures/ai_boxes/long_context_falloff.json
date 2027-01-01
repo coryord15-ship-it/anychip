@@ -1,0 +1,18 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "family": "long_context_falloff",
+  "values": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "note": "CPU harness fixture. Not a live AI-box measurement.",
+  "live_data": "UNVERIFIED",
+  "contexts": [
+    8192,
+    32768,
+    131072
+  ]
+}

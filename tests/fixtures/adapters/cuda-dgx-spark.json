@@ -1,0 +1,15 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "unified_memory": true,
+  "driver_version": "fixture",
+  "nvidia_smi": "index, name, uuid, pci.bus_id, memory.total, compute_cap, driver_version\n0, NVIDIA GB10, GPU-FIXTURE-SPARK, 00000000:01:00.0, 131072 MiB, 12.1, fixture\n",
+  "cuda_attributes": [
+    {
+      "index": 0,
+      "integrated": true,
+      "unified_addressing": true
+    }
+  ],
+  "note": "compute_cap 12.1 is a fixture slot for the parser, not a sourced live reading. Specs leave CUDA compute capability UNVERIFIED until a sourced vendor page or a live run."
+}

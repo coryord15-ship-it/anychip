@@ -15,6 +15,11 @@ from dtype_matrix.report import (
     report_card_section as dtype_matrix_section,
     system_section as dtype_matrix_system,
 )
+from ai_boxes.report import (
+    render_markdown as render_aibox_markdown,
+    report_card_section as aibox_section,
+    system_section as aibox_system,
+)
 
 
 SKU_FOR_ARCH = {
@@ -56,6 +61,7 @@ def device_card(device):
         "sku_hint": SKU_FOR_ARCH.get(device.get("arch") or ""),
         "question_coverage": coverage_table(device=device),
         "dtype_matrix": dtype_matrix_section(device),
+        "ai_boxes": aibox_section(device) if device.get("class") == "soc-unified" else None,
         "family": device.get("family"),
         "topology": device.get("topology"),
         "shader_engines": device.get("shader_engines"),
@@ -87,6 +93,7 @@ def system_card(inventory, device_cards):
         "label": inventory.get("label"),
         "question_coverage": system_coverage(inventory),
         "dtype_matrix": dtype_matrix_system(inventory),
+        "ai_boxes": aibox_system(inventory),
     }, sclk_stamp=inventory.get("sclk_stamp"))
     rec["card_stem"] = "system"
     return rec
@@ -137,6 +144,10 @@ def render_device_markdown(card):
     if dtype_matrix:
         lines.append("")
         lines.extend(render_dtype_markdown(dtype_matrix))
+    ai_boxes = card.get("ai_boxes")
+    if ai_boxes and ai_boxes.get("families"):
+        lines.append("")
+        lines.extend(render_aibox_markdown(ai_boxes))
     lines.append("")
     lines.append("BLOCKED is not a status.")
     return "\n".join(lines) + "\n"
@@ -167,6 +178,9 @@ def render_system_markdown(card):
     dtype_matrix = card.get("dtype_matrix")
     if dtype_matrix:
         lines.extend(render_dtype_markdown(dtype_matrix))
+    ai_boxes = card.get("ai_boxes")
+    if ai_boxes and (ai_boxes.get("devices") or ai_boxes.get("families")):
+        lines.extend(render_aibox_markdown(ai_boxes))
     lines.append(f"counting_basis: {card.get('counting_basis')}")
     lines.append("BLOCKED is not a status.")
     return "\n".join(lines) + "\n"

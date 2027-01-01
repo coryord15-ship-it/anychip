@@ -1,0 +1,19 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "family": "bandwidth_roofline",
+  "values": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "note": "CPU harness fixture. Not a live AI-box measurement.",
+  "live_data": "UNVERIFIED",
+  "flops": null,
+  "bytes_moved": null,
+  "bandwidth_gbs": null,
+  "compute_roof": null,
+  "decode_tok_s": null,
+  "bandwidth_bound_tok_s": null
+}

@@ -19,6 +19,20 @@ AI_FAMILIES = (
     "rank_flip_block_scale", "floor_ceiling_census", "scale_statistics",
     "accumulator_autopsy", "lane_schism", "pick_atlas", "role_grading",
 )
+AI_BOX_FAMILIES = (
+    "unified_memory",
+    "bandwidth_roofline",
+    "prefill_vs_decode",
+    "long_context_falloff",
+    "backend_shootout",
+    "npu_reality",
+    "native_vs_emulated_formats",
+    "small_chassis_thermals",
+    "two_box_clustering",
+    "sharing_the_box",
+    "perf_per_watt_idle",
+    "non_chat_workloads",
+)
 
 
 def families_for(device):
@@ -34,7 +48,7 @@ def families_for(device):
             "pcie_dma", "power_transients", "thermals", "perf_per_watt",
         ]
     if klass == "soc-unified":
-        return list(GPU_FAMILIES) + list(AI_FAMILIES) + [
+        return list(GPU_FAMILIES) + list(AI_FAMILIES) + list(AI_BOX_FAMILIES) + [
             "power_transients", "thermals", "perf_per_watt", "membw",
         ]
     if klass == "npu":

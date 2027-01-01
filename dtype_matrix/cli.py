@@ -11,7 +11,18 @@ from dtype_matrix.scheduler import cell_counts, dtype_matrix_cells, filter_repor
 from dtype_matrix.strix_halo import build_model
 
 
-def cmd_list(_args):
+def cmd_list(args):
+    payload = {
+        "families": [
+            {"id": family, "title": FAMILY_TITLES[family]}
+            for family in FAMILIES
+        ],
+        "verification": "UNVERIFIED",
+        "blocked_is_not_a_status": True,
+    }
+    if getattr(args, "json", False):
+        print(json.dumps(payload, indent=2, sort_keys=True))
+        return 0
     print("Phase 13 dtype-matrix families")
     for family in FAMILIES:
         print(f"  {family}: {FAMILY_TITLES[family]}")
@@ -55,6 +66,19 @@ def cmd_harness(args):
 
 
 def cmd_live(args):
+    payload = {
+        "live": False,
+        "dry_run": True,
+        "family": args.family,
+        "device": args.device,
+        "recorded": False,
+        "verification": "UNVERIFIED",
+        "note": "Live dtype-matrix runs are the owner's step. CI has no GPU.",
+        "live_md": "dtype_matrix/LIVE.md",
+    }
+    if getattr(args, "json", False):
+        print(json.dumps(payload, indent=2, sort_keys=True))
+        return 0
     print("Live dtype-matrix runs are the owner's step. CI has no GPU.")
     print(f"family: {args.family}")
     print(f"device: {args.device}")
@@ -64,8 +88,9 @@ def cmd_live(args):
     return 0
 
 
-def cmd_model(_args):
-    print(json.dumps(build_model(), indent=2, sort_keys=True))
+def cmd_model(args):
+    model = build_model()
+    print(json.dumps(model, indent=2, sort_keys=True))
     return 0
 
 
@@ -73,7 +98,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="anychip dtype-matrix")
     sub = ap.add_subparsers(dest="command")
 
-    sub.add_parser("list", help="list Phase 13 families")
+    ls = sub.add_parser("list", help="list Phase 13 families")
+    ls.add_argument("--json", action="store_true")
 
     st = sub.add_parser("stats", help="cell counts per family and dtype")
     st.add_argument("--device", default=None)
@@ -83,13 +109,16 @@ def main(argv=None):
     hn.add_argument("--family", default="all")
     hn.add_argument("--format", default="fp16")
     hn.add_argument("--device", default="gfx1201")
+    hn.add_argument("--json", action="store_true")
 
     lv = sub.add_parser("live", help="print the live owner command; no GPU in CI")
     lv.add_argument("--family", default="all")
     lv.add_argument("--device", default="gfx1201")
     lv.add_argument("--out", default="probes/records")
+    lv.add_argument("--json", action="store_true")
 
-    sub.add_parser("model", help="print the Strix Halo roofline model")
+    md = sub.add_parser("model", help="print the Strix Halo roofline model")
+    md.add_argument("--json", action="store_true")
 
     args = ap.parse_args(argv)
     command = args.command or "list"

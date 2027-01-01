@@ -23,6 +23,9 @@ saying why the claim was left blank.
 | `rx-9070-xt.json` | AMD Radeon RX 9070 XT | `gfx1201`, `rx-9070-xt`, `9070xt` |
 | `rx-5700-xt.json` | AMD Radeon RX 5700 XT | `gfx1010`, `rx-5700-xt`, `5700xt` |
 | `ryzen-9-9900x3d.json` | AMD Ryzen 9 9900X3D | `9900x3d`, `ryzen-9-9900x3d`, `cpu` |
+| `strix-halo.json` | AMD Ryzen AI Max+ 395 (Strix Halo) | `strix-halo`, `gfx1151` |
+| `dgx-spark.json` | NVIDIA DGX Spark (GB10) | `dgx-spark`, `gb10` |
+| `apple-m4-max.json` | Apple M4 Max | `apple-m4-max`, `apple-silicon` |
 
 `index.json` maps those ids onto the files.
 

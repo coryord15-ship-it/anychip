@@ -1,0 +1,20 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "family": "prefill_vs_decode",
+  "values": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "note": "CPU harness fixture. Not a live AI-box measurement.",
+  "live_data": "UNVERIFIED",
+  "prefill_tok_s": null,
+  "decode_tok_s": null,
+  "model_sizes": [
+    "small",
+    "medium",
+    "large"
+  ]
+}

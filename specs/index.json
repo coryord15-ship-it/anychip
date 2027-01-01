@@ -13,6 +13,18 @@
     "ryzen-9-9900x3d": {
       "file": "ryzen-9-9900x3d.json",
       "ids": ["9900x3d", "9900X3D", "ryzen-9-9900x3d", "cpu", "AMD Ryzen 9 9900X3D"]
+    },
+    "strix-halo": {
+      "file": "strix-halo.json",
+      "ids": ["strix-halo", "gfx1151", "ryzen-ai-max-plus-395", "halo", "AMD Ryzen AI Max+ 395"]
+    },
+    "dgx-spark": {
+      "file": "dgx-spark.json",
+      "ids": ["dgx-spark", "gb10", "spark", "NVIDIA DGX Spark"]
+    },
+    "apple-m4-max": {
+      "file": "apple-m4-max.json",
+      "ids": ["apple-m4-max", "m4-max", "apple-silicon", "Mac16,5", "Apple M4 Max"]
     }
   }
 }

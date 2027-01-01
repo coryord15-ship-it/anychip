@@ -670,9 +670,14 @@ def live_adapter_sightings(*, fixtures=None):
             "hip_index": hip_index,
             "vulkan_index": vulkan_index,
             "adapter_id": dev.get("id"),
+            "memory_kind": dev.get("memory_kind"),
+            "unified_memory": dev.get("unified_memory"),
             "class_signals": {
                 "kind": kind,
                 "vulkan_device_type": dev.get("device_type"),
+                "memory_kind": dev.get("memory_kind"),
+                "unified_memory": dev.get("unified_memory"),
+                "soc_unified": dev.get("soc_unified"),
             },
         }))
     return sightings, report

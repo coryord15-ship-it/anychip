@@ -1,0 +1,294 @@
+{
+  "schema": 1,
+  "sku_id": "dgx-spark",
+  "sku": "NVIDIA DGX Spark (GB10)",
+  "kind": "soc-unified",
+  "vendor": "nvidia",
+  "arch": "gb10",
+  "adapter": "cuda",
+  "profile": null,
+  "device_ids": [
+    "dgx-spark",
+    "gb10",
+    "spark"
+  ],
+  "fields": {
+    "architecture": {
+      "value": "NVIDIA Grace Blackwell",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+          "claims": "Architecture NVIDIA Grace Blackwell"
+        }
+      ]
+    },
+    "cpu_cores": {
+      "value": 20,
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+          "claims": "20-core Arm, 10 Cortex-X925 + 10 Cortex-A725 Arm"
+        },
+        {
+          "url": "https://docs.nvidia.com/dgx/dgx-spark/hardware.html",
+          "claims": "20-core Arm processor"
+        }
+      ],
+      "unit": "cores"
+    },
+    "cuda_cores": {
+      "value": 6144,
+      "sources": [
+        {
+          "url": "https://docs.nvidia.com/dgx/dgx-spark/hardware.html",
+          "claims": "CUDA Cores: 6,144"
+        },
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf",
+          "claims": "NVIDIA CUDA cores 6,144 (128 per SM)"
+        }
+      ],
+      "unit": "cores"
+    },
+    "streaming_multiprocessors": {
+      "value": 48,
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf",
+          "claims": "Streaming multiprocessors 48"
+        }
+      ],
+      "unit": "SM"
+    },
+    "tensor_cores": {
+      "value": 48,
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf",
+          "claims": "Tensor cores 48 (1 per SM)"
+        }
+      ],
+      "unit": "cores"
+    },
+    "tensor_core_generation": {
+      "value": "Fifth",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+          "claims": "Tensor Cores 5th Generation"
+        },
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf",
+          "claims": "Tensor core generation Fifth"
+        }
+      ]
+    },
+    "gpu_boost_clock_ghz": {
+      "value": 2.4,
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf",
+          "claims": "GPU boost clock 2.4 GHz"
+        }
+      ],
+      "unit": "GHz"
+    },
+    "l2_cache_mib": {
+      "value": 24,
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf",
+          "claims": "Global (L2) cache 24 MiB"
+        }
+      ],
+      "unit": "MiB"
+    },
+    "memory_gb": {
+      "value": 128,
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+          "claims": "Up to 128 GB Unified Memory"
+        },
+        {
+          "url": "https://docs.nvidia.com/dgx/dgx-spark/hardware.html",
+          "claims": "128 GB LPDDR5x unified system memory"
+        }
+      ],
+      "unit": "GB"
+    },
+    "memory_type": {
+      "value": "LPDDR5x",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+          "claims": "128 GB LPDDR5x, coherent unified system memory"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 256,
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+          "claims": "Memory Interface 256-bit"
+        }
+      ],
+      "unit": "bit"
+    },
+    "memory_bandwidth_gbs": {
+      "value": 273,
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+          "claims": "Memory Bandwidth 273 GB/s"
+        },
+        {
+          "url": "https://docs.nvidia.com/dgx/dgx-spark/hardware.html",
+          "claims": "Memory Bandwidth: 273 GB/s"
+        }
+      ],
+      "unit": "GB/s"
+    },
+    "fp4_ai_pflops": {
+      "value": 1,
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+          "claims": "Up to 1 petaFLOP FP4 AI Performance"
+        },
+        {
+          "url": "https://docs.nvidia.com/dgx/dgx-spark/hardware.html",
+          "claims": "up to 1 PFLOP at FP4 precision with sparsity"
+        }
+      ],
+      "unit": "PFLOP",
+      "note": "Theoretical FP4 with sparsity, per NVIDIA footnote. Kernel peak stays separate from tok/s."
+    },
+    "fp4_ai_tops": {
+      "value": 1000,
+      "sources": [
+        {
+          "url": "https://docs.nvidia.com/dgx/dgx-spark/hardware.html",
+          "claims": "Up to 1,000 TOPS inference"
+        }
+      ],
+      "unit": "TOPS",
+      "note": "Claimed inference TOPS. Not a live measurement."
+    },
+    "tensor_precisions": {
+      "value": "FP4, FP8, FP16, BF16",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf",
+          "claims": "Tensor: FP4, FP8, FP16, BF16"
+        }
+      ]
+    },
+    "cuda_precisions": {
+      "value": "FP16, FP32",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf",
+          "claims": "CUDA: FP16, FP32"
+        }
+      ]
+    },
+    "gb10_tdp_w": {
+      "value": 140,
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+          "claims": "GB10 TDP 140 W"
+        },
+        {
+          "url": "https://docs.nvidia.com/dgx/dgx-spark/hardware.html",
+          "claims": "GB10 SOC Thermal Design Power (TDP) is 140W"
+        }
+      ],
+      "unit": "W"
+    },
+    "power_supply_w": {
+      "value": 240,
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+          "claims": "Power Supply 240 Watts"
+        }
+      ],
+      "unit": "W"
+    },
+    "ethernet": {
+      "value": "10 GbE",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+          "claims": "1x RJ-45 connector 10 GbE"
+        }
+      ]
+    },
+    "connectx": {
+      "value": "ConnectX-7 200 Gbps",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+          "claims": "ConnectX-7 NIC @ 200 Gbps"
+        }
+      ]
+    },
+    "nvenc": {
+      "value": 1,
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+          "claims": "NVENC | NVDEC 1x | 1x"
+        },
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf",
+          "claims": "Hardware encoder 1x NVENC"
+        }
+      ]
+    },
+    "nvdec": {
+      "value": 1,
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+          "claims": "NVENC | NVDEC 1x | 1x"
+        }
+      ]
+    },
+    "cuda_compute_capability": {
+      "value": null,
+      "sources": [],
+      "note": "NVIDIA DGX Spark product and hardware pages fetched for this file do not publish a CUDA compute capability. Left UNVERIFIED."
+    },
+    "int8_native": {
+      "value": null,
+      "sources": [],
+      "note": "The GB10 whitepaper tensor-precision line lists FP4, FP8, FP16, BF16 and does not list INT8. Left UNVERIFIED."
+    },
+    "int4_native": {
+      "value": null,
+      "sources": [],
+      "note": "The GB10 whitepaper tensor-precision line lists FP4, FP8, FP16, BF16 and does not list INT4. Left UNVERIFIED."
+    },
+    "npu": {
+      "value": null,
+      "sources": [],
+      "note": "DGX Spark published specs name a Grace CPU and Blackwell GPU. No discrete NPU is listed."
+    },
+    "gpu_usable_memory_gb": {
+      "value": null,
+      "sources": [],
+      "note": "GPU-usable unified memory is a live measurement. Left UNVERIFIED.",
+      "unit": "GB"
+    },
+    "idle_draw_w": {
+      "value": null,
+      "sources": [],
+      "note": "Idle draw is a live measurement. Left UNVERIFIED.",
+      "unit": "W"
+    }
+  }
+}
