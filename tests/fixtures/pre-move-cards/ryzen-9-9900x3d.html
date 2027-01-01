@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Silicon report card — AMD Ryzen 9 9900X3D</title>
+<style>
+body{font-family:sans-serif;margin:2rem;line-height:1.4;}
+table{border-collapse:collapse;width:100%;margin:1rem 0;}
+th,td{border:1px solid #ccc;padding:.4rem .5rem;text-align:left;vertical-align:top;}
+th{background:#f4f4f4;}
+.MATCH{color:#0a7a28;font-weight:700;}
+.BEATS{color:#0b5cad;font-weight:700;}
+.MISSES{color:#a32020;font-weight:700;}
+.UNVERIFIED{color:#7a5b00;font-weight:700;}
+.STALE{color:#8a3b00;font-weight:700;}
+</style></head><body>
+<h1>Silicon report card — AMD Ryzen 9 9900X3D</h1>
+<ul>
+<li>Device query: <code>9900x3d</code></li>
+<li>Arch: <code>zen5</code></li>
+<li>Spec file: <code>specs/ryzen-9-9900x3d.json</code></li>
+<li>Profile: <code>profiles/cpu.json</code></li>
+<li>Generated: 2027-01-01</li>
+<li>Stack: ROCm 7.2.4; driver=in-tree amdgpu (ROCm 7.2.4 usecase install); clang=24</li>
+<li>Stale verdicts: 1</li>
+</ul>
+<h2>Tolerance rule</h2>
+<p>MATCH if |measured-claimed|/|claimed| &lt;= 0.05; BEATS if measured &gt; claimed*1.05; MISSES if measured &lt; claimed*0.95; UNVERIFIED if claimed or measured or evidence is missing, units/kinds cannot be compared, or a hold note applies. Exact identity rows MATCH on equality. Missing data is UNVERIFIED.</p>
+<p>Claimed values come only from specs records with a URL and a claims string. A missing measurement is UNVERIFIED, never a guess.</p>
+<p>A verdict is STALE when upstream.lock.json differs from the stack the verdict was measured on. Compared fields: ROCm, driver, clang, hipBLASLt tables hash, rocm-libraries commit, host kernel, host CPU. A field is compared only when both sides carry it. Driver strings drop a parenthetical suffix before comparison. A measured verdict with no recoverable stack pin is STALE.</p>
+<h2>Compute per format</h2>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Perf/W</th><th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>CPU cores</td><td>12 cores</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>upstream.lock.json records the host CPU name &#x27;AMD Ryzen 9 9900X3D&#x27; and does not store a measured core count. Left UNVERIFIED.</td></tr>
+<tr><td>FP32 library GEMM (CPU profile)</td><td>null (AMD&#x27;s Ryzen 9 9900X3D product page does not publish a peak FP32 TFLOPS figure.)</td><td>1.948495383610839 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='current'>current</td><td><a href="../profiles/cpu.json">profiles/cpu.json</a></td><td>CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED.</td></tr>
+<tr><td>FP64 library GEMM (CPU profile)</td><td>null</td><td>0.8630053120506092 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='current'>current</td><td><a href="../profiles/cpu.json">profiles/cpu.json</a></td><td>CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED.</td></tr>
+</tbody></table>
+<h2>Memory hierarchy</h2>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>System memory bandwidth</td><td>null (AMD&#x27;s product page lists dual-channel DDR5 and Max Memory Speed 2x1R/2x2R DDR5-5600. It does not publish a GB/s bandwidth number. 89.6 GB/s is a third-party derivation and is not entered as a claimed value.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>Claimed GB/s unpublished; no in-repo STREAM measurement.</td></tr>
+<tr><td>L1 cache</td><td>960 KB</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No measured cache-size probe in the repo record.</td></tr>
+<tr><td>L2 cache</td><td>12 MB</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No measured cache-size probe in the repo record.</td></tr>
+<tr><td>L3 cache</td><td>128 MB</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No measured cache-size probe in the repo record.</td></tr>
+</tbody></table>
+<h2>Clocks / boost</h2>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Max boost clock</td><td>5500 MHz</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No in-repo sustained CPU clock measurement.</td></tr>
+</tbody></table>
+<h2>Power / efficiency</h2>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Default TDP</td><td>120 W</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No in-repo package-power measurement.</td></tr>
+</tbody></table>
+<h2>Graphics / media</h2>
+<p>Fed from Phase 6 GPU probe records (`anychip gpu-probes`). Claimed codec rows stay listed. A row with no live measurement is UNVERIFIED. Fixture records are never copied onto this card. Kernel microbenchmarks are not mixed with real-workload numbers.</p>
+<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>iGPU graphics frequency</td><td>2200 MHz</td><td>2200.0 MHz</td><td class='MATCH'>MATCH</td><td class='STALE'>STALE</td><td><a href="../power_state_hold_grades.json">power_state_hold_grades.json</a></td><td>iGPU sustained core clock from power_state_hold_grades.json. Media codec rows are filled from Phase 6 probe records when present.</td></tr>
+<tr><td>H.264 decode</td><td>null (AMD&#x27;s Ryzen 9 9900X3D product page does not list media codec support.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>AV1 decode</td><td>null (AMD&#x27;s Ryzen 9 9900X3D product page does not list media codec support.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+</tbody></table>
+<h2>Exposure gaps</h2>
+<p>Fed from the exposure-gap census. Three levels per instruction family: silicon/ISA, compiler (device-pass <code>__has_builtin</code> / compile-and-emit), shipping library. Left-on-the-table is UNVERIFIED unless raw and library throughputs share kind and unit.</p>
+<table><thead><tr><th>Rank</th><th>Family</th><th>Silicon</th><th>Compiler</th><th>Library</th><th>Left on table</th><th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>1</td><td>MFMA (v_mfma)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>2</td><td>MMAC (v_mmac)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>3</td><td>Sparse MFMA (v_smfmac)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>4</td><td>SWMMAC 2:4 sparse (11 _w32 variants)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>5</td><td>FP16 SWMMAC f16 (effective, 2:4 sparse)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>6</td><td>FP8 SWMMAC fp8_fp8 (effective, 2:4 sparse)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>7</td><td>INT4 SWMMAC iu4 K=64 (effective, 2:4 sparse)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>8</td><td>INT8 SWMMAC iu8 (effective, 2:4 sparse)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>9</td><td>WMMA dense (v_wmma)</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>10</td><td>FP16 WMMA f16</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>11</td><td>INT4 WMMA iu4</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+<tr><td>12</td><td>INT8 WMMA iu8</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
+</tbody></table>
+<h2>Platform</h2>
+<p>Fed from Phase 8 platform probe records (`anychip platform-probes`). Rows with no live measurement are UNVERIFIED. Fixture records are never copied onto this card. Owner rig: ASRock RX 9070 XT Taichi with a 12V-2x6 connector. Millisecond-scale power transients are relevant to connector stress only when the sensor&#x27;s recorded update interval is itself millisecond-scale. A slower sensor is never reported as ms-scale.</p>
+<table><thead><tr><th>Row</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>PCIe link gen/width</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>DMA H2D pinned</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>DMA H2D pageable</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>DMA D2H pinned</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>DMA D2H pageable</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>DMA H2D pinned latency</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>NVMe read throughput</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>USB4 read throughput</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Idle power draw</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step. On the owner&#x27;s Windows driver, ADL PMLog sensor 23 (power) was not exposed on the RX 9070 XT. Linux hwmon may differ; the live run records whichever power nodes are actually present.</td></tr>
+<tr><td>Peak sampled power</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step. On the owner&#x27;s Windows driver, ADL PMLog sensor 23 (power) was not exposed on the RX 9070 XT. Linux hwmon may differ; the live run records whichever power nodes are actually present.</td></tr>
+<tr><td>Power ramp</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step. On the owner&#x27;s Windows driver, ADL PMLog sensor 23 (power) was not exposed on the RX 9070 XT. Linux hwmon may differ; the live run records whichever power nodes are actually present.</td></tr>
+<tr><td>Power sensor update interval</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step. On the owner&#x27;s Windows driver, ADL PMLog sensor 23 (power) was not exposed on the RX 9070 XT. Linux hwmon may differ; the live run records whichever power nodes are actually present.</td></tr>
+<tr><td>Edge temperature</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Junction / hotspot temperature</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Memory temperature</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Throttle onset / behavior</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Clean recovery after hang/reset</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>hipMemcpy2DAsync hang repro present</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 8 platform record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+</tbody></table>
+<h2>Unit variation</h2>
+<p>Fed from Phase 9 sample records (`anychip samples`) and the read-only enabled-unit census (`anychip census`). Same-SKU spread covers clock, voltage, leakage proxy (power at the observed clock and voltage), and throughput. Rows with no live measurement are UNVERIFIED. Fixture records are never copied onto this card. Owner standing rule: for any chip, a function it lacks natively gets an emulation path (probe, test, build, emulate), packaged through the Phase 4 fix-pack system for the relevant upstream repo. Nothing posts without owner approval. If a census or sensor path is missing, record a wall and use a fallback reader when a legitimate read-only alternative exists.</p>
+<table><thead><tr><th>Row</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Sample count</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Clock spread (mean / stdev / min / max / p50)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Voltage spread (mean / stdev / min / max / p50)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Leakage proxy spread (power at observed clock/voltage)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Throughput spread</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Enabled units (CUs or cores)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Enabled WGPs (GPU) or CCDs (CPU)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Enabled shader engines</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Fused-off units versus SKU claim</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>Owner census expectation</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No owner census expectation is recorded for this SKU.</td></tr>
+</tbody></table>
+<h2>Question coverage</h2>
+<p>Phase 12 question coverage per format: asked / answered / wall. Asked counts come from the expander. Answered stays 0 and every row stays UNVERIFIED until a live run. Walls are results. When the committed catalog is absent the expander uses fixture question text, never as a measurement.</p>
+<p>Catalog source: fixture question text (committed catalog files are absent). Not a measurement.</p>
+<p>Asked 124492 / answered 0 / wall 0. Verdict: UNVERIFIED.</p>
+<table><thead><tr><th>Format</th><th>Asked</th><th>Answered</th><th>Wall</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>fp64</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp32</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp16</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>bf16</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int4</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int8</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>uint8</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int16</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int32</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>uint32</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int64</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>complex_fp16</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>complex_fp32</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>complex_fp64</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp80_x87</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp128</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>decimal32</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>decimal64</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>decimal128</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>avx512_fp16_vector</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>cpu_bf16_dot_vector</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>cpu_int8_vnni_vector</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>amx_tile_int8</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>amx_tile_bf16</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>uint16</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>uint64</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>neon_int8_vector</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>neon_fp16_vector</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>neon_fp32_vector</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>neon_fp64_vector</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>fp16_arm_alt</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>arm_int8_dot_vector</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>arm_bf16_dot_vector</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>sve_fp32_vector</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>sve_fp64_vector</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>sme_za_tile_fp32</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>mve_int8_vector</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>mve_fp16_vector</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>mve_fp32_vector</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>ternary</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int2</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int1_binary</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>quire_exact_dot</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>posit8</td><td>760</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>posit16</td><td>760</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>q15_fixed</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>q31_fixed</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>gf2_matrix</td><td>283</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int128</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>uint128</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>complex_int16</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>quat_fp32</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>lns16</td><td>760</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>bfp_block32</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>sat_int8</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>int256_mod</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>bf16_stochastic</td><td>1865</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>cross_processor_split</td><td>283</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>nf4</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>gptq</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>awq</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>exl2</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>exl3</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>hqq</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>smoothquant</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>squeezellm</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>autoround</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>aqlm</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>quip_sharp</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>qtip</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>vptq</td><td>1831</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>kivi_kv_asymmetric</td><td>1783</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>rotation_incoherence</td><td>283</td><td>0</td><td>0</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+</tbody></table>
+<p>Walls are results.</p>
+<h2>Phase 13 dtype-matrix families</h2>
+<p>Phase 13 dtype-matrix families. Each family crosses the dtype registry after the Phase 12 per-type applicability filter. Every row stays UNVERIFIED until a live run. Fixture harness output is not copied onto this card as a measurement.</p>
+<table><thead><tr><th>Family</th><th>Asked types</th><th>Answered</th><th>Wall</th><th>Emulated</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>Packed SIMD math (v_pk_*) per dtype</td><td>94</td><td>0</td><td>0</td><td>94</td><td>UNVERIFIED</td></tr>
+<tr><td>Wave64 vs wave32 for WMMA / SWMMAC</td><td>93</td><td>0</td><td>0</td><td>93</td><td>UNVERIFIED</td></tr>
+<tr><td>Denormal and flush-to-zero mode bits per format and lane</td><td>54</td><td>0</td><td>0</td><td>54</td><td>UNVERIFIED</td></tr>
+<tr><td>Scale-factor storage dtype: FP32 vs BF16 vs E8M0</td><td>69</td><td>0</td><td>0</td><td>69</td><td>UNVERIFIED</td></tr>
+<tr><td>Asymmetric zero-point integer quantization</td><td>37</td><td>0</td><td>0</td><td>37</td><td>UNVERIFIED</td></tr>
+<tr><td>Conversion throughput for every format pair</td><td>95</td><td>0</td><td>0</td><td>95</td><td>UNVERIFIED</td></tr>
+<tr><td>LDS bank conflicts by element width</td><td>94</td><td>0</td><td>0</td><td>94</td><td>UNVERIFIED</td></tr>
+<tr><td>Grouped GEMM for MoE experts, per format</td><td>93</td><td>0</td><td>0</td><td>93</td><td>UNVERIFIED</td></tr>
+<tr><td>Launch overhead vs kernel time at decode shapes</td><td>94</td><td>0</td><td>0</td><td>94</td><td>UNVERIFIED</td></tr>
+<tr><td>Reduction-order sensitivity per accumulator dtype</td><td>94</td><td>0</td><td>0</td><td>94</td><td>UNVERIFIED</td></tr>
+<tr><td>Atomic throughput and determinism per dtype</td><td>94</td><td>0</td><td>0</td><td>94</td><td>UNVERIFIED</td></tr>
+<tr><td>Shuffle / DPP reductions per dtype</td><td>94</td><td>0</td><td>0</td><td>94</td><td>UNVERIFIED</td></tr>
+<tr><td>Cache hints (GLC / SLC / nontemporal) x format</td><td>95</td><td>0</td><td>0</td><td>95</td><td>UNVERIFIED</td></tr>
+<tr><td>KV-cache dtype with K and V tested separately</td><td>94</td><td>0</td><td>0</td><td>94</td><td>UNVERIFIED</td></tr>
+<tr><td>Rounding-mode matrix per conversion path</td><td>53</td><td>0</td><td>0</td><td>53</td><td>UNVERIFIED</td></tr>
+<tr><td>Signed x unsigned dot-product mixes</td><td>36</td><td>0</td><td>0</td><td>36</td><td>UNVERIFIED</td></tr>
+<tr><td>Perf per watt per format at fixed clocks</td><td>93</td><td>0</td><td>0</td><td>93</td><td>UNVERIFIED</td></tr>
+<tr><td>Host-to-device transfer rate by stored dtype</td><td>95</td><td>0</td><td>0</td><td>95</td><td>UNVERIFIED</td></tr>
+<tr><td>FMA contraction / fast-math effects per format</td><td>35</td><td>0</td><td>0</td><td>35</td><td>UNVERIFIED</td></tr>
+<tr><td>2:4 sparsity metadata patterns x dtype</td><td>93</td><td>0</td><td>0</td><td>93</td><td>UNVERIFIED</td></tr>
+<tr><td>Output-dtype matrix</td><td>81</td><td>0</td><td>0</td><td>81</td><td>UNVERIFIED</td></tr>
+<tr><td>Quantized embedding / gather paths</td><td>42</td><td>0</td><td>0</td><td>42</td><td>UNVERIFIED</td></tr>
+<tr><td>Cost of switching between formats on one GPU</td><td>95</td><td>0</td><td>0</td><td>95</td><td>UNVERIFIED</td></tr>
+<tr><td>Batch invariance</td><td>93</td><td>0</td><td>0</td><td>93</td><td>UNVERIFIED</td></tr>
+<tr><td>Data-dependent timing probe</td><td>94</td><td>0</td><td>0</td><td>94</td><td>UNVERIFIED</td></tr>
+<tr><td>Strix Halo bandwidth-capped roofline model</td><td>93</td><td>0</td><td>0</td><td>93</td><td>UNVERIFIED</td></tr>
+</tbody></table>
+<p>Every row stays UNVERIFIED until a live run.</p>
+<h2>CPU probes / CCD comparison</h2>
+<p>V-Cache CCD versus standard CCD. Live 9900X3D measurements are the owner's step. Fixture files are labelled FIXTURE DATA and are not 9900X3D measurements. Rows without live data are UNVERIFIED.</p>
+<table><thead><tr><th>CCD</th><th>Role</th><th>L3</th><th>Pointer-chase</th><th>Copy bandwidth</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>—</td><td>V-Cache CCD</td><td>—</td><td>—</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>—</td><td>standard CCD</td><td>—</td><td>—</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+</tbody></table>
+<p>OS scheduler hint: games=UNVERIFIED; AI=UNVERIFIED; status=UNVERIFIED. No live 9900X3D measurement file.</p>
+<p>Errata: UNVERIFIED. No public AMD revision guide covering Ryzen 9 9900X3D / Granite Ridge was located. Errata listed in the EPYC 9005 Family 1Ah guides 58251 and 58730 are not applied to this SKU.</p>
+<table><thead><tr><th>Probe family</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Instruction latency/throughput tables</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live 9900X3D measurement. Left UNVERIFIED.</td></tr>
+<tr><td>Cache / memory pointer-chase latency</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live 9900X3D measurement. Left UNVERIFIED.</td></tr>
+<tr><td>Memory bandwidth per CCD</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live 9900X3D measurement. Left UNVERIFIED.</td></tr>
+<tr><td>Core-to-core latency map</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live 9900X3D measurement. Left UNVERIFIED.</td></tr>
+<tr><td>AVX-512 cost and clock offset</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live 9900X3D measurement. Left UNVERIFIED.</td></tr>
+<tr><td>Wake latency, clock ramp, sustained clocks</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live 9900X3D measurement. Left UNVERIFIED.</td></tr>
+<tr><td>Security-mitigation cost per workload</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live 9900X3D measurement. Left UNVERIFIED.</td></tr>
+<tr><td>Known errata from cited AMD revision guides</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td><a href="../specs/cpu-errata-9900x3d.json">specs/cpu-errata-9900x3d.json</a></td><td>No public AMD revision guide covering Ryzen 9 9900X3D / Granite Ridge was located. Errata listed in the EPYC 9005 Family 1Ah guides 58251 and 58730 are not applied to this SKU.</td></tr>
+</tbody></table>
+</body></html>

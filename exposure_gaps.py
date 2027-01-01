@@ -47,9 +47,9 @@ ROOT_CANDIDATES = (
 WHY_REL = "campaigns/fp8-2000/WHY-PHASE-LOG.md"
 CAMP_REL = "campaigns/fp8-2000/CAMPAIGN-LOG.md"
 LEDGER_REL = "findings-ledger.json"
-PROFILE_GFX1201 = "profiles/gfx1201.json"
-PROFILE_GFX1010 = "profiles/gfx1010.json"
-PROFILE_CPU = "profiles/cpu.json"
+PROFILE_GFX1201 = "chips/amd/gfx1201/profile.json"
+PROFILE_GFX1010 = "chips/amd/gfx1010/profile.json"
+PROFILE_CPU = "chips/amd/cpu-package-0/profile.json"
 
 KIND_MICROBENCH = "kernel_microbench"
 KIND_LIBRARY_GEMM = "library_gemm"
@@ -374,12 +374,12 @@ def _gfx1201_family_evidence(root):
     iu4_cur = substrate_records.current_dense(iu4)
     iu8_cur = substrate_records.current_dense(iu8)
     if iu4_cur.get("measured") is None:
-        raise ValueError("profiles/gfx1201.json iu4_wmma has no current settlement figure")
+        raise ValueError("chips/amd/gfx1201/profile.json iu4_wmma has no current settlement figure")
     if iu8_cur.get("measured") is None:
-        raise ValueError("profiles/gfx1201.json iu8_wmma has no current settlement figure")
+        raise ValueError("chips/amd/gfx1201/profile.json iu8_wmma has no current settlement figure")
     int4_cell = cells.get("int4") or {}
     if int4_cell.get("measured") != 36.295:
-        raise ValueError("profiles/gfx1201.json int4 cell != 36.295")
+        raise ValueError("chips/amd/gfx1201/profile.json int4 cell != 36.295")
     _require_in_text(json.dumps(profile), "36.295", PROFILE_GFX1201)
 
     # Device-pass fixture reconstructed from the WHY log phrases so the

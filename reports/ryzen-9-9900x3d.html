@@ -17,7 +17,7 @@ th{background:#f4f4f4;}
 <li>Device query: <code>9900x3d</code></li>
 <li>Arch: <code>zen5</code></li>
 <li>Spec file: <code>specs/ryzen-9-9900x3d.json</code></li>
-<li>Profile: <code>profiles/cpu.json</code></li>
+<li>Profile: <code>chips/amd/cpu-package-0/profile.json</code></li>
 <li>Generated: 2027-01-01</li>
 <li>Stack: ROCm 7.2.4; driver=in-tree amdgpu (ROCm 7.2.4 usecase install); clang=24</li>
 <li>Stale verdicts: 1</li>
@@ -29,8 +29,8 @@ th{background:#f4f4f4;}
 <h2>Compute per format</h2>
 <table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Perf/W</th><th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
 <tr><td>CPU cores</td><td>12 cores</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>upstream.lock.json records the host CPU name &#x27;AMD Ryzen 9 9900X3D&#x27; and does not store a measured core count. Left UNVERIFIED.</td></tr>
-<tr><td>FP32 library GEMM (CPU profile)</td><td>null (AMD&#x27;s Ryzen 9 9900X3D product page does not publish a peak FP32 TFLOPS figure.)</td><td>1.948495383610839 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='current'>current</td><td><a href="../profiles/cpu.json">profiles/cpu.json</a></td><td>CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED.</td></tr>
-<tr><td>FP64 library GEMM (CPU profile)</td><td>null</td><td>0.8630053120506092 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='current'>current</td><td><a href="../profiles/cpu.json">profiles/cpu.json</a></td><td>CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED.</td></tr>
+<tr><td>FP32 library GEMM (CPU profile)</td><td>null (AMD&#x27;s Ryzen 9 9900X3D product page does not publish a peak FP32 TFLOPS figure.)</td><td>1.948495383610839 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='current'>current</td><td><a href="../chips/amd/cpu-package-0/profile.json">chips/amd/cpu-package-0/profile.json</a></td><td>CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED.</td></tr>
+<tr><td>FP64 library GEMM (CPU profile)</td><td>null</td><td>0.8630053120506092 TFLOPS</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='current'>current</td><td><a href="../chips/amd/cpu-package-0/profile.json">chips/amd/cpu-package-0/profile.json</a></td><td>CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED.</td></tr>
 </tbody></table>
 <h2>Memory hierarchy</h2>
 <table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>

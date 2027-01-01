@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "upstream-drafts" / "llvm-znver5-sched"
-LIVE_PATH = ROOT / "profiles" / "cpu-probes-9900x3d.json"
+LIVE_PATH = ROOT / "chips" / "amd" / "cpu-package-0" / "records" / "cpu_package_0" / "cpu-probes-9900x3d.json"
 
 # LLVM main currently aliases znver5 to Znver4Model.
 # Source: llvm/lib/Target/X86/X86.td

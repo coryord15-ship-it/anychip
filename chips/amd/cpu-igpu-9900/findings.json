@@ -1,0 +1,7 @@
+{
+ "schema": 1,
+ "vendor": "amd",
+ "chip_id": "cpu-igpu-9900",
+ "source": "per-chip findings; findings-ledger.json is a generated index",
+ "entries": []
+}

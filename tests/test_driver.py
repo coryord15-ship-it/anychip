@@ -251,8 +251,14 @@ def test_fixpack_is_draft_only(tmp_path):
 
 def test_resources_roadmap_and_runbook():
     uris = {row["uri"] for row in list_resources()}
+    assert "anychip://LEARNING.md" in uris
+    assert "anychip://LAYOUT.json" in uris
     assert "anychip://RUNBOOK.md" in uris
     assert "anychip://ROADMAP.md" in uris
+    learning = read_resource("anychip://LEARNING.md")
+    assert learning["exists"] is True
+    layout = read_resource("anychip://LAYOUT.json")
+    assert layout["exists"] is True
     runbook = read_resource("anychip://RUNBOOK.md")
     assert runbook["exists"] is True
     assert "detect" in runbook["text"]

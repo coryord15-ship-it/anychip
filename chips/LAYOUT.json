@@ -1,0 +1,63 @@
+{
+  "schema": "anychip.chips.layout.v1",
+  "note": "Machine-readable folder, file, and required-record schema for chips/. chip-id is a hardware ID (gfx target, CUDA SM, Apple hw family, or PCI vendor:device), never a marketing name.",
+  "root": "chips",
+  "chip_folder": "chips/<vendor>/<chip-id>/",
+  "chip_id_rules": {
+    "amd_gpu": "gfx target, e.g. gfx1201",
+    "cuda": "SM version, e.g. sm_90",
+    "apple": "hw family, e.g. apple-g14",
+    "cpu": "inventory hardware id, e.g. cpu-package-0",
+    "fallback": "PCI vendor:device as vendor-device, e.g. 1002-744c",
+    "unknown_family": "unknown until `anychip ids resolve` fills it",
+    "never": "marketing names such as rx-9070-xt or 9900x3d"
+  },
+  "files": {
+    "README.md": "identity: vendor, IDs, and how the chip was identified",
+    "profile.json": "device capability profile (cells, substrate). Values are measurement records.",
+    "findings.json": "this chip's findings-ledger entries (source). Global findings-ledger.json is a generated index.",
+    "SETTINGS-AND-SUGGESTIONS.md": "per-chip settings that can affect results, plus suggestions. Data only; never changes measured values.",
+    "records/<unit-id>/": "measurement records for one physical unit. Other contributors use their own unit subfolders."
+  },
+  "unit_id": {
+    "source": "inventory stable_id",
+    "folder": "colons and slashes replaced with underscore",
+    "examples": [
+      "pci_0000_03_00.0_1002_744c",
+      "cpu_package_0"
+    ]
+  },
+  "required_record_fields": [
+    "id",
+    "sclk_stamp",
+    "attribution",
+    "config",
+    "measurement_class",
+    "counting_basis",
+    "source_commit",
+    "settings_id"
+  ],
+  "required_record_field_notes": {
+    "sclk_stamp": "clock stamp from the device's own sensor",
+    "attribution": "PCI / hwmon / HIP / DRM source; hwmon, PCI, and HIP index must agree",
+    "config": "waves, chains, shape, layout, and other run config",
+    "measurement_class": "for example rig-measured or kernel_microbench",
+    "counting_basis": "tops_v1 counting basis for throughput records",
+    "source_commit": "source commit and/or log path",
+    "settings_id": "id of the SETTINGS-AND-SUGGESTIONS.md settings block this record ran under"
+  },
+  "legacy_profile_paths": {
+    "profiles/gfx1201.json": "chips/amd/gfx1201/profile.json",
+    "profiles/gfx1010.json": "chips/amd/gfx1010/profile.json",
+    "profiles/gfx1036.json": "chips/amd/gfx1036/profile.json",
+    "profiles/cpu.json": "chips/amd/cpu-package-0/profile.json",
+    "profiles/cpu+igpu9900.json": "chips/amd/cpu-igpu-9900/profile.json"
+  },
+  "legacy_shim": "Readers resolve old profiles/*.json paths to the chip folder. Opening a missing old path raises a clear error naming the new path.",
+  "findings_layout": "per-chip findings.json files are the source; findings-ledger.json and FINDINGS-LEDGER.md are generated indexes",
+  "data_pr_touches": [
+    "chips/<vendor>/<chip-id>/",
+    "findings-ledger.json",
+    "FINDINGS-LEDGER.md"
+  ]
+}

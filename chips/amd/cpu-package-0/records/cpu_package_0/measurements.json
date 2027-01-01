@@ -1,0 +1,12 @@
+{
+  "chip_id": "cpu-package-0",
+  "id": "cpu-package-0-owner-profile-migration",
+  "legacy": true,
+  "migrated": true,
+  "n_cells": 52,
+  "note": "Migrated owner measurement store. Values live in profile.json and are unchanged.",
+  "profile_device": "9900X3D",
+  "settings_id": "owner-rig-rocm-7.2.4",
+  "source_commit": "migrated from profiles/cpu.json",
+  "unit_id": "cpu:package:0"
+}
