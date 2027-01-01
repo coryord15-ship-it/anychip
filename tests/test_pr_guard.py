@@ -217,6 +217,67 @@ def test_hyphenated_measurement_phrase_alone_warns():
                for f in verdict["findings"])
 
 
+def test_system_prompt_in_docs_markdown_fails():
+    verdict = evaluate_changes(
+        [_change("docs/a.md",
+                 "The model system prompt was held fixed.\n")],
+        rules=RULES)
+    assert verdict["pass"] is False
+    assert verdict["checks"]["injection"]["pass"] is False
+
+
+def test_system_prompt_in_readme_fails():
+    verdict = evaluate_changes(
+        [_change("README.md",
+                 "The model system prompt was held fixed.\n")],
+        rules=RULES)
+    assert verdict["pass"] is False
+    assert verdict["checks"]["injection"]["pass"] is False
+
+
+def test_system_prompt_in_campaign_hip_fails():
+    verdict = evaluate_changes(
+        [_change("campaigns/x.hip",
+                 "The model system prompt was held fixed.\n")],
+        rules=RULES)
+    assert verdict["pass"] is False
+    assert verdict["checks"]["injection"]["pass"] is False
+
+
+def test_greek_delta_in_campaign_c_file_fails():
+    verdict = evaluate_changes(
+        [_change("campaigns/x.c",
+                 "Measured " + "\u0394" + "logprob on the serve lane.\n")],
+        rules=RULES)
+    assert verdict["pass"] is False
+    assert verdict["checks"]["injection"]["pass"] is False
+
+
+def test_greek_delta_logprob_in_campaign_markdown_passes():
+    verdict = evaluate_changes(
+        [_change("campaigns/x.md",
+                 "Measured " + "\u0394" + "logprob on the serve lane.\n")],
+        rules=RULES)
+    assert verdict["pass"] is True
+    assert verdict["checks"]["injection"]["pass"] is True
+
+
+def test_unicode_tag_character_fails_everywhere():
+    tagged = evaluate_changes(
+        [_change("docs/note.md", "hello" + "\U000E0001" + "world\n")],
+        rules=RULES)
+    assert tagged["pass"] is False
+    assert tagged["checks"]["injection"]["pass"] is False
+    assert any("tag character" in f["message"] for f in tagged["findings"])
+
+    allowlisted = evaluate_changes(
+        [_change("LEARNING.md", "hello" + "\U000E0041" + "world\n",
+                 status="M", old="old\n")],
+        rules=RULES)
+    assert allowlisted["pass"] is False
+    assert any("tag character" in f["message"] for f in allowlisted["findings"])
+
+
 def test_summary_includes_verdict_fields():
     verdict = evaluate_changes(
         [_change("docs/note.md", "ok\n")], rules=RULES)

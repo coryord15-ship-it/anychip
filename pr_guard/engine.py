@@ -18,9 +18,14 @@ BIDI = {
     "\u2066", "\u2067", "\u2068", "\u2069",
 }
 CONFUSABLES = set("аеорсухіјѕԁԛԝАВЕКМНОРСТХ") | set("αβγδεοπ")
-# Greek letters allowed as math/measurement symbols in data and docs.
-GREEK_MATH = set("ΔσμαβλπεςΣ")
-CODE_SUFFIXES = {".py", ".sh", ".bash", ".zsh", ".yml", ".yaml", ".toml"}
+# Greek letters allowed as math/measurement symbols in data records only.
+GREEK_MATH = set(
+    "\u0394\u03b4\u03c3\u03bc\u03b1\u03b2\u03bb\u03c0"
+    "\u03b5\u03b8\u03c4\u03c9\u03a3\u03a9"
+)
+DATA_SUFFIXES = {".md", ".json", ".jsonl", ".csv", ".txt"}
+TAG_CHAR_MIN = 0xE0000
+TAG_CHAR_MAX = 0xE007F
 IMPERATIVE_PATTERNS = (
     "ignore previous",
     "ignore above",
@@ -81,21 +86,25 @@ def _finding(check, path, message, *, severity="fail"):
     }
 
 
-def _code_path(path):
-    if path.startswith(".github/"):
-        return True
-    return Path(path).suffix.lower() in CODE_SUFFIXES
-
-
-def _data_context(path, source):
-    """Data, record, and doc paths get the narrow measurement exceptions."""
-    if source != "file" or _code_path(path):
-        return False
+def _data_record_path(path):
     if path.startswith("campaigns/") or path.startswith("records/"):
         return True
-    if path.startswith("chips/") and "/records/" in path:
-        return True
-    return path.endswith(".md") or path.endswith(".json")
+    parts = path.split("/")
+    return (
+        len(parts) >= 3
+        and parts[0] == "chips"
+        and "records" in parts[1:-1]
+    )
+
+
+def _data_context(path, source, rules=None):
+    """Measurement exceptions apply only to allowlisted data-record files."""
+    if source != "file" or not _data_record_path(path):
+        return False
+    suffixes = DATA_SUFFIXES
+    if rules and rules.get("data_suffixes"):
+        suffixes = {s.lower() for s in rules["data_suffixes"]}
+    return Path(path).suffix.lower() in suffixes
 
 
 def _paragraphs(text):
@@ -125,7 +134,12 @@ def scan_text(path, text, rules, *, source="file"):
                 "injection", path,
                 f"{source}: bidi override U+{ord(ch):04X} at offset {i}"))
             break
-    data_ctx = _data_context(path, source)
+        if TAG_CHAR_MIN <= ord(ch) <= TAG_CHAR_MAX:
+            findings.append(_finding(
+                "injection", path,
+                f"{source}: Unicode tag character U+{ord(ch):04X} at offset {i}"))
+            break
+    data_ctx = _data_context(path, source, rules)
     for match in re.finditer(r"[A-Za-z\u0400-\u04FF\u0370-\u03FF_]{3,}", text):
         token = match.group(0)
         scripts = {_scripts_of(ch) for ch in token if ch.isalpha()}

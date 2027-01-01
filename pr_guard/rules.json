@@ -9,7 +9,14 @@
     "tests/test_pr_guard.py",
     "tests/fixtures/pr_guard/"
   ],
-  "data_context_note": "campaigns/, chips/**/records/, records/, *.md, and *.json allow Greek math symbols. Only measurement_phrases may warn there, and only when alone. Every other instruction phrase still fails. Code, PR title/body, and commits stay strict.",
+  "data_context_note": "Greek math symbols and the measurement-phrase warning apply only under campaigns/, records/, or chips/**/records/ when the suffix is in data_suffixes. Every other path is strict, including README.md, docs/, other JSON, and code files even inside those folders.",
+  "data_suffixes": [
+    ".md",
+    ".json",
+    ".jsonl",
+    ".csv",
+    ".txt"
+  ],
   "measurement_phrases": [
     "system prompt",
     "system-prompt"

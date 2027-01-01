@@ -248,17 +248,21 @@ Docs that discuss these terms, including this file, are allowlisted
 for phrase matches. Changes to the allowlist or the guard itself
 are sensitive.
 
-In data, record, and doc paths (`campaigns/`, `chips/**/records/`,
-`records/`, `*.md`, `*.json`), Greek delta (U+0394) and the other
-listed Greek math letters are allowed next to Latin identifiers.
-Cyrillic lookalikes still fail everywhere. Only the short
-measurement-phrase allowlist (the words system and prompt, written
-with a space or a hyphen) may warn in those paths, and only when
-the phrase appears alone. The same phrase still fails if any
-injection pattern shares the line or paragraph. Every other
-instruction phrase still fails in those paths. Code files and the
-PR title, body, and commit messages stay strict. Invisible and
-bidi characters fail everywhere.
+The measurement exceptions apply only when the path is under
+`campaigns/`, `records/`, or `chips/**/records/` and the suffix is
+one of `.md`, `.json`, `.jsonl`, `.csv`, or `.txt`. In those files,
+Greek delta (U+0394) and the other listed math letters are allowed
+next to Latin identifiers. Only the short measurement-phrase
+allowlist (the words system and prompt, written with a space or a
+hyphen) may warn there, and only when the phrase appears alone.
+The same phrase still fails if any injection pattern shares the
+line or paragraph. Every other path stays strict, including
+`README.md`, `docs/`, JSON outside those folders, and code files
+even inside those folders. Every other instruction phrase still
+fails. Cyrillic lookalikes still fail everywhere. Code files and
+the PR title, body, and commit messages stay strict. Invisible
+characters, bidi overrides, and Unicode tag characters
+(U+E0000 through U+E007F) fail everywhere.
 
 A green `pr-guard` with `auto_merge_eligible: false` means the PR
 is safe enough to review, and Cory still has to merge it. To appeal
