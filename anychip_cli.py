@@ -11,6 +11,7 @@ Phase 11 adds `ai-boxes`.
 Phase 14 adds `plan`, `run`, `submit`, `confirm`, `mcp`, and `--json`
 on every command.
 Phase 15 adds `compare` (cross-unit diff and best-known configs).
+C6 adds `deps check|install|docs` (dependency manifest).
 
 Existing tools keep their own entry points (anychip-doctor,
 anychip-check, anychip-predict, anychip-battery). This command is the
@@ -58,6 +59,8 @@ Usage:
   anychip confirm --action destructive
   anychip mcp
   anychip compare gfx1201 --json
+  anychip --version
+  anychip --version --json
 """
 from __future__ import annotations
 
@@ -82,6 +85,7 @@ import ai_boxes.cli as ai_boxes_cli
 import driver.cli as driver_cli
 import chip_layout.cli as chip_cli
 import unit_variation.cli_compare as compare_cli
+import dependencies.cli as deps_cli
 from fixpacks.generate import main as fixpack_main
 from trust.private import enable_private
 
@@ -400,10 +404,24 @@ def main(argv=None):
     cmp_p.add_argument("compare_args", nargs=argparse.REMAINDER,
                        help="<chip-id> [--json] [--write-suggestions]")
 
+    deps = sub.add_parser(
+        "deps",
+        help="C6 dependency manifest: check, gap-only install, docs")
+    deps.add_argument("deps_args", nargs=argparse.REMAINDER,
+                      help="check | install | docs | validate")
+
     raw = list(sys.argv[1:] if argv is None else argv)
+    if raw and set(raw) <= {"--version", "--json"} and "--version" in raw:
+        from driver.metadata import anychip_version
+        version = anychip_version()
+        if "--json" in raw:
+            print(json.dumps({"version": version}))
+        else:
+            print(version)
+        return 0
     if raw and raw[0] in ("plan", "run", "submit", "confirm", "mcp",
                           "chip", "coverage", "validate", "post", "findings",
-                          "compare"):
+                          "compare", "deps"):
         cmd, rest = raw[0], raw[1:]
         if rest and rest[0] == "--":
             rest = rest[1:]
@@ -420,6 +438,8 @@ def main(argv=None):
             return chip_cli.cmd_findings(rest or ["sync"])
         if cmd == "compare":
             return compare_cli.main(rest)
+        if cmd == "deps":
+            return deps_cli.main(rest or ["check"])
         if cmd == "plan":
             return driver_cli.cmd_plan(rest)
         if cmd == "run":

@@ -1487,7 +1487,7 @@ def main(argv=None):
                 "axis": "question",
                 "source": qcat["source"],
                 "label": qcat.get("label"),
-                "n_cells": expansion["n_instances"],
+                "n_cells": expansion["n_instances_dtype"],
                 "per_format": expansion["per_format"],
                 "verification": "UNVERIFIED",
                 "gemm_filter": planned_catalog_filter_report(),
@@ -1499,7 +1499,7 @@ def main(argv=None):
             if not args.json:
                 src = "FIXTURE DATA" if qcat.get("fixture") else "committed catalog"
                 print(f"question axis source: {src}")
-                print(f"question axis cells: {expansion['n_instances']}")
+                print(f"question axis cells: {expansion['n_instances_dtype']}")
                 print("per-format counts (from the expander):")
                 for name, n in expansion["per_format"].items():
                     print(f"  {name}: {n}")

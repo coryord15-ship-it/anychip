@@ -31,6 +31,8 @@ TOOL_NAMES = (
     "coverage",
     "validate",
     "compare",
+    "deps_check",
+    "deps_install",
 )
 
 CATALOGS = (
@@ -664,6 +666,38 @@ def handle_validate(args=None):
     return _ok("validate", result, args)
 
 
+def handle_deps_check(args=None):
+    args = dict(args or {})
+    from dependencies.check import check_deps
+    try:
+        result = check_deps(fixture=args.get("fixture"))
+    except (ValueError, OSError) as exc:
+        return _err("deps_check", str(exc), args, code="deps_check_failed")
+    return _ok("deps_check", result, args)
+
+
+def handle_deps_install(args=None):
+    args = dict(args or {})
+    from dependencies.install import plan_install
+    try:
+        dry_run = gate_live(
+            live=bool(args.get("live")),
+            dry_run=args.get("dry_run") if "dry_run" in args else None,
+        )
+        result = plan_install(
+            fixture=args.get("fixture"),
+            live=bool(args.get("live")),
+            dry_run=dry_run,
+        )
+    except SafetyError as exc:
+        return _err("deps_install", str(exc), args, code="safety")
+    except (ValueError, OSError) as exc:
+        return _err("deps_install", str(exc), args, code="deps_install_failed")
+    result["network_used"] = False
+    result["sudo_used"] = False
+    return _ok("deps_install", result, args, dry_run=result.get("dry_run"))
+
+
 HANDLERS = {
     "inventory": handle_inventory,
     "plan": handle_plan,
@@ -677,6 +711,8 @@ HANDLERS = {
     "coverage": handle_coverage,
     "validate": handle_validate,
     "compare": handle_compare,
+    "deps_check": handle_deps_check,
+    "deps_install": handle_deps_install,
 }
 
 

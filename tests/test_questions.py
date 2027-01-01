@@ -70,8 +70,9 @@ def test_expander_per_format_sets_from_fixtures():
     registry = dtype_registry.load_registry()
     assert expansion["n_formats"] == len(registry["types"])
     assert expansion["fixture"] is True
-    assert expansion["n_instances"] == sum(expansion["per_format"].values())
-    assert expansion["n_instances"] > 0
+    assert expansion["n_instances_dtype"] == sum(expansion["per_format"].values())
+    assert expansion["n_instances"] > expansion["n_instances_dtype"]
+    assert expansion["n_grid_families"] == 23
     # Estimate from the Phase 12 order is never treated as a count.
     blob = json.dumps(expansion["per_format"])
     assert "21600" not in blob
@@ -164,7 +165,7 @@ def test_question_axis_cells_match_expander():
     catalog = load_catalog(root=ROOT)
     expansion = expand_all(catalog=catalog)
     cells = question_cells(catalog=catalog)
-    assert len(cells) == expansion["n_instances"]
+    assert len(cells) == expansion["n_instances_dtype"]
     ids = [c["id"] for c in cells]
     assert len(ids) == len(set(ids))
     assert all(c.get("axis") == "question" for c in cells)
@@ -186,10 +187,10 @@ def test_scheduler_plan_only_prints_question_axis(tmp_path, capsys):
     assert "21600" not in captured
     axis = json.loads((out / "question-axis.json").read_text(encoding="utf-8"))
     expansion = expand_all()
-    assert axis["n_cells"] == expansion["n_instances"]
+    assert axis["n_cells"] == expansion["n_instances_dtype"]
     assert axis["per_format"]["fp16"] == expansion["per_format"]["fp16"]
     plan = json.loads((out / "plan.json").read_text(encoding="utf-8"))
-    assert plan["n_cells"] == expansion["n_instances"]
+    assert plan["n_cells"] == expansion["n_instances_dtype"]
     assert plan["catalog"] == "questions"
 
 

@@ -1,0 +1,8 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a live upstream query",
+  "open": [{"kind": "pr", "number": 99, "title": "C6 latest-lane bump"}],
+  "upstream": {
+    "aiter": {"version": "v0.1.99", "source": "fixture"}
+  }
+}

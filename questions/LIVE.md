@@ -5,10 +5,14 @@ Dry-run and fixture expansion invent no measurements. Every row
 stays UNVERIFIED until a live run.
 
 The committed catalog files (`FORMAT-ROSTER.md`, `GRID-RULES.md`,
-`QUEUE.md`, `fp8-2000-ideas.md`, `fp8run-*.md`) were absent when
-this landed. Drop them in the repo root, `campaigns/fp8-2000/`,
-`questions/`, or `questions/catalog/` and re-run; the loader
-prefers the committed files over FIXTURE DATA.
+`QUEUE.md`, `ideas.json`, `fp8run-*.md`) were absent when this
+landed. Drop them in the repo root, `campaigns/ideas-catalog/`,
+`questions/`, or `questions/catalog/` and re-run. The old
+`campaigns/fp8-2000/` path still loads. `ideas.json` is the
+canonical ideas source; `fp8-2000-ideas.md` is still read if
+present. `fp8run-*.md` files stay FP8 measurement records.
+Stats stay FIXTURE DATA until GRID-RULES.md has 2,000
+per-id tag lines. Type-specific ideas are listed for review.
 
 ## Catalog and expander
 

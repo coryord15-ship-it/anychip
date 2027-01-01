@@ -64,6 +64,9 @@ def expand_format(fmt, *, catalog=None, registry=None, device=None):
     rows = []
     skipped = 0
     for question in catalog["questions"]:
+        if question.get("applies_to") == "review":
+            skipped += 1
+            continue
         mode = (question.get("applicability") or {}).get(entry["name"])
         note = (question.get("adaptation_notes") or {}).get(entry["name"])
         if not mode:
@@ -113,18 +116,37 @@ def expand_all(*, catalog=None, registry=None, device=None, formats=None):
     registry = registry or dtype_registry.load_registry()
     names = list(formats) if formats else [e["name"] for e in registry["types"]]
     per_format = {}
-    total = 0
+    dtype_total = 0
     for name in names:
         expanded = expand_format(
             name, catalog=catalog, registry=registry, device=device)
         per_format[expanded["format"]] = expanded
-        total += expanded["n"]
+        dtype_total += expanded["n"]
+    from dtype_matrix.applicability import family_applies
+    from dtype_matrix.families import MATRIX_FAMILIES
+    by_name = {e["name"]: e for e in registry["types"]}
+    crossed = 0
+    for fmt, payload in per_format.items():
+        entry = by_name.get(fmt)
+        if entry is None:
+            continue
+        n_fam = sum(
+            1 for fam in MATRIX_FAMILIES if family_applies(fam, entry)[0]
+        )
+        crossed += payload["n"] * n_fam
     return {
         "source": catalog["source"],
         "label": catalog.get("label"),
         "fixture": catalog.get("fixture"),
         "n_formats": len(per_format),
-        "n_instances": total,
+        "n_grid_families": len(MATRIX_FAMILIES),
+        "n_instances_dtype": dtype_total,
+        "n_instances": crossed,
+        "n_review": catalog.get("n_review", 0),
+        "review_ids": catalog.get("review_ids") or [],
+        "instance_math": (
+            "expandable ideas x applicable dtypes x applicable Phase 13 families"
+        ),
         "per_format": {k: v["n"] for k, v in per_format.items()},
         "sets": per_format,
         "verification": "UNVERIFIED",

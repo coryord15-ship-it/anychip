@@ -1,0 +1,7 @@
+{
+  "label": "FIXTURE DATA - not a real measurement",
+  "ideas": [
+    {"n": 1, "family": "NUM", "text": "FIXTURE DATA: idea one"},
+    {"n": 2, "family": "NUM", "text": "FIXTURE DATA: idea two"}
+  ]
+}

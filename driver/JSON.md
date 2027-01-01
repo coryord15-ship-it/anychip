@@ -60,6 +60,16 @@ Counts come from the expander / scheduler, not from estimates.
 `--live` is required for live execution.
 `--allow-destructive` also needs `--confirm-token` from `anychip confirm`.
 
+## deps
+
+`anychip deps check --json` — `schema` `anychip.deps.check.v1`.
+Each entry reports `present`, `missing`, `wrong-version`, or
+`needs-evidence`. `--fixture` loads labelled FIXTURE DATA.
+
+`anychip deps install --dry-run --json` — gap-only plan. Dry-run is
+the default. `--live` is required for a live flag. This tree does
+not float pins or run sudo/network installs.
+
 ## compare
 
 `anychip compare <chip-id> --json` — `schema` `anychip.compare.v1`.
