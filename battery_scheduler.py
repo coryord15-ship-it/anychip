@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """battery_scheduler.py - staged all-format battery runner.
 
-Approved run order (Cory Dezarn): a fresh out-of-the-box battery does
+Approved run order (the maintainer): a fresh out-of-the-box battery does
 not walk the catalog in registry order. It runs in four stages so a
 stopped run still leaves a usable map:
 
