@@ -104,6 +104,22 @@ FAKE_FAMILY_BASE_S = {
     "sentinel_set": 0.001,
 }
 
+# Additive catalogs registered by later phases (GPU probes, CPU probes).
+# The planned AI format grid is unchanged.
+REGISTERED_CATALOGS = {}
+
+
+def register_catalog(name, cells_fn, family_base_s=None):
+    """Register a named catalog the scheduler can order.
+
+    cells_fn() must return a list of cell dicts. family_base_s is an
+    optional dry-run timing table (fake seconds, not measurements).
+    """
+    REGISTERED_CATALOGS[name] = cells_fn
+    if family_base_s:
+        FAKE_FAMILY_BASE_S.update(family_base_s)
+    return name
+
 
 def utc_now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -816,6 +832,8 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
         cells = planned_catalog(anomalies=anomalies)
     elif catalog == "fake":
         cells = fake_catalog()
+    elif catalog in REGISTERED_CATALOGS:
+        cells = REGISTERED_CATALOGS[catalog]()
     else:
         raise ValueError(f"unknown catalog {catalog!r}")
 
@@ -1107,8 +1125,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dry-run", action="store_true",
                     help="simulate cells and timings on CPU (no GPU)")
-    ap.add_argument("--catalog", choices=("fake", "planned"), default=None,
-                    help="fake = small dry-run catalog; planned = registry x families")
+    ap.add_argument("--catalog", default=None,
+                    help="fake = small dry-run catalog; planned = registry x families; "
+                         "gpu-probes = Phase 6 non-AI GPU families")
+    ap.add_argument("--gpu-probes", action="store_true",
+                    help="order the Phase 6 GPU probe catalog")
     ap.add_argument("--out", default="battery-run",
                     help="output directory for results, plan, ETA, state")
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
@@ -1132,6 +1153,12 @@ def main(argv=None):
                     help="with --cpu-probes, use live iteration counts")
     args = ap.parse_args(argv)
 
+    try:
+        import gpu_probes  # noqa: F401  registers the gpu-probes catalog
+    except ImportError as exc:
+        print(f"battery_scheduler: gpu_probes catalog not registered: {exc}",
+              file=sys.stderr)
+
     dry_run = args.dry_run or args.catalog == "fake"
     catalog = args.catalog or ("fake" if dry_run else "planned")
     if args.cpu_probes:
@@ -1150,6 +1177,8 @@ def main(argv=None):
         cpu_probe.write_outputs(report, args.out)
         print(f"ran {len(cells)} CPU probe families; wrote {args.out}/cpu-probes.json")
         return 0
+    if args.gpu_probes:
+        catalog = "gpu-probes"
     if not dry_run and not _gpu_present():
         print("battery_scheduler: no GPU on this machine. "
               "Re-run with --dry-run for the simulated battery.",

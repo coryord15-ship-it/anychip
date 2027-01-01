@@ -1,0 +1,23 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement. Graphics pipeline stand-in.",
+  "sku_id": "rx-9070-xt",
+  "device": "fixture-gfx1201",
+  "driver": "fixture-driver",
+  "rocm": "7.2.4-fixture",
+  "clang": "24-fixture",
+  "shape": "offscreen-rgba8",
+  "date": "2027-01-01",
+  "source_record": "tests/fixtures/gpu_probes/graphics_pipeline.json",
+  "vulkaninfo": "fillModeNonSolid = true\nsamplerAnisotropy = true\nshaderFloat64 = true\npipelineStatisticsQuery = true\nocclusionQueryPrecise = true\nshaderStorageImageExtendedFormats = false\n",
+  "shader_stats": "shader stats: ISA size: 2048\nVGPRs: 32\nSGPRs: 16\nspills: 0\n",
+  "throughput": {
+    "raster_mpix_s": 1000.0,
+    "shader_gflops": 200.0,
+    "triangles": 256,
+    "resolution": "1920x1080",
+    "kind": "kernel_microbench"
+  },
+  "texture_samples": [0.0, 0.5, 1.0],
+  "texture_reference": [0.0, 0.5, 0.75]
+}

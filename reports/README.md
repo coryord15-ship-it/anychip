@@ -19,6 +19,11 @@ repo record; regenerate them after evidence changes.
 Each verdict carries an Expiry column. A verdict is STALE when
 `upstream.lock.json` differs from the stack it was measured on.
 
+The Graphics / media section is fed from Phase 6 GPU probe records
+(`probes/records/<sku>.json` after the owner's live run). A row with
+no live field stays UNVERIFIED. Fixture files are not copied onto
+these cards.
+
 The 9900X3D card also carries a CPU probes / CCD comparison section.
 Live 9900X3D probe numbers are filled only from
 `profiles/cpu-probes-9900x3d.json` after the owner's `--live` run.

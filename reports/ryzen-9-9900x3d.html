@@ -48,11 +48,11 @@ th{background:#f4f4f4;}
 <tr><td>Default TDP</td><td>120 W</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No in-repo package-power measurement.</td></tr>
 </tbody></table>
 <h2>Graphics / media</h2>
-<p>Placeholder section: claimed codec rows are listed; measured codec support is filled by later phases.</p>
+<p>Fed from Phase 6 GPU probe records (`anychip gpu-probes`). Claimed codec rows stay listed. A row with no live measurement is UNVERIFIED. Fixture records are never copied onto this card. Kernel microbenchmarks are not mixed with real-workload numbers.</p>
 <table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th><th>Verdict</th><th>Expiry</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
-<tr><td>iGPU graphics frequency</td><td>2200 MHz</td><td>2200.0 MHz</td><td class='MATCH'>MATCH</td><td class='STALE'>STALE</td><td><a href="../power_state_hold_grades.json">power_state_hold_grades.json</a></td><td>iGPU sustained core clock from power_state_hold_grades.json. Media codec measurement remains a later-phase placeholder.</td></tr>
-<tr><td>H.264 decode</td><td>null (AMD&#x27;s Ryzen 9 9900X3D product page does not list media codec support.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>Placeholder: media measurement is filled by later phases.</td></tr>
-<tr><td>AV1 decode</td><td>null (AMD&#x27;s Ryzen 9 9900X3D product page does not list media codec support.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>Placeholder: media measurement is filled by later phases.</td></tr>
+<tr><td>iGPU graphics frequency</td><td>2200 MHz</td><td>2200.0 MHz</td><td class='MATCH'>MATCH</td><td class='STALE'>STALE</td><td><a href="../power_state_hold_grades.json">power_state_hold_grades.json</a></td><td>iGPU sustained core clock from power_state_hold_grades.json. Media codec rows are filled from Phase 6 probe records when present.</td></tr>
+<tr><td>H.264 decode</td><td>null (AMD&#x27;s Ryzen 9 9900X3D product page does not list media codec support.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
+<tr><td>AV1 decode</td><td>null (AMD&#x27;s Ryzen 9 9900X3D product page does not list media codec support.)</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
 </tbody></table>
 <h2>Exposure gaps</h2>
 <p>Fed from the exposure-gap census. Three levels per instruction family: silicon/ISA, compiler (device-pass <code>__has_builtin</code> / compile-and-emit), shipping library. Left-on-the-table is UNVERIFIED unless raw and library throughputs share kind and unit.</p>

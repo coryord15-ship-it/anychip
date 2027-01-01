@@ -59,13 +59,13 @@ Boundary fields for measured cells:
 
 ## Graphics / media
 
-Placeholder section: claimed codec rows are listed; measured codec support is filled by later phases.
+Fed from Phase 6 GPU probe records (`anychip gpu-probes`). Claimed codec rows stay listed. A row with no live measurement is UNVERIFIED. Fixture records are never copied onto this card. Kernel microbenchmarks are not mixed with real-workload numbers.
 
 | Row | Claimed | Measured | Verdict | Expiry | Evidence | Note |
 |---|---|---|---|---|---|---|
-| iGPU graphics frequency | 2200 MHz | 2200.0 MHz | MATCH | STALE | [`power_state_hold_grades.json`](../power_state_hold_grades.json) | iGPU sustained core clock from power_state_hold_grades.json. Media codec measurement remains a later-phase placeholder. |
-| H.264 decode | null (AMD's Ryzen 9 9900X3D product page does not list media codec support.) | — | UNVERIFIED | unmeasured | — | Placeholder: media measurement is filled by later phases. |
-| AV1 decode | null (AMD's Ryzen 9 9900X3D product page does not list media codec support.) | — | UNVERIFIED | unmeasured | — | Placeholder: media measurement is filled by later phases. |
+| iGPU graphics frequency | 2200 MHz | 2200.0 MHz | MATCH | STALE | [`power_state_hold_grades.json`](../power_state_hold_grades.json) | iGPU sustained core clock from power_state_hold_grades.json. Media codec rows are filled from Phase 6 probe records when present. |
+| H.264 decode | null (AMD's Ryzen 9 9900X3D product page does not list media codec support.) | — | UNVERIFIED | unmeasured | — | No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner's step. |
+| AV1 decode | null (AMD's Ryzen 9 9900X3D product page does not list media codec support.) | — | UNVERIFIED | unmeasured | — | No live Phase 6 probe record for this row. Left UNVERIFIED. Live run is the owner's step. |
 
 Boundary fields for measured cells:
 

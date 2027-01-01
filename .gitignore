@@ -20,3 +20,9 @@ cpu_probes/c2c_lat
 cpu_probes/avx512_cost
 cpu_probes/boost_wake
 cpu_probes/mitigation_cost
+gpu_probes/live/vk_graphics_probe
+gpu_probes/live/vk_frame_time
+gpu_probes/live/vk_ray_tracing
+gpu_probes/live/fp64_math
+gpu_probes/live/memory_litmus
+probes/records/*.json
