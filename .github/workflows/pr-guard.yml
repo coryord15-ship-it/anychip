@@ -1,7 +1,7 @@
 name: pr-guard
 
-# Deterministic PR guard. Uses pull_request (not pull_request_target)
-# and a read-only token. Untrusted PR files are scanned as data.
+# Deterministic PR guard. Runs on pull_request with a read-only token.
+# Untrusted PR files are scanned as data.
 on:
   pull_request:
 
