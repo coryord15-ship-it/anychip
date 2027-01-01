@@ -33,6 +33,9 @@ anychip-predict --shape 1024,2048,2048
 
 python3 -m pytest     # the suite is CPU-only; GPU-marked tests skip
                       # with a stated reason
+
+python3 battery_scheduler.py --dry-run --out /tmp/battery-dry
+                      # staged all-format battery, simulated on CPU
 ```
 
 Reading the doctor's output: each section names the layer it checked,
@@ -45,6 +48,10 @@ never as "fine".
 - **Detector / conductor** — surveys a machine, identifies devices, probes
   them one announced step at a time, and narrates what it finds in plain
   language. Detection is read-only; probing is explicit.
+- **Battery scheduler** (`battery_scheduler.py`) — runs the all-format
+  measurement grid in the approved staged order (validity and census,
+  pilot, value-per-time full runs, deepest cells last). Dry-run mode
+  simulates the battery on CPU. See **Staged battery** below.
 - **Readiness checker** (`gfx_target_check2.py`) — checks a gfx target layer
   by layer (compiler, device libraries, rocBLAS, Tensile, installed
   libraries). Any layer can independently break enablement; each gets its own
@@ -74,6 +81,67 @@ never as "fine".
   sweeps them against the incumbents.
 - **authkit** (`authkit.py`) — the real-world authentication exam: a format
   earns its grade end-to-end, inside a real model, on real workloads.
+
+## Staged battery
+
+A full out-of-the-box battery run follows the order approved for this
+suite. `conductor.py` still plans card bring-up (survey, clocks/thermals
+baseline, builds, probes). After that, `battery_scheduler.py` owns the
+measurement grid:
+
+0. **Validity and census.** Clock/power state, thermals, and timer
+   resolution first (`power_state_hold.py`), then which path exists per
+   format: native, built, or emulated. `BLOCKED` is not a battery
+   status. Every cell is assigned a run path; a wall hit while running
+   is written as a result.
+1. **Pilot.** Every cell once, smallest size, one rep. This is the
+   complete shallow map. The scheduler fits a per-probe-family cost
+   model (time vs size and reps) and prints/saves an ETA for the full
+   run (`eta.json`).
+2. **Full runs by value per unit time.** Flagged anomalies, DZ4/FP4
+   legs, and new substrate finds (INT4 WMMA, SWMMAC) go first;
+   long-tail formats later. Cells that share an expensive setup
+   (loaded checkpoint, compiled kernel) are grouped. `--group-by`
+   chooses the key; measured setup costs are recorded in `state.json`.
+3. **Slowest/deepest cells last.** A run can stop at any time and
+   still leave a complete map, shallower at the tail.
+
+Safeguards on every stage: a sentinel cell every `--sentinel-every`
+cells (default 25) flags drift beyond `--drift-threshold`; order
+inside each group is a shuffle with a recorded `--seed`; each finished
+cell is appended to `results.jsonl` with boundary fields (device,
+ROCm/driver/clang, shape, layout, accumulator, date, job id);
+`--resume` skips cells already on disk.
+
+The planned catalog is 98 registry types × 7 probe families × 4
+layouts × 4 sizes (10,976 cells). Dry-run uses a small fake catalog
+unless you pass `--catalog planned`.
+
+```bash
+# CPU-only simulated run (this is the path CI and a GPU-less machine use)
+python3 battery_scheduler.py --dry-run --out /tmp/battery-dry --seed 1
+
+# write the staged plan without running cells
+python3 battery_scheduler.py --dry-run --catalog planned --plan-only --out /tmp/battery-plan
+
+# resume after a crash; finished cells are not redone
+python3 battery_scheduler.py --dry-run --resume --out /tmp/battery-dry
+```
+
+On a machine with no GPU, live mode exits and asks for `--dry-run`.
+Live cell harnesses for the ~11,000-cell grid are not bound in this
+tree yet: a live cell currently records a wall result naming that
+gap, rather than parking the cell.
+
+The gfx1010 verification runner (`gfx1010-runner/`) reads box paths
+from CLI flags, `ANYCHIP_PROBE_FP16` /
+`ANYCHIP_HIPBLASLT_GFX1010_INSTALL`, or a JSON config
+(`gfx1010-runner/box_paths.example.json`). Historical defaults are
+unchanged. The Stage 9 probe is committed at
+`gfx1010-runner/probe_fp16.cpp` (byte-exact copy of the box file);
+point `ANYCHIP_PROBE_FP16` at that copy to use it. Provenance is in
+`gfx1010-runner/PROBE-FP16-MISSING.md`. The live harness binding
+spec is `gfx1010-runner/HARNESS.md`.
 
 ## The grading ladder
 
@@ -200,7 +268,8 @@ Core tools at the top level (a flat module set — the tools import each
 other by bare module name, and `pyproject.toml` installs them as
 top-level modules so that keeps working); measured device profiles in
 `profiles/`; the test suite in `tests/`; the gfx1010 verification
-runner in `gfx1010-runner/`; `TEST-RECORD.md` summarizes the local test
+runner in `gfx1010-runner/`; the staged battery scheduler is
+`battery_scheduler.py`; `TEST-RECORD.md` summarizes the local test
 evidence; and `evidence/` holds the primary records — the one-off job
 scripts and their outputs (`evidence/jobs/`) and the panel-packet
 material (`evidence/excerpts/`) — moved, never edited.

@@ -12,3 +12,4 @@ dist/
 venv/
 env/
 .muse-github-snapshot-sync.json
+battery-run/

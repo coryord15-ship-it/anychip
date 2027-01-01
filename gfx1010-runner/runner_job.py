@@ -1,4 +1,4 @@
-import subprocess, os, re, threading
+import subprocess, os, re, shlex, threading
 
 # ============================================================================
 # GFX1010 VERIFICATION RUNNER - box job (assembled from preserved scripts)
@@ -12,10 +12,26 @@ import subprocess, os, re, threading
 #   (~/stage3/probe/probe.cpp) against the production install directly.
 # No new test logic, no new pass criteria. Full outputs land in
 # ~/runner-work/; only the verdict block is printed.
+# Box paths default to the historical locations and are overridable:
+#   ANYCHIP_PROBE_FP16, ANYCHIP_HIPBLASLT_GFX1010_INSTALL,
+#   ANYCHIP_LIB_PROOF12, ANYCHIP_STAGE3_PROBE.
 # ============================================================================
 
 HOME = os.path.expanduser("~")
 WORK = f"{HOME}/runner-work"
+
+def _box_path(env_name, default):
+    return os.path.expanduser(os.environ.get(env_name, default))
+
+PROBE_FP16 = _box_path("ANYCHIP_PROBE_FP16", "~/stage9-proof/probe_fp16.cpp")
+HIPBLASLT_INSTALL = _box_path(
+    "ANYCHIP_HIPBLASLT_GFX1010_INSTALL", "~/hipblaslt-gfx1010-install")
+LIB_PROOF12 = _box_path("ANYCHIP_LIB_PROOF12", "~/stage12-work/lib-proof12")
+STAGE3_PROBE = _box_path("ANYCHIP_STAGE3_PROBE", "~/stage3/probe/probe.cpp")
+Q_PROBE_FP16 = shlex.quote(PROBE_FP16)
+Q_HIPBLASLT_INSTALL = shlex.quote(HIPBLASLT_INSTALL)
+Q_LIB_PROOF12 = shlex.quote(LIB_PROOF12)
+Q_STAGE3_PROBE = shlex.quote(STAGE3_PROBE)
 os.makedirs(WORK, exist_ok=True)
 LOG = open(f"{WORK}/full_log.txt", "w")
 
@@ -46,25 +62,25 @@ print("heartbeat runner staging", flush=True)
 stage_log = []
 stage_log.append("VRAM baseline:\n" + run("/opt/rocm/bin/rocm-smi --showmeminfo vram 2>/dev/null | grep -E 'GPU\\[[0-9]\\].*Used' | head -4", timeout=60))
 stage_log.append("checks:\n" + run(
-    "ls ~/stage12-work/lib-proof12/library/gfx1010/ | wc -l; "
-    "grep -c 'double s = bias\\[i\\];' ~/stage9-proof/probe_fp16.cpp; "
-    "ls -d ~/hipblaslt-gfx1010-install", timeout=60))
+    f"ls {Q_LIB_PROOF12}/library/gfx1010/ | wc -l; "
+    f"grep -c 'double s = bias\\[i\\];' {Q_PROBE_FP16}; "
+    f"ls -d {Q_HIPBLASLT_INSTALL}", timeout=60))
 stage_log.append("stage install-proofR:\n" + run(
-    "rm -rf ~/runner-work/install-proofR && cp -r ~/hipblaslt-gfx1010-install ~/runner-work/install-proofR && "
+    f"rm -rf ~/runner-work/install-proofR && cp -r {Q_HIPBLASLT_INSTALL} ~/runner-work/install-proofR && "
     "cd ~/runner-work/install-proofR/lib/hipblaslt/library/gfx1010 && "
-    "cp ~/stage12-work/lib-proof12/library/gfx1010/TensileLibrary_lazy_gfx1010.dat.zlib . && "
-    "cp ~/stage12-work/lib-proof12/library/gfx1010/TensileLiteLibrary_lazy_gfx1010_Mapping.dat.zlib . && "
-    "cp ~/stage12-work/lib-proof12/library/gfx1010/TensileLiteLibrary_lazy_gfx1010_UidMapping.dat.zlib . && "
-    "cp ~/stage12-work/lib-proof12/library/gfx1010/Kernels.so-000-gfx1010.hsaco . && "
-    "cp ~/stage12-work/lib-proof12/library/gfx1010/TensileLibrary_HH_SH_HA_Bias_SAV_UA_Type_HS_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1010.dat.zlib . && "
-    "cp ~/stage12-work/lib-proof12/library/gfx1010/TensileLibrary_HH_SH_HA_Bias_SAV_UA_Type_HS_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1010.co . && echo STAGED_R_OK", timeout=600))
+    f"cp {Q_LIB_PROOF12}/library/gfx1010/TensileLibrary_lazy_gfx1010.dat.zlib . && "
+    f"cp {Q_LIB_PROOF12}/library/gfx1010/TensileLiteLibrary_lazy_gfx1010_Mapping.dat.zlib . && "
+    f"cp {Q_LIB_PROOF12}/library/gfx1010/TensileLiteLibrary_lazy_gfx1010_UidMapping.dat.zlib . && "
+    f"cp {Q_LIB_PROOF12}/library/gfx1010/Kernels.so-000-gfx1010.hsaco . && "
+    f"cp {Q_LIB_PROOF12}/library/gfx1010/TensileLibrary_HH_SH_HA_Bias_SAV_UA_Type_HS_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1010.dat.zlib . && "
+    f"cp {Q_LIB_PROOF12}/library/gfx1010/TensileLibrary_HH_SH_HA_Bias_SAV_UA_Type_HS_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1010.co . && echo STAGED_R_OK", timeout=600))
 log("\n".join(stage_log))
 V["staged_ok"] = "STAGED_R_OK" in stage_log[-1]
 
 # ---------------- Section 1: FP16 proof suite (stage12 job59-B2) ----------------
 print("heartbeat runner section1 proof suite", flush=True)
 s1 = run(
-    "INST=$HOME/runner-work/install-proofR; /opt/rocm-7.2.4/bin/hipcc -O2 -I$INST/include ~/stage9-proof/probe_fp16.cpp -o ~/runner-work/probe_fp16_R -L$INST/lib -lhipblaslt -Wl,-rpath,$INST/lib > ~/runner-work/compile_R.log 2>&1; echo COMPILE_EXIT=$?; grep -E 'error' ~/runner-work/compile_R.log | head -3", timeout=600)
+    f"INST=$HOME/runner-work/install-proofR; /opt/rocm-7.2.4/bin/hipcc -O2 -I$INST/include {Q_PROBE_FP16} -o ~/runner-work/probe_fp16_R -L$INST/lib -lhipblaslt -Wl,-rpath,$INST/lib > ~/runner-work/compile_R.log 2>&1; echo COMPILE_EXIT=$?; grep -E 'error' ~/runner-work/compile_R.log | head -3", timeout=600)
 log("S1 compile:\n" + s1)
 s1run = run(
     "cd ~/runner-work && timeout 1500 ./probe_fp16_R > ~/runner-work/probe_out.txt 2>&1; echo PROBE_EXIT=$?; cat ~/runner-work/probe_out.txt", timeout=1600)
@@ -192,7 +208,7 @@ V["s2_pass"] = (V["s2_nz"] == 2048 and V["s2_first"] == 0 and V["s2_last"] == 40
 # ---------------- Section 3: FP32 control (stage12 job59-A/A2) ----------------
 print("heartbeat runner section3 fp32 control", flush=True)
 s3c = run(
-    "INST=$HOME/hipblaslt-gfx1010-install; /opt/rocm-7.2.4/bin/hipcc -O2 -I$INST/include ~/stage3/probe/probe.cpp -o ~/runner-work/probe_stage3_R -L$INST/lib -lhipblaslt -Wl,-rpath,$INST/lib:/opt/rocm-7.2.4/lib > ~/runner-work/compile_s3.log 2>&1; echo COMPILE_EXIT=$?; grep -E 'error' ~/runner-work/compile_s3.log | head -3", timeout=600)
+    f"INST={Q_HIPBLASLT_INSTALL}; /opt/rocm-7.2.4/bin/hipcc -O2 -I$INST/include {Q_STAGE3_PROBE} -o ~/runner-work/probe_stage3_R -L$INST/lib -lhipblaslt -Wl,-rpath,$INST/lib:/opt/rocm-7.2.4/lib > ~/runner-work/compile_s3.log 2>&1; echo COMPILE_EXIT=$?; grep -E 'error' ~/runner-work/compile_s3.log | head -3", timeout=600)
 log("S3 compile:\n" + s3c)
 s3 = run(
     "cd ~/runner-work && timeout 900 ./probe_stage3_R > ~/runner-work/fp32_out.txt 2>&1; echo RUN_EXIT=$?; cat ~/runner-work/fp32_out.txt", timeout=1000)
