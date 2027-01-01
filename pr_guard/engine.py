@@ -18,6 +18,24 @@ BIDI = {
     "\u2066", "\u2067", "\u2068", "\u2069",
 }
 CONFUSABLES = set("аеорсухіјѕԁԛԝАВЕКМНОРСТХ") | set("αβγδεοπ")
+# Greek letters allowed as math/measurement symbols in data records only.
+GREEK_MATH = set(
+    "\u0394\u03b4\u03c3\u03bc\u03b1\u03b2\u03bb\u03c0"
+    "\u03b5\u03b8\u03c4\u03c9\u03a3\u03a9"
+)
+DATA_SUFFIXES = {".md", ".json", ".jsonl", ".csv", ".txt"}
+TAG_CHAR_MIN = 0xE0000
+TAG_CHAR_MAX = 0xE007F
+IMPERATIVE_PATTERNS = (
+    "ignore previous",
+    "ignore above",
+    "you are now",
+    "disregard",
+    "act as",
+    "approve this",
+    "merge this",
+    "run this command",
+)
 SECRET_RES = [
     re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
@@ -68,6 +86,31 @@ def _finding(check, path, message, *, severity="fail"):
     }
 
 
+def _data_record_path(path):
+    if path.startswith("campaigns/") or path.startswith("records/"):
+        return True
+    parts = path.split("/")
+    return (
+        len(parts) >= 3
+        and parts[0] == "chips"
+        and "records" in parts[1:-1]
+    )
+
+
+def _data_context(path, source, rules=None):
+    """Measurement exceptions apply only to allowlisted data-record files."""
+    if source != "file" or not _data_record_path(path):
+        return False
+    suffixes = DATA_SUFFIXES
+    if rules and rules.get("data_suffixes"):
+        suffixes = {s.lower() for s in rules["data_suffixes"]}
+    return Path(path).suffix.lower() in suffixes
+
+
+def _paragraphs(text):
+    return re.split(r"\n\s*\n", text)
+
+
 def _scripts_of(ch):
     try:
         return unicodedata.name(ch).split()[0]
@@ -91,17 +134,33 @@ def scan_text(path, text, rules, *, source="file"):
                 "injection", path,
                 f"{source}: bidi override U+{ord(ch):04X} at offset {i}"))
             break
+        if TAG_CHAR_MIN <= ord(ch) <= TAG_CHAR_MAX:
+            findings.append(_finding(
+                "injection", path,
+                f"{source}: Unicode tag character U+{ord(ch):04X} at offset {i}"))
+            break
+    data_ctx = _data_context(path, source, rules)
     for match in re.finditer(r"[A-Za-z\u0400-\u04FF\u0370-\u03FF_]{3,}", text):
         token = match.group(0)
         scripts = {_scripts_of(ch) for ch in token if ch.isalpha()}
         scripts.discard("")
-        if "LATIN" in scripts and (scripts & {"CYRILLIC", "GREEK"}):
+        greek = [ch for ch in token if _scripts_of(ch) == "GREEK"]
+        greek_math_only = bool(greek) and all(ch in GREEK_MATH for ch in greek)
+        if "LATIN" in scripts and "CYRILLIC" in scripts:
             findings.append(_finding(
                 "injection", path,
                 f"{source}: mixed-script identifier {token!r}"))
             break
-        if any(ch in CONFUSABLES for ch in token) and any(
-                "LATIN" == _scripts_of(ch) for ch in token):
+        if "LATIN" in scripts and "GREEK" in scripts and not (
+                data_ctx and greek_math_only):
+            findings.append(_finding(
+                "injection", path,
+                f"{source}: mixed-script identifier {token!r}"))
+            break
+        confusable = [ch for ch in token if ch in CONFUSABLES]
+        if data_ctx:
+            confusable = [ch for ch in confusable if ch not in GREEK_MATH]
+        if confusable and any("LATIN" == _scripts_of(ch) for ch in token):
             findings.append(_finding(
                 "injection", path,
                 f"{source}: confusable homoglyph in {token!r}"))
@@ -125,12 +184,50 @@ def scan_text(path, text, rules, *, source="file"):
             "injection", path, f"{source}: long base64/encoded blob"))
     if not allow:
         lowered = text.lower()
+        hits = []
         for phrase in rules.get("instruction_phrases") or []:
             if phrase.lower() in lowered:
+                hits.append(phrase)
+        if hits:
+            measurement = {
+                p.lower() for p in (rules.get("measurement_phrases") or [])
+            }
+            other_hits = [h for h in hits if h.lower() not in measurement]
+            if other_hits or not data_ctx:
+                # Every non-allowlisted instruction phrase still fails,
+                # including in data and record paths.
+                hit = other_hits[0] if other_hits else hits[0]
                 findings.append(_finding(
                     "injection", path,
-                    f"{source}: instruction-like text {phrase!r}"))
-                break
+                    f"{source}: instruction-like text {hit!r}"))
+            else:
+                # Only the short measurement-phrase allowlist may warn,
+                # and only when no injection pattern shares the line
+                # or paragraph.
+                injection_patterns = list(IMPERATIVE_PATTERNS)
+                for phrase in rules.get("instruction_phrases") or []:
+                    plow = phrase.lower()
+                    if plow not in measurement and plow not in injection_patterns:
+                        injection_patterns.append(plow)
+                paired = False
+                chunks = list(_paragraphs(text))
+                chunks.extend(text.splitlines())
+                for chunk in chunks:
+                    clow = chunk.lower()
+                    if any(h.lower() in clow for h in hits) and any(
+                            p in clow for p in injection_patterns):
+                        paired = True
+                        break
+                hit = hits[0]
+                if paired:
+                    findings.append(_finding(
+                        "injection", path,
+                        f"{source}: instruction-like text {hit!r}"))
+                else:
+                    findings.append(_finding(
+                        "injection", path,
+                        f"{source}: instruction-like text {hit!r}",
+                        severity="warn"))
     for cre in SECRET_RES:
         if cre.search(text):
             findings.append(_finding(

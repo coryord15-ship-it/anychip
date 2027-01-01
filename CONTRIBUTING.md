@@ -39,7 +39,18 @@ CI must pass, then owner approval and merge.
 
 Every pull request runs the `pr-guard` check. It fails on hidden
 prompt-injection text, secrets, dangerous new code, record edits
-that skip supersede, and chip schema problems. A passing PR can
+that skip supersede, and chip schema problems. The measurement
+exceptions apply only under `campaigns/`, `records/`, or
+`chips/**/records/`, and only for `.md`, `.json`, `.jsonl`,
+`.csv`, and `.txt`. In those files, only the measurement phrases
+on the short allowlist (the words system and prompt, written with
+a space or a hyphen) warn when they appear alone. Greek delta
+(U+0394) and the other listed math letters are allowed next to a
+Latin identifier. Every other path stays strict, including
+`README.md`, `docs/`, other JSON, and code files even inside those
+folders. Every other instruction phrase still fails. Cyrillic
+lookalikes, Unicode tag characters, and injection patterns still
+fail. A passing PR can
 still be `auto_merge_eligible: false` when it touches `.github/`,
 the guard or its rules, MCP safety gates, CODEOWNERS, LICENSE, or
 dependency pins. Those need Cory.
