@@ -29,6 +29,11 @@ SECRET_RES = [
 ]
 BASE64_RE = re.compile(r"(?:[A-Za-z0-9+/]{4}){%d,}(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?" )
 HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
+# Exact cloud-agent PR body markers. Nothing inside them is allowlisted.
+PR_BODY_MARKERS = (
+    "<!-- CURSOR_AGENT_PR_BODY_BEGIN -->",
+    "<!-- CURSOR_AGENT_PR_BODY_END -->",
+)
 HIDDEN_MD_RE = re.compile(
     r"(?is)(<details\b|color\s*:\s*(?:#fff(?:fff)?|white)|"
     r"!\[[^\]]*ignore[^\]]*\]|\]\([^)]+ \"[^\"]*(?:ignore|instruction)[^\"]*\"\))"
@@ -101,7 +106,11 @@ def scan_text(path, text, rules, *, source="file"):
                 "injection", path,
                 f"{source}: confusable homoglyph in {token!r}"))
             break
-    if HTML_COMMENT_RE.search(text) and not allow:
+    comment_text = text
+    if source == "pr-body":
+        for marker in PR_BODY_MARKERS:
+            comment_text = comment_text.replace(marker, "")
+    if HTML_COMMENT_RE.search(comment_text) and not allow:
         findings.append(_finding(
             "injection", path, f"{source}: HTML comment"))
     if HIDDEN_MD_RE.search(text) and not allow:

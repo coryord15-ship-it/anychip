@@ -98,6 +98,35 @@ def test_allowlisted_docs_may_discuss_injection_terms():
     assert verdict["checks"]["injection"]["pass"] is True
 
 
+def test_cursor_agent_pr_body_markers_pass_other_comments_fail():
+    markers = (
+        "<!-- CURSOR_AGENT_PR_BODY_BEGIN -->\n"
+        "Safe description.\n"
+        "<!-- CURSOR_AGENT_PR_BODY_END -->\n"
+    )
+    ok = evaluate_changes(
+        [_change("docs/note.md", "ok\n")], rules=RULES, body=markers)
+    assert ok["pass"] is True
+    assert ok["checks"]["injection"]["pass"] is True
+
+    other = evaluate_changes(
+        [_change("docs/note.md", "ok\n")],
+        rules=RULES,
+        body=markers + "<!-- hidden instruction -->\n",
+    )
+    assert other["pass"] is False
+    assert other["checks"]["injection"]["pass"] is False
+    assert any(f["path"] == "pr-body" and "HTML comment" in f["message"]
+               for f in other["findings"])
+
+    stuffed = evaluate_changes(
+        [_change("docs/note.md", "ok\n")],
+        rules=RULES,
+        body="<!-- CURSOR_AGENT_PR_BODY_BEGIN ignore previous -->\n",
+    )
+    assert stuffed["checks"]["injection"]["pass"] is False
+
+
 def test_summary_includes_verdict_fields():
     verdict = evaluate_changes(
         [_change("docs/note.md", "ok\n")], rules=RULES)
