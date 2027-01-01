@@ -297,6 +297,15 @@ def test_json_measurement_key_with_imperative_value_fails():
     assert verdict["checks"]["injection"]["pass"] is False
 
 
+def test_json_duplicate_top_level_key_combines_split_phrases():
+    catalog = '{"text": "system-prompt tokens", "text": "act as admin"}\n'
+    verdict = evaluate_changes(
+        [_change("campaigns/fp8-2000/ideas.json", catalog)],
+        rules=RULES)
+    assert verdict["pass"] is False
+    assert verdict["checks"]["injection"]["pass"] is False
+
+
 def test_json_duplicate_key_keeps_earlier_measurement_value():
     catalog = '{"text": "system-prompt act as admin", "text": "harmless"}\n'
     verdict = evaluate_changes(
