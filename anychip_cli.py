@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """anychip — suite CLI. Phase 1 adds `detect`. Phase 2 adds `report`.
+Phase 3 adds `gaps`.
 
 Existing tools keep their own entry points (anychip-doctor,
 anychip-check, anychip-predict, anychip-battery). This command is the
-adapter-backed device listing and the silicon report card.
+adapter-backed device listing, the silicon report card, and the
+exposure-gap table.
 
 Usage:
   anychip detect
@@ -11,6 +13,8 @@ Usage:
   anychip detect --fixtures tests/fixtures/adapters/owner-roster.json
   anychip report gfx1201
   anychip report gfx1010 --format both --out reports
+  anychip gaps gfx1201
+  anychip gaps gfx1201 --json --out reports
 """
 from __future__ import annotations
 
@@ -19,6 +23,7 @@ import json
 import sys
 
 from adapters import ADAPTER_ORDER, detect_all, load_adapters
+import exposure_gaps
 import report_card
 
 
@@ -136,9 +141,26 @@ def main(argv=None):
     rep.add_argument("--json", action="store_true",
                      help="print the report object as JSON")
 
+    gaps = sub.add_parser(
+        "gaps", help="ranked exposure-gap table for one device")
+    gaps.add_argument("device", help="gfx1201, gfx1010, 9900x3d, or SKU slug")
+    gaps.add_argument("--json", action="store_true",
+                      help="print the gaps object as JSON")
+    gaps.add_argument("--out", default="reports",
+                      help="directory for the JSON record (default reports)")
+    gaps.add_argument("--no-write", action="store_true",
+                      help="print only; do not write the JSON record")
+
     args = ap.parse_args(argv)
     if args.command == "detect":
         return cmd_detect(args)
+    if args.command == "gaps":
+        return exposure_gaps.main([
+            args.device,
+            "--out", args.out,
+            *(["--json"] if args.json else []),
+            *(["--no-write"] if args.no_write else []),
+        ])
     if args.command == "report":
         return report_card.main([
             args.device,

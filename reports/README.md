@@ -15,3 +15,11 @@ anychip report 9900x3d --format both --out reports \
 
 A missing measurement is UNVERIFIED. These files are snapshots of the
 repo record; regenerate them after evidence changes.
+
+The Exposure gaps section is fed from `anychip gaps`. JSON records:
+
+```bash
+anychip gaps gfx1201 --out reports
+anychip gaps gfx1010 --out reports
+anychip gaps 9900x3d --out reports
+```

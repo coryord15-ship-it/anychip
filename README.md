@@ -28,6 +28,8 @@ anychip detect        # list devices via every vendor adapter
 anychip report gfx1201
                       # silicon report card: claimed vs measured,
                       # Markdown + HTML (also gfx1010, 9900x3d)
+anychip gaps gfx1201  # ranked exposure-gap table (silicon / compiler /
+                      # library) and a JSON record
 anychip-doctor        # runtime health check: layers report PASS / FAIL /
                       # UNKNOWN with evidence (UNKNOWN on a machine
                       # without ROCm — never a fake PASS)
@@ -54,7 +56,18 @@ never as "fine".
   claimed vs measured per chip, graded MATCH / BEATS / MISSES / UNVERIFIED
   under the 5% tolerance in `specs/README.md`. Claimed numbers are entered
   only with a source URL. Missing data is UNVERIFIED, never a guess.
-  Sample cards live in `reports/`.
+  Sample cards live in `reports/`. The Exposure gaps section is fed from
+  the Phase 3 census (`anychip gaps`).
+- **Exposure-gap report** (`isa_diff.py` census, `exposure_gaps.py`,
+  `anychip gaps`) — for every instruction family, three levels: silicon/ISA
+  has it; the compiler accepts it (device-pass `__has_builtin` /
+  compile-and-emit — a host-pass sweep is a known false "not exposed");
+  a shipping library exposes it, with version. Left-on-the-table is
+  raw/library only when both numbers exist and share kind and unit;
+  otherwise UNVERIFIED. Kernel microbenchmarks are never mixed with
+  library GEMM or tok/s. Each row carries an `upstream` pointer into
+  `findings-ledger.json` when a match exists, plus a duplicate-search
+  placeholder. Nothing is posted upstream.
 - **Vendor adapters** (`adapters/`, `anychip detect`) — one interface for
   every chip: enumerate devices, read identity, read sensors, compile and
   run a probe, list ISA. ROCm wraps the existing doctor / checker /

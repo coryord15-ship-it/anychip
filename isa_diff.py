@@ -25,6 +25,12 @@ Nothing here claims *why* one kernel is faster; it reports what the
 code contains, exactly as disassembled. Performance claims still rest
 on same-session benchmarks only.
 
+Phase 3 also records, for every instruction family, three exposure
+levels: silicon/ISA has it; the compiler accepts it (device-pass
+__has_builtin / compiles and emits — a host-pass sweep is a known
+false "not exposed"); a shipping library exposes it. The pairwise
+diff CLI is unchanged.
+
 Stdlib only. Usage:
   isa_diff.py <a> <b> [--json] [--objdump <path>] [--fail-on-diff]
 
@@ -238,10 +244,200 @@ def load_stream(path, objdump=None):
 # COMPILER-ACCEPTED side of the record; whether any shipped library
 # will ever emit or expose it is the LIBRARY-EXPOSED side, and the two
 # routinely disagree (gfx1201's IU4 WMMA: compiler-accepted, present
-# in hand-built code objects, exposed by no library). isa_diff reports
-# the accepted side - what the code in front of it contains. Exposure
-# verdicts live in the profile/campaign records, not here.
+# in hand-built code objects, exposed by no library). The pairwise
+# diff still reports the accepted side of the two inputs in front of
+# it. The three-level exposure census below records silicon / compiler
+# / library for every family, reading the device pass for compiler
+# acceptance.
 ISA_FAMILIES = ("v_mfma", "v_mmac", "v_wmma", "v_smfmac", "v_swmmac")
+
+# Seed subfamilies named by the in-repo WHY-phase / profile records.
+# Census walks ISA_FAMILIES plus these so INT4 WMMA and the 2:4 sparse
+# variants are first-class rows, not buried inside v_wmma / v_swmmac.
+EXPOSURE_SUBFAMILIES = (
+    "v_wmma_iu4",
+    "v_wmma_iu8",
+    "v_wmma_f16",
+    "v_swmmac_iu4",
+    "v_swmmac_iu8",
+    "v_swmmac_f16",
+    "v_swmmac_fp8",
+)
+EXPOSURE_FAMILIES = ISA_FAMILIES + EXPOSURE_SUBFAMILIES
+EXPOSURE_STATUSES = ("HAS", "NONE", "PARTIAL", "UNVERIFIED")
+COMPILER_PASS = "device"
+
+# Host-pass vs device-pass markers in a __has_builtin probe dump.
+_HOST_PASS_RE = re.compile(
+    r"(?:host[_\s-]*pass|HOST(?:_PASS)?)\s*[:=]\s*(HAS|NO|YES|TRUE|FALSE|0|1)",
+    re.I)
+_DEVICE_PASS_RE = re.compile(
+    r"(?:device[_\s-]*pass|DEVICE(?:_PASS)?)\s*[:=]\s*(HAS|NO|YES|TRUE|FALSE|0|1)",
+    re.I)
+_DEVICE_PASS_PHRASE_RE = re.compile(
+    r"device[- ]pass.{0,80}?\b(HAS|NO)\b", re.I | re.S)
+_HAS_BUILTIN_TOKEN_RE = re.compile(r"\b(HAS|NO)\b")
+
+
+def _norm_has_token(token):
+    t = (token or "").strip().upper()
+    if t in ("HAS", "YES", "TRUE", "1"):
+        return "HAS"
+    if t in ("NO", "FALSE", "0"):
+        return "NO"
+    return None
+
+
+def compiler_status_from_has_builtin(text, builtin=None):
+    """Interpret a ``__has_builtin`` probe. Device pass only.
+
+    Known pitfall (WHY-phase session 1, gfx1201 SWMMAC): a host-pass
+    sweep answers NO for builtins the device pass answers HAS, and
+    keeping the host NO records a false "compiler does not expose".
+    This function:
+
+    * uses a labeled device-pass result when one is present
+    * treats a HAS anywhere alongside a host-pass NO as device HAS
+      (the host pass is the false-negative side)
+    * returns UNVERIFIED, never NONE, when the only evidence is a
+      host-pass NO or an unlabeled NO with no device-pass line
+
+    ``builtin`` optionally restricts the scan to lines naming that
+    builtin. Status is HAS / NONE / UNVERIFIED.
+    """
+    if not text:
+        return {
+            "status": "UNVERIFIED",
+            "pass": COMPILER_PASS,
+            "note": "no __has_builtin probe text",
+        }
+    blob = text
+    if builtin:
+        lines = [ln for ln in text.splitlines() if builtin in ln]
+        # Keep surrounding labeled pass lines even when the builtin
+        # name sits on a neighbouring line.
+        if lines:
+            blob = "\n".join(lines) if any(
+                _DEVICE_PASS_RE.search(ln) or _HOST_PASS_RE.search(ln)
+                for ln in lines) else text
+    device_hits = [_norm_has_token(m.group(1))
+                   for m in _DEVICE_PASS_RE.finditer(blob)]
+    device_hits = [h for h in device_hits if h]
+    if not device_hits:
+        phrase = _DEVICE_PASS_PHRASE_RE.search(blob)
+        if phrase:
+            device_hits = [_norm_has_token(phrase.group(1))]
+            device_hits = [h for h in device_hits if h]
+    host_hits = [_norm_has_token(m.group(1))
+                 for m in _HOST_PASS_RE.finditer(blob)]
+    host_hits = [h for h in host_hits if h]
+    if device_hits:
+        # Any device-pass HAS wins; NONE only when every device-pass
+        # answer is NO.
+        status = "HAS" if "HAS" in device_hits else "NONE"
+        return {
+            "status": status,
+            "pass": COMPILER_PASS,
+            "device_pass": status,
+            "host_pass": host_hits[0] if host_hits else None,
+            "note": (
+                "compiler acceptance read from the device pass"
+                + ("; host-pass NO ignored" if host_hits and "NO" in host_hits
+                   and status == "HAS" else "")
+            ),
+        }
+    tokens = [_norm_has_token(m.group(1))
+              for m in _HAS_BUILTIN_TOKEN_RE.finditer(blob)]
+    tokens = [t for t in tokens if t]
+    if "HAS" in tokens and "NO" in tokens:
+        # Unlabeled mixed dump: the WHY-phase pitfall is host NO +
+        # device HAS. HAS is accepted; the NO is not a verdict.
+        return {
+            "status": "HAS",
+            "pass": COMPILER_PASS,
+            "device_pass": "HAS",
+            "host_pass": "NO",
+            "note": (
+                "mixed HAS/NO probe; host-pass NO is a known false "
+                "'not exposed'. Recorded HAS from the device-side HAS."
+            ),
+        }
+    if tokens == ["HAS"] or (tokens and all(t == "HAS" for t in tokens)):
+        return {
+            "status": "HAS",
+            "pass": COMPILER_PASS,
+            "device_pass": "HAS",
+            "host_pass": host_hits[0] if host_hits else None,
+            "note": "probe text contains HAS and no device-pass NO",
+        }
+    # Only NO, or empty of HAS/NO: do not convert a host-pass NO into
+    # compiler-not-exposed.
+    return {
+        "status": "UNVERIFIED",
+        "pass": COMPILER_PASS,
+        "device_pass": None,
+        "host_pass": (host_hits[0] if host_hits
+                      else ("NO" if tokens and all(t == "NO" for t in tokens)
+                            else None)),
+        "note": (
+            "host-pass or unlabeled NO is not a compiler-not-exposed "
+            "verdict; device-pass __has_builtin / compile-and-emit is "
+            "required"
+        ),
+    }
+
+
+def _level(status, **kwargs):
+    if status not in EXPOSURE_STATUSES:
+        status = "UNVERIFIED"
+    rec = {"status": status}
+    rec.update(kwargs)
+    return rec
+
+
+def family_exposure_record(family, *, silicon=None, compiler=None,
+                           library=None):
+    """One instruction family at the three exposure levels.
+
+    Missing levels stay UNVERIFIED. BLOCKED is not a status.
+    """
+    silicon = silicon or _level("UNVERIFIED")
+    compiler = compiler or _level("UNVERIFIED", pass_checked=COMPILER_PASS)
+    library = library or _level("UNVERIFIED")
+    for level in (silicon, compiler, library):
+        if level.get("status") not in EXPOSURE_STATUSES:
+            level["status"] = "UNVERIFIED"
+        blob = json.dumps(level)
+        if "BLOCKED" in blob:
+            raise ValueError(f"BLOCKED leaked into {family} exposure level")
+    if compiler.get("pass_checked") is None:
+        compiler["pass_checked"] = COMPILER_PASS
+    return {
+        "family": family,
+        "silicon": silicon,
+        "compiler": compiler,
+        "library": library,
+    }
+
+
+def census_families(family_evidence):
+    """Three-level census for every exposure family.
+
+    ``family_evidence`` maps family name -> {silicon, compiler, library}
+    dicts. Families absent from the map are recorded UNVERIFIED at
+    every level rather than guessed.
+    """
+    family_evidence = family_evidence or {}
+    rows = []
+    for family in EXPOSURE_FAMILIES:
+        ev = family_evidence.get(family) or {}
+        rows.append(family_exposure_record(
+            family,
+            silicon=ev.get("silicon"),
+            compiler=ev.get("compiler"),
+            library=ev.get("library"),
+        ))
+    return rows
 
 
 def isa_families(mnemonics):

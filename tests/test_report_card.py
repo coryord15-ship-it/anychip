@@ -81,11 +81,14 @@ def test_gfx1201_report_int4_and_swmmac_rows():
     assert dense_f16["verdict"] == "UNVERIFIED"
     assert dense_f16["note"] == "accumulator/variant under review"
     assert dense_f16["verdict"] != "MISSES"
-    exposure = rows["swmmac_library_exposure"]
+    exposure = rows["v_swmmac"]
     assert exposure["measured"] == "NONE"
     assert exposure["library_exposure"] == "NONE"
-    compiler = rows["swmmac_compiler_exposure"]
-    assert compiler["measured"] == "HAS"
+    assert exposure["compiler"] == "HAS"
+    iu4 = rows["v_wmma_iu4"]
+    assert iu4["library_exposure"] == "NONE"
+    assert iu4["silicon"] == "HAS"
+    assert "phase3_placeholder" not in rows
     for row in report["rows"]:
         assert row["verdict"] in report_card.VERDICTS
         assert row["verdict"] != "BLOCKED"
@@ -149,7 +152,8 @@ def test_cli_report_both_formats(tmp_path):
     md = (tmp_path / "rx-9070-xt.md").read_text(encoding="utf-8")
     html = (tmp_path / "rx-9070-xt.html").read_text(encoding="utf-8")
     assert "370.4" in md and "370.4" in html
-    assert "library exposure NONE" in md
+    assert "library NONE" in md or "library exposure NONE" in md
+    assert "Placeholder for Phase 3" not in md
     proc2 = subprocess.run(
         [sys.executable, str(ROOT / "anychip_cli.py"), "report", "gfx1010",
          "--fixtures", str(FIXTURE)],

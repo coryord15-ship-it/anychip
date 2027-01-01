@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from adapters import detect_all
+import exposure_gaps
 
 VERDICTS = ("MATCH", "BEATS", "MISSES", "UNVERIFIED")
 REL_TOLERANCE = 0.05
@@ -633,53 +634,6 @@ def build_rows_gfx1201(root, spec, profile):
             note="Placeholder: media measurement is filled by later phases.",
         ))
 
-    # Exposure gaps — seed rows; Phase 3 fills the rest
-    rows.append(_row(
-        section="exposure_gaps", row_id="iu4_library_exposure",
-        label="INT4 WMMA library exposure",
-        claimed_field=None, claimed="exposed",
-        measured="NONE", unit=None, compare="presence",
-        evidence=prof_rel, boundary=iu4.get("boundary"),
-        kind="exposure",
-        library_exposure="NONE",
-        note=iu4.get("library_exposure") or "Library exposure NONE.",
-    ))
-    rows.append(_row(
-        section="exposure_gaps", row_id="swmmac_library_exposure",
-        label="SWMMAC library exposure",
-        claimed_field=None, claimed="exposed",
-        measured="NONE", unit=None, compare="presence",
-        evidence=why_rel, boundary=swmmac.get("boundary"),
-        kind="exposure",
-        library_exposure="NONE",
-        note="rocWMMA 7.2.4 headers have zero swmma mentions; raw builtin only. "
-             "Campaign log: campaigns/fp8-2000/CAMPAIGN-LOG.md. "
-             "FORMAT-ROSTER.md is cited by that log as a workspace roster and "
-             "is not in this repository.",
-    ))
-    rows.append(_row(
-        section="exposure_gaps", row_id="swmmac_compiler_exposure",
-        label="SWMMAC compiler exposure (11 _w32 builtins)",
-        claimed_field=None, claimed="HAS",
-        measured="HAS" if swmmac.get("all_11") else None,
-        unit=None, compare="presence",
-        evidence=why_rel if swmmac.get("all_11") else None,
-        boundary=swmmac.get("boundary"),
-        kind="exposure",
-        note=(swmmac.get("compiler_note") or "")
-             + " All 11 variants compile, emit one v_swmmac_* each, "
-             "exact constant-fill correctness. Profile substrate: "
-             "profiles/gfx1201.json.",
-    ))
-    rows.append(_row(
-        section="exposure_gaps", row_id="phase3_placeholder",
-        label="Phase 3 exposure-gap census",
-        claimed_field=None, claimed=None, measured=None,
-        unit=None, compare="presence", evidence=None,
-        boundary=_boundary(source_record=None),
-        kind="placeholder",
-        note="Placeholder for Phase 3. Seed rows above are allowed.",
-    ))
     return rows, swmmac
 
 
@@ -829,29 +783,6 @@ def build_rows_gfx1010(root, spec, profile):
             note="Placeholder: media measurement is filled by later phases.",
         ))
 
-    fp16 = _profile_cell(profile, "fp16") or {}
-    rows.append(_row(
-        section="exposure_gaps", row_id="stock_fp16_library",
-        label="Stock ROCm gfx1010 FP16 library path",
-        claimed_field=None, claimed="present",
-        measured="absent-stock" if fp16 else None,
-        unit=None, compare="presence",
-        evidence=prof_rel if fp16 else None,
-        boundary=_boundary(
-            device="gfx1010 (RX 5700 XT)", rocm="7.2.4",
-            date="2026-12-12", source_record=prof_rel),
-        kind="exposure",
-        note="Profile evidence: stock ROCm 7.2.4 ships no gfx1010 Tensile "
-             "data for FP16; from-source rocBLAS is the measured route.",
-    ))
-    rows.append(_row(
-        section="exposure_gaps", row_id="phase3_placeholder",
-        label="Phase 3 exposure-gap census",
-        claimed_field=None, claimed=None, measured=None,
-        unit=None, compare="presence", evidence=None,
-        boundary=_boundary(source_record=None), kind="placeholder",
-        note="Placeholder for Phase 3. Seed rows above are allowed.",
-    ))
     return rows, None
 
 
@@ -984,14 +915,6 @@ def build_rows_cpu(root, spec, profile):
             kind="codec",
             note="Placeholder: media measurement is filled by later phases.",
         ))
-    rows.append(_row(
-        section="exposure_gaps", row_id="phase3_placeholder",
-        label="Phase 3 exposure-gap census",
-        claimed_field=None, claimed=None, measured=None,
-        unit=None, compare="presence", evidence=None,
-        boundary=_boundary(source_record=None), kind="placeholder",
-        note="Placeholder for Phase 3.",
-    ))
     return rows, None
 
 
@@ -1033,6 +956,32 @@ def build_report(device, *, root=None, fixtures=None):
     else:
         raise KeyError(sku_id)
 
+    gaps = exposure_gaps.build_gaps(device, root=root)
+    rows = [r for r in rows if r.get("section") != "exposure_gaps"]
+    for gap_row in exposure_gaps.report_card_rows(gaps):
+        built = _row(
+            section="exposure_gaps",
+            row_id=gap_row["id"],
+            label=gap_row["label"],
+            claimed_field=None,
+            claimed=gap_row.get("claimed"),
+            measured=gap_row.get("measured"),
+            unit=None,
+            compare="presence",
+            evidence=gap_row.get("evidence"),
+            boundary=gap_row.get("boundary") or _boundary(source_record=None),
+            kind="exposure",
+            note=gap_row.get("note"),
+            library_exposure=gap_row.get("library_exposure"),
+        )
+        built["rank"] = gap_row.get("rank")
+        built["silicon"] = gap_row.get("silicon")
+        built["compiler"] = gap_row.get("compiler")
+        built["left_on_table"] = gap_row.get("left_on_table")
+        built["upstream"] = gap_row.get("upstream")
+        built["duplicate_search"] = gap_row.get("duplicate_search")
+        rows.append(built)
+
     for row in rows:
         if row["verdict"] not in VERDICTS:
             row["verdict"] = "UNVERIFIED"
@@ -1066,6 +1015,13 @@ def build_report(device, *, root=None, fixtures=None):
         "rows": rows,
         "sections": {name: [r for r in rows if r["section"] == name]
                      for name in SECTIONS},
+        "gaps": {
+            "sku_id": gaps.get("sku_id"),
+            "rank_rule": gaps.get("rank_rule"),
+            "mix_rule": gaps.get("mix_rule"),
+            "compiler_pass_rule": gaps.get("compiler_pass_rule"),
+            "rows": gaps.get("rows"),
+        },
     }
     if extra:
         report["swmmac"] = {
@@ -1128,9 +1084,47 @@ def render_markdown(report, *, link_prefix=""):
             lines.append("")
         if section == "exposure_gaps":
             lines.append(
-                "Placeholder for Phase 3, with seed rows from the current "
-                "substrate and library-exposure record.")
+                "Fed from `anychip gaps` / `exposure_gaps.py`. Three levels "
+                "per instruction family: silicon/ISA, compiler (device-pass "
+                "`__has_builtin` / compile-and-emit), shipping library. "
+                "Left-on-the-table is UNVERIFIED unless raw and library "
+                "throughputs share kind and unit. Ranked by measured "
+                "left-on-the-table ratio, then UNVERIFIED.")
             lines.append("")
+            lines.append(
+                "| Rank | Family | Silicon | Compiler | Library | "
+                "Left on table | Verdict | Evidence | Note |")
+            lines.append("|---|---|---|---|---|---|---|---|---|")
+            for row in report["sections"][section]:
+                evidence = _evidence_link(row.get("evidence"), prefix=link_prefix)
+                note = (row.get("note") or "").replace("|", "/")
+                lot = row.get("left_on_table") or {}
+                if lot.get("status") == "measured" and lot.get("ratio") is not None:
+                    lot_s = f"{lot['ratio']:.4g}x"
+                else:
+                    lot_s = "UNVERIFIED"
+                lines.append(
+                    f"| {row.get('rank') or ''} | {row['label']} | "
+                    f"{row.get('silicon') or 'UNVERIFIED'} | "
+                    f"{row.get('compiler') or 'UNVERIFIED'} | "
+                    f"{row.get('library_exposure') or 'UNVERIFIED'} | "
+                    f"{lot_s} | {row['verdict']} | {evidence} | {note} |")
+            lines.append("")
+            measured_rows = [r for r in report["sections"][section]
+                             if r.get("measured") is not None]
+            if measured_rows:
+                lines.append("Boundary fields for measured cells:")
+                lines.append("")
+                for row in measured_rows:
+                    b = row.get("boundary") or {}
+                    lines.append(
+                        f"- `{row['id']}`: device={b.get('device')}; "
+                        f"driver={b.get('driver')}; rocm={b.get('rocm')}; "
+                        f"clang={b.get('clang')}; shape={b.get('shape')}; "
+                        f"date={b.get('date')}; source={b.get('source_record') or row.get('evidence')}"
+                    )
+                lines.append("")
+            continue
         lines.append(
             "| Row | Claimed | Measured | Verdict | Evidence | Note |")
         lines.append("|---|---|---|---|---|---|")
@@ -1210,8 +1204,36 @@ def render_html(report, *, link_prefix=""):
                 "measured codec support is filled by later phases.</p>")
         if section == "exposure_gaps":
             parts.append(
-                "<p>Placeholder for Phase 3, with seed rows from the current "
-                "substrate and library-exposure record.</p>")
+                "<p>Fed from the exposure-gap census. Three levels per "
+                "instruction family: silicon/ISA, compiler (device-pass "
+                "<code>__has_builtin</code> / compile-and-emit), shipping "
+                "library. Left-on-the-table is UNVERIFIED unless raw and "
+                "library throughputs share kind and unit.</p>")
+            parts.append(
+                "<table><thead><tr><th>Rank</th><th>Family</th><th>Silicon</th>"
+                "<th>Compiler</th><th>Library</th><th>Left on table</th>"
+                "<th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>")
+            for row in report["sections"][section]:
+                note = row.get("note") or ""
+                lot = row.get("left_on_table") or {}
+                if lot.get("status") == "measured" and lot.get("ratio") is not None:
+                    lot_s = f"{lot['ratio']:.4g}x"
+                else:
+                    lot_s = "UNVERIFIED"
+                parts.append(
+                    "<tr>"
+                    f"<td>{esc(row.get('rank'))}</td>"
+                    f"<td>{esc(row['label'])}</td>"
+                    f"<td>{esc(row.get('silicon') or 'UNVERIFIED')}</td>"
+                    f"<td>{esc(row.get('compiler') or 'UNVERIFIED')}</td>"
+                    f"<td>{esc(row.get('library_exposure') or 'UNVERIFIED')}</td>"
+                    f"<td>{esc(lot_s)}</td>"
+                    f"<td class='{esc(row['verdict'])}'>{esc(row['verdict'])}</td>"
+                    f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+                    f"<td>{esc(note)}</td>"
+                    "</tr>")
+            parts.append("</tbody></table>")
+            continue
         parts.append(
             "<table><thead><tr><th>Row</th><th>Claimed</th><th>Measured</th>"
             "<th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>")

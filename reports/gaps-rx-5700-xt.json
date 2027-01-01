@@ -1,0 +1,657 @@
+{
+  "arch": "gfx1010",
+  "compiler_pass_rule": "Compiler acceptance is the device-pass __has_builtin / compile-and-emit result. A host-pass NO is not a compiler-not-exposed verdict.",
+  "device_query": "gfx1010",
+  "generated": "2027-01-01",
+  "mix_rule": "Left-on-the-table = raw / library only when both numbers exist and share kind and unit. Kernel microbench is never mixed with library GEMM or workload tok/s. Otherwise UNVERIFIED.",
+  "rank_rule": "Rank by measured left-on-the-table ratio (highest first), then UNVERIFIED rows.",
+  "rows": [
+    {
+      "boundary": {
+        "clang": null,
+        "date": "2026-12-12",
+        "device": "gfx1010 (RX 5700 XT)",
+        "driver": null,
+        "rocm": "7.2.4",
+        "shape": null,
+        "source_record": "profiles/gfx1010.json"
+      },
+      "compiler": {
+        "note": "No gfx1010 device-pass compiler census in the repo record",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "gfx1010 FP16 Tensile stock ROCm",
+          "RX 5700 XT hipBLASLt FP16"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [
+        "profiles/gfx1010.json"
+      ],
+      "family": "stock_fp16_library",
+      "id": "stock_fp16_library",
+      "label": "Stock ROCm gfx1010 FP16 library path",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "evidence": [
+          "profiles/gfx1010.json"
+        ],
+        "libraries": [
+          "hipBLASLt",
+          "rocBLAS"
+        ],
+        "note": "Stock ROCm 7.2.4 ships no gfx1010 Tensile data for FP16; from-source rocBLAS is the measured route. Grid canonical 2.866 TF is the from-source path, not stock.",
+        "status": "NONE",
+        "version": "ROCm 7.2.4 stock"
+      },
+      "library_path": {
+        "boundary": {
+          "clang": null,
+          "date": "2026-12-12",
+          "device": "gfx1010 (RX 5700 XT)",
+          "driver": "in-tree amdgpu",
+          "rocm": "7.2.4",
+          "shape": "2048^3 grid canonical",
+          "source_record": "profiles/gfx1010.json"
+        },
+        "evidence": "profiles/gfx1010.json",
+        "kind": "library_gemm",
+        "label": "from-source rocBLAS FP16 GEMM (not stock)",
+        "path_status": "native",
+        "unit": "TFLOPS",
+        "value": 2.866
+      },
+      "rank": 1,
+      "raw": null,
+      "silicon": {
+        "note": "No gfx1010 WMMA/MFMA census in the repo record",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1010 (RX 5700 XT)",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_mfma library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_mfma",
+      "id": "v_mfma",
+      "label": "MFMA (v_mfma)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 2,
+      "raw": null,
+      "silicon": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1010 (RX 5700 XT)",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_mmac library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_mmac",
+      "id": "v_mmac",
+      "label": "MMAC (v_mmac)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 3,
+      "raw": null,
+      "silicon": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1010 (RX 5700 XT)",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_smfmac library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_smfmac",
+      "id": "v_smfmac",
+      "label": "Sparse MFMA (v_smfmac)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 4,
+      "raw": null,
+      "silicon": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1010 (RX 5700 XT)",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "SWMMAC 2:4 sparse WMMA gfx1201",
+          "rocWMMA swmmac",
+          "v_swmmac library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_swmmac",
+      "id": "v_swmmac",
+      "label": "SWMMAC 2:4 sparse (11 _w32 variants)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 5,
+      "raw": null,
+      "silicon": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1010 (RX 5700 XT)",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "SWMMAC f16 gfx1201"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_swmmac_f16",
+      "id": "v_swmmac_f16",
+      "label": "FP16 SWMMAC f16 (effective, 2:4 sparse)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 6,
+      "raw": null,
+      "silicon": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1010 (RX 5700 XT)",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "SWMMAC fp8 gfx1201"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_swmmac_fp8",
+      "id": "v_swmmac_fp8",
+      "label": "FP8 SWMMAC fp8_fp8 (effective, 2:4 sparse)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 7,
+      "raw": null,
+      "silicon": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1010 (RX 5700 XT)",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "SWMMAC iu4 gfx1201",
+          "2:4 sparse INT4 WMMA library"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_swmmac_iu4",
+      "id": "v_swmmac_iu4",
+      "label": "INT4 SWMMAC iu4 K=64 (effective, 2:4 sparse)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 8,
+      "raw": null,
+      "silicon": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1010 (RX 5700 XT)",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "SWMMAC iu8 gfx1201"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_swmmac_iu8",
+      "id": "v_swmmac_iu8",
+      "label": "INT8 SWMMAC iu8 (effective, 2:4 sparse)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 9,
+      "raw": null,
+      "silicon": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1010 (RX 5700 XT)",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_wmma library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_wmma",
+      "id": "v_wmma",
+      "label": "WMMA dense (v_wmma)",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 10,
+      "raw": null,
+      "silicon": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1010 (RX 5700 XT)",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_wmma_f16 library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_wmma_f16",
+      "id": "v_wmma_f16",
+      "label": "FP16 WMMA f16",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 11,
+      "raw": null,
+      "silicon": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1010 (RX 5700 XT)",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "INT4 WMMA iu4 gfx1201 library exposure",
+          "rocWMMA iu4 instantiation",
+          "__builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_wmma_iu4",
+      "id": "v_wmma_iu4",
+      "label": "INT4 WMMA iu4",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 12,
+      "raw": null,
+      "silicon": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    },
+    {
+      "boundary": {
+        "clang": null,
+        "date": null,
+        "device": "gfx1010 (RX 5700 XT)",
+        "driver": null,
+        "rocm": null,
+        "shape": null,
+        "source_record": null
+      },
+      "compiler": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "pass_checked": "device",
+        "status": "UNVERIFIED"
+      },
+      "counterpart_raw": null,
+      "duplicate_search": {
+        "matches": [],
+        "note": "Placeholder only. Duplicate search has not been run. Nothing posted upstream.",
+        "queries": [
+          "v_wmma_iu8 library exposure"
+        ],
+        "status": "placeholder"
+      },
+      "evidence": [],
+      "family": "v_wmma_iu8",
+      "id": "v_wmma_iu8",
+      "label": "INT8 WMMA iu8",
+      "left_on_table": {
+        "ratio": null,
+        "reason": "raw-path throughput missing from repo evidence",
+        "status": "UNVERIFIED"
+      },
+      "library": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "library_path": null,
+      "rank": 13,
+      "raw": null,
+      "silicon": {
+        "note": "No in-repo three-level matrix-ISA census for gfx1010; missing stays UNVERIFIED",
+        "status": "UNVERIFIED"
+      },
+      "upstream": null,
+      "variants_measured": null
+    }
+  ],
+  "schema": 1,
+  "sku": "AMD Radeon RX 5700 XT",
+  "sku_id": "rx-5700-xt",
+  "upstream_rule": "upstream points at findings-ledger.json when a matching entry exists. duplicate_search is a placeholder. Nothing is posted upstream."
+}

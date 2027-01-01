@@ -1,0 +1,5 @@
+# Host-pass-only __has_builtin sweep. No device-pass line.
+# This must grade UNVERIFIED, never compiler NONE.
+
+builtin: __builtin_amdgcn_swmmac_f32_16x16x32_f16_w32
+host_pass: NO

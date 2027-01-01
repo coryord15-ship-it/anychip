@@ -41,6 +41,7 @@ py-modules = [
     "conductor",
     "detector",
     "dtype_registry",
+    "exposure_gaps",
     "format_simulator",
     "gemm_predict",
     "gen_ships_matrix",
