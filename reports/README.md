@@ -19,6 +19,11 @@ repo record; regenerate them after evidence changes.
 Each verdict carries an Expiry column. A verdict is STALE when
 `upstream.lock.json` differs from the stack it was measured on.
 
+The Graphics / media section is fed from Phase 6 GPU probe records
+(`probes/records/<sku>.json` after the owner's live run). A row with
+no live field stays UNVERIFIED. Fixture files are not copied onto
+these cards.
+
 The Exposure gaps section is fed from `anychip gaps`. JSON records:
 
 ```bash

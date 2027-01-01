@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "sku_id": "rx-9070-xt",
+  "device": "gfx1201",
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement. Pytest stand-in for report-card fill.",
+  "date": "2027-01-01",
+  "source_record": "tests/fixtures/gpu_probes/records-live-standin.json",
+  "families": {
+    "video_codec": {
+      "schema": 1,
+      "family": "video_codec",
+      "status": "ok",
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement.",
+      "kind": "capability",
+      "evidence": "tests/fixtures/gpu_probes/records-live-standin.json",
+      "note": "pytest stand-in, not a live codec census",
+      "boundary": {
+        "device": "fixture-gfx1201",
+        "driver": "fixture-driver",
+        "rocm": "7.2.4-fixture",
+        "clang": "24-fixture",
+        "shape": "codec-census",
+        "date": "2027-01-01"
+      },
+      "metrics": {
+        "codecs": {
+          "h264_decode": {"measured": "yes"},
+          "h264_encode": {"measured": "yes"},
+          "hevc_decode": {"measured": "yes"},
+          "hevc_encode": {"measured": "yes"},
+          "av1_decode": {"measured": "yes"},
+          "av1_encode": {"measured": "no"}
+        },
+        "quality": {
+          "hevc": {"vmaf": 90.0, "psnr_db": 40.0, "bitrate_kbps": 8000},
+          "av1": {"vmaf": null, "psnr_db": 38.0, "bitrate_kbps": 8000}
+        },
+        "windows_amf": "noted; not measured on this Linux probe path"
+      }
+    },
+    "graphics_pipeline": {
+      "schema": 1,
+      "family": "graphics_pipeline",
+      "status": "ok",
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement.",
+      "kind": "kernel_microbench",
+      "evidence": "tests/fixtures/gpu_probes/records-live-standin.json",
+      "note": "pytest stand-in",
+      "boundary": {
+        "device": "fixture-gfx1201",
+        "driver": "fixture-driver",
+        "rocm": "7.2.4-fixture",
+        "clang": "24-fixture",
+        "shape": "offscreen-rgba8",
+        "date": "2027-01-01"
+      },
+      "metrics": {
+        "raster_mpix_s": 1000.0,
+        "shader_gflops": 200.0,
+        "texture_filter_max_abs_err": 0.25,
+        "isa_bytes": 2048,
+        "vgpr": 32,
+        "spills": 0
+      }
+    }
+  }
+}

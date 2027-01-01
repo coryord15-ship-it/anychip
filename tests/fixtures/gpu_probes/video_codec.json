@@ -1,0 +1,20 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement. Codec census stand-in.",
+  "sku_id": "rx-9070-xt",
+  "device": "fixture-gfx1201",
+  "driver": "fixture-driver",
+  "rocm": "7.2.4-fixture",
+  "clang": "24-fixture",
+  "shape": "codec-census",
+  "date": "2027-01-01",
+  "source_record": "tests/fixtures/gpu_probes/video_codec.json",
+  "vainfo": "VAProfileH264Main               : VAEntrypointVLD\nVAProfileH264Main               : VAEntrypointEncSlice\nVAProfileHEVCMain               : VAEntrypointVLD\nVAProfileHEVCMain               : VAEntrypointEncSlice\nVAProfileAV1Profile0            : VAEntrypointVLD\n",
+  "ffmpeg_hwaccels": "Hardware acceleration methods:\nvaapi\nvulkan\n",
+  "ffmpeg_decoders": " V..... h264_vaapi           H.264 (VAAPI)\n V..... hevc_vaapi           HEVC (VAAPI)\n V..... av1_vaapi            AV1 (VAAPI)\n V..... h264                 H.264 software\n",
+  "ffmpeg_encoders": " V..... h264_vaapi           H.264 (VAAPI)\n V..... hevc_vaapi           HEVC (VAAPI)\n V..... libx264              libx264 software\n",
+  "quality": {
+    "hevc": {"bitrate_kbps": 8000, "vmaf": 90.0, "psnr_db": 40.0, "filter": "libvmaf"},
+    "av1": {"bitrate_kbps": 8000, "vmaf": null, "psnr_db": 38.0, "filter": "psnr"}
+  }
+}

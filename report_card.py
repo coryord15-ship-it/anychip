@@ -23,6 +23,7 @@ from pathlib import Path
 
 from adapters import detect_all
 import exposure_gaps
+import gpu_probes
 import regress
 
 VERDICTS = ("MATCH", "BEATS", "MISSES", "UNVERIFIED")
@@ -901,7 +902,7 @@ def build_rows_cpu(root, spec, profile):
             claimed("igpu_clock_mhz"), sustained, compare="relative")
         rows[-1]["note"] = (
             "iGPU sustained core clock from power_state_hold_grades.json. "
-            "Media codec measurement remains a later-phase placeholder."
+            "Media codec rows are filled from Phase 6 probe records when present."
         )
 
     for field, label in (
@@ -956,6 +957,27 @@ def build_report(device, *, root=None, fixtures=None):
         rows, extra = build_rows_cpu(root, spec, profile)
     else:
         raise KeyError(sku_id)
+
+    def _grade_graphics_row(raw):
+        built = _row(
+            section=raw.get("section") or "graphics_media",
+            row_id=raw["id"],
+            label=raw["label"],
+            claimed_field=raw.get("claimed_field"),
+            claimed=raw.get("claimed"),
+            measured=raw.get("measured"),
+            unit=raw.get("unit"),
+            compare=raw.get("compare") or "presence",
+            evidence=raw.get("evidence"),
+            boundary=raw.get("boundary") or _boundary(source_record=None),
+            kind=raw.get("kind") or "gpu_probe",
+            note=raw.get("note"),
+            hold=bool(raw.get("hold")),
+        )
+        return built
+
+    rows = gpu_probes.apply_report_card_rows(
+        rows, spec, root=root, grade_row=_grade_graphics_row)
 
     gaps = exposure_gaps.build_gaps(device, root=root)
     rows = [r for r in rows if r.get("section") != "exposure_gaps"]
@@ -1117,9 +1139,7 @@ def render_markdown(report, *, link_prefix=""):
         lines.append(f"## {SECTION_TITLES[section]}")
         lines.append("")
         if section == "graphics_media":
-            lines.append(
-                "Placeholder section: claimed codec rows are listed; "
-                "measured codec support is filled by later phases.")
+            lines.append(gpu_probes.GRAPHICS_MEDIA_INTRO)
             lines.append("")
         if section == "exposure_gaps":
             lines.append(
@@ -1250,9 +1270,7 @@ def render_html(report, *, link_prefix=""):
     for section in SECTIONS:
         parts.append(f"<h2>{esc(SECTION_TITLES[section])}</h2>")
         if section == "graphics_media":
-            parts.append(
-                "<p>Placeholder section: claimed codec rows are listed; "
-                "measured codec support is filled by later phases.</p>")
+            parts.append(f"<p>{html.escape(gpu_probes.GRAPHICS_MEDIA_INTRO)}</p>")
         if section == "exposure_gaps":
             parts.append(
                 "<p>Fed from the exposure-gap census. Three levels per "

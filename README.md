@@ -36,6 +36,8 @@ anychip regress --a <run> --b <run>
                       # stack/driver regression diff (Markdown + JSON)
 anychip regress --stale
                       # list verdicts whose stack no longer matches the lock
+anychip gpu-probes list
+                      # Phase 6 non-AI GPU probe families + live commands
 anychip-doctor        # runtime health check: layers report PASS / FAIL /
                       # UNKNOWN with evidence (UNKNOWN on a machine
                       # without ROCm — never a fake PASS)
@@ -62,8 +64,9 @@ never as "fine".
   claimed vs measured per chip, graded MATCH / BEATS / MISSES / UNVERIFIED
   under the 5% tolerance in `specs/README.md`. Claimed numbers are entered
   only with a source URL. Missing data is UNVERIFIED, never a guess.
-  Sample cards live in `reports/`. The Exposure gaps section is fed from
-  the Phase 3 census (`anychip gaps`). Each verdict carries an Expiry
+  Sample cards live in `reports/`. The Graphics / media section is fed
+  from Phase 6 probe records (`anychip gpu-probes`). The Exposure gaps
+  section is fed from the Phase 3 census (`anychip gaps`). Each verdict carries an Expiry
   column: `current`, `unmeasured`, or `STALE` when the lock no longer
   matches the stack the verdict was measured on.
 - **Exposure-gap report** (`isa_diff.py` census, `exposure_gaps.py`,
@@ -99,6 +102,17 @@ never as "fine".
   verdict was measured on, the report card flags it STALE.
   `battery_scheduler.py --sentinel-set` runs the 9-item set first on a
   new stack, reusing the existing sentinel hooks.
+- **Non-AI GPU probes** (`gpu_probes/`, `anychip gpu-probes`) — six
+  battery families the scheduler can order (`--catalog gpu-probes`):
+  graphics pipeline (Vulkan raster/shader, texture filter, compiler
+  ISA/VGPR/spills), frame-time p50/p99/p99.9, ray tracing by scene
+  type, video encode/decode (hardware vs claimed; VMAF/PSNR when
+  available), FP64 throughput and ULP vs binary64, and memory-model
+  litmus tests. Each family has a CPU-testable harness. Live commands
+  for the RX 9070 XT are in `gpu_probes/LIVE.md`. CI has no GPU;
+  fixture files are labelled FIXTURE DATA. The report card Graphics /
+  media section is fed from live records; a row with no live field
+  stays UNVERIFIED.
 - **Vendor adapters** (`adapters/`, `anychip detect`) — one interface for
   every chip: enumerate devices, read identity, read sensors, compile and
   run a probe, list ISA. ROCm wraps the existing doctor / checker /

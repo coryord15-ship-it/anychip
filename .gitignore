@@ -13,3 +13,9 @@ venv/
 env/
 .muse-github-snapshot-sync.json
 battery-run/
+gpu_probes/live/vk_graphics_probe
+gpu_probes/live/vk_frame_time
+gpu_probes/live/vk_ray_tracing
+gpu_probes/live/fp64_math
+gpu_probes/live/memory_litmus
+probes/records/*.json

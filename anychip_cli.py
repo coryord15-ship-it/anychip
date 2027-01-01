@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """anychip — suite CLI. Phase 1 adds `detect`. Phase 2 adds `report`.
 Phase 3 adds `gaps`. Phase 4 adds `fixpack`. Phase 5 adds `regress`.
+Phase 6 adds `gpu-probes`.
 
 Existing tools keep their own entry points (anychip-doctor,
 anychip-check, anychip-predict, anychip-battery). This command is the
@@ -20,6 +21,8 @@ Usage:
   anychip fixpack --list
   anychip regress --a <run> --b <run>
   anychip regress --stale
+  anychip gpu-probes list
+  anychip gpu-probes live --family all --device gfx1201 --out probes/records
 """
 from __future__ import annotations
 
@@ -29,6 +32,7 @@ import sys
 
 from adapters import ADAPTER_ORDER, detect_all, load_adapters
 import exposure_gaps
+import gpu_probes.cli as gpu_probes_cli
 import regress
 import report_card
 from fixpacks.generate import main as fixpack_main
@@ -186,6 +190,12 @@ def main(argv=None):
     rg.add_argument("--stale", action="store_true",
                     help="list verdicts/findings whose stack differs from the lock")
 
+    gp = sub.add_parser(
+        "gpu-probes",
+        help="Phase 6 non-AI GPU probe families")
+    gp.add_argument("gpu_args", nargs=argparse.REMAINDER,
+                    help="list | score | live | records ...")
+
     args = ap.parse_args(argv)
     if args.command == "detect":
         return cmd_detect(args)
@@ -223,6 +233,11 @@ def main(argv=None):
         if args.stale:
             argv_rg.append("--stale")
         return regress.main(argv_rg)
+    if args.command == "gpu-probes":
+        rest = list(args.gpu_args or [])
+        if rest and rest[0] == "--":
+            rest = rest[1:]
+        return gpu_probes_cli.main(rest or ["list"])
     if args.command == "report":
         return report_card.main([
             args.device,
