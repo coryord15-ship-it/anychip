@@ -39,7 +39,10 @@ CI must pass, then owner approval and merge.
 
 Every pull request runs the `pr-guard` check. It fails on hidden
 prompt-injection text, secrets, dangerous new code, record edits
-that skip supersede, and chip schema problems. A passing PR can
+that skip supersede, and chip schema problems. In campaign and
+record prose, a lone measurement phrase such as `system prompt`
+warns, and Greek math symbols such as `Δlogprob` are allowed.
+Cyrillic lookalikes and imperative injection patterns still fail. A passing PR can
 still be `auto_merge_eligible: false` when it touches `.github/`,
 the guard or its rules, MCP safety gates, CODEOWNERS, LICENSE, or
 dependency pins. Those need Cory.

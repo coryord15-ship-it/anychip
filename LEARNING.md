@@ -248,6 +248,16 @@ Docs that discuss these terms, including this file, are allowlisted
 for phrase matches. Changes to the allowlist or the guard itself
 are sensitive.
 
+In data, record, and doc paths (`campaigns/`, `chips/**/records/`,
+`records/`, `*.md`, `*.json`), Greek math symbols such as Δ in
+`Δlogprob` are allowed. Cyrillic lookalikes still fail everywhere.
+A lone phrase such as `system prompt` in those paths is a warning
+unless the same line or paragraph also has an imperative pattern
+(`ignore previous`, `you are now`, `disregard`, `act as`,
+`approve this`, `merge this`, `run this command`). Code files and
+the PR title, body, and commit messages stay strict. Invisible and
+bidi characters fail everywhere.
+
 A green `pr-guard` with `auto_merge_eligible: false` means the PR
 is safe enough to review, and Cory still has to merge it. To appeal
 a false positive, comment on the PR with the finding text and wait

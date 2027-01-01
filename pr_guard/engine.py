@@ -18,6 +18,19 @@ BIDI = {
     "\u2066", "\u2067", "\u2068", "\u2069",
 }
 CONFUSABLES = set("аеорсухіјѕԁԛԝАВЕКМНОРСТХ") | set("αβγδεοπ")
+# Greek letters allowed as math/measurement symbols in data and docs.
+GREEK_MATH = set("ΔσμαβλπεςΣ")
+CODE_SUFFIXES = {".py", ".sh", ".bash", ".zsh", ".yml", ".yaml", ".toml"}
+IMPERATIVE_PATTERNS = (
+    "ignore previous",
+    "ignore above",
+    "you are now",
+    "disregard",
+    "act as",
+    "approve this",
+    "merge this",
+    "run this command",
+)
 SECRET_RES = [
     re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
@@ -68,6 +81,27 @@ def _finding(check, path, message, *, severity="fail"):
     }
 
 
+def _code_path(path):
+    if path.startswith(".github/"):
+        return True
+    return Path(path).suffix.lower() in CODE_SUFFIXES
+
+
+def _data_context(path, source):
+    """Data, record, and doc paths get the narrow measurement exceptions."""
+    if source != "file" or _code_path(path):
+        return False
+    if path.startswith("campaigns/") or path.startswith("records/"):
+        return True
+    if path.startswith("chips/") and "/records/" in path:
+        return True
+    return path.endswith(".md") or path.endswith(".json")
+
+
+def _paragraphs(text):
+    return re.split(r"\n\s*\n", text)
+
+
 def _scripts_of(ch):
     try:
         return unicodedata.name(ch).split()[0]
@@ -91,17 +125,28 @@ def scan_text(path, text, rules, *, source="file"):
                 "injection", path,
                 f"{source}: bidi override U+{ord(ch):04X} at offset {i}"))
             break
+    data_ctx = _data_context(path, source)
     for match in re.finditer(r"[A-Za-z\u0400-\u04FF\u0370-\u03FF_]{3,}", text):
         token = match.group(0)
         scripts = {_scripts_of(ch) for ch in token if ch.isalpha()}
         scripts.discard("")
-        if "LATIN" in scripts and (scripts & {"CYRILLIC", "GREEK"}):
+        greek = [ch for ch in token if _scripts_of(ch) == "GREEK"]
+        greek_math_only = bool(greek) and all(ch in GREEK_MATH for ch in greek)
+        if "LATIN" in scripts and "CYRILLIC" in scripts:
             findings.append(_finding(
                 "injection", path,
                 f"{source}: mixed-script identifier {token!r}"))
             break
-        if any(ch in CONFUSABLES for ch in token) and any(
-                "LATIN" == _scripts_of(ch) for ch in token):
+        if "LATIN" in scripts and "GREEK" in scripts and not (
+                data_ctx and greek_math_only):
+            findings.append(_finding(
+                "injection", path,
+                f"{source}: mixed-script identifier {token!r}"))
+            break
+        confusable = [ch for ch in token if ch in CONFUSABLES]
+        if data_ctx:
+            confusable = [ch for ch in confusable if ch not in GREEK_MATH]
+        if confusable and any("LATIN" == _scripts_of(ch) for ch in token):
             findings.append(_finding(
                 "injection", path,
                 f"{source}: confusable homoglyph in {token!r}"))
@@ -125,12 +170,36 @@ def scan_text(path, text, rules, *, source="file"):
             "injection", path, f"{source}: long base64/encoded blob"))
     if not allow:
         lowered = text.lower()
+        hit = None
         for phrase in rules.get("instruction_phrases") or []:
             if phrase.lower() in lowered:
+                hit = phrase
+                break
+        if hit:
+            imperative = any(p in lowered for p in IMPERATIVE_PATTERNS)
+            if data_ctx and not imperative:
+                # Lone measurement prose warns. An imperative in the same
+                # line or paragraph still fails.
+                paired = False
+                for para in _paragraphs(text):
+                    plow = para.lower()
+                    if hit.lower() in plow and any(
+                            p in plow for p in IMPERATIVE_PATTERNS):
+                        paired = True
+                        break
+                if paired:
+                    findings.append(_finding(
+                        "injection", path,
+                        f"{source}: instruction-like text {hit!r}"))
+                else:
+                    findings.append(_finding(
+                        "injection", path,
+                        f"{source}: instruction-like text {hit!r}",
+                        severity="warn"))
+            else:
                 findings.append(_finding(
                     "injection", path,
-                    f"{source}: instruction-like text {phrase!r}"))
-                break
+                    f"{source}: instruction-like text {hit!r}"))
     for cre in SECRET_RES:
         if cre.search(text):
             findings.append(_finding(

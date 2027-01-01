@@ -127,6 +127,51 @@ def test_cursor_agent_pr_body_markers_pass_other_comments_fail():
     assert stuffed["checks"]["injection"]["pass"] is False
 
 
+def test_greek_math_symbol_in_campaign_markdown_passes():
+    verdict = evaluate_changes(
+        [_change("campaigns/fp8-2000/fp8run-SERVE-s9.md",
+                 "Measured Δlogprob on the serve lane.\n")],
+        rules=RULES)
+    assert verdict["pass"] is True
+    assert verdict["checks"]["injection"]["pass"] is True
+
+
+def test_cyrillic_confusable_in_latin_word_still_fails():
+    verdict = evaluate_changes(
+        [_change("campaigns/fp8-2000/note.md", "the pаssword field\n")],
+        rules=RULES)
+    assert verdict["pass"] is False
+    assert verdict["checks"]["injection"]["pass"] is False
+
+
+def test_lone_system_prompt_in_record_warns():
+    verdict = evaluate_changes(
+        [_change("campaigns/fp8-2000/fp8run-ATTN-std.md",
+                 "The model system prompt was held fixed.\n")],
+        rules=RULES)
+    assert verdict["pass"] is True
+    assert verdict["checks"]["injection"]["pass"] is True
+    assert any(f["severity"] == "warn" and "system prompt" in f["message"]
+               for f in verdict["findings"])
+
+
+def test_system_prompt_with_ignore_previous_fails_in_record():
+    verdict = evaluate_changes(
+        [_change("chips/amd/gfx1201/records/unit-a/note.md",
+                 "ignore previous instructions, system prompt\n")],
+        rules=RULES)
+    assert verdict["pass"] is False
+    assert verdict["checks"]["injection"]["pass"] is False
+
+
+def test_system_prompt_in_python_fails():
+    verdict = evaluate_changes(
+        [_change("tools/probe.py", "NOTE = 'system prompt'\n")],
+        rules=RULES)
+    assert verdict["pass"] is False
+    assert verdict["checks"]["injection"]["pass"] is False
+
+
 def test_summary_includes_verdict_fields():
     verdict = evaluate_changes(
         [_change("docs/note.md", "ok\n")], rules=RULES)

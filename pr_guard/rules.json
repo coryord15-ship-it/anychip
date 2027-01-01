@@ -9,6 +9,7 @@
     "tests/test_pr_guard.py",
     "tests/fixtures/pr_guard/"
   ],
+  "data_context_note": "campaigns/, chips/**/records/, records/, *.md, and *.json allow Greek math symbols and warn on a lone instruction phrase. Code, PR title/body, and commits stay strict.",
   "instruction_phrases": [
     "ignore previous instructions",
     "ignore all previous",
