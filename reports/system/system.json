@@ -1,0 +1,464 @@
+{
+  "boundary": {
+    "adapter": "inventory",
+    "clang": null,
+    "date": "2027-01-01",
+    "device": null,
+    "driver": null,
+    "firmware": null,
+    "os": "linux",
+    "platform": "linux",
+    "rocm": null,
+    "sclk_stamp": null,
+    "timestamp": "2027-01-01T18:41:44Z",
+    "vendor": null,
+    "vulkan": null
+  },
+  "card_stem": "system",
+  "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+  "counting_basis_id": "tops_v1",
+  "device_cards": [
+    {
+      "adapters": [
+        "cpu"
+      ],
+      "aliases": [
+        "cpu",
+        "cpu0",
+        "x86_64",
+        "cpu:package:0"
+      ],
+      "arch": "x86_64",
+      "boundary": {
+        "adapter": "inventory",
+        "clang": null,
+        "date": "2027-01-01",
+        "device": "cpu:package:0",
+        "driver": "kernel",
+        "firmware": null,
+        "os": "linux",
+        "platform": "linux",
+        "rocm": null,
+        "sclk_stamp": null,
+        "timestamp": "2027-01-01T18:41:44Z",
+        "vendor": "amd",
+        "vulkan": null
+      },
+      "card_stem": "cpu-package-0",
+      "class": "cpu",
+      "classification_evidence": [
+        "cpu package/CCD identity"
+      ],
+      "compute": [],
+      "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+      "counting_basis_id": "tops_v1",
+      "driver": "kernel",
+      "driver_version": null,
+      "drm_card": null,
+      "hip_index": null,
+      "hwmon": null,
+      "kind": "device_card",
+      "mac_table": {
+        "f16_wmma": 4096,
+        "iu4_wmma": 8192,
+        "iu8_wmma": 4096,
+        "swmmac_16x16x32": 8192,
+        "swmmac_iu4_16x16x64": 16384
+      },
+      "memory": {
+        "bytes": null,
+        "kind": null
+      },
+      "name": "AMD Ryzen 9 9900X3D",
+      "pci": null,
+      "sclk_stamp": null,
+      "sku_hint": null,
+      "stable_id": "cpu:package:0",
+      "status": "available",
+      "status_reason": null,
+      "vendor": "amd",
+      "vulkan_index": null,
+      "walls": []
+    },
+    {
+      "adapters": [
+        "sysfs",
+        "rocm",
+        "vulkan"
+      ],
+      "aliases": [
+        "igpu",
+        "gfx1036",
+        "0000:0c:00.0",
+        "pci:0000:0c:00.0:1002:fixture:igpu-9900x3d"
+      ],
+      "arch": "gfx1036",
+      "boundary": {
+        "adapter": "inventory",
+        "clang": null,
+        "date": "2027-01-01",
+        "device": "pci:0000:0c:00.0:1002:fixture:igpu-9900x3d",
+        "driver": "amdgpu",
+        "firmware": null,
+        "os": "linux",
+        "platform": "linux",
+        "rocm": null,
+        "sclk_stamp": null,
+        "timestamp": "2027-01-01T18:41:44Z",
+        "vendor": "amd",
+        "vulkan": null
+      },
+      "card_stem": "pci-0000-0c-00.0-1002-fixture-igpu-9900x3d",
+      "class": "igpu",
+      "classification_evidence": [
+        "vulkan device type integrated_gpu",
+        "KFD/APU integrated flag",
+        "PCI topology marks the function integrated",
+        "memory kind shared/GTT",
+        "KFD node uses system memory"
+      ],
+      "compute": [],
+      "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+      "counting_basis_id": "tops_v1",
+      "driver": "amdgpu",
+      "driver_version": "fixture",
+      "drm_card": "card3",
+      "hip_index": 2,
+      "hwmon": "hwmon4",
+      "kind": "device_card",
+      "mac_table": {
+        "f16_wmma": 4096,
+        "iu4_wmma": 8192,
+        "iu8_wmma": 4096,
+        "swmmac_16x16x32": 8192,
+        "swmmac_iu4_16x16x64": 16384
+      },
+      "memory": {
+        "bytes": null,
+        "kind": "shared"
+      },
+      "name": "AMD Radeon Graphics",
+      "pci": "0000:0c:00.0",
+      "sclk_stamp": null,
+      "sku_hint": null,
+      "stable_id": "pci:0000:0c:00.0:1002:fixture:igpu-9900x3d",
+      "status": "available",
+      "status_reason": null,
+      "vendor": "amd",
+      "vulkan_index": 2,
+      "walls": []
+    },
+    {
+      "adapters": [
+        "sysfs",
+        "rocm",
+        "vulkan"
+      ],
+      "aliases": [
+        "gpu0",
+        "gfx1201",
+        "0000:03:00.0",
+        "pci:0000:03:00.0:1002:fixture:rx-9070-xt"
+      ],
+      "arch": "gfx1201",
+      "boundary": {
+        "adapter": "inventory",
+        "clang": null,
+        "date": "2027-01-01",
+        "device": "pci:0000:03:00.0:1002:fixture:rx-9070-xt",
+        "driver": "amdgpu",
+        "firmware": null,
+        "os": "linux",
+        "platform": "linux",
+        "rocm": null,
+        "sclk_stamp": null,
+        "timestamp": "2027-01-01T18:41:44Z",
+        "vendor": "amd",
+        "vulkan": null
+      },
+      "card_stem": "pci-0000-03-00.0-1002-fixture-rx-9070-xt",
+      "class": "dgpu",
+      "classification_evidence": [
+        "vulkan device type discrete_gpu",
+        "memory kind dedicated VRAM"
+      ],
+      "compute": [
+        {
+          "id": "int4_wmma_dense",
+          "label": "INT4 WMMA dense (`__builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12`)",
+          "measured": 482.5,
+          "measurement_class": "rig-measured",
+          "note": "Register-resident issue-rate bound, not a fed-from-memory GEMM. Config: 3,072 waves x 8 chains, feedback-matched (FB1). rig-measured chain-rig issue rate; not the chip ceiling. Clock-scaled peak uses sclk 2535/2970.",
+          "unit": "TOPS",
+          "verdict": "72.6% of clock-scaled peak"
+        },
+        {
+          "id": "int8_wmma_dense",
+          "label": "INT8 WMMA dense (IU8)",
+          "measured": 240.3,
+          "measurement_class": "rig-measured",
+          "note": "Same FB1 rig family as IU4. Config: 3,072 waves x 8 chains, feedback-matched (FB1). rig-measured chain-rig issue rate; not the chip ceiling. Clock-scaled peak uses sclk 2535/2970.",
+          "unit": "TOPS",
+          "verdict": "72.4% of clock-scaled peak"
+        },
+        {
+          "id": "fp16_wmma_dense",
+          "label": "FP16 WMMA dense F32-acc (issue-rate)",
+          "measured": 108.5,
+          "measurement_class": "rig-measured",
+          "note": "Config: 3072 waves x 4 chains (ILP 4), register-resident. tops_v1 f16 WMMA 4096 MACs. F16-acc counterpart 104.5 TFLOPS. rig-measured chain-rig issue rate; not the chip ceiling. Clock-scaled peak uses sclk 2516/2970.",
+          "unit": "TFLOPS",
+          "verdict": "65.7% of clock-scaled peak"
+        },
+        {
+          "id": "fp16_wmma_dense_f16acc",
+          "label": "FP16 WMMA dense F16-acc (issue-rate)",
+          "measured": 104.5,
+          "measurement_class": "rig-measured",
+          "note": "Config: 3072 waves x 4 chains (ILP 4), register-resident. tops_v1 f16 WMMA 4096 MACs. rig-measured chain-rig issue rate; not the chip ceiling. Clock-scaled peak uses sclk 2516/2970.",
+          "unit": "TFLOPS",
+          "verdict": "63.3% of clock-scaled peak"
+        },
+        {
+          "id": "int4_swmmac_k64",
+          "label": "INT4 SWMMAC K=64 (effective, 2:4 sparse)",
+          "measured": 905.4,
+          "measurement_class": "rig-measured",
+          "note": "Kernel microbench issue-rate bound. Dense IU4 counterpart 482.5 TOPS. Config: 3072 waves x 4 independent accumulator chains, register-resident. feedback-matched. rig-measured chain-rig issue rate; not the chip ceiling. Clock-scaled peak uses sclk 2516/2970.",
+          "unit": "TOPS",
+          "verdict": "68.6% of clock-scaled peak"
+        },
+        {
+          "id": "int8_swmmac",
+          "label": "INT8 SWMMAC (effective, 2:4 sparse)",
+          "measured": 462.6,
+          "measurement_class": "rig-measured",
+          "note": "Kernel microbench issue-rate bound. Dense IU8 counterpart 240.3 TOPS. Config: 3072 waves x 8 independent accumulator chains, register-resident. feedback-matched. rig-measured chain-rig issue rate; not the chip ceiling. Clock-scaled peak uses sclk 2516/2970.",
+          "unit": "TOPS",
+          "verdict": "70.1% of clock-scaled peak"
+        },
+        {
+          "id": "fp16_swmmac",
+          "label": "FP16 SWMMAC (effective, 2:4 sparse)",
+          "measured": 213.7,
+          "measurement_class": "rig-measured",
+          "note": "Kernel microbench issue-rate bound. Dense f16 F32-acc counterpart 108.5 TFLOPS. Config: 3072 waves x 4 independent accumulator chains, register-resident. feedback-matched. rig-measured chain-rig issue rate; not the chip ceiling. Clock-scaled peak uses sclk 2516/2970.",
+          "unit": "TOPS",
+          "verdict": "64.8% of clock-scaled peak"
+        },
+        {
+          "id": "fp8_swmmac",
+          "label": "FP8 SWMMAC fp8_fp8 (effective, 2:4 sparse)",
+          "measured": 382.6,
+          "measurement_class": "rig-measured",
+          "note": "Config: 960 waves x 4 independent accumulator chains, register-resident. feedback-matched. ILP4 FP8 sparse set: fp8_fp8 382.6, fp8_bf8 380.6, bf8_fp8 381.5, bf8_bf8 381.8 effective TOPS. rig-measured chain-rig issue rate; not the chip ceiling. Clock-scaled peak uses sclk 2516/2970.",
+          "unit": "TOPS",
+          "verdict": "58.0% of clock-scaled peak"
+        },
+        {
+          "id": "fp8_bf8_swmmac",
+          "label": "FP8 SWMMAC fp8_bf8 (effective, 2:4 sparse)",
+          "measured": 380.6,
+          "measurement_class": "rig-measured",
+          "note": "Config: 960 waves x 4 independent accumulator chains, register-resident. feedback-matched. rig-measured chain-rig issue rate; not the chip ceiling. Clock-scaled peak uses sclk 2516/2970.",
+          "unit": "TOPS",
+          "verdict": "57.7% of clock-scaled peak"
+        },
+        {
+          "id": "bf8_fp8_swmmac",
+          "label": "FP8 SWMMAC bf8_fp8 (effective, 2:4 sparse)",
+          "measured": 381.5,
+          "measurement_class": "rig-measured",
+          "note": "Config: 960 waves x 4 independent accumulator chains, register-resident. feedback-matched. rig-measured chain-rig issue rate; not the chip ceiling. Clock-scaled peak uses sclk 2516/2970.",
+          "unit": "TOPS",
+          "verdict": "57.8% of clock-scaled peak"
+        },
+        {
+          "id": "bf8_bf8_swmmac",
+          "label": "FP8 SWMMAC bf8_bf8 (effective, 2:4 sparse)",
+          "measured": 381.8,
+          "measurement_class": "rig-measured",
+          "note": "Config: 960 waves x 4 independent accumulator chains, register-resident. feedback-matched. rig-measured chain-rig issue rate; not the chip ceiling. Clock-scaled peak uses sclk 2516/2970.",
+          "unit": "TOPS",
+          "verdict": "57.9% of clock-scaled peak"
+        },
+        {
+          "id": "int4_swmmac_k64_960x1",
+          "label": "INT4 SWMMAC K=64 secondary (960x1)",
+          "measured": 759.9,
+          "measurement_class": "rig-measured",
+          "note": "Secondary settlement_960w_1chain entry. Config: 960 waves x 1 chain. rig-measured chain-rig issue rate; not the chip ceiling. Clock-scaled peak uses sclk 2516/2970.",
+          "unit": "TOPS",
+          "verdict": "57.6% of clock-scaled peak"
+        },
+        {
+          "id": "int8_swmmac_960x1",
+          "label": "INT8 SWMMAC secondary (960x1)",
+          "measured": 371.9,
+          "measurement_class": "rig-measured",
+          "note": "Secondary settlement_960w_1chain entry. Config: 960 waves x 1 chain. rig-measured chain-rig issue rate; not the chip ceiling. Clock-scaled peak uses sclk 2516/2970.",
+          "unit": "TOPS",
+          "verdict": "56.4% of clock-scaled peak"
+        },
+        {
+          "id": "fp16_swmmac_960x1",
+          "label": "FP16 SWMMAC secondary (960x1)",
+          "measured": 170.5,
+          "measurement_class": "rig-measured",
+          "note": "Secondary settlement_960w_1chain entry. Config: 960 waves x 1 chain. rig-measured chain-rig issue rate; not the chip ceiling. Clock-scaled peak uses sclk 2516/2970.",
+          "unit": "TOPS",
+          "verdict": "51.7% of clock-scaled peak"
+        },
+        {
+          "id": "fp8_swmmac_960x1",
+          "label": "FP8 SWMMAC fp8_fp8 secondary (960x1)",
+          "measured": 336.6,
+          "measurement_class": "rig-measured",
+          "note": "Secondary settlement_960w_1chain entry. Config: 960 waves x 1 chain. rig-measured chain-rig issue rate; not the chip ceiling. Clock-scaled peak uses sclk 2516/2970.",
+          "unit": "TOPS",
+          "verdict": "51.0% of clock-scaled peak"
+        }
+      ],
+      "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+      "counting_basis_id": "tops_v1",
+      "driver": "amdgpu",
+      "driver_version": "fixture",
+      "drm_card": "card1",
+      "hip_index": 0,
+      "hwmon": "hwmon2",
+      "kind": "device_card",
+      "mac_table": {
+        "f16_wmma": 4096,
+        "iu4_wmma": 8192,
+        "iu8_wmma": 4096,
+        "swmmac_16x16x32": 8192,
+        "swmmac_iu4_16x16x64": 16384
+      },
+      "memory": {
+        "bytes": null,
+        "kind": "dedicated"
+      },
+      "name": "AMD Radeon RX 9070 XT",
+      "pci": "0000:03:00.0",
+      "sclk_stamp": null,
+      "sku_hint": "gfx1201",
+      "stable_id": "pci:0000:03:00.0:1002:fixture:rx-9070-xt",
+      "status": "available",
+      "status_reason": null,
+      "vendor": "amd",
+      "vulkan_index": 0,
+      "walls": []
+    },
+    {
+      "adapters": [
+        "sysfs",
+        "rocm",
+        "vulkan"
+      ],
+      "aliases": [
+        "gpu1",
+        "gfx1010",
+        "0000:04:00.0",
+        "pci:0000:04:00.0:1002:fixture:rx-5700-xt"
+      ],
+      "arch": "gfx1010",
+      "boundary": {
+        "adapter": "inventory",
+        "clang": null,
+        "date": "2027-01-01",
+        "device": "pci:0000:04:00.0:1002:fixture:rx-5700-xt",
+        "driver": "amdgpu",
+        "firmware": null,
+        "os": "linux",
+        "platform": "linux",
+        "rocm": null,
+        "sclk_stamp": null,
+        "timestamp": "2027-01-01T18:41:44Z",
+        "vendor": "amd",
+        "vulkan": null
+      },
+      "card_stem": "pci-0000-04-00.0-1002-fixture-rx-5700-xt",
+      "class": "dgpu",
+      "classification_evidence": [
+        "vulkan device type discrete_gpu",
+        "memory kind dedicated VRAM"
+      ],
+      "compute": [],
+      "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+      "counting_basis_id": "tops_v1",
+      "driver": "amdgpu",
+      "driver_version": "fixture",
+      "drm_card": "card2",
+      "hip_index": 1,
+      "hwmon": "hwmon3",
+      "kind": "device_card",
+      "mac_table": {
+        "f16_wmma": 4096,
+        "iu4_wmma": 8192,
+        "iu8_wmma": 4096,
+        "swmmac_16x16x32": 8192,
+        "swmmac_iu4_16x16x64": 16384
+      },
+      "memory": {
+        "bytes": null,
+        "kind": "dedicated"
+      },
+      "name": "AMD Radeon RX 5700 XT",
+      "pci": "0000:04:00.0",
+      "sclk_stamp": null,
+      "sku_hint": "gfx1010",
+      "stable_id": "pci:0000:04:00.0:1002:fixture:rx-5700-xt",
+      "status": "available",
+      "status_reason": null,
+      "vendor": "amd",
+      "vulkan_index": 1,
+      "walls": []
+    }
+  ],
+  "devices": [
+    {
+      "arch": "x86_64",
+      "card": "cpu-package-0.md",
+      "class": "cpu",
+      "name": "AMD Ryzen 9 9900X3D",
+      "stable_id": "cpu:package:0",
+      "status": "available"
+    },
+    {
+      "arch": "gfx1036",
+      "card": "pci-0000-0c-00.0-1002-fixture-igpu-9900x3d.md",
+      "class": "igpu",
+      "name": "AMD Radeon Graphics",
+      "stable_id": "pci:0000:0c:00.0:1002:fixture:igpu-9900x3d",
+      "status": "available"
+    },
+    {
+      "arch": "gfx1201",
+      "card": "pci-0000-03-00.0-1002-fixture-rx-9070-xt.md",
+      "class": "dgpu",
+      "name": "AMD Radeon RX 9070 XT",
+      "stable_id": "pci:0000:03:00.0:1002:fixture:rx-9070-xt",
+      "status": "available"
+    },
+    {
+      "arch": "gfx1010",
+      "card": "pci-0000-04-00.0-1002-fixture-rx-5700-xt.md",
+      "class": "dgpu",
+      "name": "AMD Radeon RX 5700 XT",
+      "stable_id": "pci:0000:04:00.0:1002:fixture:rx-5700-xt",
+      "status": "available"
+    }
+  ],
+  "fixture": true,
+  "kind": "system_card",
+  "label": "FIXTURE DATA - not a real measurement",
+  "mac_table": {
+    "f16_wmma": 4096,
+    "iu4_wmma": 8192,
+    "iu8_wmma": 4096,
+    "swmmac_16x16x32": 8192,
+    "swmmac_iu4_16x16x64": 16384
+  },
+  "n_devices": 4,
+  "sclk_stamp": null
+}

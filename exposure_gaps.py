@@ -614,7 +614,7 @@ def _gfx1201_family_evidence(root):
     }
     for key, (value, _label) in sparse_raw.items():
         if value is None:
-            raise ValueError(f"{key} missing settlement_960w_1chain in profile")
+            raise ValueError(f"{key} missing settled sparse headline in profile")
 
     ev["v_swmmac"] = {
         "label": FAMILY_LABELS["v_swmmac"],

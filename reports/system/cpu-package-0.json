@@ -1,0 +1,62 @@
+{
+  "adapters": [
+    "cpu"
+  ],
+  "aliases": [
+    "cpu",
+    "cpu0",
+    "x86_64",
+    "cpu:package:0"
+  ],
+  "arch": "x86_64",
+  "boundary": {
+    "adapter": "inventory",
+    "clang": null,
+    "date": "2027-01-01",
+    "device": "cpu:package:0",
+    "driver": "kernel",
+    "firmware": null,
+    "os": "linux",
+    "platform": "linux",
+    "rocm": null,
+    "sclk_stamp": null,
+    "timestamp": "2027-01-01T18:41:44Z",
+    "vendor": "amd",
+    "vulkan": null
+  },
+  "card_stem": "cpu-package-0",
+  "class": "cpu",
+  "classification_evidence": [
+    "cpu package/CCD identity"
+  ],
+  "compute": [],
+  "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+  "counting_basis_id": "tops_v1",
+  "driver": "kernel",
+  "driver_version": null,
+  "drm_card": null,
+  "hip_index": null,
+  "hwmon": null,
+  "kind": "device_card",
+  "mac_table": {
+    "f16_wmma": 4096,
+    "iu4_wmma": 8192,
+    "iu8_wmma": 4096,
+    "swmmac_16x16x32": 8192,
+    "swmmac_iu4_16x16x64": 16384
+  },
+  "memory": {
+    "bytes": null,
+    "kind": null
+  },
+  "name": "AMD Ryzen 9 9900X3D",
+  "pci": null,
+  "sclk_stamp": null,
+  "sku_hint": null,
+  "stable_id": "cpu:package:0",
+  "status": "available",
+  "status_reason": null,
+  "vendor": "amd",
+  "vulkan_index": null,
+  "walls": []
+}

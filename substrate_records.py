@@ -70,30 +70,55 @@ def current_dense(entry):
     }
 
 
+def _sparse_stamp(swmmac, block_rec=None):
+    if block_rec and block_rec.get("sclk_mhz_median_stamped") is not None:
+        return block_rec.get("sclk_mhz_median_stamped")
+    clock = ((swmmac.get("boundary") or {}).get("clock") or "")
+    match = re.search(r"sclk median\s+([0-9,]+)\s*MHz", clock)
+    if match:
+        return int(match.group(1).replace(",", ""))
+    return None
+
+
 def current_sparse(swmmac, key):
+    """Headline sparse figure: settlement_best, else settlement_ilp4, else 960x1."""
     swmmac = swmmac or {}
     block = ((swmmac.get("measured_eff_tops") or {}).get(key) or {})
-    value = block.get("settlement_960w_1chain")
-    cfg = swmmac.get("settlement_config") or {}
-    sclk = cfg.get("sclk_mhz_median_stamped")
-    if sclk is None:
-        clock = ((swmmac.get("boundary") or {}).get("clock") or "")
-        match = re.search(r"sclk median\s+([0-9,]+)\s*MHz", clock)
-        if match:
-            sclk = int(match.group(1).replace(",", ""))
+    best = block.get("settlement_best") or {}
+    ilp4 = block.get("settlement_ilp4") or {}
+    secondary = block.get("settlement_960w_1chain")
+    if best.get("eff_tops") is not None:
+        headline = best
+        source = f"measured_eff_tops.{key}.settlement_best"
+        feedback = "feedback-matched"
+    elif ilp4.get("eff_tops") is not None:
+        headline = ilp4
+        source = f"measured_eff_tops.{key}.settlement_ilp4"
+        feedback = "feedback-matched"
+    else:
+        headline = {}
+        source = f"measured_eff_tops.{key}.settlement_960w_1chain"
+        feedback = None
+    measured = headline.get("eff_tops")
+    if measured is None:
+        measured = secondary
+    klass = None
+    if "rig-measured" in str(headline.get("measurement_class") or ""):
+        klass = "rig-measured"
+    else:
+        klass = measurement_class(swmmac)
     return {
-        "measured": value,
-        "sclk_mhz": sclk,
-        "source_field": f"measured_eff_tops.{key}.settlement_960w_1chain",
-        "measurement_class": measurement_class(swmmac),
+        "measured": measured,
+        "sclk_mhz": _sparse_stamp(swmmac, headline or None),
+        "source_field": source,
+        "measurement_class": klass,
         "boundary": swmmac.get("boundary"),
         "why_unstamped": block.get("why_session_unstamped"),
-        "config": cfg.get("label") or "960 waves x 1 chain",
-        "feedback_matched": cfg.get("feedback_matched") or "NOT IN RECORDS",
-        "two_add": cfg.get("two_add") or "NOT IN RECORDS",
-        "best_feedback_matched_config": (
-            cfg.get("best_feedback_matched_config") or "NOT IN RECORDS"),
-        "ilp4": cfg.get("ilp4_fp8_eff_tops") or "NOT IN RECORDS",
+        "config": headline.get("config") or "960 waves x 1 chain",
+        "feedback_matched": feedback,
+        "secondary_960w_1chain": secondary,
+        "job_id": headline.get("job_id"),
+        "gops": headline.get("gops"),
     }
 
 
