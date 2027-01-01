@@ -22,6 +22,11 @@ stays a GPU window (builds and probes unload models); the decision logic
 - what runs, in what order, and what the tool SAYS about it - lives here
 and is fully tested.
 
+After bring-up, the all-format battery is scheduled by
+battery_scheduler.py (staged order: validity/census, pilot, value-per-time
+full runs, deepest cells last). The conductor still owns card bring-up;
+the battery scheduler owns the measurement grid.
+
 Dossier JSON: {"name": ..., "target": "gfxXXXX",
                "spec": {bw_gbs, ic_mb, peaks_tf{...}},
                "libraries": {"hipblaslt": "present|absent",
