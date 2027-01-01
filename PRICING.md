@@ -17,9 +17,16 @@ definitions of a run.
 
 Chip and hardware vendors, meaning companies that design or sell
 the chips being tested, must contact the licensor for vendor
-pricing.
+pricing. Contact: coryord15@gmail.com.
 
 Contact the licensor to request a commercial license.
+Contact: coryord15@gmail.com.
+
+Paid commercial license holders, per-run or annual, are not
+required to share results and may keep them private, including
+results for unreleased, pre-production, or prototype chips and
+for failing or broken hardware. Vendor licenses include the same
+private-results right.
 
 ## Free tiers
 
@@ -30,6 +37,14 @@ Contact the licensor to request a commercial license.
   AnyChip without a paid license, subject to `LICENSE` and
   `LICENSE-ADDENDUM.md`.
 
+Free use is conditioned on contributing run results back to the
+AnyChip project, as `LICENSE-ADDENDUM.md` describes. Results mean
+hardware identifiers, software versions, and measurements only.
+Do not include personal data, credentials, customer data, or
+unrelated system information. The project will not ask for those.
+
 The free tiers do not include permission to train machine-learning
 models on the software, source, documentation, idea catalogs,
 records, or results.
+
+Anyone may choose to share results voluntarily.
