@@ -515,4 +515,4 @@ material (`evidence/excerpts/`) — moved, never edited.
 
 ## License
 
-MIT — see `LICENSE`.
+AnyChip is source-available under the PolyForm Small Business License 1.0.0 in `LICENSE`, plus the additional terms in `LICENSE-ADDENDUM.md`. Individuals and organizations covered by the small-business grant may use it without a paid license if they contribute each run's results back to the project; organizations outside that grant need a paid commercial license, with prices in `PRICING.md`, and may keep results private. No one may use the software, source, documentation, idea catalogs, records, or results to train machine-learning models without a separate written license, and running AnyChip through an AI assistant on your own hardware is permitted and is not training. Earlier commits published under the MIT License keep the MIT License for those versions. Contact: coryord15@gmail.com.

@@ -1,0 +1,30 @@
+# Disallow AI training crawlers for this repository.
+# Running AnyChip through an AI assistant on your own hardware is
+# permitted by LICENSE-ADDENDUM.md and is not training.
+
+User-Agent: GPTBot
+Disallow: /
+
+User-Agent: ClaudeBot
+Disallow: /
+
+User-Agent: Google-Extended
+Disallow: /
+
+User-Agent: CCBot
+Disallow: /
+
+User-Agent: anthropic-ai
+Disallow: /
+
+User-Agent: Bytespider
+Disallow: /
+
+User-Agent: PerplexityBot
+Disallow: /
+
+User-Agent: meta-externalagent
+Disallow: /
+
+User-Agent: Applebot-Extended
+Disallow: /
