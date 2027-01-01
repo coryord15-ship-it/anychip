@@ -7,7 +7,7 @@ name = "anychip"
 version = "0.1.0"
 description = "ROCm bring-up toolkit: target-readiness checker, rocm-doctor, kernel-pick winner registry, roofline predictor, dtype/capability tables"
 readme = "README.md"
-license = { text = "MIT" }
+license = { text = "LicenseRef-PolyForm-Small-Business-1.0.0 with LICENSE-ADDENDUM.md" }
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.24",
