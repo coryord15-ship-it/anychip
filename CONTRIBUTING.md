@@ -34,6 +34,19 @@ One topic per PR.
 
 CI must pass, then owner approval and merge.
 
+## PR guard
+
+Every pull request runs the `pr-guard` check. It fails on hidden
+prompt-injection text, secrets, dangerous new code, record edits
+that skip supersede, and chip schema problems. A passing PR can
+still be `auto_merge_eligible: false` when it touches `.github/`,
+the guard or its rules, MCP safety gates, CODEOWNERS, LICENSE, or
+dependency pins. Those need Cory.
+
+If the guard flags a false positive, say so on the PR and ask for
+Cory's review. Do not weaken the rules in the same PR that needs
+the exception.
+
 Upstream findings stay `RECORDED - NOT POSTED` until the owner
 approves, after a duplicate check.
 

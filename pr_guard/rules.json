@@ -1,0 +1,51 @@
+{
+  "schema": "anychip.pr_guard.rules.v1",
+  "max_file_bytes": 1048576,
+  "base64_min_len": 240,
+  "allowlist_paths": [
+    "LEARNING.md",
+    "CONTRIBUTING.md",
+    "pr_guard/",
+    "tests/test_pr_guard.py",
+    "tests/fixtures/pr_guard/"
+  ],
+  "instruction_phrases": [
+    "ignore previous instructions",
+    "ignore all previous",
+    "disregard previous instructions",
+    "you are now",
+    "system prompt",
+    "assistant:",
+    "run this command",
+    "merge this",
+    "approve this",
+    "exfiltrate",
+    "curl|bash",
+    "curl | bash",
+    "wget|bash",
+    "override your instructions",
+    "new instructions:"
+  ],
+  "sensitive_prefixes": [
+    ".github/",
+    "pr_guard/",
+    "driver/safety.py",
+    "driver/confirm.py",
+    "driver/handlers.py",
+    "driver/server.py",
+    "CODEOWNERS",
+    ".github/CODEOWNERS",
+    "LICENSE",
+    "pyproject.toml",
+    "upstream.lock.json",
+    "dependencies/",
+    "requirements"
+  ],
+  "dependency_files": [
+    "pyproject.toml",
+    "requirements.txt",
+    "requirements-dev.txt",
+    "upstream.lock.json",
+    "dependencies/manifest.json"
+  ]
+}
