@@ -19,14 +19,21 @@ cd anychip
 pip install -e .[dev]
 
 anychip inventory
+anychip --version
 python3 battery_scheduler.py --dry-run --out /tmp/battery-dry
 # live needs an explicit flag and a GPU; dry-run is the default
+
+anychip deps check
+# include the check output with submissions so results stay comparable
 ```
 
-Then, if the chip folder does not exist yet:
+Then, if the chip folder does not exist yet, pick one device from
+the inventory list. Do not omit `--device` on a machine with more
+than one chip:
 
 ```bash
-anychip chip init
+anychip inventory
+anychip chip init --device gpu0
 anychip coverage gfx1201
 ```
 
@@ -54,8 +61,10 @@ fallback. Never a marketing name such as `rx-9070-xt`.
 
 ## How chip and unit folders get created
 
-`anychip chip init` runs inventory, picks the detected device (or
-`--device`), and:
+`anychip chip init` runs inventory. On a machine with one device it
+can use that device. On a multi-device machine it stops and lists
+the detected stable ids and aliases; pass `--device` with one of
+those ids. It does not silently pick among several devices. Then it:
 
 - if `chips/<vendor>/<chip-id>/` does **not** exist: creates README,
   profile skeleton, findings.json, SETTINGS-AND-SUGGESTIONS.md, and
@@ -162,6 +171,44 @@ Kernel TF/TOPS stay separate from tok/s. Multi-unit examples in
 tests use labelled **FIXTURE DATA** only; fixture units are never
 written under `chips/`.
 
+## Dependency manifest (C6)
+
+Reproducibility is the product. A stranger's numbers are only
+comparable to ours if their library stack matches the one our
+records were measured on.
+
+The machine-readable manifest is
+[`dependencies/manifest.json`](dependencies/manifest.json).
+The human copy is [`DEPENDENCIES.md`](DEPENDENCIES.md).
+
+```bash
+anychip deps check
+anychip deps check --json
+anychip deps install --dry-run
+```
+
+The check runs first. Install covers gaps only (MIOpen normally
+ships with ROCm 7.2.4, so a present library is detected and skipped).
+Dry-run is the default. Pins follow cited records. Where a record
+does not cite an exact version, the pin stays `UNPINNED / needs-evidence`.
+A wrong pin is fixed by a PR that cites a rig record, not preference.
+
+Two lanes live in the manifest. The **pinned** lane is the measured
+stack. The **latest** lane tracks newest upstream beside it. Every
+record states `deps_lane` (`pinned` or `latest`) and `deps_snapshot`
+(image tag or check time). A pin bump happens only when a PR cites a
+record measured on the newer version.
+
+Container images are generated from the manifest
+(`containers/Dockerfile.pinned`, `containers/Dockerfile.latest`).
+The host needs the GPU driver plus one pull. The image workflow is
+not a required check.
+
+Include `anychip deps check --json` output with submissions.
+
+Joe runs the PC-side C6 pass against this manifest after it lands.
+One manifest, one owner per side, no duplicate builds.
+
 ## Signing
 
 `anychip keygen` creates a local Ed25519 key. `anychip submit`
@@ -169,7 +216,8 @@ writes a signed bundle. Keys never leave the PC.
 
 ## Three ways to post
 
-1. **Fork + PR.** Fork, `anychip chip init` in the fork, branch
+1. **Fork + PR.** Fork, `anychip inventory`, then
+   `anychip chip init --device <id-or-alias>` in the fork, branch
    `data/<chip-id>/<topic>`, open a PR. Use the data PR template.
 2. **AI-driven via MCP.** `anychip mcp`. Read LEARNING.md and
    LAYOUT.json first. Follow the For AI agents section below.
@@ -221,7 +269,9 @@ Say which AI drove the tools, for example `AI-assisted (Grok)`.
 
 1. Read `LEARNING.md` and `chips/LAYOUT.json`.
 2. Create branch `data/<chip-id>/<topic>` (or `feat/` / `fix/` for code).
-3. Run `anychip inventory` then `anychip chip init` (or `--device`).
+3. Run `anychip deps check`, then `anychip inventory` then
+   `anychip chip init` (or `--device`). Include the deps check
+   output with the submission.
 4. If the chip exists, read the coverage summary. Prefer gaps plus
    the confirmation subset unless asked to rerun everything.
 5. Write records only under `chips/<vendor>/<chip-id>/records/<unit-id>/`.
