@@ -380,30 +380,39 @@ and how fast?" Nobody answers it with boundary-tagged measurements.
 a CPU-testable harness skeleton; report-card template renders for an AI box
 from fixture data (all rows UNVERIFIED until real runs).
 
-### Phase 12 — Expand the 2,000 questions to every data type
+### Phase 12 — Expand the 2,000 ideas to every data type
 
 **Status:** Built and merged — [#17](https://github.com/coryord15-ship-it/anychip/pull/17)
 landed via [#22](https://github.com/coryord15-ship-it/anychip/pull/22)
 
-**Why:** the fp8-2000 ledger is FP8-only (1,789 done / 4 answered / 183
-blocked / 24 not runnable); the approved per-format expansion was designed but
-never committed or run. Estimated ~21,600 carried-over question instances
-across 12 format targets (estimate, to be replaced by the real count).
+**Why:** the 2,000 ideas apply to every data type, not only FP8. The
+historical FP8 ledger and `fp8run-*.md` files stay FP8 measurement
+records under their real names. The catalog home is type-neutral:
+`campaigns/ideas-catalog/`, with a shim that still loads
+`campaigns/fp8-2000/`.
 
-**Depends on:** Joe committing `fp8-2000-ideas.md` (question text),
-`fp8run-*.md` results, `FORMAT-ROSTER.md`, `GRID-RULES.md`
-(CORE/ROLE/SCALEQ/HOME/FLOATSPEC/BLOCK tag definitions), `QUEUE.md`. The
-framework below can be built before that, against fixtures.
+**Depends on:** Joe committing `campaigns/ideas-catalog/ideas.json`
+(question text: `n`, `family`, `text`; the old `campaigns/fp8-2000/`
+path still loads), `FORMAT-ROSTER.md`, `GRID-RULES.md`
+(CORE/ROLE/SCALEQ/HOME/FLOATSPEC/BLOCK tag definitions and 2,000
+designed tag counts), `QUEUE.md`. Hand-assigned per-id tag lines
+were never materialized. When ideas and GRID-RULES are present, a
+deterministic tagger derives tags and labels them DERIVED, with the
+rule version and GRID-RULES sha. Stats list derived versus designed
+counts and any mismatch. Historical `fp8run-*.md` files remain FP8
+measurement records. Without ideas and GRID-RULES, stats stay
+FIXTURE DATA.
 
 **Build:**
 
-- `questions/` catalog loader: one record per question (id, family, tag, text,
-  applicability per format: as-is / adapt / format-only), imported from the
-  committed catalog.
-- Per-format expander: generates the question set for each format in the
-  registry (FP16, BF16, FP32, TF32, FP64, FP8 E4M3/E5M2 and other 8-bit
-  splits, INT8, INT4, FP4/MX/NVFP4/FP6, quant methods, posits/LNS
-  accuracy-only), with adaptation notes where the question changes meaning.
+- `questions/` catalog loader: one record per idea (id, family, tag, text,
+  `applies_to`), imported from the type-neutral catalog. Idea text is not
+  rewritten. Default `applies_to` is all dtypes. An idea whose text names a
+  specific type is flagged for review and listed in stats; it is not
+  silently dropped or expanded.
+- Expander: each expandable idea crosses every applicable dtype and every
+  applicable Phase 13 family (23). Instance count is expandable ideas ×
+  applicable dtypes × applicable families.
 - Scheduler axis: questions become an axis `battery_scheduler.py` can order
   (stage 0–3 rules, sentinel, resume), plus a per-type filter so non-GEMM
   types (e.g. `power_state_hold`, `rotation_incoherence`) stop getting GEMM

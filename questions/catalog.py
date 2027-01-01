@@ -62,8 +62,31 @@ def parse_ledger(path):
     return rows
 
 
+def parse_ideas_json(path):
+    """Parse ideas.json entries: n, family, text. Does not invent tags."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if isinstance(data, dict):
+        rows = data.get("ideas") or data.get("entries") or data.get("questions")
+        if rows is None:
+            rows = [
+                value for value in data.values()
+                if isinstance(value, dict) and "text" in value
+            ]
+    else:
+        rows = data
+    found = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        if row.get("n") is None or not row.get("text"):
+            continue
+        qid = f"{int(row['n']):04d}"
+        found[qid] = str(row["text"]).strip()
+    return found
+
+
 def parse_ideas(path):
-    """Parse numbered question text from a committed ideas file."""
+    """Parse numbered question text from a committed ideas markdown file."""
     found = {}
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         raw = line.strip()
@@ -132,7 +155,7 @@ def _fixture_text(row):
         "FIXTURE DATA:",
         f"question {row['id']}",
         f"family {row['family']}.",
-        "Real question text is not committed (fp8-2000-ideas.md absent).",
+        "Real question text is not committed (ideas.json absent).",
     ]
     if row.get("batch_pointer"):
         bits.append(
@@ -146,6 +169,29 @@ def _registry_profiles(registry=None):
     if registry is None:
         registry = dtype_registry.load_registry()
     return [format_profile(entry) for entry in registry["types"]], registry
+
+
+_TYPE_TOKEN = re.compile(
+    r"\b("
+    r"fp8|e4m3fnuz|e5m2fnuz|e4m3fn|e5m2|e4m3|e3m4|e2m5|e6m1|"
+    r"fp16|bf16|tf32|fp32|fp64|fp4|fp6|mxfp8|mxfp6|mxfp4|mxint8|nvfp4|"
+    r"int4|int8|uint8|int16|posit8|posit16|lns16"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def classify_applies_to(text):
+    """Default all dtypes. Type-specific wording is flagged, not guessed."""
+    match = _TYPE_TOKEN.search(text or "")
+    if match:
+        return {
+            "applies_to": "review",
+            "review_reason": (
+                f"idea text names {match.group(1)}; review before expanding"
+            ),
+        }
+    return {"applies_to": "all", "review_reason": None}
 
 
 def _applicability_map(question, profiles):
@@ -170,18 +216,23 @@ def load_catalog(*, root=None, registry=None):
     ledger_path = presence["ledger"]
     if not presence["ledger_present"]:
         raise FileNotFoundError(
-            "campaigns/fp8-2000/LEDGER.md is required to key the 2,000 ids"
+            "ideas catalog LEDGER.md is required to key the 2,000 ids"
         )
     ledger_rows = parse_ledger(ledger_path)
     if len(ledger_rows) != 2000:
         raise ValueError(
-            f"FP8 ledger must have 2000 rows, found {len(ledger_rows)}"
+            f"ideas ledger must have 2000 rows, found {len(ledger_rows)}"
         )
 
     ideas = {}
-    ideas_path = presence["fp8-2000-ideas.md"]
-    if ideas_path:
-        ideas = parse_ideas(ideas_path)
+    ideas_path = presence.get("ideas.json") or presence.get("fp8-2000-ideas.md")
+    ideas_kind = None
+    if presence.get("ideas.json"):
+        ideas = parse_ideas_json(presence["ideas.json"])
+        ideas_kind = "ideas.json"
+    elif presence.get("fp8-2000-ideas.md"):
+        ideas = parse_ideas(presence["fp8-2000-ideas.md"])
+        ideas_kind = "fp8-2000-ideas.md"
 
     run_texts = {}
     if presence["fp8run"]:
@@ -196,18 +247,51 @@ def load_catalog(*, root=None, registry=None):
 
     fixture_tags = assign_fixture_tags(ledger_rows)
     real_text = bool(ideas)
-    real_tags = bool(tags) and len(tags) >= 2000
-    source = "committed" if (real_text and real_tags) else "fixture"
-    label = None if source == "committed" else "FIXTURE DATA"
+    hand_tags = bool(tags) and len(tags) >= 2000
+    derived = None
+    if real_text and grid_path and not hand_tags:
+        from questions.tagger import derive_tags
+        tag_rows = []
+        for row in ledger_rows:
+            qid = row["id"]
+            tag_rows.append({
+                "id": qid,
+                "family": row["family"],
+                "text": ideas.get(qid) or "",
+            })
+        derived = derive_tags(tag_rows, grid_rules_path=grid_path)
+        tags = dict(derived["tags"])
+    if real_text and hand_tags:
+        source = "committed"
+        label = None
+    elif derived is not None:
+        source = "derived"
+        label = "DERIVED"
+    else:
+        source = "fixture"
+        label = "FIXTURE DATA"
+    missing = []
+    if not real_text:
+        missing.append("ideas: ideas.json absent")
+    if not hand_tags and derived is None:
+        missing.append(f"per-id tags: {len(tags)}/2000")
+    if derived is not None:
+        for miss in derived["mismatches"]:
+            missing.append(
+                f"tag mismatch {miss['tag']}: derived {miss['derived']} "
+                f"vs designed {miss['designed']}"
+            )
 
     profiles, registry = _registry_profiles(registry)
     questions = []
     for row in ledger_rows:
         qid = row["id"]
         tag = tags.get(qid) or fixture_tags[qid]
+        tag_label = "DERIVED" if derived is not None else (
+            "committed" if hand_tags else "FIXTURE DATA")
         if qid in ideas:
             text = ideas[qid]
-            text_source = "fp8-2000-ideas.md"
+            text_source = ideas_kind
         elif qid in run_texts:
             text = run_texts[qid]
             text_source = "fp8run"
@@ -218,6 +302,7 @@ def load_catalog(*, root=None, registry=None):
             "id": qid,
             "family": row["family"],
             "tag": tag,
+            "tag_label": tag_label,
             "text": text,
             "text_source": text_source,
             "campaign_status": row["campaign_status"],
@@ -227,6 +312,7 @@ def load_catalog(*, root=None, registry=None):
         applicability, notes = _applicability_map(question, profiles)
         question["applicability"] = applicability
         question["adaptation_notes"] = notes
+        question.update(classify_applies_to(text))
         questions.append(question)
 
     tag_counts = {tag: 0 for tag in TAGS}
@@ -236,7 +322,20 @@ def load_catalog(*, root=None, registry=None):
     return {
         "source": source,
         "label": label,
-        "fixture": source != "committed",
+        "fixture": source == "fixture",
+        "missing": missing,
+        "n_ideas": len(ideas),
+        "n_per_id_tags": len(tags) if hand_tags else 0,
+        "tag_provenance": None if derived is None else {
+            "label": derived["label"],
+            "tagger_version": derived["tagger_version"],
+            "grid_rules_sha256": derived["grid_rules_sha256"],
+            "derived_counts": derived["derived_counts"],
+            "designed_counts": derived["designed_counts"],
+            "mismatches": derived["mismatches"],
+        },
+        "n_review": sum(1 for q in questions if q.get("applies_to") == "review"),
+        "review_ids": [q["id"] for q in questions if q.get("applies_to") == "review"],
         "n": len(questions),
         "questions": questions,
         "tag_counts": tag_counts,
