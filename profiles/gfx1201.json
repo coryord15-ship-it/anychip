@@ -465,11 +465,27 @@
       "measured_eff_tops": {
         "f16_16x16x32": {
           "why_session_unstamped": 97.3,
-          "settlement_960w_1chain": 170.5
+          "settlement_960w_1chain": 170.5,
+          "settlement_best": {
+            "eff_tops": 213.7,
+            "config": "3072 waves x 4 independent accumulator chains, register-resident",
+            "gops": 13.04,
+            "measurement_class": "rig-measured",
+            "sclk_mhz_median_stamped": 2516,
+            "job_id": "20270101-125937-settle-rig (raw record: PC ~/battery-out/settle/settle_rig.json)"
+          }
         },
         "iu8_16x16x32": {
           "why_session_unstamped": 211.5,
-          "settlement_960w_1chain": 371.9
+          "settlement_960w_1chain": 371.9,
+          "settlement_best": {
+            "eff_tops": 462.6,
+            "config": "3072 waves x 8 independent accumulator chains, register-resident",
+            "gops": 28.23,
+            "measurement_class": "rig-measured",
+            "sclk_mhz_median_stamped": 2516,
+            "job_id": "20270101-125937-settle-rig (raw record: PC ~/battery-out/settle/settle_rig.json)"
+          }
         },
         "iu4_16x16x32": {
           "why_session_unstamped": 236.3,
@@ -477,21 +493,61 @@
         },
         "iu4_16x16x64": {
           "why_session_unstamped": 416.1,
-          "settlement_960w_1chain": 759.9
+          "settlement_960w_1chain": 759.9,
+          "settlement_best": {
+            "eff_tops": 905.4,
+            "config": "3072 waves x 4 independent accumulator chains, register-resident",
+            "gops": 27.63,
+            "measurement_class": "rig-measured",
+            "sclk_mhz_median_stamped": 2516,
+            "job_id": "20270101-125937-settle-rig (raw record: PC ~/battery-out/settle/settle_rig.json)"
+          }
         },
         "fp8_fp8_16x16x32": {
           "why_session_unstamped": 192.8,
           "why_status": "SUPERSEDED - the session's 11.77 Gops/s does not reproduce (20.5-20.8 in both battery rigs)",
-          "settlement_960w_1chain": 336.6
+          "settlement_960w_1chain": 336.6,
+          "settlement_ilp4": {
+            "eff_tops": 382.6,
+            "config": "960 waves x 4 independent accumulator chains, register-resident",
+            "gops": 23.35,
+            "measurement_class": "rig-measured",
+            "sclk_mhz_median_stamped": 2516,
+            "job_id": "20270101-125937-settle-rig (raw record: PC ~/battery-out/settle/settle_rig.json)"
+          }
         },
         "fp8_bf8_16x16x32": {
-          "settlement_960w_1chain": 339.3
+          "settlement_960w_1chain": 339.3,
+          "settlement_ilp4": {
+            "eff_tops": 380.6,
+            "config": "960 waves x 4 independent accumulator chains, register-resident",
+            "gops": 23.23,
+            "measurement_class": "rig-measured",
+            "sclk_mhz_median_stamped": 2516,
+            "job_id": "20270101-125937-settle-rig (raw record: PC ~/battery-out/settle/settle_rig.json)"
+          }
         },
         "bf8_fp8_16x16x32": {
-          "settlement_960w_1chain": 337.4
+          "settlement_960w_1chain": 337.4,
+          "settlement_ilp4": {
+            "eff_tops": 381.5,
+            "config": "960 waves x 4 independent accumulator chains, register-resident",
+            "gops": 23.29,
+            "measurement_class": "rig-measured",
+            "sclk_mhz_median_stamped": 2516,
+            "job_id": "20270101-125937-settle-rig (raw record: PC ~/battery-out/settle/settle_rig.json)"
+          }
         },
         "bf8_bf8_16x16x32": {
-          "settlement_960w_1chain": 345.2
+          "settlement_960w_1chain": 345.2,
+          "settlement_ilp4": {
+            "eff_tops": 381.8,
+            "config": "960 waves x 4 independent accumulator chains, register-resident",
+            "gops": 23.3,
+            "measurement_class": "rig-measured",
+            "sclk_mhz_median_stamped": 2516,
+            "job_id": "20270101-125937-settle-rig (raw record: PC ~/battery-out/settle/settle_rig.json)"
+          }
         }
       },
       "boundary": {
