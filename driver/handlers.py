@@ -27,6 +27,9 @@ TOOL_NAMES = (
     "submit",
     "ids_resolve",
     "fixpack",
+    "chip_init",
+    "coverage",
+    "validate",
 )
 
 CATALOGS = (
@@ -195,6 +198,20 @@ def handle_inventory(args=None):
                 selection, concurrent=bool(args.get("concurrent")),
                 dry_run=True)
     report["blocked_is_not_a_status"] = True
+    try:
+        from chip_layout.coverage import coverage_for_chip
+        from chip_layout.identity import chip_id_for
+        coverage_rows = []
+        for dev in report.get("devices") or []:
+            chip_id, _src, _raw = chip_id_for(dev)
+            try:
+                coverage_rows.append(coverage_for_chip(chip_id))
+            except KeyError:
+                continue
+        if coverage_rows:
+            report["coverage"] = coverage_rows
+    except Exception:
+        pass
     return _ok("inventory", report, args, dry_run=True)
 
 
@@ -267,6 +284,19 @@ def handle_plan(args=None):
             result["ai_boxes"] = axes["ai_boxes"]
     if catalog == "planned":
         result["gemm_filter"] = bs.planned_catalog_filter_report()
+    if args.get("device"):
+        try:
+            from chip_layout.coverage import coverage_for_chip
+            from chip_layout.identity import chip_id_for
+            from inventory.collect import collect_inventory
+            from inventory.select import resolve_selection
+            inventory = collect_inventory(fixtures=args.get("fixtures"))
+            selection = resolve_selection(inventory, device=args.get("device"))
+            if selection.get("selected"):
+                chip_id, _s, _r = chip_id_for(selection["selected"][0])
+                result["coverage"] = coverage_for_chip(chip_id)
+        except Exception:
+            pass
     return _ok("plan", result, args, dry_run=True)
 
 
@@ -470,6 +500,25 @@ def handle_submit(args=None):
             fixture=bool(args.get("fixture")),
             label=args.get("label"),
         )
+        try:
+            from inventory.collect import collect_inventory
+            from chip_layout.identity import identity_facts
+            inventory = collect_inventory()
+            devices = inventory.get("devices") or []
+            picked = None
+            if args.get("device"):
+                from inventory.select import resolve_selection
+                selection = resolve_selection(inventory, device=args.get("device"))
+                picked = (selection.get("selected") or [None])[0]
+            elif devices:
+                picked = devices[0]
+            if picked:
+                bundle["inventory_identity"] = identity_facts(picked)
+        except Exception:
+            bundle.setdefault("inventory_identity", {
+                "device": args.get("device"),
+                "sku": args.get("sku"),
+            })
     except (ValueError, OSError, FileNotFoundError) as exc:
         return _err("submit", str(exc), args, code="submit_failed")
     name, ver = _agent(args)
@@ -550,6 +599,43 @@ def handle_fixpack(args=None):
     return _ok("fixpack", rec, args)
 
 
+def handle_chip_init(args=None):
+    args = dict(args or {})
+    from chip_layout.scaffold import init_chip
+    try:
+        result = init_chip(
+            device=args.get("device"),
+            fixtures=args.get("fixtures"),
+            dry_run=bool(args.get("dry_run")),
+        )
+    except (ValueError, KeyError) as exc:
+        return _err("chip_init", str(exc), args, code="chip_init_failed")
+    return _ok("chip_init", result, args)
+
+
+def handle_coverage(args=None):
+    args = dict(args or {})
+    from chip_layout.coverage import coverage_for_chip
+    chip_id = args.get("chip_id")
+    if not chip_id:
+        return _err("coverage", "chip_id required", args, code="missing_chip")
+    try:
+        result = coverage_for_chip(chip_id)
+    except KeyError as exc:
+        return _err("coverage", str(exc), args, code="unknown_chip")
+    return _ok("coverage", result, args)
+
+
+def handle_validate(args=None):
+    args = dict(args or {})
+    from chip_layout.validate import validate_tree
+    result = validate_tree(chip=args.get("chip"), base_ref=args.get("base"))
+    if not result.get("ok"):
+        return _err("validate", "; ".join(result.get("problems") or ["failed"]),
+                    args, code="validate_failed")
+    return _ok("validate", result, args)
+
+
 HANDLERS = {
     "inventory": handle_inventory,
     "plan": handle_plan,
@@ -559,6 +645,9 @@ HANDLERS = {
     "submit": handle_submit,
     "ids_resolve": handle_ids_resolve,
     "fixpack": handle_fixpack,
+    "chip_init": handle_chip_init,
+    "coverage": handle_coverage,
+    "validate": handle_validate,
 }
 
 

@@ -169,6 +169,37 @@ FIXPACK_SCHEMA = {
     },
 }
 
+CHIP_INIT_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        **AGENT_PROPS,
+        "device": {"type": "string"},
+        "fixtures": {"type": "string"},
+        "dry_run": {"type": "boolean", "default": False},
+    },
+}
+
+COVERAGE_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        **AGENT_PROPS,
+        "chip_id": {"type": "string"},
+    },
+    "required": ["chip_id"],
+}
+
+VALIDATE_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        **AGENT_PROPS,
+        "chip": {"type": "string"},
+        "base": {"type": "string"},
+    },
+}
+
 TOOL_SCHEMAS = {
     "inventory": INVENTORY_SCHEMA,
     "plan": PLAN_SCHEMA,
@@ -178,6 +209,9 @@ TOOL_SCHEMAS = {
     "submit": SUBMIT_SCHEMA,
     "ids_resolve": IDS_SCHEMA,
     "fixpack": FIXPACK_SCHEMA,
+    "chip_init": CHIP_INIT_SCHEMA,
+    "coverage": COVERAGE_SCHEMA,
+    "validate": VALIDATE_SCHEMA,
 }
 
 TOOL_DESCRIPTIONS = {
@@ -204,4 +238,16 @@ TOOL_DESCRIPTIONS = {
     ),
     "ids_resolve": "Allowlisted ID lookup. Offline FIXTURE snapshots in CI.",
     "fixpack": "Generate a DRAFT fix pack. Never posts upstream.",
+    "chip_init": (
+        "Scaffold chips/<vendor>/<chip-id>/ from inventory. If the chip "
+        "folder exists, only add records/<unit-id>/ and return coverage. "
+        "Read LEARNING.md and chips/LAYOUT.json first."
+    ),
+    "coverage": (
+        "Coverage summary for a known chip: done families, missing/"
+        "UNVERIFIED items, gaps plus confirmation subset, optional rerun-all."
+    ),
+    "validate": (
+        "Run the same data-validate checks as CI on chips/ records."
+    ),
 }

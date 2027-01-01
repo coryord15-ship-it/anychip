@@ -18,7 +18,7 @@ record. The library INT4 grid cell is an emulation on an fp16
 carrier at 36.295 TOPS (2048^3, Dec 12, 2026). Those two figures
 have different measurement kinds and are not a speedup ratio.
 
-Evidence: `profiles/gfx1201.json` substrate `iu4_wmma`,
+Evidence: `chips/amd/gfx1201/profile.json` substrate `iu4_wmma`,
 `campaigns/fp8-2000/WHY-PHASE-LOG.md`.
 
 This patch is a draft. It is not submitted to an upstream docs repo.

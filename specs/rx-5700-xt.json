@@ -6,7 +6,7 @@
   "vendor": "amd",
   "arch": "gfx1010",
   "adapter": "rocm",
-  "profile": "profiles/gfx1010.json",
+  "profile": "chips/amd/gfx1010/profile.json",
   "device_ids": ["gfx1010", "rx-5700-xt", "rx5700xt", "5700xt", "5700-xt"],
   "fields": {
     "architecture": {

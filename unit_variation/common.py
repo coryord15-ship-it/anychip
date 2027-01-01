@@ -172,13 +172,57 @@ def records_path_for(sku_id, root=None):
     return root / RECORDS_DIR / f"{sku_id}.json"
 
 
-def load_sample_set(sku_id, *, root=None, path=None):
-    path = Path(path) if path else records_path_for(sku_id, root=root)
-    if not path.is_file():
+def _chip_unit_samples(sku_id, root):
+    """Read Phase 9 samples across chips/<vendor>/<chip-id>/records/<unit-id>/."""
+    try:
+        from chip_layout.paths import find_chip
+    except ImportError:
         return None
-    data = read_json(path)
-    assert_not_blocked(data, str(path))
-    return data
+    try:
+        _vendor, _chip, folder = find_chip(sku_id, root=root)
+    except KeyError:
+        return None
+    records_dir = folder / "records"
+    if not records_dir.is_dir():
+        return None
+    samples = []
+    census = None
+    sources = []
+    for unit in sorted(p for p in records_dir.iterdir() if p.is_dir()):
+        for name in ("samples.json", "unit-variation.json"):
+            path = unit / name
+            if not path.is_file():
+                continue
+            data = read_json(path)
+            if data.get("fixture") or data.get("label") == FIXTURE_LABEL:
+                continue
+            sources.append(str(path.relative_to(root)))
+            for sample in data.get("samples") or []:
+                row = dict(sample)
+                row.setdefault("unit_id", unit.name)
+                samples.append(row)
+            if data.get("census") and census is None:
+                census = data.get("census")
+    if not samples and census is None:
+        return None
+    return {
+        "sku_id": sku_id,
+        "samples": samples,
+        "census": census,
+        "source_record": sources[0] if sources else None,
+        "unit_sources": sources,
+        "n_units": len({s.get("unit_id") for s in samples if s.get("unit_id")}),
+    }
+
+
+def load_sample_set(sku_id, *, root=None, path=None):
+    root = Path(root) if root else repo_root()
+    path = Path(path) if path else records_path_for(sku_id, root=root)
+    if path.is_file():
+        data = read_json(path)
+        assert_not_blocked(data, str(path))
+        return data
+    return _chip_unit_samples(sku_id, root)
 
 
 def which(name):

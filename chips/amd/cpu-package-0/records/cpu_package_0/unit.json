@@ -1,0 +1,8 @@
+{
+  "chip_id": "cpu-package-0",
+  "legacy_profile": "profiles/cpu.json",
+  "settings_id": "owner-rig-rocm-7.2.4",
+  "unit_folder": "cpu_package_0",
+  "unit_id": "cpu:package:0",
+  "vendor": "amd"
+}

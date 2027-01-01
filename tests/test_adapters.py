@@ -240,14 +240,14 @@ def test_cli_module_invocation():
 def test_profiles_carry_vendor_and_adapter_and_still_load():
     registry = capability_table.dtype_registry.load_registry()
     expected = {
-        "gfx1201.json": ("amd", "rocm"),
-        "gfx1010.json": ("amd", "rocm"),
-        "gfx1036.json": ("amd", "rocm"),
-        "cpu.json": ("amd", "cpu"),
-        "cpu+igpu9900.json": ("amd", "cpu"),
+        "chips/amd/gfx1201/profile.json": ("amd", "rocm"),
+        "chips/amd/gfx1010/profile.json": ("amd", "rocm"),
+        "chips/amd/gfx1036/profile.json": ("amd", "rocm"),
+        "chips/amd/cpu-package-0/profile.json": ("amd", "cpu"),
+        "chips/amd/cpu-igpu-9900/profile.json": ("amd", "cpu"),
     }
     for name, (vendor, adapter) in expected.items():
-        path = ROOT / "profiles" / name
+        path = ROOT / name
         raw = json.loads(path.read_text(encoding="utf-8"))
         assert raw["vendor"] == vendor
         assert raw["adapter"] == adapter

@@ -1,0 +1,8 @@
+{
+  "chip_id": "cpu-igpu-9900",
+  "legacy_profile": "profiles/cpu+igpu9900.json",
+  "settings_id": "owner-rig-rocm-7.2.4",
+  "unit_folder": "cpu_package_0_pci_0000_0c_00.0",
+  "unit_id": "cpu:package:0+pci:0000:0c:00.0",
+  "vendor": "amd"
+}

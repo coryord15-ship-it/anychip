@@ -78,6 +78,7 @@ import dtype_matrix.cli as dtype_matrix_cli
 import ids.cli as ids_cli
 import ai_boxes.cli as ai_boxes_cli
 import driver.cli as driver_cli
+import chip_layout.cli as chip_cli
 from fixpacks.generate import main as fixpack_main
 from trust.private import enable_private
 
@@ -365,7 +366,57 @@ def main(argv=None):
     mc = sub.add_parser("mcp", help="AnyChip MCP server (stdio)")
     mc.add_argument("mcp_args", nargs=argparse.REMAINDER)
 
+    chip = sub.add_parser("chip", help="scaffold chips/<vendor>/<chip-id>/")
+    chip.add_argument("chip_args", nargs=argparse.REMAINDER,
+                      help="init [--device ID] [--fixtures PATH]")
+
+    cov = sub.add_parser("coverage", help="coverage summary for a known chip")
+    cov.add_argument("chip_id")
+    cov.add_argument("--json", action="store_true")
+
+    val = sub.add_parser(
+        "validate",
+        help="run CI data-validate checks on chips/<vendor>/<chip-id>")
+    val.add_argument("chip", nargs="?", default=None)
+    val.add_argument("--base", default=None)
+    val.add_argument("--json", action="store_true")
+
+    post = sub.add_parser(
+        "post",
+        help="alias: anychip post --dry-run runs the same checks as validate")
+    post.add_argument("--dry-run", action="store_true", default=True)
+    post.add_argument("chip", nargs="?", default=None)
+    post.add_argument("--json", action="store_true")
+
+    findp = sub.add_parser("findings", help="sync generated findings indexes")
+    findp.add_argument("findings_args", nargs=argparse.REMAINDER)
+
     raw = list(sys.argv[1:] if argv is None else argv)
+    if raw and raw[0] in ("plan", "run", "submit", "confirm", "mcp",
+                          "chip", "coverage", "validate", "post", "findings"):
+        cmd, rest = raw[0], raw[1:]
+        if rest and rest[0] == "--":
+            rest = rest[1:]
+        if cmd == "chip":
+            return chip_cli.cmd_chip(rest or ["init"])
+        if cmd == "coverage":
+            return chip_cli.cmd_coverage(rest)
+        if cmd == "validate":
+            return chip_cli.cmd_validate(rest)
+        if cmd == "post":
+            filtered = [a for a in rest if a != "--dry-run"]
+            return chip_cli.cmd_validate(filtered)
+        if cmd == "findings":
+            return chip_cli.cmd_findings(rest or ["sync"])
+        if cmd == "plan":
+            return driver_cli.cmd_plan(rest)
+        if cmd == "run":
+            return driver_cli.cmd_run(rest)
+        if cmd == "submit":
+            return driver_cli.cmd_submit(rest)
+        if cmd == "confirm":
+            return driver_cli.cmd_confirm(rest)
+        return driver_cli.cmd_mcp(rest)
     if raw and raw[0] in ("plan", "run", "submit", "confirm", "mcp"):
         cmd, rest = raw[0], raw[1:]
         if rest and rest[0] == "--":

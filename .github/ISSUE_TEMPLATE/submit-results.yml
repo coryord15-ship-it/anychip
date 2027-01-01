@@ -1,0 +1,29 @@
+name: Submit measurement results
+description: Attach or paste a signed AnyChip bundle. The bundle is data only.
+title: "submission: "
+labels: ["submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Run `anychip submit` to produce a signed bundle (Phase 10 Ed25519).
+        Paste the JSON below or attach the file. Do not paste code.
+        The Action treats the bundle as data, verifies the signature, and
+        opens a review PR. Nothing is auto-merged.
+  - type: textarea
+    id: bundle
+    attributes:
+      label: Signed bundle JSON
+      description: Paste the full `anychip submit` JSON, or attach the file in a comment.
+      render: json
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: This bundle is JSON data only. It contains no executable code.
+          required: true
+        - label: I understand the owner must approve and merge the review PR.
+          required: true

@@ -14,7 +14,7 @@
         "driver": null,
         "rocm": "7.2.4",
         "shape": null,
-        "source_record": "profiles/gfx1010.json"
+        "source_record": "chips/amd/gfx1010/profile.json"
       },
       "compiler": {
         "note": "No gfx1010 device-pass compiler census in the repo record",
@@ -32,7 +32,7 @@
         "status": "placeholder"
       },
       "evidence": [
-        "profiles/gfx1010.json"
+        "chips/amd/gfx1010/profile.json"
       ],
       "family": "stock_fp16_library",
       "id": "stock_fp16_library",
@@ -44,7 +44,7 @@
       },
       "library": {
         "evidence": [
-          "profiles/gfx1010.json"
+          "chips/amd/gfx1010/profile.json"
         ],
         "libraries": [
           "hipBLASLt",
@@ -62,9 +62,9 @@
           "driver": "in-tree amdgpu",
           "rocm": "7.2.4",
           "shape": "2048^3 grid canonical",
-          "source_record": "profiles/gfx1010.json"
+          "source_record": "chips/amd/gfx1010/profile.json"
         },
-        "evidence": "profiles/gfx1010.json",
+        "evidence": "chips/amd/gfx1010/profile.json",
         "kind": "library_gemm",
         "label": "from-source rocBLAS FP16 GEMM (not stock)",
         "path_status": "native",

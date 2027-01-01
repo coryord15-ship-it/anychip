@@ -6,7 +6,7 @@
   "vendor": "amd",
   "arch": "gfx1201",
   "adapter": "rocm",
-  "profile": "profiles/gfx1201.json",
+  "profile": "chips/amd/gfx1201/profile.json",
   "device_ids": ["gfx1201", "rx-9070-xt", "rx9070xt", "9070xt", "9070-xt"],
   "fields": {
     "architecture": {

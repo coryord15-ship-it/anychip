@@ -643,5 +643,6 @@
     "note": "Settlement-measured Jan 1, 2027; stack pin copied from the ledger stack block"
    }
   }
- ]
+ ],
+ "generated_from": "chips/<vendor>/<chip-id>/findings.json"
 }

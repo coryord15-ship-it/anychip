@@ -5,6 +5,10 @@ import os
 from pathlib import Path
 
 RESOURCE_FILES = (
+    ("anychip://LEARNING.md", "LEARNING.md",
+     "Beginner guide: folder structure, posting, CI, AI steps"),
+    ("anychip://LAYOUT.json", "chips/LAYOUT.json",
+     "Machine-readable chips/ folder and required-record schema"),
     ("anychip://ROADMAP.md", "ROADMAP.md", "Living AnyChip roadmap"),
     ("anychip://RUNBOOK.md", "RUNBOOK.md",
      "Fixed detect-plan-run-verify-report-submit sequence"),
@@ -27,7 +31,9 @@ def list_resources():
             "uri": uri,
             "name": name,
             "description": description,
-            "mimeType": "text/markdown",
+            "mimeType": (
+                "application/json" if name.endswith(".json") else "text/markdown"
+            ),
             "exists": path.is_file(),
         })
     return rows
@@ -51,7 +57,10 @@ def read_resource(uri):
                 }
             return {
                 "uri": resource_uri,
-                "mimeType": "text/markdown",
+                "mimeType": (
+                    "application/json" if name.endswith(".json")
+                    else "text/markdown"
+                ),
                 "text": path.read_text(encoding="utf-8"),
                 "exists": True,
             }

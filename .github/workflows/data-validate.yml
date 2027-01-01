@@ -1,0 +1,25 @@
+name: data-validate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  data-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e .[dev]
+      - name: Schema, required fields, duplicates, supersede, settings
+        run: |
+          git fetch origin "${{ github.base_ref }}" --depth=1 || true
+          python -m chip_layout.validate --base "origin/${{ github.base_ref }}"
+          python scripts/validate_suggestions.py SUGGESTIONS.md --settings

@@ -1,0 +1,12 @@
+{
+  "chip_id": "gfx1036",
+  "id": "gfx1036-owner-profile-migration",
+  "legacy": true,
+  "migrated": true,
+  "n_cells": 52,
+  "note": "Migrated owner measurement store. Values live in profile.json and are unchanged.",
+  "profile_device": "gfx1036",
+  "settings_id": "owner-rig-rocm-7.2.4",
+  "source_commit": "migrated from profiles/gfx1036.json",
+  "unit_id": "pci:0000:0c:00.0"
+}
