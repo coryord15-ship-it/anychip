@@ -371,7 +371,10 @@ gfx1310 rocBLAS build is
   WHY phase are recorded under `campaigns/` — including the correction
   of the Dec 12 "no fast FP8 NN kernel" claim (NN kernels exist, just
   slower) and the confirmation of native INT4 WMMA on gfx1201
-  (370.4 TOPS, library-unexposed).
+  (185.2 TOPS as first recorded — the original 370.4 figure
+  carried a 2× MAC-count error, corrected Jan 1, 2027;
+  rig-measured, library-unexposed — see the gfx1201 profile's
+  substrate section).
 - **Authentication campaign (Dec 12–13, 2026):** five formats authenticated on
   every resident test bed and again under whole-model spill (a 35B-class MoE
   model split across GPU, CPU, RAM, and disk):

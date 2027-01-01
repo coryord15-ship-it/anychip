@@ -1,0 +1,638 @@
+{
+  "job": "anychip-packed-dot-v2-census (corrected parse)",
+  "correction": "Pass-1 parse used stride 48 and config sType 1000506002; the AMD driver writes 56-byte structs (standard fields at standard offsets + a bool at byte 44 + scope at byte 48). Re-parsed offline from the raw hex dump job 20261226-085625-anychip-packed-dot-v2-census-hex. The 48-stride re-fill crashed with heap corruption (0xC0000374), consistent with the stride mismatch.",
+  "devices": [
+    {
+      "index": 0,
+      "name": "AMD Radeon RX 9070 XT",
+      "api_version": "1.4.367",
+      "device_type": 2,
+      "subgroup": {
+        "size": 64,
+        "stages": [
+          "vertex",
+          "compute",
+          "taskEXT",
+          "meshEXT"
+        ],
+        "ops": [
+          "basic",
+          "vote",
+          "arithmetic",
+          "ballot",
+          "shuffle",
+          "shuffle_relative",
+          "clustered",
+          "quad"
+        ]
+      },
+      "extension_count": 228,
+      "relevant_extensions": {
+        "VK_KHR_cooperative_matrix": true,
+        "VK_NV_cooperative_matrix": false,
+        "VK_KHR_shader_integer_dot_product": true,
+        "VK_EXT_shader_integer_dot_product": false,
+        "VK_KHR_shader_float16_int8": true,
+        "VK_KHR_16bit_storage": true,
+        "VK_KHR_shader_bfloat16": true,
+        "VK_EXT_shader_bfloat16": false,
+        "VK_KHR_shader_subgroup_extended_types": true,
+        "VK_KHR_shader_subgroup_uniform_control_flow": true,
+        "VK_EXT_subgroup_size_control": true
+      },
+      "shader_integer_dot_product": true,
+      "cooperative_matrix": {
+        "extension_present": true,
+        "supported_stages_raw": 0,
+        "feature_cooperativeMatrix": false,
+        "feature_cooperativeMatrixRobustBufferAccess": false,
+        "verdict": "enumerated but NOT usable on this driver: supportedStages=0 and the Features2 feature bit reads false on every card, while configs enumerate. Coopmat fast path closed on this stack - recorded from the probe, not assumed.",
+        "config_count": 22,
+        "configs_stride56_parse": [
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "f16",
+            "B": "f16",
+            "C": "f32",
+            "R": "f32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "f16",
+            "B": "f16",
+            "C": "f16",
+            "R": "f16",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "f16",
+            "B": "f16",
+            "C": "f16",
+            "R": "f16",
+            "field_byte44_bool": 1,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "u8",
+            "B": "u8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "u8",
+            "B": "u8",
+            "C": "u32",
+            "R": "u32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "u8",
+            "B": "u8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 1,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "u8",
+            "B": "s8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "u8",
+            "B": "s8",
+            "C": "u32",
+            "R": "u32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "u8",
+            "B": "s8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 1,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "s8",
+            "B": "u8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "s8",
+            "B": "u8",
+            "C": "u32",
+            "R": "u32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "s8",
+            "B": "u8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 1,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "s8",
+            "B": "s8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "s8",
+            "B": "s8",
+            "C": "u32",
+            "R": "u32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "s8",
+            "B": "s8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 1,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "e4m3NV",
+            "B": "e4m3NV",
+            "C": "f32",
+            "R": "f32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "e4m3NV",
+            "B": "e5m2NV",
+            "C": "f32",
+            "R": "f32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "e5m2NV",
+            "B": "e4m3NV",
+            "C": "f32",
+            "R": "f32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "e5m2NV",
+            "B": "e5m2NV",
+            "C": "f32",
+            "R": "f32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "bf16",
+            "B": "bf16",
+            "C": "bf16",
+            "R": "bf16",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "bf16",
+            "B": "bf16",
+            "C": "bf16",
+            "R": "bf16",
+            "field_byte44_bool": 1,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "bf16",
+            "B": "bf16",
+            "C": "f32",
+            "R": "f32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          }
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "name": "AMD Radeon(TM) Graphics",
+      "api_version": "1.4.315",
+      "device_type": 1,
+      "subgroup": {
+        "size": 64,
+        "stages": [
+          "vertex",
+          "compute",
+          "taskEXT",
+          "meshEXT"
+        ],
+        "ops": [
+          "basic",
+          "vote",
+          "arithmetic",
+          "ballot",
+          "shuffle",
+          "shuffle_relative",
+          "clustered",
+          "quad"
+        ]
+      },
+      "extension_count": 198,
+      "relevant_extensions": {
+        "VK_KHR_cooperative_matrix": true,
+        "VK_NV_cooperative_matrix": false,
+        "VK_KHR_shader_integer_dot_product": true,
+        "VK_EXT_shader_integer_dot_product": false,
+        "VK_KHR_shader_float16_int8": true,
+        "VK_KHR_16bit_storage": true,
+        "VK_KHR_shader_bfloat16": false,
+        "VK_EXT_shader_bfloat16": false,
+        "VK_KHR_shader_subgroup_extended_types": true,
+        "VK_KHR_shader_subgroup_uniform_control_flow": true,
+        "VK_EXT_subgroup_size_control": true
+      },
+      "shader_integer_dot_product": true,
+      "cooperative_matrix": {
+        "extension_present": true,
+        "supported_stages_raw": 0,
+        "feature_cooperativeMatrix": false,
+        "feature_cooperativeMatrixRobustBufferAccess": false,
+        "verdict": "enumerated but NOT usable on this driver: supportedStages=0 and the Features2 feature bit reads false on every card, while configs enumerate. Coopmat fast path closed on this stack - recorded from the probe, not assumed.",
+        "config_count": 11,
+        "configs_stride56_parse": [
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "f16",
+            "B": "f16",
+            "C": "f32",
+            "R": "f32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "f16",
+            "B": "f16",
+            "C": "f16",
+            "R": "f16",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "f16",
+            "B": "f16",
+            "C": "f16",
+            "R": "f16",
+            "field_byte44_bool": 1,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "u8",
+            "B": "u8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "u8",
+            "B": "u8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 1,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "u8",
+            "B": "s8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "u8",
+            "B": "s8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 1,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "s8",
+            "B": "u8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "s8",
+            "B": "u8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 1,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "s8",
+            "B": "s8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "s8",
+            "B": "s8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 1,
+            "scope": "subgroup"
+          }
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "name": "AMD Radeon RX 5700 XT",
+      "api_version": "1.4.315",
+      "device_type": 2,
+      "subgroup": {
+        "size": 64,
+        "stages": [
+          "vertex",
+          "compute"
+        ],
+        "ops": [
+          "basic",
+          "vote",
+          "arithmetic",
+          "ballot",
+          "shuffle",
+          "shuffle_relative",
+          "clustered",
+          "quad"
+        ]
+      },
+      "extension_count": 184,
+      "relevant_extensions": {
+        "VK_KHR_cooperative_matrix": true,
+        "VK_NV_cooperative_matrix": false,
+        "VK_KHR_shader_integer_dot_product": true,
+        "VK_EXT_shader_integer_dot_product": false,
+        "VK_KHR_shader_float16_int8": true,
+        "VK_KHR_16bit_storage": true,
+        "VK_KHR_shader_bfloat16": false,
+        "VK_EXT_shader_bfloat16": false,
+        "VK_KHR_shader_subgroup_extended_types": true,
+        "VK_KHR_shader_subgroup_uniform_control_flow": true,
+        "VK_EXT_subgroup_size_control": true
+      },
+      "shader_integer_dot_product": true,
+      "cooperative_matrix": {
+        "extension_present": true,
+        "supported_stages_raw": 0,
+        "feature_cooperativeMatrix": false,
+        "feature_cooperativeMatrixRobustBufferAccess": false,
+        "verdict": "enumerated but NOT usable on this driver: supportedStages=0 and the Features2 feature bit reads false on every card, while configs enumerate. Coopmat fast path closed on this stack - recorded from the probe, not assumed.",
+        "config_count": 11,
+        "configs_stride56_parse": [
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "f16",
+            "B": "f16",
+            "C": "f32",
+            "R": "f32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "f16",
+            "B": "f16",
+            "C": "f16",
+            "R": "f16",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "f16",
+            "B": "f16",
+            "C": "f16",
+            "R": "f16",
+            "field_byte44_bool": 1,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "u8",
+            "B": "u8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "u8",
+            "B": "u8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 1,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "u8",
+            "B": "s8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "u8",
+            "B": "s8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 1,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "s8",
+            "B": "u8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "s8",
+            "B": "u8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 1,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "s8",
+            "B": "s8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 0,
+            "scope": "subgroup"
+          },
+          {
+            "M": 16,
+            "N": 16,
+            "K": 16,
+            "A": "s8",
+            "B": "s8",
+            "C": "s32",
+            "R": "s32",
+            "field_byte44_bool": 1,
+            "scope": "subgroup"
+          }
+        ]
+      }
+    }
+  ]
+}

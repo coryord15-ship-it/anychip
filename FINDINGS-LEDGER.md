@@ -28,3 +28,11 @@ reply (#18474 workaround — Cory's hold, Dec 31, 2026), 2 held drafts
 (the FP8 lane-schism arms), and the #18474 round-1 entry carries a
 known defect: its disclosure line says "(Claude)" where the standing
 disclosure is "(Muse)" — editing it is the owner's call.
+
+A 17th entry was added later on Jan 1, 2027:
+F-18669-fp16tt2048, the FP16 2048^3 TT/NN orientation cliff on
+gfx1201 (TT 38.25 TF vs NN 110.64 TF, settlement-measured),
+recorded at Grok's request via Cory so a fix pack can be
+generated from it. Duplicate search first: no ledger entry and
+no upstream issue records this defect (adjacent picker-class
+items are named in the entry). Status: RECORDED — NOT POSTED.
