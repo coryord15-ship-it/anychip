@@ -105,16 +105,16 @@ def test_gfx1201_gaps_seed_numbers_from_repo_evidence():
     assert sw["rollup"]["variant_count"] == 11
     assert sw["rollup"]["best_variant"] == "v_swmmac_i32_16x16x64_iu4"
     assert sw["rollup"]["best_variant_row"] == "v_swmmac_iu4"
-    iu4_sparse = sw_meas["iu4_16x16x64"]["settlement_960w_1chain"]
+    iu4_sparse = sw_meas["iu4_16x16x64"]["settlement_best"]["eff_tops"]
     measured_sparse = [
         r["id"] for r in report["rows"]
         if (r.get("raw") or {}).get("value") == iu4_sparse
     ]
     assert "v_swmmac_iu4" in measured_sparse
     assert rows["v_swmmac_iu4"]["raw"]["value"] == iu4_sparse
-    assert rows["v_swmmac_iu8"]["raw"]["value"] == sw_meas["iu8_16x16x32"]["settlement_960w_1chain"]
-    assert rows["v_swmmac_f16"]["raw"]["value"] == sw_meas["f16_16x16x32"]["settlement_960w_1chain"]
-    assert rows["v_swmmac_fp8"]["raw"]["value"] == sw_meas["fp8_fp8_16x16x32"]["settlement_960w_1chain"]
+    assert rows["v_swmmac_iu8"]["raw"]["value"] == sw_meas["iu8_16x16x32"]["settlement_best"]["eff_tops"]
+    assert rows["v_swmmac_f16"]["raw"]["value"] == sw_meas["f16_16x16x32"]["settlement_best"]["eff_tops"]
+    assert rows["v_swmmac_fp8"]["raw"]["value"] == sw_meas["fp8_fp8_16x16x32"]["settlement_ilp4"]["eff_tops"]
     assert "F-18669-fp16tt2048" in rows
     finding = rows["F-18669-fp16tt2048"]
     assert finding["raw"]["value"] is not None
@@ -163,7 +163,7 @@ def test_cli_gaps_prints_table_and_writes_json(tmp_path):
     assert "v_wmma_iu4" in proc.stdout
     profile = json.loads((ROOT / "profiles/gfx1201.json").read_text(encoding="utf-8"))
     current = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"]
-    sparse = profile["substrate"]["swmmac_2_4_sparse"]["measured_eff_tops"]["iu4_16x16x64"]["settlement_960w_1chain"]
+    sparse = profile["substrate"]["swmmac_2_4_sparse"]["measured_eff_tops"]["iu4_16x16x64"]["settlement_best"]["eff_tops"]
     assert str(current) in proc.stdout
     assert "36.295" in proc.stdout
     assert str(sparse) in proc.stdout

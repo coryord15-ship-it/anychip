@@ -253,7 +253,7 @@
         "label": "f16 sparse effective TOPS (rig-measured settlement)",
         "measured_label": "effective, 2:4 sparse",
         "unit": "TOPS",
-        "value": 170.5
+        "value": 213.7
       },
       "rollup": null,
       "silicon": {
@@ -382,7 +382,7 @@
         "label": "fp8/bf8 sparse (fp8_fp8 measured) effective TOPS (rig-measured settlement)",
         "measured_label": "effective, 2:4 sparse",
         "unit": "TOPS",
-        "value": 336.6
+        "value": 382.6
       },
       "rollup": null,
       "silicon": {
@@ -512,7 +512,7 @@
         "label": "iu4 sparse K=64 effective TOPS (rig-measured settlement)",
         "measured_label": "effective, 2:4 sparse",
         "unit": "TOPS",
-        "value": 759.9
+        "value": 905.4
       },
       "rollup": null,
       "silicon": {
@@ -641,7 +641,7 @@
         "label": "iu8 sparse effective TOPS (rig-measured settlement)",
         "measured_label": "effective, 2:4 sparse",
         "unit": "TOPS",
-        "value": 371.9
+        "value": 462.6
       },
       "rollup": null,
       "silicon": {

@@ -570,11 +570,7 @@
         "chains": 1,
         "label": "960 waves x 1 chain",
         "sclk_mhz_median_stamped": 2516,
-        "feedback_matched": "NOT IN RECORDS",
-        "two_add": "NOT IN RECORDS",
-        "best_feedback_matched_config": "NOT IN RECORDS",
-        "ilp4_fp8_eff_tops": "NOT IN RECORDS",
-        "note": "Committed profile records only settlement_960w_1chain effective TOPS. ILP4 / best feedback-matched sparse headlines are not in the committed records."
+        "note": "settlement_960w_1chain remains the secondary entry. Headline sparse figures are settlement_best (IU4 K64, IU8, F16) and settlement_ilp4 (FP8 pairings), added in 19fa13c."
       }
     },
     "f16_wmma": {

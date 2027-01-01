@@ -1,0 +1,68 @@
+{
+  "adapters": [
+    "sysfs",
+    "rocm",
+    "vulkan"
+  ],
+  "aliases": [
+    "igpu",
+    "gfx1036",
+    "0000:0c:00.0",
+    "pci:0000:0c:00.0:1002:fixture:igpu-9900x3d"
+  ],
+  "arch": "gfx1036",
+  "boundary": {
+    "adapter": "inventory",
+    "clang": null,
+    "date": "2027-01-01",
+    "device": "pci:0000:0c:00.0:1002:fixture:igpu-9900x3d",
+    "driver": "amdgpu",
+    "firmware": null,
+    "os": "linux",
+    "platform": "linux",
+    "rocm": null,
+    "sclk_stamp": null,
+    "timestamp": "2027-01-01T18:41:44Z",
+    "vendor": "amd",
+    "vulkan": null
+  },
+  "card_stem": "pci-0000-0c-00.0-1002-fixture-igpu-9900x3d",
+  "class": "igpu",
+  "classification_evidence": [
+    "vulkan device type integrated_gpu",
+    "KFD/APU integrated flag",
+    "PCI topology marks the function integrated",
+    "memory kind shared/GTT",
+    "KFD node uses system memory"
+  ],
+  "compute": [],
+  "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+  "counting_basis_id": "tops_v1",
+  "driver": "amdgpu",
+  "driver_version": "fixture",
+  "drm_card": "card3",
+  "hip_index": 2,
+  "hwmon": "hwmon4",
+  "kind": "device_card",
+  "mac_table": {
+    "f16_wmma": 4096,
+    "iu4_wmma": 8192,
+    "iu8_wmma": 4096,
+    "swmmac_16x16x32": 8192,
+    "swmmac_iu4_16x16x64": 16384
+  },
+  "memory": {
+    "bytes": null,
+    "kind": "shared"
+  },
+  "name": "AMD Radeon Graphics",
+  "pci": "0000:0c:00.0",
+  "sclk_stamp": null,
+  "sku_hint": null,
+  "stable_id": "pci:0000:0c:00.0:1002:fixture:igpu-9900x3d",
+  "status": "available",
+  "status_reason": null,
+  "vendor": "amd",
+  "vulkan_index": 2,
+  "walls": []
+}

@@ -1,0 +1,65 @@
+{
+  "adapters": [
+    "sysfs",
+    "rocm",
+    "vulkan"
+  ],
+  "aliases": [
+    "gpu1",
+    "gfx1010",
+    "0000:04:00.0",
+    "pci:0000:04:00.0:1002:fixture:rx-5700-xt"
+  ],
+  "arch": "gfx1010",
+  "boundary": {
+    "adapter": "inventory",
+    "clang": null,
+    "date": "2027-01-01",
+    "device": "pci:0000:04:00.0:1002:fixture:rx-5700-xt",
+    "driver": "amdgpu",
+    "firmware": null,
+    "os": "linux",
+    "platform": "linux",
+    "rocm": null,
+    "sclk_stamp": null,
+    "timestamp": "2027-01-01T18:41:44Z",
+    "vendor": "amd",
+    "vulkan": null
+  },
+  "card_stem": "pci-0000-04-00.0-1002-fixture-rx-5700-xt",
+  "class": "dgpu",
+  "classification_evidence": [
+    "vulkan device type discrete_gpu",
+    "memory kind dedicated VRAM"
+  ],
+  "compute": [],
+  "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+  "counting_basis_id": "tops_v1",
+  "driver": "amdgpu",
+  "driver_version": "fixture",
+  "drm_card": "card2",
+  "hip_index": 1,
+  "hwmon": "hwmon3",
+  "kind": "device_card",
+  "mac_table": {
+    "f16_wmma": 4096,
+    "iu4_wmma": 8192,
+    "iu8_wmma": 4096,
+    "swmmac_16x16x32": 8192,
+    "swmmac_iu4_16x16x64": 16384
+  },
+  "memory": {
+    "bytes": null,
+    "kind": "dedicated"
+  },
+  "name": "AMD Radeon RX 5700 XT",
+  "pci": "0000:04:00.0",
+  "sclk_stamp": null,
+  "sku_hint": "gfx1010",
+  "stable_id": "pci:0000:04:00.0:1002:fixture:rx-5700-xt",
+  "status": "available",
+  "status_reason": null,
+  "vendor": "amd",
+  "vulkan_index": 1,
+  "walls": []
+}

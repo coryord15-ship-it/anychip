@@ -50,10 +50,11 @@ def test_swmmac_numbers_come_from_repo_evidence():
     sw = profile["substrate"]["swmmac_2_4_sparse"]["measured_eff_tops"]
     assert rec["iu4_dense_tops"] == iu4["best_config_tops"]
     assert rec["iu8_dense_tops"] == iu8["best_config_tops"]
-    assert rec["iu4_sparse_k64_eff_tops"] == sw["iu4_16x16x64"]["settlement_960w_1chain"]
-    assert rec["iu8_sparse_eff_tops"] == sw["iu8_16x16x32"]["settlement_960w_1chain"]
-    assert rec["f16_sparse_eff_tops"] == sw["f16_16x16x32"]["settlement_960w_1chain"]
-    assert rec["fp8_sparse_eff_tops"] == sw["fp8_fp8_16x16x32"]["settlement_960w_1chain"]
+    assert rec["iu4_sparse_k64_eff_tops"] == sw["iu4_16x16x64"]["settlement_best"]["eff_tops"]
+    assert rec["iu8_sparse_eff_tops"] == sw["iu8_16x16x32"]["settlement_best"]["eff_tops"]
+    assert rec["f16_sparse_eff_tops"] == sw["f16_16x16x32"]["settlement_best"]["eff_tops"]
+    assert rec["fp8_sparse_eff_tops"] == sw["fp8_fp8_16x16x32"]["settlement_ilp4"]["eff_tops"]
+    assert rec["iu4_sparse"]["secondary_960w_1chain"] == sw["iu4_16x16x64"]["settlement_960w_1chain"]
     f16 = profile["substrate"]["f16_wmma"]["settlement"]["best_config"]
     assert rec["f16_dense_tops"] == f16["f32_acc_tf"]
     assert rec["f16_dense"]["f16_acc_tf"] == f16["f16_acc_tf"]
@@ -82,24 +83,27 @@ def test_gfx1201_report_int4_and_swmmac_rows():
     assert rows["int8_wmma_dense"]["measured"] == iu8_fb1["best_config_tops"]
     assert "NONE" in report_card.render_markdown(report)
     sparse = rows["int4_swmmac_k64"]
-    assert sparse["measured"] == sw["iu4_16x16x64"]["settlement_960w_1chain"]
+    assert sparse["measured"] == sw["iu4_16x16x64"]["settlement_best"]["eff_tops"]
     assert "effective, 2:4 sparse" in (sparse["measured_label"] or "")
     assert sparse["verdict"] != "MISSES"
-    assert rows["int8_swmmac"]["measured"] == sw["iu8_16x16x32"]["settlement_960w_1chain"]
-    assert rows["fp16_swmmac"]["measured"] == sw["f16_16x16x32"]["settlement_960w_1chain"]
+    assert rows["int8_swmmac"]["measured"] == sw["iu8_16x16x32"]["settlement_best"]["eff_tops"]
+    assert rows["fp16_swmmac"]["measured"] == sw["f16_16x16x32"]["settlement_best"]["eff_tops"]
+    assert rows["fp8_swmmac"]["measured"] == sw["fp8_fp8_16x16x32"]["settlement_ilp4"]["eff_tops"]
+    assert rows["int4_swmmac_k64_960x1"]["measured"] == sw["iu4_16x16x64"]["settlement_960w_1chain"]
     dense_f16 = rows["fp16_wmma_dense"]
     f16 = profile["substrate"]["f16_wmma"]["settlement"]["best_config"]
     assert dense_f16["measured"] == f16["f32_acc_tf"]
     assert dense_f16["measurement_class"] == "rig-measured"
     assert dense_f16["verdict"] != "MISSES"
     assert "clock-scaled peak" in dense_f16["verdict"]
-    assert "3,072 waves x 4 chains" in dense_f16["note"]
+    assert f16["label"] in dense_f16["note"]
     dense_f16acc = rows["fp16_wmma_dense_f16acc"]
     assert dense_f16acc["measured"] == f16["f16_acc_tf"]
     assert dense_f16acc["verdict"] != "MISSES"
     assert "3,072 waves x 8 chains, feedback-matched (FB1)" in rows["int4_wmma_dense"]["note"]
-    assert "960 waves x 1 chain" in rows["int4_swmmac_k64"]["note"]
-    assert "NOT IN RECORDS" in rows["fp8_swmmac"]["note"]
+    assert "3072 waves x 4" in rows["int4_swmmac_k64"]["note"]
+    assert "feedback-matched" in rows["int4_swmmac_k64"]["note"]
+    assert "NOT IN RECORDS" not in rows["fp8_swmmac"]["note"]
     exposure = rows["v_swmmac"]
     assert exposure["measured"] == "NONE"
     assert exposure["library_exposure"] == "NONE"
@@ -123,7 +127,8 @@ def test_gfx1201_report_int4_and_swmmac_rows():
     assert "370.4" not in md and "370.4" not in html
     assert "effective, 2:4 sparse" in md
     assert "108.5" in md and "104.5" in md
-    assert "NOT IN RECORDS" in md
+    assert "NOT IN RECORDS" not in md
+    assert str(sw["iu4_16x16x64"]["settlement_best"]["eff_tops"]) in md
     assert "## Compute per format" in md
 
 

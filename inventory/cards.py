@@ -13,6 +13,49 @@ SKU_FOR_ARCH = {
     "gfx1036": None,
 }
 
+COMPUTE_HEADLINE_IDS = (
+    "int4_wmma_dense",
+    "int8_wmma_dense",
+    "fp16_wmma_dense",
+    "fp16_wmma_dense_f16acc",
+    "int4_swmmac_k64",
+    "int8_swmmac",
+    "fp16_swmmac",
+    "fp8_swmmac",
+    "fp8_bf8_swmmac",
+    "bf8_fp8_swmmac",
+    "bf8_bf8_swmmac",
+    "int4_swmmac_k64_960x1",
+    "int8_swmmac_960x1",
+    "fp16_swmmac_960x1",
+    "fp8_swmmac_960x1",
+)
+
+
+def _compute_headlines(sku):
+    if not sku:
+        return []
+    try:
+        import report_card
+        report = report_card.build_report(sku)
+    except Exception:
+        return []
+    wanted = set(COMPUTE_HEADLINE_IDS)
+    rows = []
+    for row in report.get("rows") or []:
+        if row.get("id") not in wanted:
+            continue
+        rows.append({
+            "id": row.get("id"),
+            "label": row.get("label"),
+            "measured": row.get("measured"),
+            "unit": row.get("unit"),
+            "verdict": row.get("verdict"),
+            "measurement_class": row.get("measurement_class"),
+            "note": row.get("note"),
+        })
+    return rows
+
 
 def _safe_stem(stable_id):
     text = str(stable_id or "device")
@@ -46,6 +89,7 @@ def device_card(device):
         "sku_hint": SKU_FOR_ARCH.get(device.get("arch") or ""),
     }, sclk_stamp=device.get("sclk_stamp"))
     rec["card_stem"] = _safe_stem(device.get("stable_id"))
+    rec["compute"] = _compute_headlines(rec.get("sku_hint"))
     return rec
 
 
@@ -100,6 +144,18 @@ def render_device_markdown(card):
         lines.append("")
         lines.append(
             f"Wall: {card.get('status')} — {card.get('status_reason') or ''}".rstrip())
+    if card.get("compute"):
+        lines.append("")
+        lines.append("Compute headlines from committed records:")
+        lines.append("")
+        lines.append("| Row | Measured | Verdict |")
+        lines.append("| --- | --- | --- |")
+        for row in card["compute"]:
+            measured = row.get("measured")
+            unit = row.get("unit") or ""
+            shown = "UNVERIFIED" if measured is None else f"{measured} {unit}".strip()
+            lines.append(
+                f"| {row.get('label')} | {shown} | {row.get('verdict')} |")
     if card.get("fixture"):
         lines.append("")
         lines.append("FIXTURE DATA - not a real measurement")
@@ -128,6 +184,22 @@ def render_system_markdown(card):
         lines.append("FIXTURE DATA - not a real measurement")
         lines.append("")
     lines.append(f"counting_basis: {card.get('counting_basis')}")
+    compute_rows = []
+    for device in card.get("device_cards") or []:
+        for row in device.get("compute") or []:
+            compute_rows.append((device.get("name"), row))
+    if compute_rows:
+        lines.append("")
+        lines.append("Compute headlines from committed records:")
+        lines.append("")
+        lines.append("| Chip | Row | Measured | Verdict |")
+        lines.append("| --- | --- | --- | --- |")
+        for name, row in compute_rows:
+            measured = row.get("measured")
+            unit = row.get("unit") or ""
+            shown = "UNVERIFIED" if measured is None else f"{measured} {unit}".strip()
+            lines.append(
+                f"| {name} | {row.get('label')} | {shown} | {row.get('verdict')} |")
     lines.append("BLOCKED is not a status.")
     return "\n".join(lines) + "\n"
 
@@ -144,6 +216,7 @@ def write_cards(inventory, out_dir):
         (out / f"{card['card_stem']}.json").write_text(
             json.dumps(card, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     summary = system_card(inventory, device_cards)
+    summary["device_cards"] = device_cards
     sys_md = out / "system.md"
     sys_md.write_text(render_system_markdown(summary), encoding="utf-8")
     (out / "system.json").write_text(

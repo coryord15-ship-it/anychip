@@ -227,6 +227,10 @@ def test_report_system_cards(tmp_path):
     assert "System summary" in system
     assert "igpu" in system
     assert "dgpu" in system
+    profile = json.loads((ROOT / "profiles" / "gfx1201.json").read_text(encoding="utf-8"))
+    best = profile["substrate"]["swmmac_2_4_sparse"]["measured_eff_tops"]["iu4_16x16x64"]["settlement_best"]["eff_tops"]
+    assert str(best) in system
+    assert "NOT IN RECORDS" not in system
     cards = list(tmp_path.glob("pci-*.md")) + list(tmp_path.glob("cpu-*.md"))
     assert cards
 
