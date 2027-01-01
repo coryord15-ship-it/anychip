@@ -129,34 +129,61 @@ def _capped_paragraphs(text, cap=PARAGRAPH_LINE_CAP):
     return chunks
 
 
-def _json_string_values(text):
-    """Collect JSON string values. Return None when the file does not parse."""
+class _JsonObject(list):
+    """Object pairs, including duplicate keys."""
+
+
+def _json_pairs(pairs):
+    return _JsonObject(pairs)
+
+
+def _collect_json_strings(node, out):
+    if isinstance(node, str):
+        out.append(node)
+    elif isinstance(node, _JsonObject):
+        for key, value in node:
+            out.append(key)
+            _collect_json_strings(value, out)
+    elif isinstance(node, list):
+        for item in node:
+            _collect_json_strings(item, out)
+
+
+def _json_entry_texts(text):
+    """Return one scanned string per top-level JSON entry.
+
+    Root objects contribute each key/value pair. Root arrays contribute
+    each element. Keys, nested keys, and every duplicate value are kept.
+    Return None when the file does not parse.
+    """
     try:
-        data = json.loads(text)
+        data = json.loads(text, object_pairs_hook=_json_pairs)
     except (TypeError, json.JSONDecodeError):
         return None
-    values = []
-
-    def walk(node):
-        if isinstance(node, str):
-            values.append(node)
-        elif isinstance(node, dict):
-            for value in node.values():
-                walk(value)
-        elif isinstance(node, list):
-            for value in node:
-                walk(value)
-
-    walk(data)
-    return values
+    entries = []
+    if isinstance(data, _JsonObject):
+        for key, value in data:
+            parts = [key]
+            _collect_json_strings(value, parts)
+            entries.append("\n".join(parts))
+        return entries
+    if isinstance(data, list):
+        for item in data:
+            parts = []
+            _collect_json_strings(item, parts)
+            entries.append("\n".join(parts))
+        return entries
+    parts = []
+    _collect_json_strings(data, parts)
+    return ["\n".join(parts)]
 
 
 def _cooccurrence_chunks(path, text):
     suffix = Path(path).suffix.lower()
     if suffix == ".json":
-        values = _json_string_values(text)
-        if values is not None:
-            return values
+        entries = _json_entry_texts(text)
+        if entries is not None:
+            return entries
         return text.splitlines()
     if suffix == ".jsonl":
         return text.splitlines()
