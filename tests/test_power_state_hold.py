@@ -85,6 +85,42 @@ def test_power_state_hold_end_to_end():
     check("unmeasurable mem is flagged, not hidden",
           "mem_clock_not_measurable" in g["flags"])
 
+    # summarize carries temperature through (Jan 1, 2027 validity gate)
+    warm = [{"t": 20.0 + i, "core_mhz": 3000.0, "mem_mhz": 2500.0,
+             "power_w": 300.0, "activity_pct": 99, "temp_c": 70.0 + i}
+            for i in range(5)]
+    check("summarize reports median temp_c",
+          psh.summarize(warm)["temp_c"] == 72.0)
+    check("summarize temp_c is None when unmeasured",
+          psh.summarize(_samples(3000.0, 2500.0))["temp_c"] is None)
+
+    # Linux reader: rocm-smi JSON parsing (pure function, canned data)
+    canned = ('{"card0": {"Card Series": "AMD Radeon RX 9070 XT", '
+              '"sclk (MHz)": "3285", "mclk (MHz)": "2505", '
+              '"Average Socket Power (W)": "304", "GPU use (%)": "100", '
+              '"Temperature (Sensor edge) (C)": "71"}}')
+    parsed = psh.parse_rocm_smi_json(canned)
+    check("rocm-smi parse: name", parsed["card0"]["name"]
+          == "AMD Radeon RX 9070 XT")
+    check("rocm-smi parse: clocks", parsed["card0"]["core_mhz"] == 3285.0
+          and parsed["card0"]["mem_mhz"] == 2505.0)
+    check("rocm-smi parse: power/activity/temp",
+          parsed["card0"]["power_w"] == 304.0
+          and parsed["card0"]["activity_pct"] == 100.0
+          and parsed["card0"]["temp_c"] == 71.0)
+
+    # Timer resolution is a positive, sane number
+    res = psh.timer_resolution_s(spins=20000)
+    check("timer resolution positive and < 1 ms", 0 < res < 1e-3)
+
+    # Stored Dec 26 grades file exists and says HOLDS x3
+    import json as _json
+    grades = _json.load(open(os.path.join(
+        os.path.dirname(__file__), "..", "power_state_hold_grades.json")))
+    check("stored grades: 3 devices, all HOLDS",
+          len(grades["devices"]) == 3
+          and all(dv["verdict"] == "HOLDS" for dv in grades["devices"]))
+
     # Spec table sanity
     check("9070 XT spec present", psh.spec_for("AMD Radeon RX 9070 XT")
           ["mem_max_mhz"] == 2500)

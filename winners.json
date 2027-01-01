@@ -33,7 +33,7 @@
     2048,
     2048
    ],
-   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs tests/fixtures/expected.json",
    "status": "BAD-PICK",
    "stock_id": null,
    "stock_tf": 85.7,
@@ -51,7 +51,7 @@
     2048,
     2048
    ],
-   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs tests/fixtures/expected.json",
    "status": "BAD-PICK",
    "stock_id": null,
    "stock_tf": 85.0,
@@ -69,7 +69,7 @@
     4096,
     4096
    ],
-   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs tests/fixtures/expected.json",
    "status": "BAD-PICK",
    "stock_id": null,
    "stock_tf": 88.0,
@@ -87,7 +87,7 @@
     2048,
     2048
    ],
-   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs tests/fixtures/expected.json",
    "status": "BAD-PICK",
    "stock_id": null,
    "stock_tf": 73.0,
@@ -105,7 +105,7 @@
     4096,
     4096
    ],
-   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs tests/fixtures/expected.json",
    "status": "BAD-PICK",
    "stock_id": null,
    "stock_tf": 83.7,
@@ -128,7 +128,7 @@
     2048,
     2048
    ],
-   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs tests/fixtures/expected.json",
    "status": "BAD-PICK",
    "stock_id": null,
    "stock_tf": 33.4,
@@ -151,7 +151,7 @@
     2048,
     2048
    ],
-   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs tests/fixtures/expected.json",
    "status": "BAD-PICK",
    "stock_id": null,
    "stock_tf": 70.3,
@@ -174,7 +174,7 @@
     2048,
     2048
    ],
-   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs tests/fixtures/expected.json",
    "status": "BAD-PICK",
    "stock_id": "a4500100",
    "stock_tf": 45.6,
@@ -192,7 +192,7 @@
     2048,
     2048
    ],
-   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs tests/fixtures/expected.json",
    "status": "BAD-PICK",
    "stock_id": null,
    "stock_tf": 72.1,
@@ -210,7 +210,7 @@
     4096,
     4096
    ],
-   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs tests/fixtures/expected.json",
    "status": "BAD-PICK",
    "stock_id": null,
    "stock_tf": 83.4,
@@ -233,7 +233,7 @@
     4096,
     4096
    ],
-   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs tests/fixtures/expected.json",
    "status": "BAD-PICK",
    "stock_id": null,
    "stock_tf": 84.0,
@@ -256,7 +256,7 @@
     4096,
     4096
    ],
-   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs tests/fixtures/expected.json",
    "status": "BAD-PICK",
    "stock_id": null,
    "stock_tf": 83.5,
@@ -274,7 +274,7 @@
     4096,
     4096
    ],
-   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs tests/fixtures/expected.json",
    "status": "BAD-PICK",
    "stock_id": null,
    "stock_tf": 89.5,
@@ -292,7 +292,7 @@
     2048,
     2048
    ],
-   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs verify/expected.json",
+   "source": "kernel_pick2.py VERIFIED (Dec 11, 2026 verified record), cross-checked vs tests/fixtures/expected.json",
    "status": "BAD-PICK",
    "stock_id": null,
    "stock_tf": 108.4,

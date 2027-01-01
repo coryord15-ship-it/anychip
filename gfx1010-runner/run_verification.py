@@ -24,8 +24,13 @@ completed. Runs, against the CURRENT production install
 Assembled entirely from preserved job scripts (stage12 job59, stage11
 job18, stage3 probe). No new test logic, no new pass criteria.
 
-USAGE (the one command):
-  python3 ~/workspace/amd-tools/gfx1010-runner/run_verification.py
+USAGE (the one command, from a clone of this repo on the box):
+  python3 gfx1010-runner/run_verification.py
+The box agent endpoint is read from the ANYCHIP_BOX_AGENT environment
+variable (e.g. http://<box-tailscale-ip>:8799) - it is configuration,
+not code, and no live address is committed (Jan 1, 2027 fix: the file
+previously carried a redacted placeholder address that could never
+run, and a usage path from the old amd-tools layout).
 
 It waits politely while the box agent is busy, submits ONE box job
 (runner_job.py, beside this file), polls it, and prints ONE verdict
@@ -35,11 +40,16 @@ import json, os, re, sys, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 JOB = os.path.join(HERE, "runner_job.py")
-BASE = "http://100.x.x.x:8799"
+BASE = os.environ.get("ANYCHIP_BOX_AGENT", "")
+if not BASE:
+    raise SystemExit(
+        "ANYCHIP_BOX_AGENT is not set: point it at the box agent "
+        "(e.g. http://<box-tailscale-ip>:8799) and re-run.")
 
-proxy = os.environ["HTTPS_PROXY"].rsplit(":", 1)[0] + ":3130"
-os.environ["http_proxy"] = proxy
-os.environ["https_proxy"] = proxy
+if os.environ.get("HTTPS_PROXY"):
+    proxy = os.environ["HTTPS_PROXY"].rsplit(":", 1)[0] + ":3130"
+    os.environ["http_proxy"] = proxy
+    os.environ["https_proxy"] = proxy
 
 
 def api(path, data=None):

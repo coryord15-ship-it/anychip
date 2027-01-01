@@ -46,8 +46,15 @@ exposed (5700 XT: 31 idle -> 163 under burn; not exposed on the
 every run; a device whose anchors fail is reported ungradeable,
 never graded on a suspect source. If no trustworthy source exists
 on a platform, the probe reports that plainly instead of inventing
-numbers; on Linux the equivalent source is rocm-smi and the grading
-code below is shared unchanged.
+numbers; on Linux the equivalent source is rocm-smi (reader added
+Jan 1, 2027; the grading code below is shared unchanged, and the
+rocm-smi field mapping is best-effort until its anchors are verified
+by measurement on the box, exactly as the PMLog indices were).
+
+Every run also records the platform timer resolution and, where the
+sensor source exposes it, junction temperature - a verdict about
+sustained clocks is only as good as the clock it was timed with
+(measurement-validity gate, Jan 1, 2027).
 
 Stdlib only.
 """
@@ -116,6 +123,7 @@ def summarize(samples, warmup_s=WARMUP_S):
                             if s.get("mem_mhz") is not None], default=None),
         "power_w": _median([s.get("power_w") for s in pool]),
         "activity_pct": _median([s.get("activity_pct") for s in pool]),
+        "temp_c": _median([s.get("temp_c") for s in pool]),
     }
 
 
@@ -344,18 +352,162 @@ class ADLReader:
             pass
 
 
+# ------------------------------------------------------------- rocm-smi
+# Sensor reader for Linux: rocm-smi's JSON output. rocm-smi's key
+# spelling has drifted across ROCm releases, so the parser matches
+# keys by substring and extracts the first number - and, per the same
+# discipline as the PMLog anchors, a reading whose values are
+# implausible is discarded by the caller, never graded on. Anchor
+# verification on the box (idle vs burn, known GDDR rates) is still
+# owed before any Linux grade is published; until then Linux grades
+# carry max_source labeling that says which reference fed them.
+
+def _first_number(text):
+    if text is None:
+        return None
+    if isinstance(text, (int, float)):
+        return float(text)
+    import re
+    m = re.search(r"-?\d+(?:\.\d+)?", str(text))
+    return float(m.group(0)) if m else None
+
+
+def parse_rocm_smi_json(text):
+    """Parse `rocm-smi --json` output -> {card_key: reading}.
+
+    reading keys: name, core_mhz, mem_mhz, power_w, activity_pct,
+    temp_c (any may be None when rocm-smi does not expose it).
+    Pure function - the test surface for the Linux reader.
+    """
+    data = json.loads(text)
+    out = {}
+    for card, fields in data.items():
+        if not isinstance(fields, dict):
+            continue
+        reading = {"name": None, "core_mhz": None, "mem_mhz": None,
+                   "power_w": None, "activity_pct": None, "temp_c": None}
+        for key, val in fields.items():
+            k = key.lower()
+            if "card series" in k or "card model" in k or k == "name":
+                reading["name"] = str(val)
+            elif "sclk" in k and "mhz" in k or k.startswith("sclk clock"):
+                reading["core_mhz"] = _first_number(val)
+            elif "mclk" in k and "mhz" in k or k.startswith("mclk clock"):
+                reading["mem_mhz"] = _first_number(val)
+            elif "average socket power" in k or "package power" in k \
+                    or k == "power (w)":
+                reading["power_w"] = _first_number(val)
+            elif "gpu use" in k or "activity" in k:
+                reading["activity_pct"] = _first_number(val)
+            elif "temperature" in k and ("edge" in k or "junction" in k
+                                         or "sensor 1" in k):
+                reading["temp_c"] = _first_number(val)
+        out[card] = reading
+    return out
+
+
+class RocmSmiReader:
+    """rocm-smi sensor source (Linux). Same contract as ADLReader:
+    raises RuntimeError with a plain reason when the source is absent
+    or refuses - 'no trustworthy source', never zeros."""
+
+    def __init__(self, rocm_smi="rocm-smi"):
+        import shutil
+        import subprocess
+        if not shutil.which(rocm_smi):
+            raise RuntimeError("rocm-smi not found on PATH")
+        self._subprocess = subprocess
+        self.rocm_smi = rocm_smi
+        self._adapters = None
+
+    def _readings(self):
+        proc = self._subprocess.run(
+            [self.rocm_smi, "--showclocks", "--showpower", "--showtemp",
+             "--showuse", "--showproductname", "--json"],
+            capture_output=True, text=True, timeout=60)
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"rocm-smi rc={proc.returncode}: "
+                f"{(proc.stderr or proc.stdout).strip()[:200]}")
+        return parse_rocm_smi_json(proc.stdout)
+
+    def adapters(self):
+        if self._adapters is not None:
+            return self._adapters
+        readings = self._readings()
+        out = []
+        for i, (card, r) in enumerate(sorted(readings.items())):
+            out.append({"index": i, "card": card,
+                        "name": r.get("name") or card,
+                        "bus": None, "device": None, "function": None,
+                        "vendor_id": 0x1002, "present": True})
+        self._adapters = out
+        return out
+
+    def activity(self, adapter_index):
+        readings = self._readings()
+        cards = sorted(readings.items())
+        if not (0 <= adapter_index < len(cards)):
+            return None
+        r = cards[adapter_index][1]
+        if r.get("core_mhz") is None:
+            return None
+        return {"core_mhz": r["core_mhz"], "mem_mhz": r["mem_mhz"],
+                "vddc_mv": None, "activity_pct": r["activity_pct"],
+                "temp_c": r["temp_c"],
+                "perf_level": None, "bus_lanes": None}
+
+    def od_max_clocks(self, adapter_index):
+        # rocm-smi exposes the OD clock range only via the sysfs
+        # pp_od_clk_voltage table, whose parsing is box work; until
+        # that lands, grades on Linux fall back to observed max and
+        # the spec table, and say so (max_source).
+        return None
+
+    def power_w(self, adapter_index):
+        readings = self._readings()
+        cards = sorted(readings.items())
+        if not (0 <= adapter_index < len(cards)):
+            return None
+        v = cards[adapter_index][1].get("power_w")
+        if v is not None and 1 <= v <= 1200:
+            return {"power_w": float(v), "power_type": "rocm-smi"}
+        return None
+
+    def close(self):
+        pass
+
+
+def timer_resolution_s(spins=200000):
+    """Smallest positive delta of time.perf_counter() over `spins`
+    samples - the timer-resolution figure every timed run should log
+    (measurement-validity gate). Returns seconds (float)."""
+    import time
+    best = None
+    last = time.perf_counter()
+    for _ in range(spins):
+        now = time.perf_counter()
+        d = now - last
+        if d > 0 and (best is None or d < best):
+            best = d
+        last = now
+    return best
+
+
 def open_reader():
     """The sensor source for this platform, or a plain refusal."""
     if sys.platform.startswith("win"):
         return ADLReader()
+    if sys.platform.startswith("linux"):
+        return RocmSmiReader()
     raise RuntimeError(
-        "no clock source implemented for this platform in-process; "
-        "on Linux the probe reads rocm-smi (deferred path)")
+        f"no clock source implemented for platform {sys.platform!r}")
 
 
 if __name__ == "__main__":
     reader = open_reader()
-    snap = []
+    snap = [{"timer_resolution_s": timer_resolution_s(),
+             "reader": type(reader).__name__}]
     for ad in reader.adapters():
         row = dict(ad)
         row["activity"] = reader.activity(ad["index"])

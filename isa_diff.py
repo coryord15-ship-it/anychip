@@ -62,7 +62,7 @@ INSTR_BARE_RE = re.compile(r"^\s+([a-z][a-z0-9_.]*)(?:[ \t]+(.*?))?\s*$")
 
 def categorize(mnemonic):
     m = mnemonic.lower()
-    if m.startswith(("v_mfma", "v_mmac", "v_wmma", "v_smfmac")):
+    if m.startswith(("v_mfma", "v_mmac", "v_wmma", "v_smfmac", "v_swmmac")):
         return "matrix"
     if m.startswith(("buffer_", "global_", "flat_", "image_")) or "_buffer" in m or m.startswith("tbuffer_"):
         return "vmem"
@@ -232,11 +232,34 @@ def load_stream(path, objdump=None):
     return stream
 
 
+# Matrix-instruction families, counted separately in every summary.
+# The distinction that matters (learned Jan 1, 2027, the INT4 lesson):
+# an instruction family's presence in a compiled code object is the
+# COMPILER-ACCEPTED side of the record; whether any shipped library
+# will ever emit or expose it is the LIBRARY-EXPOSED side, and the two
+# routinely disagree (gfx1201's IU4 WMMA: compiler-accepted, present
+# in hand-built code objects, exposed by no library). isa_diff reports
+# the accepted side - what the code in front of it contains. Exposure
+# verdicts live in the profile/campaign records, not here.
+ISA_FAMILIES = ("v_mfma", "v_mmac", "v_wmma", "v_smfmac", "v_swmmac")
+
+
+def isa_families(mnemonics):
+    """Per-family matrix-instruction counts for one stream."""
+    out = {}
+    for fam in ISA_FAMILIES:
+        n = sum(1 for m in mnemonics if m.startswith(fam))
+        if n:
+            out[fam] = n
+    return out
+
+
 def summarize(stream):
     hist = Counter(stream["mnemonics"])
     cats = Counter(categorize(m) for m in stream["mnemonics"])
     return {"count": stream["count"], "unique_mnemonics": len(hist),
             "histogram": dict(hist), "categories": dict(cats),
+            "isa_families": isa_families(stream["mnemonics"]),
             "labels": stream["labels"]}
 
 

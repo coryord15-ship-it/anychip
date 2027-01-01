@@ -85,6 +85,11 @@ def test_isa_diff_end_to_end():
 
     # categorization
     expect(idf.categorize("v_mfma_f32_32x32x8f16") == "matrix", "v_mfma_* -> matrix")
+    expect(idf.categorize("v_swmmac_f32_16x16x32_f16") == "matrix", "v_swmmac_* -> matrix (2:4 sparse WMMA)")
+    expect(idf.categorize("v_wmma_i32_16x16x32_iu4") == "matrix", "v_wmma_* iu4 -> matrix")
+    _fam = idf.isa_families(["v_wmma_i32_16x16x32_iu4", "v_swmmac_f32_16x16x32_f16",
+                             "v_swmmac_i32_16x16x32_iu8", "v_add_f32"])
+    expect(_fam == {"v_wmma": 1, "v_swmmac": 2}, "isa_families counts wmma/swmmac separately")
     expect(idf.categorize("buffer_load_dword") == "vmem", "buffer_* -> vmem")
     expect(idf.categorize("ds_read_b32") == "lds", "ds_* -> lds")
     expect(idf.categorize("s_load_dword") == "smem", "s_load_* -> smem (before generic s_)")
