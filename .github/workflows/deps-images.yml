@@ -1,0 +1,79 @@
+name: deps-images
+
+# Not a required check. A failed image build must show as failed, not
+# silent green. Deferred pieces are named in the job summary.
+on:
+  pull_request:
+    paths:
+      - "dependencies/**"
+      - "containers/**"
+      - ".github/workflows/deps-images.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "dependencies/**"
+      - "containers/**"
+  release:
+    types: [published]
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [pinned, latest]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Snapshot date
+        id: snap
+        run: echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+      - name: Generate Dockerfiles from the manifest
+        run: python3 -m dependencies docker --write
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build ${{ matrix.lane }} image
+        id: build
+        run: |
+          set -euo pipefail
+          ROCM=$(python3 - <<'PY'
+          import json
+          m=json.load(open("dependencies/manifest.json"))
+          lane="${{ matrix.lane }}"
+          if lane=="pinned":
+              print("7.2.4")
+          else:
+              ver=next(e["latest_version"] for e in m["entries"] if e["id"]=="rocm")
+              print(str(ver).replace("rocm-",""))
+          PY
+          )
+          DATE="${{ steps.snap.outputs.date }}"
+          IMAGE="ghcr.io/${{ github.repository }}:${{ matrix.lane }}"
+          TAG="ghcr.io/${{ github.repository }}:rocm${ROCM}-${DATE}-${{ matrix.lane }}"
+          docker build -f "containers/Dockerfile.${{ matrix.lane }}" \
+            --build-arg ANYCHIP_SNAPSHOT="${DATE}" \
+            -t "$IMAGE" -t "$TAG" .
+          echo "built $IMAGE $TAG"
+          {
+            echo "## deps-images ${{ matrix.lane }}"
+            echo ""
+            echo "- Result: built"
+            echo "- Tags: \`$IMAGE\`, \`$TAG\`"
+            echo "- Deferred inside the image: host GPU driver, Vulkan/RADV, hipBLASLt/rocBLAS source pair, ASAN builds"
+            echo "- This workflow is not a required check."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Push tags
+        if: github.event_name != 'pull_request'
+        run: |
+          docker push "ghcr.io/${{ github.repository }}:${{ matrix.lane }}"
+          docker images --format '{{.Repository}}:{{.Tag}}' | grep "rocm" | while read -r tag; do
+            docker push "$tag"
+          done

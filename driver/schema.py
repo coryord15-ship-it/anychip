@@ -221,6 +221,33 @@ COMPARE_SCHEMA = {
     },
 }
 
+DEPS_CHECK_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        **AGENT_PROPS,
+        "fixture": {
+            "type": "string",
+            "description": "FIXTURE DATA environment; never copied under chips/",
+        },
+    },
+}
+
+DEPS_INSTALL_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        **AGENT_PROPS,
+        "fixture": {"type": "string"},
+        "dry_run": {"type": "boolean", "default": True},
+        "live": {
+            "type": "boolean",
+            "default": False,
+            "description": "Explicit live opt-in. Default false. No sudo/network without this.",
+        },
+    },
+}
+
 TOOL_SCHEMAS = {
     "inventory": INVENTORY_SCHEMA,
     "plan": PLAN_SCHEMA,
@@ -234,6 +261,8 @@ TOOL_SCHEMAS = {
     "coverage": COVERAGE_SCHEMA,
     "validate": VALIDATE_SCHEMA,
     "compare": COMPARE_SCHEMA,
+    "deps_check": DEPS_CHECK_SCHEMA,
+    "deps_install": DEPS_INSTALL_SCHEMA,
 }
 
 TOOL_DESCRIPTIONS = {
@@ -277,5 +306,13 @@ TOOL_DESCRIPTIONS = {
         "every unit. Reports settings-explained vs silicon spread, "
         "best-known configs with correlation/confirmed labels, and "
         "single-setting A/B proposals. Correlation is not cause."
+    ),
+    "deps_check": (
+        "C6 dependency check: presence and version against the pinned "
+        "manifest. Inventory only; no install."
+    ),
+    "deps_install": (
+        "C6 gap-only install plan. Dry-run is the default. Live needs "
+        "live=true. Does not float pins or use sudo/network in this tree."
     ),
 }

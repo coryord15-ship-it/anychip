@@ -1,0 +1,21 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a live upstream query",
+  "open": [],
+  "upstream": {
+    "rocm": {"version": "rocm-7.14.0", "source": "fixture"},
+    "amdgpu-driver": {"version": "therock-10.0", "source": "fixture"},
+    "clang-hipcc": {"version": "therock-10.2", "source": "fixture"},
+    "hipblaslt-stock": {"version": "therock-10.2", "source": "fixture"},
+    "rocblas-stock": {"version": "therock-10.2", "source": "fixture"},
+    "miopen": {"version": "rocm-7.2.3", "source": "fixture"},
+    "rocwmma-headers": {"version": "therock-10.2", "source": "fixture"},
+    "pytorch-rocm": {"version": "v2.16.0", "source": "fixture"},
+    "vulkan-radv": {"version": "mesa-99.0.0", "source": "fixture"},
+    "aiter": {"version": "v0.1.99", "source": "fixture"},
+    "hipblaslt-rocblas-source-pair": {"version": "therock-10.2", "source": "fixture"},
+    "asan-diagnostic": {"version": "therock-10.2", "source": "fixture"},
+    "glslang": {"version": "16.7.0", "source": "fixture"},
+    "spirv-tools": {"version": "v2026.5", "source": "fixture"}
+  }
+}
