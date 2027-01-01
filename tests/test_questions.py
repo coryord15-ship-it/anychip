@@ -30,6 +30,24 @@ FIX = ROOT / "tests" / "fixtures" / "inventory" / "owner-rig.json"
 REPORT_FIX = ROOT / "tests" / "fixtures" / "adapters" / "owner-roster.json"
 
 
+def _fixture_root(tmp_path):
+    """Repo slice with the ledger, but without the real catalog files."""
+    import shutil
+    root = tmp_path / "fixture-root"
+    (root / "campaigns" / "fp8-2000").mkdir(parents=True)
+    shutil.copy(ROOT / "dtype_registry.json", root / "dtype_registry.json")
+    shutil.copy(
+        ROOT / "campaigns" / "fp8-2000" / "LEDGER.md",
+        root / "campaigns" / "fp8-2000" / "LEDGER.md",
+    )
+    return root
+
+
+def _real_catalog_present():
+    presence = catalog_presence(ROOT)
+    return bool(presence.get("ideas") and presence.get("GRID-RULES.md"))
+
+
 def test_fixture_readme_labelled():
     text = (ROOT / "questions" / "fixtures" / "README.md").read_text(encoding="utf-8")
     assert "FIXTURE DATA" in text
@@ -38,10 +56,11 @@ def test_fixture_readme_labelled():
         assert "FIXTURE DATA" in body
 
 
-def test_real_catalog_files_absent_so_loader_uses_fixtures():
-    presence = catalog_presence(ROOT)
+def test_real_catalog_files_absent_so_loader_uses_fixtures(tmp_path):
+    root = _fixture_root(tmp_path)
+    presence = catalog_presence(root)
     assert presence["real_catalog"] is False
-    catalog = load_catalog(root=ROOT)
+    catalog = load_catalog(root=root)
     assert catalog["fixture"] is True
     assert catalog["source"] == "fixture"
     assert catalog["label"] == "FIXTURE DATA"
@@ -58,20 +77,39 @@ def test_real_catalog_files_absent_so_loader_uses_fixtures():
         for mode in question["applicability"].values():
             assert mode in ("as-is", "adapt", "format-only")
     assert catalog["tag_counts"] == DESIGNED_TAG_COUNTS
-    ledger = parse_ledger(ROOT / "campaigns" / "fp8-2000" / "LEDGER.md")
+    ledger = parse_ledger(root / "campaigns" / "fp8-2000" / "LEDGER.md")
     assert sum(1 for r in ledger if r["campaign_status"] == "BLOCKED") == 183
     assert catalog["batch_pointer_rows"] == sum(
         1 for r in ledger if r["batch_pointer"])
 
 
-def test_expander_per_format_sets_from_fixtures():
+def test_real_catalog_mode_when_campaign_data_exists():
+    if not _real_catalog_present():
+        return
     catalog = load_catalog(root=ROOT)
+    assert catalog["fixture"] is False
+    assert catalog["source"] in ("derived", "committed")
+    assert catalog["n"] == 2000
+    assert catalog["n_ideas"] == 2000
+    assert all("FIXTURE DATA" not in q["text"] for q in catalog["questions"])
+    if catalog["source"] == "derived":
+        assert catalog["label"] == "DERIVED"
+        prov = catalog["tag_provenance"]
+        assert prov["tagger_version"]
+        assert prov["grid_rules_sha256"]
+        assert prov["derived_counts"]
+        assert prov["designed_counts"]
+
+
+def test_expander_per_format_sets_from_fixtures(tmp_path):
+    catalog = load_catalog(root=_fixture_root(tmp_path))
     expansion = expand_all(catalog=catalog)
     registry = dtype_registry.load_registry()
     assert expansion["n_formats"] == len(registry["types"])
     assert expansion["fixture"] is True
-    assert expansion["n_instances"] == sum(expansion["per_format"].values())
-    assert expansion["n_instances"] > 0
+    assert expansion["n_instances_dtype"] == sum(expansion["per_format"].values())
+    assert expansion["n_instances"] > expansion["n_instances_dtype"]
+    assert expansion["n_grid_families"] == 23
     # Estimate from the Phase 12 order is never treated as a count.
     blob = json.dumps(expansion["per_format"])
     assert "21600" not in blob
@@ -164,14 +202,16 @@ def test_question_axis_cells_match_expander():
     catalog = load_catalog(root=ROOT)
     expansion = expand_all(catalog=catalog)
     cells = question_cells(catalog=catalog)
-    assert len(cells) == expansion["n_instances"]
+    assert len(cells) == expansion["n_instances_dtype"]
     ids = [c["id"] for c in cells]
     assert len(ids) == len(set(ids))
     assert all(c.get("axis") == "question" for c in cells)
     assert all(c.get("verification") == "UNVERIFIED" for c in cells)
 
 
-def test_scheduler_plan_only_prints_question_axis(tmp_path, capsys):
+def test_scheduler_plan_only_prints_question_axis(tmp_path, capsys, monkeypatch):
+    fixture_root = _fixture_root(tmp_path)
+    monkeypatch.setenv("ANYCHIP_ROOT", str(fixture_root))
     out = tmp_path / "q-plan"
     rc = bs.main([
         "--dry-run", "--catalog", "questions", "--plan-only",
@@ -185,11 +225,11 @@ def test_scheduler_plan_only_prints_question_axis(tmp_path, capsys):
     assert "FIXTURE DATA" in captured
     assert "21600" not in captured
     axis = json.loads((out / "question-axis.json").read_text(encoding="utf-8"))
-    expansion = expand_all()
-    assert axis["n_cells"] == expansion["n_instances"]
+    expansion = expand_all(catalog=load_catalog(root=fixture_root))
+    assert axis["n_cells"] == expansion["n_instances_dtype"]
     assert axis["per_format"]["fp16"] == expansion["per_format"]["fp16"]
     plan = json.loads((out / "plan.json").read_text(encoding="utf-8"))
-    assert plan["n_cells"] == expansion["n_instances"]
+    assert plan["n_cells"] == expansion["n_instances_dtype"]
     assert plan["catalog"] == "questions"
 
 
@@ -249,7 +289,8 @@ def test_scheduler_device_class_system_question_axis(tmp_path, capsys):
     assert sys_plan["question_axis"]["n_cells"] > 0
 
 
-def test_cli_questions_expand_list_stats(capsys):
+def test_cli_questions_expand_list_stats(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("ANYCHIP_ROOT", str(_fixture_root(tmp_path)))
     rc = anychip_cli.main(["questions", "stats"])
     assert rc == 0
     out = capsys.readouterr().out
@@ -266,6 +307,17 @@ def test_cli_questions_expand_list_stats(capsys):
     out = capsys.readouterr().out
     assert "FIXTURE DATA" in out
     assert "int8" in out
+
+
+def test_cli_questions_stats_real_catalog_when_present(capsys):
+    if not _real_catalog_present():
+        return
+    rc = anychip_cli.main(["questions", "stats"])
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "FIXTURE DATA" not in out
+    assert "DERIVED" in out or "committed catalog" in out
+    assert "fp16:" in out
 
 
 def test_report_cards_include_question_coverage(tmp_path):

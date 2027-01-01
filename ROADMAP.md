@@ -18,6 +18,14 @@ using [`.github/PULL_REQUEST_TEMPLATE/suggestion.md`](.github/PULL_REQUEST_TEMPL
 Entries are proposals, not instructions. The maintainer
 (`coryord15-ship-it`) reviews them.
 
+Open suggestions, not committed phases:
+
+1. Perf per watt: records capture board power and clocks during runs so the matrix ranks efficiency, not just speed.
+2. Accuracy scoring next to speed for every emulation and quant format (error vs a spec-exact reference), so fastest-but-wrong never wins the dispatcher.
+3. Regression alerts: when the latest lane picks up a new driver or library, rerun a short canary battery and flag speed or accuracy regressions with the exact versions.
+4. Run-condition capture (temps, sustained vs boost clocks, power limits) so different people's numbers can be normalized in Phase 15 compare.
+5. A public matrix site from the repo data (GitHub Pages), pending Cory's yes.
+
 **Where the code lives today.** `main` at `a3b9bc7` contains Phases 1–14,
 the scheduler, and system inventory. Settlement records on `main` supersede
 the earlier `c9d8ea8` snapshot. Live measurements remain the owner step.
@@ -71,6 +79,7 @@ where that file already said Built.
 | Phase 13 — New data-type matrix families | Built and merged | [#19](https://github.com/coryord15-ship-it/anychip/pull/19); families × dtypes |
 | Phase 14 — AI driver | This PR on `main`'s file; code merged | [#21](https://github.com/coryord15-ship-it/anychip/pull/21) merged; #22 landed the stack. MCP server, `--json` CLI, RUNBOOK |
 | Phase 15 — Cross-system compare and best-known configs | This PR | `anychip compare`, best-known configs, A/B suggestions, Across units |
+| Phase 16 — Cross-platform type and op emulation | Planned | every type on every platform; docs only |
 
 `main`'s stack table listed Phase 14 as **This PR**. GitHub shows #21 merged
 and `a3b9bc7` contains `RUNBOOK.md`, `driver/`, and MCP. Both facts are kept
@@ -380,30 +389,39 @@ and how fast?" Nobody answers it with boundary-tagged measurements.
 a CPU-testable harness skeleton; report-card template renders for an AI box
 from fixture data (all rows UNVERIFIED until real runs).
 
-### Phase 12 — Expand the 2,000 questions to every data type
+### Phase 12 — Expand the 2,000 ideas to every data type
 
 **Status:** Built and merged — [#17](https://github.com/coryord15-ship-it/anychip/pull/17)
 landed via [#22](https://github.com/coryord15-ship-it/anychip/pull/22)
 
-**Why:** the fp8-2000 ledger is FP8-only (1,789 done / 4 answered / 183
-blocked / 24 not runnable); the approved per-format expansion was designed but
-never committed or run. Estimated ~21,600 carried-over question instances
-across 12 format targets (estimate, to be replaced by the real count).
+**Why:** the 2,000 ideas apply to every data type, not only FP8. The
+historical FP8 ledger and `fp8run-*.md` files stay FP8 measurement
+records under their real names. The catalog home is type-neutral:
+`campaigns/ideas-catalog/`, with a shim that still loads
+`campaigns/fp8-2000/`.
 
-**Depends on:** Joe committing `fp8-2000-ideas.md` (question text),
-`fp8run-*.md` results, `FORMAT-ROSTER.md`, `GRID-RULES.md`
-(CORE/ROLE/SCALEQ/HOME/FLOATSPEC/BLOCK tag definitions), `QUEUE.md`. The
-framework below can be built before that, against fixtures.
+**Depends on:** Joe committing `campaigns/ideas-catalog/ideas.json`
+(question text: `n`, `family`, `text`; the old `campaigns/fp8-2000/`
+path still loads), `FORMAT-ROSTER.md`, `GRID-RULES.md`
+(CORE/ROLE/SCALEQ/HOME/FLOATSPEC/BLOCK tag definitions and 2,000
+designed tag counts), `QUEUE.md`. Hand-assigned per-id tag lines
+were never materialized. When ideas and GRID-RULES are present, a
+deterministic tagger derives tags and labels them DERIVED, with the
+rule version and GRID-RULES sha. Stats list derived versus designed
+counts and any mismatch. Historical `fp8run-*.md` files remain FP8
+measurement records. Without ideas and GRID-RULES, stats stay
+FIXTURE DATA.
 
 **Build:**
 
-- `questions/` catalog loader: one record per question (id, family, tag, text,
-  applicability per format: as-is / adapt / format-only), imported from the
-  committed catalog.
-- Per-format expander: generates the question set for each format in the
-  registry (FP16, BF16, FP32, TF32, FP64, FP8 E4M3/E5M2 and other 8-bit
-  splits, INT8, INT4, FP4/MX/NVFP4/FP6, quant methods, posits/LNS
-  accuracy-only), with adaptation notes where the question changes meaning.
+- `questions/` catalog loader: one record per idea (id, family, tag, text,
+  `applies_to`), imported from the type-neutral catalog. Idea text is not
+  rewritten. Default `applies_to` is all dtypes. An idea whose text names a
+  specific type is flagged for review and listed in stats; it is not
+  silently dropped or expanded.
+- Expander: each expandable idea crosses every applicable dtype and every
+  applicable Phase 13 family (23). Instance count is expandable ideas ×
+  applicable dtypes × applicable families.
 - Scheduler axis: questions become an axis `battery_scheduler.py` can order
   (stage 0–3 rules, sentinel, resume), plus a per-type filter so non-GEMM
   types (e.g. `power_state_hold`, `rotation_incoherence`) stop getting GEMM
@@ -558,6 +576,23 @@ the owner to copy when that repo is created.
 **Done when:** fixture multi-unit data produces a correct diff report and
 best-known-config with confidence labels; real chips show n=1; CI is green.
 
+### Phase 16 — Cross-platform type and op emulation
+
+**Status:** Planned. Docs only; no code in this change.
+
+**Scope:** every type on every platform: Metal, Vulkan/SPIR-V, ROCm/HIP, CUDA/PTX, oneAPI/Xe, CPU ISAs including x86 AVX-512/AMX and Arm SVE/SME, and WebGPU. AnyChip is the compute back end only.
+
+**Build:**
+
+1. Universal type table from specs (MSL and Apple GPU family tables, SPIR-V/Vulkan and extensions, PTX ISA, AMD RDNA/CDNA ISA guides, Intel oneAPI/Xe docs, IEEE 754, OCP FP8/MX): bit layout, rounding, NaN/Inf, denormals, saturation per type per platform.
+2. Op semantics table, including simdgroup/wave matrix ops, dot products, and packed int.
+3. Reuse existing translators (SPIRV-Cross, MoltenVK, Tint/Dawn, Naga, chipStar, ZLUDA, HIPIFY, Metal Shader Converter, MLIR) to reach a common IR. AnyChip detects target gaps via the capability matrix and substitutes emulations.
+4. First-contact flow for never-seen chips: paper row from IDs/specs, probed row from API queries plus the probe battery, generic chip-neutral emulations for gaps (correctness-tested), tuned paths later from submitted matrices.
+5. Differential verification: native run vs emulated run must match bit-exact or within the type table's stated bound, with a spec-exact software reference when native hardware is unavailable. Promotion from submitted to verified after 2 units by different people.
+6. Dispatch library picks native, then best verified emulation, then reference at runtime, released as versioned snapshots pinned to the dependency manifest.
+
+**Done when:** the type table, op table, and first-contact flow are specified well enough to implement, and CI stays green.
+
 ## Open questions for Cory
 
 - Report card format: HTML for the site, Markdown in repo, or both?
@@ -580,3 +615,5 @@ best-known-config with confidence labels; real chips show n=1; CI is green.
   240.3 TOPS). Suggestion loop kept.
 - **2027-01-01** — Phase 15 compare and best-known configs. Correlation is
   not cause. Real chips remain n=1 until a second unit is committed.
+- **2027-01-01** — Phase 16 planned: cross-platform type and op emulation.
+  Five follow-on suggestions recorded, not committed.
