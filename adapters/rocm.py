@@ -92,6 +92,107 @@ def read_driver_version():
     return None
 
 
+# Published gfx1010 side-installs. Pins match GitHub release
+# gfx1010-installs-rocm7.2.4. The adapter reports these; it never
+# downloads them.
+GFX1010_RELEASE = {
+    "tag": "gfx1010-installs-rocm7.2.4",
+    "url": (
+        "https://github.com/coryord15-ship-it/anychip/releases/tag/"
+        "gfx1010-installs-rocm7.2.4"
+    ),
+    "rocm": "7.2.4",
+    "rocm_libraries": "a834f960",
+    "recipe": "gfx1010-runner/BUILD-RECIPE.md",
+    "assets": {
+        "hipblaslt": {
+            "name": "hipblaslt-gfx1010-install.tar.gz",
+            "bytes": 73644809,
+            "sha256": (
+                "648812a8c8fc412f7e817dd3421a7fc63348e569c3156ad88a413aa5b037e9fd"
+            ),
+            "url": (
+                "https://github.com/coryord15-ship-it/anychip/releases/"
+                "download/gfx1010-installs-rocm7.2.4/"
+                "hipblaslt-gfx1010-install.tar.gz"
+            ),
+        },
+        "rocblas": {
+            "name": "rocblas-gfx1010-install.tar.gz",
+            "bytes": 12829579,
+            "sha256": (
+                "98d120891f0c0b82bf8f0f9b91d6c23e7a8e4ec0d9bf15fbf8b2dcb57f0db1f9"
+            ),
+            "url": (
+                "https://github.com/coryord15-ship-it/anychip/releases/"
+                "download/gfx1010-installs-rocm7.2.4/"
+                "rocblas-gfx1010-install.tar.gz"
+            ),
+        },
+    },
+}
+
+
+def _install_present(path):
+    if not path or not os.path.isdir(path):
+        return False
+    return (
+        os.path.isdir(os.path.join(path, "lib"))
+        or os.path.isdir(os.path.join(path, "library"))
+    )
+
+
+def gfx1010_hipblaslt_path():
+    env = os.environ.get("ANYCHIP_HIPBLASLT_GFX1010_INSTALL")
+    if env:
+        return os.path.expanduser(env)
+    return os.path.expanduser("~/hipblaslt-gfx1010-install")
+
+
+def gfx1010_rocblas_path():
+    return os.path.expanduser("~/rocblas-gfx1010-install")
+
+
+def gfx1010_library_status():
+    """Local gfx1010 side-install status. Missing paths point at the release.
+
+    Never downloads. CI and GPU-less machines only read the filesystem.
+    """
+    libraries = {}
+    missing = []
+    for key, path in (
+        ("hipblaslt", gfx1010_hipblaslt_path()),
+        ("rocblas", gfx1010_rocblas_path()),
+    ):
+        present = _install_present(path)
+        entry = {
+            "present": present,
+            "path": path,
+        }
+        if not present:
+            missing.append(key)
+            entry["published"] = dict(GFX1010_RELEASE["assets"][key])
+            entry["release"] = GFX1010_RELEASE["url"]
+            entry["recipe"] = GFX1010_RELEASE["recipe"]
+            entry["note"] = (
+                "gfx1010 library path missing; published install is pinned "
+                "by SHA256 and is not downloaded by this adapter"
+            )
+        libraries[key] = entry
+    return {
+        "arch": "gfx1010",
+        "libraries": libraries,
+        "missing": missing,
+        "release": {
+            "tag": GFX1010_RELEASE["tag"],
+            "url": GFX1010_RELEASE["url"],
+            "rocm": GFX1010_RELEASE["rocm"],
+            "rocm_libraries": GFX1010_RELEASE["rocm_libraries"],
+            "recipe": GFX1010_RELEASE["recipe"],
+        },
+    }
+
+
 def parse_rocminfo_agents(text):
     """Parse rocminfo text into GPU agent dicts. CPU agents are skipped."""
     if not text:
@@ -195,7 +296,7 @@ class RocmAdapter(Adapter):
 
     def _device_from_agent(self, index, agent):
         arch = agent.get("arch")
-        return {
+        device = {
             "id": _device_id(index, arch),
             "adapter": self.name,
             "vendor": self.vendor,
@@ -207,6 +308,9 @@ class RocmAdapter(Adapter):
             "cus": agent.get("cus"),
             "uuid": agent.get("uuid"),
         }
+        if arch == "gfx1010":
+            device["gfx1010_libraries"] = gfx1010_library_status()
+        return device
 
     def _resolve(self, device_id):
         listing = self.enumerate_devices()
@@ -240,22 +344,23 @@ class RocmAdapter(Adapter):
         extra = dict(extra)
         extra["clang"] = clang
         extra["driver"] = extra.get("driver") or read_driver_version()
+        identity = {
+            "vendor": self.vendor,
+            "arch": dev.get("arch"),
+            "sku": dev.get("sku") or dev.get("name"),
+            "name": dev.get("name"),
+            "firmware": None,
+            "driver": extra.get("driver"),
+            "rocm": extra.get("rocm"),
+            "clang": clang,
+            "cus": dev.get("cus"),
+            "uuid": dev.get("uuid"),
+        }
+        if dev.get("arch") == "gfx1010":
+            identity["gfx1010_libraries"] = gfx1010_library_status()
         return ok_result(
             adapter=self.name, vendor=self.vendor, device=dev["id"],
-            payload={
-                "identity": {
-                    "vendor": self.vendor,
-                    "arch": dev.get("arch"),
-                    "sku": dev.get("sku") or dev.get("name"),
-                    "name": dev.get("name"),
-                    "firmware": None,
-                    "driver": extra.get("driver"),
-                    "rocm": extra.get("rocm"),
-                    "clang": clang,
-                    "cus": dev.get("cus"),
-                    "uuid": dev.get("uuid"),
-                },
-            },
+            payload={"identity": identity},
             evidence=f"{dev.get('arch')} identity from rocminfo",
             extra_boundary=extra,
         )

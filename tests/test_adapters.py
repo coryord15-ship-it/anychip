@@ -19,7 +19,11 @@ from adapters.cpu import CpuAdapter  # noqa: E402
 from adapters.cuda import CudaAdapter  # noqa: E402
 from adapters.fake import adapters_from_fixture, default_fixture_path  # noqa: E402
 from adapters.intel import IntelAdapter  # noqa: E402
-from adapters.rocm import parse_rocminfo_agents  # noqa: E402
+from adapters.rocm import (  # noqa: E402
+    GFX1010_RELEASE,
+    gfx1010_library_status,
+    parse_rocminfo_agents,
+)
 from adapters.vulkan import parse_vulkaninfo_summary  # noqa: E402
 import anychip_cli  # noqa: E402
 import capability_table  # noqa: E402
@@ -253,3 +257,40 @@ def test_load_adapters_fixture_env(monkeypatch):
     adapters = load_adapters()
     assert [a.name for a in adapters] == [
         "rocm", "vulkan", "cpu", "cuda", "intel"]
+
+
+def test_gfx1010_missing_library_path_points_at_pinned_release(monkeypatch, tmp_path):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("ANYCHIP_HIPBLASLT_GFX1010_INSTALL", raising=False)
+    status = gfx1010_library_status()
+    assert status["missing"] == ["hipblaslt", "rocblas"]
+    hip = status["libraries"]["hipblaslt"]["published"]
+    roc = status["libraries"]["rocblas"]["published"]
+    assert hip["name"] == "hipblaslt-gfx1010-install.tar.gz"
+    assert hip["bytes"] == 73644809
+    assert hip["sha256"] == (
+        "648812a8c8fc412f7e817dd3421a7fc63348e569c3156ad88a413aa5b037e9fd")
+    assert roc["name"] == "rocblas-gfx1010-install.tar.gz"
+    assert roc["bytes"] == 12829579
+    assert roc["sha256"] == (
+        "98d120891f0c0b82bf8f0f9b91d6c23e7a8e4ec0d9bf15fbf8b2dcb57f0db1f9")
+    assert status["release"]["tag"] == "gfx1010-installs-rocm7.2.4"
+    assert status["release"]["url"] == GFX1010_RELEASE["url"]
+    assert "gfx1010-installs-rocm7.2.4" in hip["url"]
+    # Adapter reports the pins; it does not fetch the tarballs.
+    assert not (tmp_path / "hipblaslt-gfx1010-install.tar.gz").exists()
+    assert not (tmp_path / "rocblas-gfx1010-install.tar.gz").exists()
+
+
+def test_gfx1010_present_library_path_does_not_need_release(monkeypatch, tmp_path):
+    hip = tmp_path / "hipblaslt-gfx1010-install"
+    roc = tmp_path / "rocblas-gfx1010-install"
+    (hip / "lib").mkdir(parents=True)
+    (roc / "lib").mkdir(parents=True)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("ANYCHIP_HIPBLASLT_GFX1010_INSTALL", str(hip))
+    status = gfx1010_library_status()
+    assert status["missing"] == []
+    assert status["libraries"]["hipblaslt"]["present"] is True
+    assert status["libraries"]["rocblas"]["present"] is True
+    assert "published" not in status["libraries"]["hipblaslt"]

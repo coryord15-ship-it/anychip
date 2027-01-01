@@ -53,7 +53,9 @@ never as "fine".
   rocm-smi reader; Vulkan is the cross-vendor baseline; CPU reads
   `/proc`, `/sys`, and cpuinfo. CUDA and Intel oneAPI/Level Zero are
   stubs whose unavailable path is a recorded wall. Device profiles carry
-  `vendor` and `adapter`.
+  `vendor` and `adapter`. When a gfx1010 library path is missing, the
+  ROCm adapter points at the pinned `gfx1010-installs-rocm7.2.4`
+  release assets and does not download them.
 - **Detector / conductor** — surveys a machine, identifies devices, probes
   them one announced step at a time, and narrates what it finds in plain
   language. Detection is read-only; probing is explicit.

@@ -45,6 +45,25 @@ def format_detect(report):
                 if dev.get("kind"):
                     bits.append(dev["kind"])
                 lines.append("  " + "  ".join(str(b) for b in bits if b))
+                libs = (dev.get("identity") or {}).get("gfx1010_libraries") \
+                    or dev.get("gfx1010_libraries")
+                if libs and libs.get("missing"):
+                    lines.append(
+                        "    gfx1010 library path missing: "
+                        + ", ".join(libs["missing"])
+                    )
+                    release = libs.get("release") or {}
+                    if release.get("url"):
+                        lines.append(f"    published: {release['url']}")
+                    for key in libs["missing"]:
+                        published = ((libs.get("libraries") or {})
+                                     .get(key) or {}).get("published") or {}
+                        if published.get("name"):
+                            lines.append(
+                                f"    {published['name']}  "
+                                f"{published.get('bytes')} B  sha256 "
+                                f"{published.get('sha256')}"
+                            )
         if walls:
             for wall in walls:
                 lines.append(f"  [{name}] wall: {wall.get('reason')}")
