@@ -121,12 +121,18 @@ Session 1 closures (Jan 1, 2027):
   e4m3's. Dual-format averaging genuinely cancels storage error;
   independence assumptions overstate joint error.
 - **Added item — INT4 WMMA CONFIRMED.** `v_wmma_i32_16x16x32_iu4`
-  is in the gfx1201 disassembly, correctness exact, **IU4 370.4 TOPS
-  vs IU8 186.1 TOPS** (register-resident issue-rate bound, matrix
+  is in the gfx1201 disassembly, correctness exact, **IU4 185.2 TOPS
+  vs IU8 93.1 TOPS** (register-resident issue-rate bound, matrix
   TOPS — kept separate from shader-core packed-dot numbers).
   Library exposure: none (no hipBLASLt path; rocWMMA 7.2.4 headers
   carry no iu4 instantiation). Recorded as substrate in
   `profiles/gfx1201.json`.
+  **Correction (Jan 1, 2027):** this entry originally read IU4 370.4
+  TOPS vs IU8 186.1 TOPS. Those figures are superseded: the WHY-era
+  rig counted 2× the MACs of the dense tile span, and the settlement
+  recount on the single tops_v1 basis gives 185.2 / 93.1. The
+  corrected records are the substrate entries in
+  `profiles/gfx1201.json` (commits adc0954, c9d8ea8).
 - **Added item — SWMMAC:** the first probed builtin spellings are
   not accepted by ROCm 7.2.4's clang (toolchain-not-exposed, not a
   silicon verdict); with the exact signatures supplied via Grok,
