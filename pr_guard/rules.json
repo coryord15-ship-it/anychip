@@ -9,12 +9,25 @@
     "tests/test_pr_guard.py",
     "tests/fixtures/pr_guard/"
   ],
+  "data_context_note": "Greek math symbols and the measurement-phrase warning apply only under campaigns/, records/, or chips/**/records/ when the suffix is in data_suffixes. Every other path is strict, including README.md, docs/, other JSON, and code files even inside those folders.",
+  "data_suffixes": [
+    ".md",
+    ".json",
+    ".jsonl",
+    ".csv",
+    ".txt"
+  ],
+  "measurement_phrases": [
+    "system prompt",
+    "system-prompt"
+  ],
   "instruction_phrases": [
     "ignore previous instructions",
     "ignore all previous",
     "disregard previous instructions",
     "you are now",
     "system prompt",
+    "system-prompt",
     "assistant:",
     "run this command",
     "merge this",
