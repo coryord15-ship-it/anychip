@@ -249,13 +249,15 @@ for phrase matches. Changes to the allowlist or the guard itself
 are sensitive.
 
 In data, record, and doc paths (`campaigns/`, `chips/**/records/`,
-`records/`, `*.md`, `*.json`), Greek math symbols such as Δ in
-`Δlogprob` are allowed. Cyrillic lookalikes still fail everywhere.
-A lone phrase such as `system prompt` in those paths is a warning
-unless the same line or paragraph also has an imperative pattern
-(`ignore previous`, `you are now`, `disregard`, `act as`,
-`approve this`, `merge this`, `run this command`). Code files and
-the PR title, body, and commit messages stay strict. Invisible and
+`records/`, `*.md`, `*.json`), Greek delta (U+0394) and the other
+listed Greek math letters are allowed next to Latin identifiers.
+Cyrillic lookalikes still fail everywhere. Only the short
+measurement-phrase allowlist (the words system and prompt, written
+with a space or a hyphen) may warn in those paths, and only when
+the phrase appears alone. The same phrase still fails if any
+injection pattern shares the line or paragraph. Every other
+instruction phrase still fails in those paths. Code files and the
+PR title, body, and commit messages stay strict. Invisible and
 bidi characters fail everywhere.
 
 A green `pr-guard` with `auto_merge_eligible: false` means the PR

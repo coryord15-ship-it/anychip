@@ -40,9 +40,12 @@ CI must pass, then owner approval and merge.
 Every pull request runs the `pr-guard` check. It fails on hidden
 prompt-injection text, secrets, dangerous new code, record edits
 that skip supersede, and chip schema problems. In campaign and
-record prose, a lone measurement phrase such as `system prompt`
-warns, and Greek math symbols such as `Δlogprob` are allowed.
-Cyrillic lookalikes and imperative injection patterns still fail. A passing PR can
+record prose, only the measurement phrases on the short allowlist
+(the words system and prompt, written with a space or a hyphen)
+warn when they appear alone. Greek delta (U+0394) used as a math
+symbol next to a Latin identifier is allowed. Every other
+instruction phrase still fails there. Cyrillic lookalikes and
+injection patterns still fail. A passing PR can
 still be `auto_merge_eligible: false` when it touches `.github/`,
 the guard or its rules, MCP safety gates, CODEOWNERS, LICENSE, or
 dependency pins. Those need Cory.

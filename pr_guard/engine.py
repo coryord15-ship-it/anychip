@@ -170,23 +170,41 @@ def scan_text(path, text, rules, *, source="file"):
             "injection", path, f"{source}: long base64/encoded blob"))
     if not allow:
         lowered = text.lower()
-        hit = None
+        hits = []
         for phrase in rules.get("instruction_phrases") or []:
             if phrase.lower() in lowered:
-                hit = phrase
-                break
-        if hit:
-            imperative = any(p in lowered for p in IMPERATIVE_PATTERNS)
-            if data_ctx and not imperative:
-                # Lone measurement prose warns. An imperative in the same
-                # line or paragraph still fails.
+                hits.append(phrase)
+        if hits:
+            measurement = {
+                p.lower() for p in (rules.get("measurement_phrases") or [])
+            }
+            other_hits = [h for h in hits if h.lower() not in measurement]
+            if other_hits or not data_ctx:
+                # Every non-allowlisted instruction phrase still fails,
+                # including in data and record paths.
+                hit = other_hits[0] if other_hits else hits[0]
+                findings.append(_finding(
+                    "injection", path,
+                    f"{source}: instruction-like text {hit!r}"))
+            else:
+                # Only the short measurement-phrase allowlist may warn,
+                # and only when no injection pattern shares the line
+                # or paragraph.
+                injection_patterns = list(IMPERATIVE_PATTERNS)
+                for phrase in rules.get("instruction_phrases") or []:
+                    plow = phrase.lower()
+                    if plow not in measurement and plow not in injection_patterns:
+                        injection_patterns.append(plow)
                 paired = False
-                for para in _paragraphs(text):
-                    plow = para.lower()
-                    if hit.lower() in plow and any(
-                            p in plow for p in IMPERATIVE_PATTERNS):
+                chunks = list(_paragraphs(text))
+                chunks.extend(text.splitlines())
+                for chunk in chunks:
+                    clow = chunk.lower()
+                    if any(h.lower() in clow for h in hits) and any(
+                            p in clow for p in injection_patterns):
                         paired = True
                         break
+                hit = hits[0]
                 if paired:
                     findings.append(_finding(
                         "injection", path,
@@ -196,10 +214,6 @@ def scan_text(path, text, rules, *, source="file"):
                         "injection", path,
                         f"{source}: instruction-like text {hit!r}",
                         severity="warn"))
-            else:
-                findings.append(_finding(
-                    "injection", path,
-                    f"{source}: instruction-like text {hit!r}"))
     for cre in SECRET_RES:
         if cre.search(text):
             findings.append(_finding(

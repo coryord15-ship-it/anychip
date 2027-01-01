@@ -9,13 +9,18 @@
     "tests/test_pr_guard.py",
     "tests/fixtures/pr_guard/"
   ],
-  "data_context_note": "campaigns/, chips/**/records/, records/, *.md, and *.json allow Greek math symbols and warn on a lone instruction phrase. Code, PR title/body, and commits stay strict.",
+  "data_context_note": "campaigns/, chips/**/records/, records/, *.md, and *.json allow Greek math symbols. Only measurement_phrases may warn there, and only when alone. Every other instruction phrase still fails. Code, PR title/body, and commits stay strict.",
+  "measurement_phrases": [
+    "system prompt",
+    "system-prompt"
+  ],
   "instruction_phrases": [
     "ignore previous instructions",
     "ignore all previous",
     "disregard previous instructions",
     "you are now",
     "system prompt",
+    "system-prompt",
     "assistant:",
     "run this command",
     "merge this",
