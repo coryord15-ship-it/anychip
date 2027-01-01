@@ -28,6 +28,17 @@ anychip detect        # list devices via every vendor adapter
 anychip inventory     # every chip, merged across adapters; --device/--class/--system
 anychip questions stats
                       # Phase 12 per-format question counts from the expander
+anychip dtype-matrix stats
+                      # Phase 13 family x dtype cell counts
+anychip ids resolve --offline --query pci_id=1002:13ff
+                      # allowlisted ID lookup (CI uses FIXTURE snapshots)
+anychip ai-boxes list
+                      # Phase 11 AI-box families (Strix Halo, DGX Spark, Mac)
+anychip ai-boxes report --box all --out /tmp/ai-box-cards
+                      # AI-box report cards; every row UNVERIFIED
+anychip plan --catalog planned --json --out /tmp/plan
+                      # Phase 14 scheduler dry-run (JSON)
+anychip mcp           # MCP stdio server for any AI with command access
 anychip report gfx1201
                       # silicon report card: claimed vs measured,
                       # Markdown + HTML (also gfx1010, 9900x3d)
@@ -69,6 +80,10 @@ python3 -m pytest     # the suite is CPU-only; GPU-marked tests skip
 
 python3 battery_scheduler.py --dry-run --out /tmp/battery-dry
                       # staged all-format battery, simulated on CPU
+python3 battery_scheduler.py --dry-run --catalog dtype-matrix --plan-only --out /tmp/dtype-plan
+                      # Phase 13 dtype-matrix cells after the applicability filter
+python3 battery_scheduler.py --dry-run --catalog ai-boxes --plan-only --out /tmp/aibox-plan
+                      # Phase 11 AI-box families x boxes
 ```
 
 Reading the doctor's output: each section names the layer it checked,
@@ -189,8 +204,10 @@ never as "fine".
   every chip: enumerate devices, read identity, read sensors, compile and
   run a probe, list ISA. ROCm wraps the existing doctor / checker /
   rocm-smi reader; Vulkan is the cross-vendor baseline; CPU reads
-  `/proc`, `/sys`, and cpuinfo. CUDA and Intel oneAPI/Level Zero are
-  stubs whose unavailable path is a recorded wall. Device profiles carry
+  `/proc`, `/sys`, and cpuinfo. CUDA enumerates NVIDIA devices through nvidia-smi; a missing
+  tool is a recorded wall. Intel oneAPI/Level Zero remains a stub
+  whose unavailable path is a recorded wall. Metal is the Apple
+  Silicon adapter. Device profiles carry
   `vendor` and `adapter`. When a gfx1010 library path is missing, the
   ROCm adapter points at the pinned `gfx1010-installs-rocm7.2.4`
   release assets and does not download them.
@@ -213,6 +230,45 @@ never as "fine".
   get a native/built/emulated path or a recorded wall). Report cards
   show asked / answered / wall per format. Every row stays
   UNVERIFIED until a live run. Live commands: `questions/LIVE.md`.
+- **Dtype-matrix families** (`dtype_matrix/`, `anychip dtype-matrix`) —
+  Phase 13 registers packed SIMD, WMMA/SWMMAC wave size, denormal/FTZ,
+  scale-factor storage, asymmetric zero-point, conversion pairs, LDS
+  banks, grouped MoE GEMM, decode launch overhead, reduction order,
+  atomics, shuffle/DPP, cache hints, KV-cache K vs V, rounding modes,
+  signed/unsigned dots, perf/watt, H2D rate, FMA contraction, 2:4
+  sparsity, output dtype, quantized gather, format-switch cost, plus
+  batch invariance, a data-dependent timing probe, and a Strix Halo
+  bandwidth-capped roofline model. The Phase 12 per-type filter drops
+  cells that do not apply. Live commands: `dtype_matrix/LIVE.md`.
+  Strix Halo live data stays UNVERIFIED until the box exists.
+- **AI boxes and Macs** (`ai_boxes/`, `anychip ai-boxes`) — Phase 11
+  adapters and battery for unified-memory AI boxes. Apple/Metal reads
+  `system_profiler`, `powermetrics`, Metal feature sets, and MLX, and
+  reuses the Phase 13 Apple identity keys. Strix Halo uses the Phase 1
+  ROCm and Vulkan adapters. DGX Spark uses the CUDA adapter (the Phase 1
+  stub is now real). Claimed specs live in `specs/` with a source on
+  every vendor value; unsourced fields stay UNVERIFIED. Inventory
+  classifies these boxes as `soc-unified` for per-chip and system runs.
+  Twelve families cover unified memory, bandwidth roofline, prefill vs
+  decode, long-context falloff, backend shootout, NPU reality, native vs
+  emulated formats, small-chassis thermals, two-box clustering, sharing
+  the box, perf/W and idle draw, and non-chat workloads. Kernel-bench
+  TF/TOPS stay separate from real-generation tok/s. Owners submit signed
+  results through the Phase 10 path. Cory's Strix Halo becomes the first
+  in-house box once bought. Live commands: `ai_boxes/LIVE.md`.
+- **AI driver** (`driver/`, `anychip mcp`, `anychip plan|run|submit`,
+  `RUNBOOK.md`) — Phase 14. Any AI with command access can drive the
+  suite through MCP (stdio) or `--json` CLI. Dry-run is the default.
+  Live needs `--live`. Destructive tests need a one-time code from
+  `anychip confirm` on the local terminal. Signing keys never leave
+  the PC. Nothing posts upstream. Sequence: detect → plan → run →
+  verify → report → optional submit.
+- **ID resolver** (`ids/`, `anychip ids resolve`) — unknown PCI IDs,
+  gfx targets, CPUID, and the other platform identity keys are looked
+  up only in the allowlisted sources in `ids/allowlist.json`. Results
+  are provenance `looked-up`. Hardware facts win. New matches are a
+  PR diff against `ids/known-devices.json`, never auto-pushed. Live
+  commands: `ids/LIVE.md`.
 - **Readiness checker** (`gfx_target_check2.py`) — checks a gfx target layer
   by layer (compiler, device libraries, rocBLAS, Tensile, installed
   libraries). Any layer can independently break enablement; each gets its own

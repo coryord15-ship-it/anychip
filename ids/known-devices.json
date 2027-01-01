@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "note": "Committed ID table. New resolver matches are proposed as a PR diff against this file. Never auto-pushed. Pending driver-leaked IDs carry no performance values.",
+  "devices": [
+    {
+      "key_type": "pci_id",
+      "platform": "amd_gpu",
+      "pci_id": "1002:744c",
+      "gfx_target": "gfx1201",
+      "family": "rdna4",
+      "name": "Navi 48",
+      "status": "known",
+      "provenance": "driver-reported",
+      "performance": null
+    },
+    {
+      "key_type": "pci_id",
+      "platform": "amd_gpu",
+      "pci_id": "1002:731f",
+      "gfx_target": "gfx1010",
+      "family": "rdna1",
+      "name": "Navi 10",
+      "status": "known",
+      "provenance": "driver-reported",
+      "performance": null
+    }
+  ],
+  "pending": [
+    {
+      "key_type": "pci_id",
+      "platform": "amd_gpu",
+      "pci_id": "1002:1903",
+      "gfx_target": "gfx1170",
+      "cu_count_driver_leak": 8,
+      "status": "seen in drivers, not verified",
+      "family": "unknown family",
+      "performance": null,
+      "note": "Driver-leaked ID. No performance values."
+    },
+    {
+      "key_type": "pci_id",
+      "platform": "amd_gpu",
+      "pci_id": "1002:190b",
+      "gfx_target": "gfx1171",
+      "cu_count_driver_leak": 4,
+      "status": "seen in drivers, not verified",
+      "family": "unknown family",
+      "performance": null,
+      "note": "Driver-leaked ID. No performance values."
+    },
+    {
+      "key_type": "pci_id",
+      "platform": "amd_gpu",
+      "pci_id": "1002:190d",
+      "gfx_target": "gfx1172",
+      "cu_count_driver_leak": 2,
+      "status": "seen in drivers, not verified",
+      "family": "unknown family",
+      "performance": null,
+      "note": "Driver-leaked ID. No performance values."
+    },
+    {
+      "key_type": "gfx_target",
+      "platform": "amd_gpu",
+      "gfx_target": "gfx13xx",
+      "status": "seen in drivers, not verified",
+      "family": "unknown family",
+      "performance": null,
+      "note": "gfx13 family placeholder. Seen in drivers, not verified. No performance values."
+    }
+  ]
+}

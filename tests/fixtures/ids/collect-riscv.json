@@ -1,0 +1,18 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "keys": [
+    {
+      "key_type": "isa_string",
+      "isa_string": "rv64gc"
+    },
+    {
+      "key_type": "marchid",
+      "marchid": "0x8000000000000007"
+    },
+    {
+      "key_type": "mimpid",
+      "mimpid": "0x1"
+    }
+  ]
+}

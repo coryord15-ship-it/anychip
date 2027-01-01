@@ -122,6 +122,7 @@ def main(argv=None):
     sc = sub.add_parser("score", help="score a fixture or live dump")
     sc.add_argument("--family", required=True, choices=FAMILIES)
     sc.add_argument("--fixture", required=True)
+    sc.add_argument("--json", action="store_true")
 
     lv = sub.add_parser("live", help="run live probes (owner GPU step)")
     lv.add_argument("--family", default="all",
@@ -139,6 +140,7 @@ def main(argv=None):
     rd = sub.add_parser("records", help="print recorded probe JSON")
     rd.add_argument("--device", default="gfx1201")
     rd.add_argument("--path", default=None)
+    rd.add_argument("--json", action="store_true")
 
     args = ap.parse_args(argv)
     if args.command == "list":

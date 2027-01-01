@@ -29,6 +29,8 @@ import regress
 import substrate_records
 import unit_variation
 import questions.report as questions_report
+import dtype_matrix.report as dtype_matrix_report
+import ai_boxes.report as ai_boxes_report
 from trust.bundle import imported_section
 from trust.private import is_private, redact_obj
 
@@ -1033,6 +1035,30 @@ def build_rows_cpu(root, spec, profile):
     return rows, None
 
 
+AI_BOX_SKUS = frozenset({"strix-halo", "dgx-spark", "apple-m4-max"})
+
+
+def build_rows_ai_box(root, spec):
+    """Claimed AI-box fields with no live measurements. All UNVERIFIED."""
+    rows = []
+    for name, field in (spec.get("fields") or {}).items():
+        claimed = field.get("value")
+        unit = field.get("unit")
+        section = "memory" if "memory" in name or "bandwidth" in name else (
+            "power" if "tdp" in name or "power" in name or "draw" in name else (
+                "clocks" if "clock" in name or "frequency" in name else "compute"))
+        rows.append(_row(
+            section=section, row_id=name, label=name.replace("_", " "),
+            claimed_field=name, claimed=claimed,
+            measured=None, unit=unit, compare="relative",
+            evidence=None, boundary=_boundary(source_record=spec.get("_file")),
+            kind="claim",
+            note=field.get("note") or (
+                "No live AI-box measurement. Left UNVERIFIED."),
+        ))
+    return rows, None
+
+
 def attach_detect(report, fixtures=None):
     try:
         detected = detect_all(fixtures=fixtures)
@@ -1060,7 +1086,7 @@ def build_report(device, *, root=None, fixtures=None):
     problems = validate_spec(spec)
     if problems:
         raise ValueError("spec validation failed: " + "; ".join(problems))
-    profile = load_profile(root, spec["profile"])
+    profile = load_profile(root, spec["profile"]) if spec.get("profile") else None
     sku_id = spec["sku_id"]
     if sku_id == "rx-9070-xt":
         rows, extra = build_rows_gfx1201(root, spec, profile)
@@ -1068,6 +1094,8 @@ def build_report(device, *, root=None, fixtures=None):
         rows, extra = build_rows_gfx1010(root, spec, profile)
     elif sku_id == "ryzen-9-9900x3d":
         rows, extra = build_rows_cpu(root, spec, profile)
+    elif sku_id in ("strix-halo", "dgx-spark", "apple-m4-max"):
+        rows, extra = build_rows_ai_box(root, spec)
     else:
         raise KeyError(sku_id)
 
@@ -1218,6 +1246,8 @@ def build_report(device, *, root=None, fixtures=None):
     report["platform"] = platform_probes.platform_section(spec, root=root)
     report["unit_variation"] = unit_variation.variation_section(spec, root=root)
     report["question_coverage"] = questions_report.report_card_section(spec)
+    report["dtype_matrix"] = dtype_matrix_report.report_card_section(spec)
+    report["ai_boxes"] = ai_boxes_report.report_card_section(spec)
     imported = imported_section(spec)
     if imported:
         report["imported"] = imported
@@ -1388,6 +1418,12 @@ def render_markdown(report, *, link_prefix=""):
     coverage = report.get("question_coverage")
     if coverage:
         lines.extend(questions_report.render_coverage_markdown(coverage))
+    dtype_matrix = report.get("dtype_matrix")
+    if dtype_matrix:
+        lines.extend(dtype_matrix_report.render_markdown(dtype_matrix))
+    ai_boxes = report.get("ai_boxes")
+    if ai_boxes and ai_boxes.get("families"):
+        lines.extend(ai_boxes_report.render_markdown(ai_boxes))
     imported = report.get("imported")
     if imported:
         lines.extend(_render_imported_md(imported, link_prefix=link_prefix))
@@ -1661,6 +1697,12 @@ def render_html(report, *, link_prefix=""):
     coverage = report.get("question_coverage")
     if coverage:
         parts.extend(_render_question_coverage_html(coverage, link_prefix=link_prefix))
+    dtype_matrix = report.get("dtype_matrix")
+    if dtype_matrix:
+        parts.extend(dtype_matrix_report.render_html(dtype_matrix))
+    ai_boxes = report.get("ai_boxes")
+    if ai_boxes and ai_boxes.get("families"):
+        parts.extend(ai_boxes_report.render_html(ai_boxes))
     imported = report.get("imported")
     if imported:
         parts.extend(_render_imported_html(imported, link_prefix=link_prefix))
@@ -1922,6 +1964,25 @@ def main(argv=None):
             text = sys_md.read_text(encoding="utf-8")
             if "Question coverage" not in text:
                 sys_md.write_text(text.rstrip() + "\n\n" + extra, encoding="utf-8")
+        from dtype_matrix.report import render_markdown as render_dtype_md
+        from dtype_matrix.report import system_section as dtype_system
+        dtype_sec = dtype_system(inventory)
+        if sys_md.is_file():
+            text = sys_md.read_text(encoding="utf-8")
+            if "Phase 13 dtype-matrix" not in text:
+                sys_md.write_text(
+                    text.rstrip() + "\n\n" + "\n".join(render_dtype_md(dtype_sec)),
+                    encoding="utf-8")
+        from ai_boxes.report import render_markdown as render_aibox_md
+        from ai_boxes.report import system_section as aibox_system
+        aibox_sec = aibox_system(inventory)
+        if sys_md.is_file() and aibox_sec.get("devices"):
+            text = sys_md.read_text(encoding="utf-8")
+            if "Phase 11 AI-box" not in text:
+                sys_md.write_text(
+                    text.rstrip() + "\n\n" + "\n".join(
+                        render_aibox_md(aibox_sec)),
+                    encoding="utf-8")
         if args.json:
             print(json.dumps(written["system"], indent=2, sort_keys=True,
                              default=str))

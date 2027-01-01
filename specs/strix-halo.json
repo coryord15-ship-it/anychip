@@ -1,0 +1,312 @@
+{
+  "schema": 1,
+  "sku_id": "strix-halo",
+  "sku": "AMD Ryzen AI Max+ 395 (Strix Halo)",
+  "kind": "soc-unified",
+  "vendor": "amd",
+  "arch": "gfx1151",
+  "adapter": "rocm",
+  "profile": null,
+  "device_ids": [
+    "strix-halo",
+    "gfx1151",
+    "ryzen-ai-max-plus-395",
+    "halo"
+  ],
+  "fields": {
+    "architecture_cpu": {
+      "value": "Zen 5",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "Processor Architecture 16x Zen 5"
+        }
+      ]
+    },
+    "architecture_gpu": {
+      "value": "RDNA 3.5",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/ryzen-ai-halo/ryzen-ai-max-plus-395.html",
+          "claims": "40 CUs, RDNA 3.5 Architecture"
+        },
+        {
+          "url": "https://rocm.docs.amd.com/en/docs-7.14.1/reference/gpu-specs.html",
+          "claims": "Ryzen AI Max+ 395 Radeon 8060S RDNA3.5"
+        }
+      ]
+    },
+    "llvm_target": {
+      "value": "gfx1151",
+      "sources": [
+        {
+          "url": "https://rocm.docs.amd.com/en/docs-7.14.1/reference/gpu-specs.html",
+          "claims": "Ryzen AI Max+ 395 LLVM target name gfx1151"
+        }
+      ]
+    },
+    "cpu_cores": {
+      "value": 16,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "# of CPU Cores 16"
+        }
+      ],
+      "unit": "cores"
+    },
+    "threads": {
+      "value": 32,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "# of Threads 32"
+        }
+      ],
+      "unit": "threads"
+    },
+    "base_clock_ghz": {
+      "value": 3.0,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "Base Clock 3 GHz"
+        }
+      ],
+      "unit": "GHz"
+    },
+    "boost_clock_ghz": {
+      "value": 5.1,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "Max. Boost Clock Up to 5.1 GHz"
+        }
+      ],
+      "unit": "GHz"
+    },
+    "l2_cache_mb": {
+      "value": 16,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "L2 Cache 16 MB"
+        }
+      ],
+      "unit": "MB"
+    },
+    "l3_cache_mb": {
+      "value": 64,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "L3 Cache 64 MB"
+        }
+      ],
+      "unit": "MB"
+    },
+    "graphics_model": {
+      "value": "Radeon 8060S",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "Graphics Model Radeon 8060S Graphics"
+        },
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/ryzen-ai-halo/ryzen-ai-max-plus-395.html",
+          "claims": "AMD Radeon 8060S Integrated Graphics"
+        }
+      ]
+    },
+    "compute_units": {
+      "value": 40,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "Graphics Core Count 40"
+        },
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/ryzen-ai-halo/ryzen-ai-max-plus-395.html",
+          "claims": "40 CUs, RDNA 3.5 Architecture"
+        }
+      ],
+      "unit": "CU"
+    },
+    "graphics_frequency_mhz": {
+      "value": 2900,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "Graphics Frequency 2900 MHz"
+        }
+      ],
+      "unit": "MHz"
+    },
+    "npu": {
+      "value": "AMD XDNA 2",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/ryzen-ai-halo/ryzen-ai-max-plus-395.html",
+          "claims": "AMD XDNA 2 NPU"
+        }
+      ]
+    },
+    "npu_tops": {
+      "value": 50,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "NPU TOPS Up to 50 TOPS"
+        }
+      ],
+      "unit": "TOPS",
+      "note": "Claimed NPU peak. Not a live measurement. Kernel TOPS stay separate from tok/s."
+    },
+    "overall_tops": {
+      "value": 126,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "Overall TOPS Up to 126 TOPS"
+        }
+      ],
+      "unit": "TOPS",
+      "note": "Claimed platform AI TOPS. Not a live measurement."
+    },
+    "fp16_ai_tflops": {
+      "value": 60,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "FP16 AI Compute Up to 60 TFLOPS"
+        },
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/ryzen-ai-halo/ryzen-ai-max-plus-395.html",
+          "claims": "FP16 AI Compute Up to 60 TFLOPS"
+        }
+      ],
+      "unit": "TFLOPS",
+      "note": "Claimed FP16 AI compute. Kernel TFLOPS stay separate from tok/s."
+    },
+    "memory_gb": {
+      "value": 128,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "Max. Memory 128 GB"
+        },
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/ryzen-ai-halo/ryzen-ai-max-plus-395.html",
+          "claims": "Memory Config 128GB"
+        }
+      ],
+      "unit": "GB"
+    },
+    "memory_type": {
+      "value": "LPDDR5x-8000",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "Max Memory Speed LPDDR5x-8000"
+        },
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/ryzen-ai-halo/ryzen-ai-max-plus-395.html",
+          "claims": "Memory Speed 8000MT/s"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 256,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "System Memory Type 256-bit LPDDR5x"
+        }
+      ],
+      "unit": "bit"
+    },
+    "memory_bandwidth_gbs": {
+      "value": 256,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/ryzen-ai-halo/ryzen-ai-max-plus-395.html",
+          "claims": "Memory Bandwidth 256GB/s"
+        }
+      ],
+      "unit": "GB/s"
+    },
+    "variable_graphics_memory_gb": {
+      "value": 96,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/blogs/2025/amd-ryzen-ai-max-395-processor-breakthrough-ai-.html",
+          "claims": "up to 96GB can be converted to VRAM through AMD Variable Graphics Memory"
+        }
+      ],
+      "unit": "GB",
+      "note": "BIOS / Variable Graphics Memory ceiling on a 128 GB system. Live GPU-usable memory stays UNVERIFIED."
+    },
+    "default_tdp_w": {
+      "value": 55,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "Default TDP 55W"
+        }
+      ],
+      "unit": "W"
+    },
+    "ctdp_w": {
+      "value": "45-120",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "AMD Configurable TDP (cTDP) 45-120W"
+        }
+      ],
+      "unit": "W"
+    },
+    "halo_platform_tdp_w": {
+      "value": 120,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/desktops/ryzen/ryzen-ai-halo/ryzen-ai-max-plus-395.html",
+          "claims": "TDP 120W"
+        }
+      ],
+      "unit": "W"
+    },
+    "usb4_ports": {
+      "value": 2,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "Native USB 4 (40Gbps) 2"
+        }
+      ],
+      "unit": "ports"
+    },
+    "tjmax_c": {
+      "value": 100,
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
+          "claims": "Max. Operating Temperature (Tjmax) 100C"
+        }
+      ],
+      "unit": "C"
+    },
+    "gpu_usable_memory_gb": {
+      "value": null,
+      "sources": [],
+      "note": "GPU-usable memory after BIOS split / GTT limit is a live measurement. Left UNVERIFIED.",
+      "unit": "GB"
+    },
+    "idle_draw_w": {
+      "value": null,
+      "sources": [],
+      "note": "Idle draw is a live measurement. Left UNVERIFIED.",
+      "unit": "W"
+    }
+  }
+}

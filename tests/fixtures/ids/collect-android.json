@@ -1,0 +1,14 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "keys": [
+    {
+      "key_type": "ro_soc_manufacturer",
+      "ro_soc_manufacturer": "Qualcomm"
+    },
+    {
+      "key_type": "ro_soc_model",
+      "ro_soc_model": "SM8550"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+FIXTURE DATA - not a real measurement
+# offline snapshot for CI; not a live retrieval
+Apple M3 Max metal GPU family apple9 fixture
+metal_gpu_family=apple9

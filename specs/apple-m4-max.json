@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "sku_id": "apple-m4-max",
+  "sku": "Apple M4 Max",
+  "kind": "soc-unified",
+  "vendor": "apple",
+  "arch": "apple-silicon",
+  "adapter": "metal",
+  "profile": null,
+  "device_ids": [
+    "apple-m4-max",
+    "m4-max",
+    "apple-silicon",
+    "Mac16,5"
+  ],
+  "fields": {
+    "chip": {
+      "value": "Apple M4 Max",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/121554",
+          "claims": "Apple M4 Max chip"
+        }
+      ]
+    },
+    "cpu_cores": {
+      "value": 16,
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/121554",
+          "claims": "16-core CPU with 12 performance cores and 4 efficiency cores"
+        },
+        {
+          "url": "https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/",
+          "claims": "up to 16-core CPU"
+        }
+      ],
+      "unit": "cores",
+      "note": "16-core CPU configuration."
+    },
+    "performance_cores": {
+      "value": 12,
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/121554",
+          "claims": "16-core CPU with 12 performance cores and 4 efficiency cores"
+        }
+      ],
+      "unit": "cores"
+    },
+    "efficiency_cores": {
+      "value": 4,
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/121554",
+          "claims": "16-core CPU with 12 performance cores and 4 efficiency cores"
+        }
+      ],
+      "unit": "cores"
+    },
+    "gpu_cores": {
+      "value": 40,
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/121554",
+          "claims": "40-core GPU"
+        },
+        {
+          "url": "https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/",
+          "claims": "The GPU has up to 40 cores"
+        }
+      ],
+      "unit": "cores",
+      "note": "40-core GPU configuration."
+    },
+    "neural_engine_cores": {
+      "value": 16,
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/121554",
+          "claims": "16-core Neural Engine"
+        }
+      ],
+      "unit": "cores"
+    },
+    "memory_bandwidth_gbs": {
+      "value": 546,
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/121554",
+          "claims": "546GB/s memory bandwidth"
+        },
+        {
+          "url": "https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/",
+          "claims": "up to 546GB/s of memory bandwidth"
+        }
+      ],
+      "unit": "GB/s",
+      "note": "M4 Max with 16-core CPU and 40-core GPU."
+    },
+    "memory_bandwidth_32gpu_gbs": {
+      "value": 410,
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/121554",
+          "claims": "410GB/s memory bandwidth"
+        }
+      ],
+      "unit": "GB/s",
+      "note": "M4 Max with 14-core CPU and 32-core GPU."
+    },
+    "unified_memory_gb_max": {
+      "value": 128,
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/121554",
+          "claims": "128GB (M4 Max with 16-core CPU)"
+        },
+        {
+          "url": "https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/",
+          "claims": "supports up to 128GB of fast unified memory"
+        }
+      ],
+      "unit": "GB"
+    },
+    "ray_tracing": {
+      "value": "yes",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/121554",
+          "claims": "Hardware-accelerated ray tracing"
+        }
+      ]
+    },
+    "thunderbolt": {
+      "value": "Thunderbolt 5 up to 120Gb/s",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/121554",
+          "claims": "Thunderbolt 5 (up to 120Gb/s)"
+        },
+        {
+          "url": "https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/",
+          "claims": "Thunderbolt 5 with up to 120Gb/s data transfer capability"
+        }
+      ]
+    },
+    "media_engine": {
+      "value": "H.264, HEVC, ProRes, ProRes RAW, AV1 decode",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/121554",
+          "claims": "Hardware-accelerated H.264, HEVC, ProRes, and ProRes RAW; AV1 decode"
+        }
+      ]
+    },
+    "ane_tops": {
+      "value": null,
+      "sources": [],
+      "note": "Apple M4 Max tech specs and the M4 Pro/Max newsroom post name a 16-core Neural Engine and do not publish a TOPS figure for M4 Max. The 38 TOPS figure is published for the base M4, not copied here."
+    },
+    "tdp_w": {
+      "value": null,
+      "sources": [],
+      "note": "Apple MacBook Pro (16-inch, 2024) tech specs do not publish a TDP/TGP for M4 Max.",
+      "unit": "W"
+    },
+    "metal_gpu_family": {
+      "value": null,
+      "sources": [],
+      "note": "Metal GPU family is a live / IORegistry identity key. Left UNVERIFIED until a live Mac run."
+    },
+    "gpu_usable_memory_gb": {
+      "value": null,
+      "sources": [],
+      "note": "macOS wired-memory limit and GPU-usable unified memory are live measurements. Left UNVERIFIED.",
+      "unit": "GB"
+    },
+    "idle_draw_w": {
+      "value": null,
+      "sources": [],
+      "note": "Idle draw is a live measurement. Left UNVERIFIED.",
+      "unit": "W"
+    },
+    "fp8_native": {
+      "value": null,
+      "sources": [],
+      "note": "Apple M4 Max pages fetched for this file do not publish an FP8 native/emulated grade. Left UNVERIFIED."
+    },
+    "int8_native": {
+      "value": null,
+      "sources": [],
+      "note": "Apple M4 Max pages fetched for this file do not publish an INT8 native/emulated grade. Left UNVERIFIED."
+    },
+    "int4_native": {
+      "value": null,
+      "sources": [],
+      "note": "Apple M4 Max pages fetched for this file do not publish an INT4 native/emulated grade. Left UNVERIFIED."
+    }
+  }
+}

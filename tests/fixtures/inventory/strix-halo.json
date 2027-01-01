@@ -1,0 +1,78 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "note": "Strix Halo unified-memory SoC fixture. IDs are fixture-labelled.",
+  "sightings": [
+    {
+      "source": "cpu",
+      "adapter": "cpu",
+      "kind": "cpu",
+      "name": "FIXTURE Strix Halo CPU",
+      "vendor": "amd",
+      "arch": "x86_64",
+      "cpu_package": 0,
+      "driver": "kernel",
+      "class_signals": {"kind": "cpu", "cpu_package": 0},
+      "status_signals": {"driver": "kernel", "hardware_present": true}
+    },
+    {
+      "source": "rocm",
+      "adapter": "rocm",
+      "kind": "soc-unified",
+      "name": "FIXTURE Strix Halo GPU",
+      "vendor": "amd",
+      "arch": "gfx1151",
+      "pci": "0000:c5:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "fixture:strix-halo-gpu",
+      "driver": "amdgpu",
+      "memory_kind": "unified",
+      "class_signals": {
+        "kind": "soc-unified",
+        "unified_memory": true,
+        "memory_kind": "unified",
+        "soc_unified": true
+      },
+      "status_signals": {"driver": "amdgpu", "hardware_present": true}
+    },
+    {
+      "source": "vulkan",
+      "adapter": "vulkan",
+      "kind": "gpu",
+      "name": "FIXTURE Strix Halo GPU",
+      "vendor": "amd",
+      "arch": "gfx1151",
+      "pci": "0000:c5:00.0",
+      "device_type": "integrated_gpu",
+      "memory_kind": "unified",
+      "class_signals": {
+        "kind": "gpu",
+        "vulkan_device_type": "integrated_gpu",
+        "unified_memory": true,
+        "memory_kind": "unified",
+        "soc_unified": true
+      },
+      "status_signals": {"driver": "amdgpu", "hardware_present": true}
+    },
+    {
+      "source": "amdxdna",
+      "adapter": "amdxdna",
+      "kind": "npu",
+      "name": "FIXTURE XDNA 2 NPU",
+      "vendor": "amd",
+      "arch": "xdna2",
+      "pci": "0000:c6:00.0",
+      "driver": "amdxdna",
+      "class_signals": {
+        "kind": "npu",
+        "npu_driver": "amdxdna",
+        "unsupported": true
+      },
+      "status_signals": {
+        "driver": "amdxdna",
+        "unsupported": true,
+        "unsupported_reason": "NPU detected; probe runs are not implemented"
+      }
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "note": "Allowlisted ID-resolver sources. The AI runner may look up unknown IDs only in these sources. CI uses FIXTURE snapshots and does not touch the network.",
+  "never_auto_push": true,
+  "provenance_lookup": "looked-up",
+  "provenance_driver": "driver-reported",
+  "platforms": {
+    "amd_gpu": {
+      "keys": ["pci_id", "gfx_target"],
+      "sources": [
+        "pci.ids",
+        "linux_amdgpu",
+        "llvm_amdgpu_usage",
+        "mesa_radv_radeonsi",
+        "vulkan_gpuinfo"
+      ]
+    },
+    "amd_cpu": {
+      "keys": ["cpuid_family_model"],
+      "sources": ["amd_cpuid_docs", "linux_cpu_tables", "pci.ids"]
+    },
+    "intel_cpu": {
+      "keys": ["cpuid_family_model"],
+      "sources": ["intel_cpuid_docs", "linux_cpu_tables"]
+    },
+    "nvidia": {
+      "keys": ["pci_id", "cuda_compute_capability"],
+      "sources": ["pci.ids", "nvidia_cuda_cc", "linux_nouveau", "vulkan_gpuinfo"]
+    },
+    "intel_gpu_npu": {
+      "keys": ["pci_id"],
+      "sources": ["pci.ids", "linux_i915", "linux_xe", "linux_intel_vpu", "intel_gpu_docs", "mesa_anv"]
+    },
+    "apple_silicon": {
+      "keys": ["hw_model", "chip_brand", "ioreg_gpu_cores", "ane_presence", "metal_gpu_family"],
+      "sources": ["apple_identify_mac", "apple_metal_feature_tables", "asahi_linux_docs"]
+    },
+    "qualcomm_adreno_hexagon": {
+      "keys": ["dt_compatible", "gpu_id_register"],
+      "sources": ["linux_msm", "mesa_freedreno", "qualcomm_docs"]
+    },
+    "arm_mali": {
+      "keys": ["dt_compatible", "gpu_id_register"],
+      "sources": ["linux_panfrost", "linux_panthor", "mesa_panfrost", "arm_mali_docs"]
+    },
+    "riscv": {
+      "keys": ["isa_string", "marchid", "mimpid"],
+      "sources": ["riscv_international_registry"]
+    },
+    "android": {
+      "keys": ["ro_soc_model", "ro_soc_manufacturer"],
+      "sources": ["android_soc_props"]
+    },
+    "linux_pci": {
+      "keys": ["pci_id"],
+      "sources": ["pci.ids", "linux_amdgpu", "linux_i915", "linux_xe", "linux_nouveau"]
+    },
+    "windows_pci": {
+      "keys": ["pci_id"],
+      "sources": ["pci.ids", "vulkan_gpuinfo"]
+    }
+  },
+  "sources": {
+    "pci.ids": {
+      "title": "pci.ids database (pciutils)",
+      "url": "https://pci-ids.ucw.cz/",
+      "fixture": "tests/fixtures/ids/pci.ids.snapshot"
+    },
+    "linux_amdgpu": {
+      "title": "Linux kernel amdgpu device tables",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/gpu/drm/amd/amdgpu",
+      "fixture": "tests/fixtures/ids/linux-amdgpu.snapshot"
+    },
+    "linux_i915": {
+      "title": "Linux kernel i915 device tables",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/gpu/drm/i915",
+      "fixture": "tests/fixtures/ids/linux-i915.snapshot"
+    },
+    "linux_xe": {
+      "title": "Linux kernel xe device tables",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/gpu/drm/xe",
+      "fixture": "tests/fixtures/ids/linux-xe.snapshot"
+    },
+    "linux_nouveau": {
+      "title": "Linux kernel nouveau device tables",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/gpu/drm/nouveau",
+      "fixture": "tests/fixtures/ids/linux-nouveau.snapshot"
+    },
+    "linux_intel_vpu": {
+      "title": "Linux kernel intel_vpu device tables",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/accel/ivpu",
+      "fixture": "tests/fixtures/ids/linux-intel-vpu.snapshot"
+    },
+    "llvm_amdgpu_usage": {
+      "title": "LLVM AMDGPUUsage processor table",
+      "url": "https://llvm.org/docs/AMDGPUUsage.html",
+      "fixture": "tests/fixtures/ids/llvm-amdgpu-usage.snapshot"
+    },
+    "mesa_radv_radeonsi": {
+      "title": "Mesa RADV / radeonsi device tables",
+      "url": "https://gitlab.freedesktop.org/mesa/mesa",
+      "fixture": "tests/fixtures/ids/mesa-amd.snapshot"
+    },
+    "mesa_anv": {
+      "title": "Mesa ANV device tables",
+      "url": "https://gitlab.freedesktop.org/mesa/mesa",
+      "fixture": "tests/fixtures/ids/mesa-anv.snapshot"
+    },
+    "mesa_freedreno": {
+      "title": "Mesa Freedreno device tables",
+      "url": "https://gitlab.freedesktop.org/mesa/mesa",
+      "fixture": "tests/fixtures/ids/mesa-freedreno.snapshot"
+    },
+    "mesa_panfrost": {
+      "title": "Mesa Panfrost/Panthor device tables",
+      "url": "https://gitlab.freedesktop.org/mesa/mesa",
+      "fixture": "tests/fixtures/ids/mesa-panfrost.snapshot"
+    },
+    "vulkan_gpuinfo": {
+      "title": "Vulkan GPUinfo database",
+      "url": "https://vulkan.gpuinfo.org/",
+      "fixture": "tests/fixtures/ids/vulkan-gpuinfo.snapshot"
+    },
+    "amd_cpuid_docs": {
+      "title": "AMD CPUID documentation and kernel tables",
+      "url": "https://www.amd.com/en/search/documentation/hub.html",
+      "fixture": "tests/fixtures/ids/amd-cpuid.snapshot"
+    },
+    "intel_cpuid_docs": {
+      "title": "Intel CPUID documentation and kernel tables",
+      "url": "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html",
+      "fixture": "tests/fixtures/ids/intel-cpuid.snapshot"
+    },
+    "linux_cpu_tables": {
+      "title": "Linux kernel x86 CPU family/model tables",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/x86/include/asm/intel-family.h",
+      "fixture": "tests/fixtures/ids/linux-cpu.snapshot"
+    },
+    "nvidia_cuda_cc": {
+      "title": "NVIDIA CUDA compute capability table",
+      "url": "https://developer.nvidia.com/cuda-gpus",
+      "fixture": "tests/fixtures/ids/nvidia-cuda-cc.snapshot"
+    },
+    "intel_gpu_docs": {
+      "title": "Intel GPU documentation",
+      "url": "https://dgpu-docs.intel.com/",
+      "fixture": "tests/fixtures/ids/intel-gpu-docs.snapshot"
+    },
+    "apple_identify_mac": {
+      "title": "Apple identify your Mac support pages",
+      "url": "https://support.apple.com/en-us/HT201300",
+      "fixture": "tests/fixtures/ids/apple-identify.snapshot"
+    },
+    "apple_metal_feature_tables": {
+      "title": "Apple Metal feature set tables",
+      "url": "https://developer.apple.com/metal/Metal-Feature-Set-Tables.pdf",
+      "fixture": "tests/fixtures/ids/apple-metal.snapshot"
+    },
+    "asahi_linux_docs": {
+      "title": "Asahi Linux docs (internal chip codes)",
+      "url": "https://asahilinux.org/docs/",
+      "fixture": "tests/fixtures/ids/asahi.snapshot"
+    },
+    "linux_msm": {
+      "title": "Linux kernel msm device tables",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/gpu/drm/msm",
+      "fixture": "tests/fixtures/ids/linux-msm.snapshot"
+    },
+    "qualcomm_docs": {
+      "title": "Qualcomm Adreno / Hexagon documentation",
+      "url": "https://www.qualcomm.com/developer",
+      "fixture": "tests/fixtures/ids/qualcomm.snapshot"
+    },
+    "linux_panfrost": {
+      "title": "Linux kernel panfrost device tables",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/gpu/drm/panfrost",
+      "fixture": "tests/fixtures/ids/linux-panfrost.snapshot"
+    },
+    "linux_panthor": {
+      "title": "Linux kernel panthor device tables",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/gpu/drm/panthor",
+      "fixture": "tests/fixtures/ids/linux-panthor.snapshot"
+    },
+    "arm_mali_docs": {
+      "title": "Arm Mali documentation",
+      "url": "https://developer.arm.com/Processors/Mali-GPUs",
+      "fixture": "tests/fixtures/ids/arm-mali.snapshot"
+    },
+    "riscv_international_registry": {
+      "title": "RISC-V International registry",
+      "url": "https://github.com/riscv/riscv-isa-manual",
+      "fixture": "tests/fixtures/ids/riscv-registry.snapshot"
+    },
+    "android_soc_props": {
+      "title": "Android ro.soc.model / ro.soc.manufacturer",
+      "url": "https://source.android.com/docs/core/architecture/bootloader/system-properties",
+      "fixture": "tests/fixtures/ids/android-soc.snapshot"
+    }
+  }
+}

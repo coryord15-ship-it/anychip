@@ -95,9 +95,16 @@ def cmd_validate(args):
     if "samples" in payload:
         problems = validate_sample_set(payload)
         if problems:
-            print("\n".join(problems), file=sys.stderr)
+            if getattr(args, "json", False):
+                print(json.dumps({"ok": False, "problems": problems},
+                                 indent=2, sort_keys=True))
+            else:
+                print("\n".join(problems), file=sys.stderr)
             return 1
-        print("ok")
+        if getattr(args, "json", False):
+            print(json.dumps({"ok": True}, indent=2, sort_keys=True))
+        else:
+            print("ok")
         return 0
     sample = sanitize_sample(payload)
     print(json.dumps(sample, indent=2, sort_keys=True, default=str))
@@ -153,6 +160,7 @@ def main(argv=None):
     st.add_argument("--fixture", default=None)
     st.add_argument("--path", default=None)
     st.add_argument("--include-community", action="store_true")
+    st.add_argument("--json", action="store_true")
 
     ce = sub.add_parser("census", help="read-only enabled-unit census")
     ce.add_argument("--device", default="gfx1201")
@@ -161,6 +169,7 @@ def main(argv=None):
 
     va = sub.add_parser("validate", help="validate a sample or sample set")
     va.add_argument("--fixture", required=True)
+    va.add_argument("--json", action="store_true")
 
     sm = sub.add_parser("smoke", help="read-only host census (CI)")
     sm.add_argument("--device", default="gfx1201")
@@ -179,6 +188,7 @@ def main(argv=None):
     rd = sub.add_parser("records", help="print recorded sample JSON")
     rd.add_argument("--device", default="gfx1201")
     rd.add_argument("--path", default=None)
+    rd.add_argument("--json", action="store_true")
 
     args = ap.parse_args(argv)
     if args.command == "list":

@@ -37,6 +37,8 @@ Stdlib only. Usage:
   python3 battery_scheduler.py --dry-run --out /tmp/battery-dry
   python3 battery_scheduler.py --dry-run --catalog planned --plan-only
   python3 battery_scheduler.py --dry-run --catalog questions --plan-only
+  python3 battery_scheduler.py --dry-run --catalog dtype-matrix --plan-only
+  python3 battery_scheduler.py --dry-run --catalog ai-boxes --plan-only
   python3 battery_scheduler.py --resume --out /tmp/battery-dry
 """
 from __future__ import annotations
@@ -877,6 +879,12 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
     elif catalog == "questions":
         from questions.scheduler import question_cells
         cells = question_cells()
+    elif catalog == "dtype-matrix":
+        from dtype_matrix.scheduler import dtype_matrix_cells
+        cells = dtype_matrix_cells()
+    elif catalog == "ai-boxes":
+        from ai_boxes.scheduler import ai_box_cells
+        cells = ai_box_cells()
     else:
         raise ValueError(f"unknown catalog {catalog!r}")
 
@@ -1167,10 +1175,15 @@ def _gpu_present():
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dry-run", action="store_true",
-                    help="simulate cells and timings on CPU (no GPU)")
+                    help="simulate cells and timings on CPU (no GPU); default")
+    ap.add_argument("--live", action="store_true",
+                    help="explicit live opt-in; dry-run is the default")
+    ap.add_argument("--json", action="store_true",
+                    help="print the stable JSON schema")
     ap.add_argument("--catalog", default=None,
                     help="fake = small dry-run catalog; planned = registry x families; "
                          "questions = Phase 12 question axis; "
+                         "dtype-matrix = Phase 13 dtype-matrix families; "
                          "gpu-probes = Phase 6 non-AI GPU families; "
                          "platform-probes = Phase 8 platform families")
     ap.add_argument("--gpu-probes", action="store_true",
@@ -1270,6 +1283,15 @@ def main(argv=None):
         os.makedirs(args.out, exist_ok=True)
         write_inventory(plan, os.path.join(args.out, "device-plan.json"))
         write_inventory(inventory, os.path.join(args.out, "inventory.json"))
+        if args.json:
+            print(json.dumps({
+                "schema": "anychip.battery.device-plan.v1",
+                "plan": plan,
+                "inventory": inventory,
+                "question_axis": question_axis,
+                "dry_run": True,
+            }, indent=2, sort_keys=True, default=str))
+            return 0
         print(
             f"planned {plan['n_devices']} device(s) mode={plan['mode']} "
             f"serial={plan['serial']} concurrent={plan['concurrent']}; "
@@ -1309,8 +1331,25 @@ def main(argv=None):
     except ImportError as exc:
         print(f"battery_scheduler: questions catalog not registered: {exc}",
               file=sys.stderr)
+    try:
+        import dtype_matrix  # noqa: F401  registers the dtype-matrix catalog
+    except ImportError as exc:
+        print(f"battery_scheduler: dtype_matrix catalog not registered: {exc}",
+              file=sys.stderr)
+    try:
+        import ai_boxes  # noqa: F401  registers the ai-boxes catalog
+    except ImportError as exc:
+        print(f"battery_scheduler: ai_boxes catalog not registered: {exc}",
+              file=sys.stderr)
 
-    dry_run = args.dry_run or args.catalog == "fake"
+    if args.live and args.dry_run:
+        print("battery_scheduler: cannot combine --live with --dry-run",
+              file=sys.stderr)
+        return 2
+    # Phase 14: dry-run is the default. Live needs --live.
+    dry_run = not args.live
+    if args.catalog == "fake":
+        dry_run = True
     catalog = args.catalog or ("fake" if dry_run else "planned")
     if args.cpu_probes:
         import cpu_probe
@@ -1318,10 +1357,18 @@ def main(argv=None):
         if args.plan_only or dry_run:
             os.makedirs(args.out, exist_ok=True)
             plan_path = os.path.join(args.out, "cpu-probes-plan.json")
+            payload = {"families": list(cpu_probe.CPU_PROBE_FAMILIES),
+                       "cells": cells, "mode": "plan"}
             with open(plan_path, "w", encoding="utf-8") as fh:
-                json.dump({"families": list(cpu_probe.CPU_PROBE_FAMILIES),
-                           "cells": cells, "mode": "plan"}, fh, indent=2)
-            print(f"planned {len(cells)} CPU probe cells; wrote {plan_path}")
+                json.dump(payload, fh, indent=2)
+            if args.json:
+                print(json.dumps({
+                    "schema": "anychip.battery.cpu-probes-plan.v1",
+                    **payload,
+                    "out": plan_path,
+                }, indent=2, sort_keys=True))
+            else:
+                print(f"planned {len(cells)} CPU probe cells; wrote {plan_path}")
             return 0
         mode = "live" if args.cpu_probes_live else "smoke"
         report = cpu_probe.run_families(mode=mode)
@@ -1353,36 +1400,115 @@ def main(argv=None):
         job_id=args.job_id,
     )
     if args.plan_only:
-        print(f"planned {summary['n_cells']} cells; wrote {args.out}/plan.json")
+        axis_payload = None
         if catalog == "planned":
             filt = planned_catalog_filter_report()
-            print(
-                f"GEMM applicability filter removed {filt['cells_removed']} "
-                f"cells ({', '.join(filt['nongemm_types'])}); "
-                f"{filt['cells_after']} remain of {filt['cells_before']}")
+            if not args.json:
+                print(
+                    f"GEMM applicability filter removed {filt['cells_removed']} "
+                    f"cells ({', '.join(filt['nongemm_types'])}); "
+                    f"{filt['cells_after']} remain of {filt['cells_before']}")
         if catalog == "questions":
             from questions.catalog import load_catalog
             from questions.expand import expand_all
             qcat = load_catalog()
             expansion = expand_all(catalog=qcat)
-            src = "FIXTURE DATA" if qcat.get("fixture") else "committed catalog"
-            print(f"question axis source: {src}")
-            print(f"question axis cells: {expansion['n_instances']}")
-            print("per-format counts (from the expander):")
-            for name, n in expansion["per_format"].items():
-                print(f"  {name}: {n}")
+            axis_payload = {
+                "axis": "question",
+                "source": qcat["source"],
+                "label": qcat.get("label"),
+                "n_cells": expansion["n_instances"],
+                "per_format": expansion["per_format"],
+                "verification": "UNVERIFIED",
+                "gemm_filter": planned_catalog_filter_report(),
+            }
             plan_path = os.path.join(args.out, "question-axis.json")
             with open(plan_path, "w", encoding="utf-8") as fh:
-                json.dump({
-                    "axis": "question",
-                    "source": qcat["source"],
-                    "label": qcat.get("label"),
-                    "n_cells": expansion["n_instances"],
-                    "per_format": expansion["per_format"],
-                    "verification": "UNVERIFIED",
-                    "gemm_filter": planned_catalog_filter_report(),
-                }, fh, indent=2, sort_keys=True)
+                json.dump(axis_payload, fh, indent=2, sort_keys=True)
                 fh.write("\n")
+            if not args.json:
+                src = "FIXTURE DATA" if qcat.get("fixture") else "committed catalog"
+                print(f"question axis source: {src}")
+                print(f"question axis cells: {expansion['n_instances']}")
+                print("per-format counts (from the expander):")
+                for name, n in expansion["per_format"].items():
+                    print(f"  {name}: {n}")
+        if catalog == "dtype-matrix":
+            from dtype_matrix.scheduler import cell_counts, filter_report
+            counts = cell_counts()
+            filt = filter_report()
+            axis_payload = {
+                "axis": "dtype_matrix",
+                "n_cells": counts["n_cells"],
+                "per_family": counts["per_family"],
+                "per_dtype": counts["per_dtype"],
+                "filter": filt,
+                "verification": "UNVERIFIED",
+            }
+            plan_path = os.path.join(args.out, "dtype-matrix-axis.json")
+            with open(plan_path, "w", encoding="utf-8") as fh:
+                json.dump(axis_payload, fh, indent=2, sort_keys=True)
+                fh.write("\n")
+            if not args.json:
+                print("dtype-matrix axis: Phase 13 families x applicable dtypes")
+                print(f"dtype-matrix cells: {counts['n_cells']}")
+                print(f"applicability filter removed {filt['cells_removed']} type-slots")
+                print("per-family counts:")
+                for name, n in counts["per_family"].items():
+                    print(f"  {name}: {n}")
+                print("per-dtype counts:")
+                for name, n in counts["per_dtype"].items():
+                    print(f"  {name}: {n}")
+        if catalog == "ai-boxes":
+            from ai_boxes.families import FAMILIES
+            from ai_boxes.scheduler import cell_counts
+            counts = cell_counts()
+            axis_payload = {
+                "axis": "ai_boxes",
+                "n_cells": counts["n_cells"],
+                "per_family": counts["per_family"],
+                "per_box": counts["per_box"],
+                "verification": "UNVERIFIED",
+            }
+            plan_path = os.path.join(args.out, "ai-boxes-axis.json")
+            with open(plan_path, "w", encoding="utf-8") as fh:
+                json.dump(axis_payload, fh, indent=2, sort_keys=True)
+                fh.write("\n")
+            if not args.json:
+                print("ai-boxes axis: Phase 11 families x boxes")
+                print(f"ai-boxes cells: {counts['n_cells']}")
+                print("per-family counts:")
+                for name, n in counts["per_family"].items():
+                    print(f"  {name}: {n}")
+                print("per-box counts:")
+                for name, n in counts["per_box"].items():
+                    print(f"  {name}: {n}")
+                print("families: " + ", ".join(FAMILIES))
+        if args.json:
+            plan_payload = {
+                "schema": "anychip.battery.plan.v1",
+                "catalog": catalog,
+                "n_cells": summary["n_cells"],
+                "dry_run": True,
+                "plan_only": True,
+                "out": args.out,
+                "job_id": summary.get("job_id"),
+                "axis": axis_payload,
+            }
+            plan_path = os.path.join(args.out, "plan.json")
+            if os.path.isfile(plan_path):
+                with open(plan_path, encoding="utf-8") as fh:
+                    plan_payload["plan"] = json.load(fh)
+            print(json.dumps(plan_payload, indent=2, sort_keys=True, default=str))
+            return 0
+        print(f"planned {summary['n_cells']} cells; wrote {args.out}/plan.json")
+        return 0
+    if args.json:
+        print(json.dumps({
+            "schema": "anychip.battery.run.v1",
+            "summary": summary,
+            "dry_run": dry_run,
+        }, indent=2, sort_keys=True, default=str))
         return 0
     sys.stdout.write(format_summary(summary))
     eta = summary.get("eta") or {}

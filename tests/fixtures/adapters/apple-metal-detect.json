@@ -1,0 +1,31 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "adapters": {
+    "metal": {
+      "vendor": "apple",
+      "implemented": true,
+      "devices": [
+        {
+          "id": "metal:0",
+          "kind": "soc-unified",
+          "index": 0,
+          "arch": "apple9",
+          "name": "Apple M4 Max",
+          "sku": "Apple M4 Max",
+          "identity": {
+            "vendor": "apple",
+            "arch": "apple9",
+            "sku": "Apple M4 Max",
+            "hw_model": "Mac16,5",
+            "chip_brand": "Apple M4 Max",
+            "ioreg_gpu_cores": 40,
+            "ane_presence": true,
+            "metal_gpu_family": "apple9"
+          },
+          "isa": ["mac2", "apple9"]
+        }
+      ]
+    }
+  }
+}

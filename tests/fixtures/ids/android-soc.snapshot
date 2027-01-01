@@ -1,0 +1,3 @@
+FIXTURE DATA - not a real measurement
+# offline snapshot for CI; not a live retrieval
+ro.soc.manufacturer=Qualcomm ro.soc.model=SM8550 fixture

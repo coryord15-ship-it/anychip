@@ -1,0 +1,29 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "note": "Synthetic unknown iGPU. Class comes from shared memory and integrated topology, never from the name.",
+  "sightings": [
+    {
+      "source": "sysfs",
+      "adapter": "sysfs",
+      "kind": "gpu",
+      "name": "AMD Radeon RX 9070 XT",
+      "vendor": "amd",
+      "arch": "gfx13xx",
+      "pci": "0000:0d:00.0",
+      "vendor_id": "0x1002",
+      "device_id": "0x13fe",
+      "driver": "amdgpu",
+      "memory_kind": "shared",
+      "class_signals": {
+        "kind": "gpu",
+        "vulkan_device_type": "INTEGRATED_GPU",
+        "memory_kind": "shared",
+        "kfd_apu": true,
+        "pci_integrated": true,
+        "uses_system_memory": true
+      },
+      "status_signals": {"driver": "amdgpu", "hardware_present": true}
+    }
+  ]
+}

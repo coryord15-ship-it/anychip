@@ -14,7 +14,9 @@ from pathlib import Path
 from adapters.base import read_text, utc_now
 from inventory.classify import classify_device, classify_status
 from inventory.ids import merge_key, stable_id_for
+from inventory.silicon import pending_status, silicon_family
 from inventory.stamp import stamp_record
+from inventory.topology import attach_topology, parse_kfd_topology
 from trust.attribution import (
     build_inventory as attribution_inventory,
     check_attribution,
@@ -133,6 +135,13 @@ def sighting_from_raw(raw, *, source=None):
         "class_signals": raw.get("class_signals") or {},
         "status_signals": raw.get("status_signals") or {},
         "note": raw.get("note"),
+        "shader_engines": raw.get("shader_engines"),
+        "shader_arrays_per_engine": raw.get("shader_arrays_per_engine"),
+        "compute_units_per_shader_array": raw.get(
+            "compute_units_per_shader_array") or raw.get("cu_per_simd_array"),
+        "enabled_cus": raw.get("enabled_cus"),
+        "topology_source": raw.get("topology_source"),
+        "cu_per_simd_array": raw.get("cu_per_simd_array"),
     }
     rec["class_signals"] = _sighting_signals({**raw, **rec})
     return rec
@@ -172,6 +181,14 @@ def _empty_device(key):
         "attribution": None,
         "walls": [],
         "sightings": 0,
+        "family": None,
+        "pending_status": None,
+        "topology": None,
+        "shader_engines": None,
+        "shader_arrays_per_engine": None,
+        "compute_units_per_shader_array": None,
+        "enabled_cus": None,
+        "topology_source": None,
     }
 
 
@@ -204,6 +221,7 @@ def merge_sightings(sightings):
         ):
             if dev.get(field) is None and sighting.get(field) is not None:
                 dev[field] = sighting.get(field)
+        attach_topology(dev, sighting)
         _merge_unique(dev["isa"], sighting.get("isa"))
         _merge_unique(dev["ccds"], sighting.get("ccds") or (
             [sighting["ccd"]] if sighting.get("ccd") is not None else []))
@@ -267,6 +285,15 @@ def merge_sightings(sightings):
             "cpu_package": dev.get("cpu_package") if klass == "cpu" else None,
         }) or key
         dev["stable_id"] = sid
+        if not dev.get("name"):
+            # Never invent a marketing name from an unknown PCI ID.
+            dev["name"] = None
+        dev["family"] = silicon_family(dev)
+        pending = pending_status(dev)
+        if pending:
+            dev["pending_status"] = pending
+        if dev.get("family") == "unknown family" and not dev.get("arch"):
+            dev["arch"] = dev.get("arch")
         devices.append(dev)
     _assign_aliases(devices)
     return devices
@@ -546,6 +573,7 @@ def live_kfd_sightings(kfd_root="/sys/class/kfd/kfd/topology/nodes"):
             fn = loc & 0x7
             pci = f"{int(domain):04x}:{bus:02x}:{dev:02x}.{fn:x}"
         local_mem = props.get("local_mem_size")
+        topo = parse_kfd_topology(props) or {}
         sightings.append(sighting_from_raw({
             "source": "kfd",
             "adapter": "kfd",
@@ -554,6 +582,12 @@ def live_kfd_sightings(kfd_root="/sys/class/kfd/kfd/topology/nodes"):
             "pci": pci,
             "vendor_id": props.get("vendor_id"),
             "device_id": props.get("device_id"),
+            "shader_engines": topo.get("shader_engines"),
+            "shader_arrays_per_engine": topo.get("shader_arrays_per_engine"),
+            "compute_units_per_shader_array": topo.get(
+                "compute_units_per_shader_array"),
+            "enabled_cus": topo.get("enabled_cus"),
+            "topology_source": "kfd" if topo else None,
             "class_signals": {
                 "kind": "gpu",
                 "kfd_local_mem_size": int(local_mem) if local_mem and local_mem.isdigit() else None,
@@ -636,9 +670,14 @@ def live_adapter_sightings(*, fixtures=None):
             "hip_index": hip_index,
             "vulkan_index": vulkan_index,
             "adapter_id": dev.get("id"),
+            "memory_kind": dev.get("memory_kind"),
+            "unified_memory": dev.get("unified_memory"),
             "class_signals": {
                 "kind": kind,
                 "vulkan_device_type": dev.get("device_type"),
+                "memory_kind": dev.get("memory_kind"),
+                "unified_memory": dev.get("unified_memory"),
+                "soc_unified": dev.get("soc_unified"),
             },
         }))
     return sightings, report

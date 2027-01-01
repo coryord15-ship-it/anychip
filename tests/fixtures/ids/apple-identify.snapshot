@@ -1,0 +1,4 @@
+FIXTURE DATA - not a real measurement
+# offline snapshot for CI; not a live retrieval
+Mac15,9 MacBook Pro fixture
+hw_model=Mac15,9

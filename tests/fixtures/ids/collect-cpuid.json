@@ -1,0 +1,10 @@
+{
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "keys": [
+    {
+      "key_type": "cpuid_family_model",
+      "cpuid_family_model": "26:8"
+    }
+  ]
+}

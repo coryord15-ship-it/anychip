@@ -162,7 +162,11 @@ class VulkanAdapter(Adapter):
                         "api_version": raw.get("api_version"),
                         "driver_version": raw.get("driver_version"),
                         "vendor_id": raw.get("vendor_id"),
+                        "device_type": raw.get("device_type"),
                     })
+                    dtype = (raw.get("device_type") or "").lower()
+                    if "integrated" in dtype:
+                        devices[-1]["memory_kind"] = "shared"
                 extra["vulkan"] = api
         if not devices and not walls:
             walls.append(self.adapter_wall(

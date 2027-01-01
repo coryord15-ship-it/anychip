@@ -2,7 +2,8 @@
 
 Drivers: AMD XDNA / XDNA 2 (`amdxdna`), Intel NPU (`intel_vpu`),
 Apple Neural Engine. Detection records the device; probe runs are a
-recorded wall. BLOCKED is not a status.
+recorded wall. BLOCKED is not a status. The Metal GPU adapter is
+implemented in adapters.metal and re-exported here.
 """
 from __future__ import annotations
 
@@ -185,53 +186,6 @@ class AppleAneAdapter(NpuStubAdapter):
         )
 
 
-class MetalAdapter(Adapter):
-    """Apple/Metal GPU detection stub. Runs are a recorded wall."""
-
-    name = "metal"
-    vendor = "apple"
-    implemented = False
-    stub_reason = (
-        "Apple/Metal adapter is not implemented; this is a recorded wall, "
-        "not a missing device claim"
-    )
-
-    def enumerate_devices(self):
-        devices = []
-        walls = [self.adapter_wall(self.stub_reason, path=self.name)]
-        metal = Path("/System/Library/Frameworks/Metal.framework")
-        if metal.exists():
-            devices.append({
-                "id": "metal:0",
-                "adapter": self.name,
-                "vendor": self.vendor,
-                "kind": "gpu",
-                "index": 0,
-                "arch": "metal",
-                "name": "Apple Metal device",
-                "platform_path": str(metal),
-            })
-        evidence = devices[0]["name"] if devices else self.stub_reason
-        return ok_result(
-            adapter=self.name, vendor=self.vendor,
-            payload={"devices": devices, "walls": walls},
-            evidence=evidence,
-        )
-
-    def _wall(self, device_id, method):
-        return wall_result(
-            adapter=self.name, vendor=self.vendor, device=device_id,
-            reason=f"{self.stub_reason} ({method})", path=self.name,
-        )
-
-    def read_identity(self, device_id):
-        return self._wall(device_id, "read_identity")
-
-    def read_sensors(self, device_id):
-        return self._wall(device_id, "read_sensors")
-
-    def compile_and_run_probe(self, device_id, probe=None):
-        return self._wall(device_id, "compile_and_run_probe")
-
-    def list_isa(self, device_id):
-        return self._wall(device_id, "list_isa")
+# Phase 11: MetalAdapter lives in adapters.metal. Re-export so older
+# imports (`from adapters.npu import MetalAdapter`) keep working.
+from adapters.metal import MetalAdapter  # noqa: E402,F401
