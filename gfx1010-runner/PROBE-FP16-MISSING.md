@@ -1,61 +1,58 @@
-# Stage 9 FP16 probe source — not in this repo
+# Stage 9 FP16 probe source — NOW COMMITTED (was: missing)
 
-`gfx1010-runner/run_verification.py` and the box job compile
-`probe_fp16.cpp` for the Stage 9 proof suite. The historical location
-on the Linux box is `~/stage9-proof/probe_fp16.cpp`. That file is
-**not** in this repository, and it cannot be reconstructed from the
-records that are here. Inventing a stand-in would change the proof
-gate. The runner therefore keeps the historical path as the default
-and lets you point `ANYCHIP_PROBE_FP16` (or `--probe-fp16`, or
-`box_paths.example.json`) at the real file.
+**Status update, 2027-01-01 (AI-assisted (Muse)):** the probe source
+is now in this repo at `gfx1010-runner/probe_fp16.cpp`, copied
+byte-exact from the box. The runner still defaults to the historical
+box path (`~/stage9-proof/probe_fp16.cpp`); point
+`ANYCHIP_PROBE_FP16` / `--probe-fp16` at the committed copy to use it.
 
-## What the repo does record
+## Provenance of the committed copy
 
-- Permanent corrected form: `double s = bias[j];` became
-  `double s = bias[i];`, plus a comment citing AMD's in-tree
-  reference. Backup on the box: `probe_fp16.cpp.pre-stage12`.
-  Source: `upstream-drafts/packet-stage12/10-appendix-harness-bias-reference-lesson.md`.
+- Source: `~/stage9-proof/probe_fp16.cpp` on the Linux box (the
+  corrected permanent form), fetched 2027-01-01 via two read-only
+  Joe Link jobs (`20270101-114326-fetch-probe-p1`,
+  `20270101-114331-fetch-probe-p2`), reassembled and verified:
+  **sha256 `6b9b8d86229af8440db03d2e17b03b9e88c91099fb1d6368eb86ea9ffe08cb04`,
+  7,471 bytes** — the committed file hashes identically.
+- It contains the corrected reference term `double s = bias[i];`
+  with the Stage 12 comment block above it (the grep target of
+  `runner_job_template.py`), and `hipSetDevice(1)`.
+- Pre-correction backup on the box: `probe_fp16.cpp.pre-stage12`,
+  sha256 `6a5944220dbbcbcc6106dfddeb9fd092d1814b87b59aea631ae6f6c13798b55f`,
+  7,030 bytes (the `bias[j]` form; not committed — it is the
+  superseded harness, preserved on the box).
+
+## The earlier "missing" list, answered by the source itself
+
+1. **Full source incl. the Stage 12 comment block** — committed here.
+2. **Case names** — `ID_A_lo`, `ID_A_hi`, `ID_B_lo`, `ID_B_hi`,
+   `RAND_BIAS`, `ID_A_MOD`, `ID_B_MOD` (7 names, 11 case-runs).
+3. **Per-case sizes** — ID_A/ID_B lo/hi at 64³; `RAND_BIAS` at
+   64³ / 512³ / 1024³; ID_A_MOD / ID_B_MOD at 512³ / 1024³.
+4. **Input generators** — in the source: LCG `rnd7()` giving integers
+   in [-3, 3] (seed `999 + S`); RAND bias `500 + (j % 64)`; MOD
+   patterns `((k*64 + j) % 2048) - 1024` / `((i*64 + k) % 2048) - 1024`;
+   identity halves encode `k*64 + j + 1` / `i*64 + k + 1`.
+5. **Device index** — the probe selects HIP device **1**
+   (`hipSetDevice(1)`), same as census3.
+6. **Compile line** — per `runner_job_template.py`:
+   `hipcc -O2 -I$INST/include probe_fp16.cpp -o probe_fp16
+   -L$INST/lib -lhipblaslt -Wl,-rpath,$INST/lib`
+   (ROCm 7.2.4 hipcc, `/opt/rocm-7.2.4/bin/hipcc`).
+7. **PROBE_FAILS counting** — `main()` sums per-case fail flags from
+   `runCase()`: a case adds 1 if the heuristic returned 0 algorithms,
+   plus 1 per algorithm that errored or produced any mismatch. It is
+   a count of failing (case, algorithm) pairs, not of mismatched
+   elements; the per-algorithm mismatch counts print separately.
+
+## Recorded facts kept from the original note
+
 - Gate: 11 cases × 3 algorithms, exact equality vs CPU FP64.
   Baseline `PROBE_FAILS=33`; after the VALU fix and the bias-term
   correction, `PROBE_FAILS=0`.
 - Harness shape: FP16 A/B, FP32 C/D, compute FP32, `transA=T` /
-  `transB=N`, BIAS epilogue, `alpha=1`, `beta=0`, identity and
-  random-integer patterns. RAND data are integers in `[-3, 3]` with
-  integer bias.
-- One preserved output sample (`evidence/excerpts/blind-panel-packet.md`):
-
-      DEVICE: AMD Radeon RX 5700 XT arch=gfx1010:xnack-
-      CASE ID_A_lo M=64 N=64 K=64 algos=3
-        MISMATCH algo0 (i=0,j=0) got=1029 want=1
-        algo 0 mismatches=2048 / 4096
-
-  For that identity case the expected value is the element's linear
-  index plus one.
-- Residual note after the VALU fix: RAND_BIAS mismatch counts
-  4032 / 258048 / 1032192 at 64³ / 512³ / 1024³, so those three
-  sizes appear in the suite.
-- The runner greps `PROBE_FAILS=`, `PROBE_EXIT=`, `CASE … algos=`,
-  `mismatches=N /`, and `DEVICE:`.
-- Census3 **is** preserved (`census3.cpp` and the inlined copy in
-  `runner_job.py`). The Stage 3 FP32 probe (`~/stage3/probe/probe.cpp`)
-  is also box-only and is likewise not reconstructable from this repo.
-
-## What is missing (needed to rebuild the probe)
-
-1. The full `probe_fp16.cpp` source, including the Stage 12 comment
-   block.
-2. The names of the other ten cases (only `ID_A_lo` is quoted).
-3. Which size belongs to which case (64³ / 512³ / 1024³ are named
-   as a set; the per-case map is not).
-4. The exact input generators for every identity and RAND_BIAS case,
-   including how bias values are filled.
-5. Whether the probe selects HIP device 0 or 1 (census3 uses device 1;
-   this probe's device index is not recorded).
-6. The exact compile line beyond the runner's
-   `hipcc -O2 -I$INST/include … -lhipblaslt`.
-7. How `PROBE_FAILS` is counted (per case, per algo, or per mismatch
-   line) — the runner only reads the printed total.
-
-Until those pieces are copied from the box, the verification runner
-must be pointed at the existing file. Do not treat a rewritten probe
-as the Stage 9 gate.
+  `transB=N`, BIAS epilogue, `alpha=1`, `beta=0`.
+- The correction history is in
+  `upstream-drafts/packet-stage12/10-appendix-harness-bias-reference-lesson.md`.
+- The Stage 3 FP32 probe (`~/stage3/probe/probe.cpp`) remains
+  box-only and is not covered by this commit.
