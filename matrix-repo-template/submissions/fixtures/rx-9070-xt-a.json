@@ -1,0 +1,168 @@
+{
+  "bundle_id": "fixture-rx-9070-xt-a",
+  "created": "2027-01-01T18:14:48Z",
+  "environment": {
+    "clang": null,
+    "device_identity": {
+      "arch": null,
+      "device": "fixture",
+      "kind": "gpu",
+      "name": "FIXTURE DEVICE",
+      "serial_hash": null,
+      "sku_id": "rx-9070-xt",
+      "vendor": "AMD"
+    },
+    "driver": "fixture-driver",
+    "os": {
+      "lock_kernel": null,
+      "lock_os": null,
+      "machine": "fixture",
+      "release": "0",
+      "system": "FixtureOS"
+    },
+    "rocm": "0.0.0-fixture",
+    "stack_pin": {
+      "driver": "fixture-driver",
+      "generated": null,
+      "lock_file": "upstream.lock.json",
+      "lock_sha256": null,
+      "rocm": "0.0.0-fixture",
+      "schema_version": 1
+    },
+    "tool": {
+      "commit": "fixture",
+      "name": "anychip",
+      "version": "0.1.0"
+    }
+  },
+  "environment_hash": "sha256:d0eea1f171f1ed8e5565f5c4c285ab064f169cca4aacc3b0d2b9338beeac59a4",
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "private": false,
+  "records": [
+    {
+      "boundary": {
+        "date": "2027-01-01",
+        "device": "rx-9070-xt",
+        "driver": "fixture-driver",
+        "rocm": "0.0.0-fixture"
+      },
+      "evidence": "submissions/fixtures/rx-9070-xt-a.json",
+      "feature": "fp16",
+      "id": "fixture-rx-9070-xt:fp16",
+      "kind": "library_gemm",
+      "measured": 10.0,
+      "sku_id": "rx-9070-xt",
+      "status": "NATIVE",
+      "unit": "TFLOPS"
+    },
+    {
+      "boundary": {
+        "date": "2027-01-01",
+        "device": "rx-9070-xt",
+        "driver": "fixture-driver",
+        "rocm": "0.0.0-fixture"
+      },
+      "evidence": "submissions/fixtures/rx-9070-xt-a.json",
+      "feature": "bf16",
+      "id": "fixture-rx-9070-xt:bf16",
+      "kind": "library_gemm",
+      "measured": 10.5,
+      "sku_id": "rx-9070-xt",
+      "status": "NATIVE",
+      "unit": "TFLOPS"
+    },
+    {
+      "boundary": {
+        "date": "2027-01-01",
+        "device": "rx-9070-xt",
+        "driver": "fixture-driver",
+        "rocm": "0.0.0-fixture"
+      },
+      "emulation": {
+        "fixpack": "DRAFT - NOT POSTED",
+        "path": "https://github.com/coryord15-ship-it/anychip/tree/main/fixpacks"
+      },
+      "evidence": "submissions/fixtures/rx-9070-xt-a.json",
+      "feature": "int4",
+      "id": "fixture-rx-9070-xt:int4",
+      "kind": "emulated_gemm",
+      "measured": 4.0,
+      "sku_id": "rx-9070-xt",
+      "status": "EMULATED",
+      "unit": "TFLOPS"
+    },
+    {
+      "boundary": {
+        "date": "2027-01-01",
+        "device": "rx-9070-xt",
+        "driver": "fixture-driver",
+        "rocm": "0.0.0-fixture"
+      },
+      "evidence": "submissions/fixtures/rx-9070-xt-a.json",
+      "feature": "fp8_e4m3",
+      "id": "fixture-rx-9070-xt:fp8_e4m3",
+      "kind": "library_gemm",
+      "measured": 12.0,
+      "sku_id": "rx-9070-xt",
+      "status": "NATIVE",
+      "unit": "TFLOPS"
+    }
+  ],
+  "result_hash": "sha256:9bc64ae4936d44efb37d12318058db3553253fc45045dee19a098e899b520fd9",
+  "samples": [
+    {
+      "bios_version": "FIXTURE-VBIOS",
+      "board_vendor": "FIXTURE-VENDOR",
+      "community": {
+        "public_key_id": null,
+        "signature": null,
+        "signature_alg": null,
+        "signing_status": "phase10_pending",
+        "submitted": true
+      },
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement",
+      "measurements": {
+        "clock_mhz": 2000,
+        "throughput": {
+          "kind": "library_gemm",
+          "unit": "TFLOPS",
+          "value": 10.0
+        }
+      },
+      "origin": "community",
+      "sample_id": "fixture-9070-a",
+      "schema": 1,
+      "serial_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sku_id": "rx-9070-xt",
+      "stack_pin": {
+        "driver": "fixture-driver",
+        "rocm": "0.0.0-fixture"
+      }
+    }
+  ],
+  "schema": "anychip.submission.v1",
+  "schema_version": 1,
+  "signature": {
+    "alg": "ed25519",
+    "payload": {
+      "environment_hash": "sha256:d0eea1f171f1ed8e5565f5c4c285ab064f169cca4aacc3b0d2b9338beeac59a4",
+      "result_hash": "sha256:9bc64ae4936d44efb37d12318058db3553253fc45045dee19a098e899b520fd9",
+      "schema": "anychip.submission.v1"
+    },
+    "public_key": "2055ced3dc5ec7286a9ad4a95a13c45cc64d8e1e0c7caaa78e963de11e5fd555",
+    "public_key_id": "sha256:5360fec97c2943adf19f95255f249eb19da6ceb96cd3be0be9288479bcf8cd0a",
+    "signed_fields": [
+      "schema",
+      "environment_hash",
+      "result_hash"
+    ],
+    "value": "9E8RwQy4URbu6wV61ZbWcsoWdTWo3KVwuOdd9j5UzZGEONFa9/jPDDslGB35PeloJ63eeMlgg7Qq9iifMOc5Bw=="
+  },
+  "sku_id": "rx-9070-xt",
+  "submitter": {
+    "public_key": "2055ced3dc5ec7286a9ad4a95a13c45cc64d8e1e0c7caaa78e963de11e5fd555",
+    "public_key_id": "sha256:5360fec97c2943adf19f95255f249eb19da6ceb96cd3be0be9288479bcf8cd0a"
+  }
+}

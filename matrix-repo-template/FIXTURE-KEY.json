@@ -1,0 +1,9 @@
+{
+  "alg": "ed25519",
+  "fixture": true,
+  "label": "FIXTURE KEY - not a real submitter key",
+  "note": "AnyChip Ed25519 signing key. Keep the private key off shared disks.",
+  "private_key": "368325f82291d23c4c10f9c3e5d3f00938d371062f6a39f5b5bafe5a312e3998",
+  "public_key": "2055ced3dc5ec7286a9ad4a95a13c45cc64d8e1e0c7caaa78e963de11e5fd555",
+  "public_key_id": "sha256:5360fec97c2943adf19f95255f249eb19da6ceb96cd3be0be9288479bcf8cd0a"
+}

@@ -45,6 +45,13 @@ anychip platform-probes list
 anychip samples list  # Phase 9 unit-to-unit variation
 anychip census --device gfx1201
                       # Phase 9 read-only enabled-unit census
+anychip export --sign --key KEY --device gfx1201 --out bundle.json
+                      # Phase 10 signed submission bundle
+anychip verify bundle.json
+anychip import bundle.json
+                      # round-trip a signed bundle into the local report card
+anychip --private export --sign --key KEY --from-records rec.json --out bundle.json
+                      # private mode: fully local, PII redacted
 anychip-doctor        # runtime health check: layers report PASS / FAIL /
                       # UNKNOWN with evidence (UNKNOWN on a machine
                       # without ROCm — never a fake PASS)
@@ -128,6 +135,22 @@ never as "fine".
   legitimate alternative exists. The report card gains a Unit
   variation section. Fixture files are labelled FIXTURE DATA. Live
   commands are in `unit_variation/LIVE.md`.
+- **Trust, sharing, and vendor privacy** (`trust/`, `anychip export`,
+  `anychip verify`, `anychip import`, `anychip --private`) — Phase 10.
+  Each run carries an environment hash (device identity, driver /
+  ROCm / clang, OS, stack pin from `upstream.lock.json`, tool version
+  and commit) and a result hash, signed with Ed25519 via Python
+  `cryptography`. That choice keeps private mode fully local
+  (sigstore needs the network; minisign is a separate binary). The
+  public results format is `anychip.submission.v1` JSON: records,
+  boundary fields, signatures, and Phase 9 samples with serial hashes
+  only. Import round-trips into the local report card Trust section
+  and does not rewrite existing measured cells. `--private` stays on
+  the machine, redacts device serials, hostnames, and usernames, and
+  is required before a vendor runs AnyChip on unreleased silicon.
+  The public chip-matrix repo scaffold lives in
+  `matrix-repo-template/` (owner creates the separate public GitHub
+  repo). Signing notes: `trust/SIGNING.md`.
 - **CPU probes** (`cpu_probe.py`, `cpu_probes/`, `anychip cpu-probe`) —
   Phase 7 families the battery scheduler can order: instruction
   latency/throughput, cache/memory/core-to-core maps, AVX-512 cost,

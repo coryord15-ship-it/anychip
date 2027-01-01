@@ -41,22 +41,21 @@ with zero.
 
 ## Community samples (Phase 10 signing)
 
-The schema already accepts `origin: community` records:
+The schema accepts `origin: community` records. Unsigned community
+samples still validate, and they stay off the default report card.
+Phase 10 requires an Ed25519 signature (`anychip export --sign` /
+`anychip verify`) before a community sample enters the signed census.
+Public bundles carry serial hashes only. Nothing is posted upstream.
 
 ```json
 "community": {
   "submitted": true,
-  "signature": null,
-  "signature_alg": null,
-  "public_key_id": null,
-  "signing_status": "phase10_pending"
+  "signature": "<base64 ed25519 signature>",
+  "signature_alg": "ed25519",
+  "public_key_id": "sha256:<hex>",
+  "signing_status": "signed"
 }
 ```
-
-Unsigned community samples validate against this schema. They are
-**not** copied onto the default report card. Phase 10 will require a
-signature before a community sample can enter the signed census.
-Nothing is posted upstream. Signing keys are not invented here.
 
 ## Live records
 

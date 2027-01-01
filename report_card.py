@@ -26,6 +26,7 @@ import exposure_gaps
 import gpu_probes
 import platform_probes
 import regress
+import trust.report as trust_report
 import unit_variation
 
 VERDICTS = ("MATCH", "BEATS", "MISSES", "UNVERIFIED")
@@ -1096,6 +1097,7 @@ def build_report(device, *, root=None, fixtures=None):
     attach_detect(report, fixtures=fixtures)
     report["platform"] = platform_probes.platform_section(spec, root=root)
     report["unit_variation"] = unit_variation.variation_section(spec, root=root)
+    report["trust"] = trust_report.trust_section(spec, root=root)
     if sku_id == "ryzen-9-9900x3d":
         import cpu_probe
         report["cpu_probes"] = cpu_probe.report_card_cpu_probes(root)
@@ -1258,6 +1260,9 @@ def render_markdown(report, *, link_prefix=""):
     variation = report.get("unit_variation")
     if variation:
         lines.extend(_render_variation_md(variation, link_prefix=link_prefix))
+    trust = report.get("trust")
+    if trust:
+        lines.extend(_render_trust_md(trust, link_prefix=link_prefix))
     cpu_probes = report.get("cpu_probes")
     if cpu_probes:
         lines.extend(_render_cpu_probes_md(cpu_probes, link_prefix=link_prefix))
@@ -1315,6 +1320,27 @@ def _render_variation_md(section, *, link_prefix=""):
         lines.append(
             f"| {row.get('label')} | {measured_s} | "
             f"{row.get('verdict') or 'UNVERIFIED'} | {evidence} | {note} |")
+    lines.append("")
+    return lines
+
+
+def _render_trust_md(section, *, link_prefix=""):
+    lines = [
+        f"## {section.get('title') or 'Trust / signed results'}",
+        "",
+        section.get("intro") or (
+            "Fed from Phase 10 signed submission bundles. Existing "
+            "measured cells on this card are unchanged."),
+        "",
+        "| Bundle | Result hash | Verdict | Note |",
+        "|---|---|---|---|",
+    ]
+    for row in section.get("rows") or []:
+        measured = row.get("measured") if row.get("measured") is not None else "—"
+        note = (row.get("note") or "").replace("|", "/")
+        lines.append(
+            f"| {row.get('label')} | {measured} | "
+            f"{row.get('verdict') or 'UNVERIFIED'} | {note} |")
     lines.append("")
     return lines
 
@@ -1502,6 +1528,9 @@ def render_html(report, *, link_prefix=""):
     variation = report.get("unit_variation")
     if variation:
         parts.extend(_render_variation_html(variation, link_prefix=link_prefix))
+    trust = report.get("trust")
+    if trust:
+        parts.extend(_render_trust_html(trust, link_prefix=link_prefix))
     cpu_probes = report.get("cpu_probes")
     if cpu_probes:
         parts.extend(_render_cpu_probes_html(cpu_probes, link_prefix=link_prefix))
@@ -1561,6 +1590,29 @@ def _render_variation_html(section, *, link_prefix=""):
             f"<td>{esc(measured_s)}</td>"
             f"<td class='UNVERIFIED'>{esc(row.get('verdict') or 'UNVERIFIED')}</td>"
             f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+            f"<td>{esc(row.get('note') or '')}</td>"
+            "</tr>")
+    parts.append("</tbody></table>")
+    return parts
+
+
+def _render_trust_html(section, *, link_prefix=""):
+    def esc(value):
+        return html.escape("" if value is None else str(value))
+
+    parts = [
+        f"<h2>{esc(section.get('title') or 'Trust / signed results')}</h2>",
+        f"<p>{esc(section.get('intro') or '')}</p>",
+        "<table><thead><tr><th>Bundle</th><th>Result hash</th>"
+        "<th>Verdict</th><th>Note</th></tr></thead><tbody>",
+    ]
+    for row in section.get("rows") or []:
+        measured = row.get("measured") if row.get("measured") is not None else "—"
+        parts.append(
+            "<tr>"
+            f"<td>{esc(row.get('label'))}</td>"
+            f"<td>{esc(measured)}</td>"
+            f"<td class='UNVERIFIED'>{esc(row.get('verdict') or 'UNVERIFIED')}</td>"
             f"<td>{esc(row.get('note') or '')}</td>"
             "</tr>")
     parts.append("</tbody></table>")

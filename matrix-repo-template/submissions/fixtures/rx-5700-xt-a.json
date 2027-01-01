@@ -1,0 +1,153 @@
+{
+  "bundle_id": "fixture-rx-5700-xt-a",
+  "created": "2027-01-01T18:14:48Z",
+  "environment": {
+    "clang": null,
+    "device_identity": {
+      "arch": null,
+      "device": "fixture",
+      "kind": "gpu",
+      "name": "FIXTURE DEVICE",
+      "serial_hash": null,
+      "sku_id": "rx-5700-xt",
+      "vendor": "AMD"
+    },
+    "driver": "fixture-driver",
+    "os": {
+      "lock_kernel": null,
+      "lock_os": null,
+      "machine": "fixture",
+      "release": "0",
+      "system": "FixtureOS"
+    },
+    "rocm": "0.0.0-fixture",
+    "stack_pin": {
+      "driver": "fixture-driver",
+      "generated": null,
+      "lock_file": "upstream.lock.json",
+      "lock_sha256": null,
+      "rocm": "0.0.0-fixture",
+      "schema_version": 1
+    },
+    "tool": {
+      "commit": "fixture",
+      "name": "anychip",
+      "version": "0.1.0"
+    }
+  },
+  "environment_hash": "sha256:844613c40b7a00c92fc44cdc5647fc7dd362e4c7b2d1507cfd50060880ccaa34",
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "private": false,
+  "records": [
+    {
+      "boundary": {
+        "date": "2027-01-01",
+        "device": "rx-5700-xt",
+        "driver": "fixture-driver",
+        "rocm": "0.0.0-fixture"
+      },
+      "emulation": {
+        "fixpack": "DRAFT - NOT POSTED",
+        "path": "https://github.com/coryord15-ship-it/anychip/tree/main/fixpacks"
+      },
+      "evidence": "submissions/fixtures/rx-5700-xt-a.json",
+      "feature": "fp16",
+      "id": "fixture-rx-5700-xt:fp16",
+      "kind": "emulated_gemm",
+      "measured": 2.0,
+      "sku_id": "rx-5700-xt",
+      "status": "EMULATED",
+      "unit": "TFLOPS"
+    },
+    {
+      "boundary": {
+        "date": "2027-01-01",
+        "device": "rx-5700-xt",
+        "driver": "fixture-driver",
+        "rocm": "0.0.0-fixture"
+      },
+      "evidence": "submissions/fixtures/rx-5700-xt-a.json",
+      "feature": "fp64",
+      "id": "fixture-rx-5700-xt:fp64",
+      "kind": "library_gemm",
+      "measured": 0.5,
+      "sku_id": "rx-5700-xt",
+      "status": "NATIVE",
+      "unit": "TFLOPS"
+    },
+    {
+      "boundary": {
+        "date": "2027-01-01",
+        "device": "rx-5700-xt",
+        "driver": "fixture-driver",
+        "rocm": "0.0.0-fixture"
+      },
+      "evidence": "submissions/fixtures/rx-5700-xt-a.json",
+      "feature": "bf16",
+      "id": "fixture-rx-5700-xt:bf16",
+      "kind": null,
+      "measured": null,
+      "sku_id": "rx-5700-xt",
+      "status": "WALL",
+      "unit": null,
+      "wall_reason": "fixture wall: no baseline yet"
+    }
+  ],
+  "result_hash": "sha256:2bc87badea084b6e67266263822b12af2b710a902695bf2d9c3c31d05a997b00",
+  "samples": [
+    {
+      "bios_version": "FIXTURE-VBIOS",
+      "board_vendor": "FIXTURE-VENDOR",
+      "community": {
+        "public_key_id": null,
+        "signature": null,
+        "signature_alg": null,
+        "signing_status": "phase10_pending",
+        "submitted": true
+      },
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement",
+      "measurements": {
+        "clock_mhz": 2000,
+        "throughput": {
+          "kind": "library_gemm",
+          "unit": "TFLOPS",
+          "value": 2.0
+        }
+      },
+      "origin": "community",
+      "sample_id": "fixture-5700-a",
+      "schema": 1,
+      "serial_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "sku_id": "rx-5700-xt",
+      "stack_pin": {
+        "driver": "fixture-driver",
+        "rocm": "0.0.0-fixture"
+      }
+    }
+  ],
+  "schema": "anychip.submission.v1",
+  "schema_version": 1,
+  "signature": {
+    "alg": "ed25519",
+    "payload": {
+      "environment_hash": "sha256:844613c40b7a00c92fc44cdc5647fc7dd362e4c7b2d1507cfd50060880ccaa34",
+      "result_hash": "sha256:2bc87badea084b6e67266263822b12af2b710a902695bf2d9c3c31d05a997b00",
+      "schema": "anychip.submission.v1"
+    },
+    "public_key": "2055ced3dc5ec7286a9ad4a95a13c45cc64d8e1e0c7caaa78e963de11e5fd555",
+    "public_key_id": "sha256:5360fec97c2943adf19f95255f249eb19da6ceb96cd3be0be9288479bcf8cd0a",
+    "signed_fields": [
+      "schema",
+      "environment_hash",
+      "result_hash"
+    ],
+    "value": "K/4evx2MEnKPid3yOVMojN9MzRfR+o2Sfe5JZlp5rAYwFvavvQL/TSX8wLL/fZGDYZcAZ/Lq2smLlwddHtp9Bg=="
+  },
+  "sku_id": "rx-5700-xt",
+  "submitter": {
+    "public_key": "2055ced3dc5ec7286a9ad4a95a13c45cc64d8e1e0c7caaa78e963de11e5fd555",
+    "public_key_id": "sha256:5360fec97c2943adf19f95255f249eb19da6ceb96cd3be0be9288479bcf8cd0a"
+  }
+}

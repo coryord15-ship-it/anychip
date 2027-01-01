@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "sku_id": "rx-9070-xt",
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "hostname": "FIXTURE-HOST-UNRELEASED",
+  "username": "FIXTURE-USER-UNRELEASED",
+  "records": [
+    {
+      "id": "fixture-private:fp16",
+      "sku_id": "rx-9070-xt",
+      "feature": "fp16",
+      "status": "NATIVE",
+      "measured": 10.0,
+      "unit": "TFLOPS",
+      "kind": "library_gemm",
+      "serial": "FIXTURE-RAW-SERIAL-PRIVATE",
+      "hostname": "FIXTURE-HOST-UNRELEASED",
+      "username": "FIXTURE-USER-UNRELEASED",
+      "boundary": {
+        "device": "gfx1201 (fixture)",
+        "driver": "fixture-driver",
+        "rocm": "0.0.0-fixture",
+        "date": "2027-01-01",
+        "hostname": "FIXTURE-HOST-UNRELEASED"
+      },
+      "evidence": "tests/fixtures/trust/records-with-pii.json"
+    }
+  ],
+  "samples": [
+    {
+      "schema": 1,
+      "sample_id": "fixture-private-a",
+      "serial": "FIXTURE-RAW-SERIAL-PRIVATE",
+      "sku_id": "rx-9070-xt",
+      "board_vendor": "FIXTURE-VENDOR",
+      "bios_version": "FIXTURE-VBIOS-A",
+      "hostname": "FIXTURE-HOST-UNRELEASED",
+      "username": "FIXTURE-USER-UNRELEASED",
+      "stack_pin": {
+        "rocm": "0.0.0-fixture",
+        "driver": "fixture-driver"
+      },
+      "origin": "owner",
+      "measurements": {
+        "clock_mhz": 1900,
+        "throughput": {"value": 10, "unit": "TFLOPS", "kind": "library_gemm"}
+      },
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement"
+    }
+  ]
+}

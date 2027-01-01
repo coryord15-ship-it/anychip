@@ -1,0 +1,73 @@
+# Submission checks for the public chip-matrix repo.
+# Trigger is pull_request, never pull_request_target.
+# Runners are GitHub-hosted only. Never attach self-hosted runners to
+# this public repository: a fork pull request must not execute on a
+# machine the owner controls.
+name: submissions
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Install verifier deps
+        run: pip install 'cryptography>=41'
+      - name: Reject non-data files in submission trees
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          bad = []
+          for root in (Path("submissions"), Path("accepted")):
+              if not root.exists():
+                  continue
+              for path in root.rglob("*"):
+                  if not path.is_file():
+                      continue
+                  if path.name in {".gitkeep", "README.md"}:
+                      continue
+                  if path.suffix.lower() != ".json":
+                      bad.append(str(path))
+          if bad:
+              raise SystemExit("non-data files in submission trees: " + ", ".join(bad))
+          print("submission trees are data-only")
+          PY
+      - name: Schema validation and signature verification
+        run: |
+          shopt -s globstar nullglob
+          files=(submissions/**/*.json accepted/*.json)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "no submission JSON yet"
+            exit 0
+          fi
+          python3 scripts/check_submission.py "${files[@]}"
+      - name: Duplicate detection
+        run: |
+          shopt -s globstar nullglob
+          files=(submissions/**/*.json accepted/*.json)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "no submission JSON yet"
+            exit 0
+          fi
+          python3 scripts/detect_duplicates.py "${files[@]}"
+      - name: Outlier flagging (human review, never auto-reject)
+        run: |
+          shopt -s globstar nullglob
+          files=(submissions/**/*.json accepted/*.json)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "no submission JSON yet"
+            exit 0
+          fi
+          python3 scripts/flag_outliers.py "${files[@]}"

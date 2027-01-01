@@ -19,3 +19,17 @@ jobs:
         run: pip install -e .[dev]
       - name: Run tests (CPU-only; GPU tests skip with a reason)
         run: pytest
+      - name: Install actionlint
+        if: matrix.python-version == '3.12'
+        run: |
+          curl -sSL https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz | tar xz actionlint
+          sudo mv actionlint /usr/local/bin/actionlint
+      - name: Validate matrix-repo-template workflows
+        if: matrix.python-version == '3.12'
+        run: |
+          actionlint -no-color
+          actionlint -no-color matrix-repo-template/.github/workflows/*.yml
+          python3 -c "import yaml, pathlib; [yaml.safe_load(p.read_text()) for p in pathlib.Path('matrix-repo-template/.github/workflows').glob('*.yml')]"
+          python3 matrix-repo-template/scripts/check_submission.py matrix-repo-template/submissions/fixtures/*.json
+          python3 matrix-repo-template/build_matrix.py --include-fixtures --out /tmp/matrix-fixture
+          grep -q "FIXTURE DATA" /tmp/matrix-fixture/MATRIX.md

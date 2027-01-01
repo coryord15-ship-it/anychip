@@ -149,4 +149,9 @@ th{background:#f4f4f4;}
 <tr><td>Fused-off units versus SKU claim</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner&#x27;s step.</td></tr>
 <tr><td>Owner census expectation</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>Owner expectation: full Navi 48, 64 CUs enabled. Live census is the owner&#x27;s step. AMD&#x27;s product page claims 64 Compute Units. The Navi 48 name is the owner&#x27;s expected die identity; specs/rx-9070-xt.json leaves navi_codename null.</td></tr>
 </tbody></table>
+<h2>Trust / signed results</h2>
+<p>Fed from Phase 10 signed submission bundles (`anychip export --sign`, `anychip import`). Each imported bundle carries an environment hash and a result hash signed with Ed25519. Tampered bundles fail verification and are not treated as measurements. Existing measured cells on this card are unchanged. Fixture imports stay off the default card.</p>
+<table><thead><tr><th>Bundle</th><th>Result hash</th><th>Verdict</th><th>Note</th></tr></thead><tbody>
+<tr><td>Imported signed bundles</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>No signed submission imported for this SKU. Run `anychip export --sign` and `anychip import`.</td></tr>
+</tbody></table>
 </body></html>

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/coryord15-ship-it/anychip/trust/schema.json",
+  "title": "AnyChip Phase 10 submission bundle",
+  "description": "Versioned public results format. Records, boundary fields, signatures, and Phase 9 samples with serial hashes only. Submissions are data, never executable code.",
+  "type": "object",
+  "required": [
+    "schema",
+    "schema_version",
+    "bundle_id",
+    "created",
+    "environment",
+    "environment_hash",
+    "records",
+    "samples",
+    "result_hash"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema": { "const": "anychip.submission.v1" },
+    "schema_version": { "const": 1 },
+    "bundle_id": { "type": "string", "minLength": 1 },
+    "created": { "type": "string", "minLength": 1 },
+    "submitter": {
+      "type": "object",
+      "properties": {
+        "public_key": { "type": ["string", "null"] },
+        "public_key_id": { "type": ["string", "null"] }
+      }
+    },
+    "environment": { "type": "object" },
+    "environment_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "sku_id", "feature", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "sku_id": { "type": "string" },
+          "feature": { "type": "string" },
+          "status": { "enum": ["NATIVE", "EMULATED", "WALL"] },
+          "measured": { "type": ["number", "null"] },
+          "unit": { "type": ["string", "null"] },
+          "kind": { "type": ["string", "null"] },
+          "boundary": { "type": "object" },
+          "evidence": { "type": ["string", "null"] },
+          "emulation": { "type": ["object", "null"] },
+          "wall_reason": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "samples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["sample_id", "serial_hash", "sku_id"],
+        "not": {
+          "anyOf": [
+            { "required": ["serial"] },
+            { "required": ["serial_number"] },
+            { "required": ["unique_id"] }
+          ]
+        }
+      }
+    },
+    "result_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "signature": {
+      "type": ["object", "null"],
+      "properties": {
+        "alg": { "const": "ed25519" },
+        "public_key": { "type": "string" },
+        "public_key_id": { "type": "string" },
+        "value": { "type": "string" }
+      }
+    },
+    "private": { "type": "boolean" },
+    "fixture": { "type": "boolean" },
+    "label": { "type": ["string", "null"] }
+  }
+}

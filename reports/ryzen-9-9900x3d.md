@@ -132,6 +132,14 @@ Fed from Phase 9 sample records (`anychip samples`) and the read-only enabled-un
 | Fused-off units versus SKU claim | — | UNVERIFIED | — | No live Phase 9 sample or census record for this row. Left UNVERIFIED. Live run is the owner's step. |
 | Owner census expectation | — | UNVERIFIED | — | No owner census expectation is recorded for this SKU. |
 
+## Trust / signed results
+
+Fed from Phase 10 signed submission bundles (`anychip export --sign`, `anychip import`). Each imported bundle carries an environment hash and a result hash signed with Ed25519. Tampered bundles fail verification and are not treated as measurements. Existing measured cells on this card are unchanged. Fixture imports stay off the default card.
+
+| Bundle | Result hash | Verdict | Note |
+|---|---|---|---|
+| Imported signed bundles | — | UNVERIFIED | No signed submission imported for this SKU. Run `anychip export --sign` and `anychip import`. |
+
 ## CPU probes / CCD comparison
 
 V-Cache CCD versus standard CCD. Live 9900X3D measurements are the owner's step. Fixture files are labelled FIXTURE DATA and are not 9900X3D measurements. Rows without live data are UNVERIFIED.

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/coryord15-ship-it/anychip/samples/schema.json",
   "title": "AnyChip Phase 9 unit sample",
-  "description": "One physical card or chip of a SKU. Raw serial numbers are never stored; serial_hash is SHA-256 of the serial. Community submissions are accepted by this schema with signature fields left null until Phase 10 signing.",
+  "description": "One physical card or chip of a SKU. Raw serial numbers are never stored; serial_hash is SHA-256 of the serial. Community submissions need a Phase 10 Ed25519 signature before they enter the signed census.",
   "type": "object",
   "required": [
     "schema",

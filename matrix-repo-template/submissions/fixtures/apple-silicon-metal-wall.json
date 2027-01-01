@@ -1,0 +1,86 @@
+{
+  "bundle_id": "fixture-apple-silicon-metal-wall",
+  "created": "2027-01-01T18:14:48Z",
+  "environment": {
+    "clang": null,
+    "device_identity": {
+      "arch": null,
+      "device": "fixture",
+      "kind": "soc",
+      "name": "FIXTURE DEVICE",
+      "serial_hash": null,
+      "sku_id": "apple-silicon-metal",
+      "vendor": "Apple"
+    },
+    "driver": "fixture-driver",
+    "os": {
+      "lock_kernel": null,
+      "lock_os": null,
+      "machine": "fixture",
+      "release": "0",
+      "system": "FixtureOS"
+    },
+    "rocm": "0.0.0-fixture",
+    "stack_pin": {
+      "driver": "fixture-driver",
+      "generated": null,
+      "lock_file": "upstream.lock.json",
+      "lock_sha256": null,
+      "rocm": "0.0.0-fixture",
+      "schema_version": 1
+    },
+    "tool": {
+      "commit": "fixture",
+      "name": "anychip",
+      "version": "0.1.0"
+    }
+  },
+  "environment_hash": "sha256:280df949994095fb2df9c94d1b4bbd7e3134894aefc98e0f011b741d2fb91417",
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "private": false,
+  "records": [
+    {
+      "boundary": {
+        "date": "2027-01-01",
+        "device": "apple-silicon-metal",
+        "driver": "fixture-driver",
+        "rocm": "0.0.0-fixture"
+      },
+      "evidence": "submissions/fixtures/apple-silicon-metal-a.json",
+      "feature": "fp16",
+      "id": "fixture-apple-silicon-metal:fp16",
+      "kind": null,
+      "measured": null,
+      "sku_id": "apple-silicon-metal",
+      "status": "WALL",
+      "unit": null,
+      "wall_reason": "fixture wall: no baseline yet"
+    }
+  ],
+  "result_hash": "sha256:db41a318587e22c0d12a62e98676be5dab0c9317dafebd5d899f61b45193400d",
+  "samples": [],
+  "schema": "anychip.submission.v1",
+  "schema_version": 1,
+  "signature": {
+    "alg": "ed25519",
+    "payload": {
+      "environment_hash": "sha256:280df949994095fb2df9c94d1b4bbd7e3134894aefc98e0f011b741d2fb91417",
+      "result_hash": "sha256:db41a318587e22c0d12a62e98676be5dab0c9317dafebd5d899f61b45193400d",
+      "schema": "anychip.submission.v1"
+    },
+    "public_key": "2055ced3dc5ec7286a9ad4a95a13c45cc64d8e1e0c7caaa78e963de11e5fd555",
+    "public_key_id": "sha256:5360fec97c2943adf19f95255f249eb19da6ceb96cd3be0be9288479bcf8cd0a",
+    "signed_fields": [
+      "schema",
+      "environment_hash",
+      "result_hash"
+    ],
+    "value": "z2oZhetdb7z6X0MXhaBbuIQ+hbfdg/E03UbIVDuJMzL6JA4tP9g94sJjVTLm3hguITBt5HdgvJvnGj4kU5lGCg=="
+  },
+  "sku_id": "apple-silicon-metal",
+  "submitter": {
+    "public_key": "2055ced3dc5ec7286a9ad4a95a13c45cc64d8e1e0c7caaa78e963de11e5fd555",
+    "public_key_id": "sha256:5360fec97c2943adf19f95255f249eb19da6ceb96cd3be0be9288479bcf8cd0a"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "sku_id": "rx-9070-xt",
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "records": [
+    {
+      "id": "fixture-rx-9070-xt:fp16",
+      "sku_id": "rx-9070-xt",
+      "feature": "fp16",
+      "status": "NATIVE",
+      "measured": 10.0,
+      "unit": "TFLOPS",
+      "kind": "library_gemm",
+      "boundary": {
+        "device": "gfx1201 (fixture)",
+        "driver": "fixture-driver",
+        "rocm": "0.0.0-fixture",
+        "clang": null,
+        "shape": "64^3",
+        "date": "2027-01-01"
+      },
+      "evidence": "tests/fixtures/trust/records.json"
+    },
+    {
+      "id": "fixture-rx-9070-xt:fp8_e4m3",
+      "sku_id": "rx-9070-xt",
+      "feature": "fp8_e4m3",
+      "status": "EMULATED",
+      "measured": 4.0,
+      "unit": "TFLOPS",
+      "kind": "emulated_gemm",
+      "boundary": {
+        "device": "gfx1201 (fixture)",
+        "driver": "fixture-driver",
+        "rocm": "0.0.0-fixture",
+        "clang": null,
+        "shape": "64^3",
+        "date": "2027-01-01"
+      },
+      "evidence": "tests/fixtures/trust/records.json",
+      "emulation": {
+        "fixpack": "DRAFT - NOT POSTED",
+        "path": "fixpacks/"
+      }
+    },
+    {
+      "id": "fixture-rx-9070-xt:metal_baseline",
+      "sku_id": "rx-9070-xt",
+      "feature": "metal",
+      "status": "WALL",
+      "measured": null,
+      "unit": null,
+      "kind": null,
+      "boundary": {
+        "device": "gfx1201 (fixture)",
+        "driver": "fixture-driver",
+        "rocm": "0.0.0-fixture",
+        "date": "2027-01-01"
+      },
+      "wall_reason": "fixture wall: no Metal path on this AMD device"
+    }
+  ],
+  "samples": [
+    {
+      "schema": 1,
+      "sample_id": "fixture-trust-a",
+      "serial_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sku_id": "rx-9070-xt",
+      "sku": "AMD Radeon RX 9070 XT",
+      "board_vendor": "FIXTURE-VENDOR",
+      "bios_version": "FIXTURE-VBIOS-A",
+      "stack_pin": {
+        "rocm": "0.0.0-fixture",
+        "driver": "fixture-driver",
+        "clang": null,
+        "kernel": null,
+        "lock": "upstream.lock.json"
+      },
+      "origin": "owner",
+      "measurements": {
+        "clock_mhz": 1900,
+        "voltage_mv": 990,
+        "leakage_proxy_w": 45,
+        "throughput": {"value": 10, "unit": "TFLOPS", "kind": "library_gemm"}
+      },
+      "fixture": true,
+      "label": "FIXTURE DATA - not a real measurement"
+    }
+  ]
+}

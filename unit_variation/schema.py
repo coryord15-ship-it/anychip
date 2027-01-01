@@ -1,7 +1,7 @@
 """Validate and sanitize Phase 9 sample records.
 
-Raw serials are hashed and dropped. Community samples are accepted
-with signature fields left null until Phase 10.
+Raw serials are hashed and dropped. Community samples need a Phase 10
+Ed25519 signature before they enter the signed census.
 """
 from __future__ import annotations
 

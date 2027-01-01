@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "note": "One row per chip. Apple Metal is listed with no baseline yet. Fixture submissions fill some cells; they are labelled FIXTURE DATA.",
+  "chips": [
+    {
+      "id": "rx-9070-xt",
+      "name": "AMD Radeon RX 9070 XT",
+      "kind": "gpu",
+      "vendor": "AMD",
+      "arch": "gfx1201",
+      "baseline": "rocm"
+    },
+    {
+      "id": "rx-5700-xt",
+      "name": "AMD Radeon RX 5700 XT",
+      "kind": "gpu",
+      "vendor": "AMD",
+      "arch": "gfx1010",
+      "baseline": "rocm"
+    },
+    {
+      "id": "ryzen-9-9900x3d",
+      "name": "AMD Ryzen 9 9900X3D",
+      "kind": "cpu",
+      "vendor": "AMD",
+      "arch": "znver5",
+      "baseline": "cpu"
+    },
+    {
+      "id": "apple-silicon-metal",
+      "name": "Apple Silicon (Metal)",
+      "kind": "soc",
+      "vendor": "Apple",
+      "arch": "apple-gpu",
+      "baseline": null,
+      "note": "No AnyChip Metal baseline yet. Cells stay empty until a signed submission arrives."
+    },
+    {
+      "id": "generic-npu",
+      "name": "NPU (vendor TBD)",
+      "kind": "npu",
+      "vendor": "any",
+      "arch": null,
+      "baseline": null,
+      "note": "Placeholder row for NPU submissions. No baseline yet."
+    }
+  ],
+  "features": [
+    "fp64",
+    "fp32",
+    "fp16",
+    "bf16",
+    "fp8_e4m3",
+    "fp8_e5m2",
+    "int8",
+    "int4",
+    "tf32"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/coryord15-ship-it/anychip-matrix/schema/submission.schema.json",
+  "title": "AnyChip public chip-matrix submission",
+  "description": "DATA ONLY. JSON bundles of records, boundary fields, signatures, and Phase 9 samples with serial hashes. Executable files are rejected.",
+  "type": "object",
+  "required": [
+    "schema",
+    "schema_version",
+    "bundle_id",
+    "created",
+    "environment",
+    "environment_hash",
+    "records",
+    "samples",
+    "result_hash",
+    "signature"
+  ],
+  "properties": {
+    "schema": { "const": "anychip.submission.v1" },
+    "schema_version": { "const": 1 },
+    "bundle_id": { "type": "string", "minLength": 1 },
+    "environment_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "result_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "records": { "type": "array" },
+    "samples": { "type": "array" },
+    "signature": {
+      "type": "object",
+      "required": ["alg", "public_key", "value"],
+      "properties": {
+        "alg": { "const": "ed25519" }
+      }
+    }
+  }
+}
