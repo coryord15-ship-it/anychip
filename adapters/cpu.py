@@ -216,7 +216,9 @@ class CpuAdapter(Adapter):
         )
         return rec
 
-    def compile_and_run_probe(self, device_id, probe=None):
+    def compile_and_run_probe(self, device_id, probe=None, *,
+                              cflags=None, timeout=30, argv=None,
+                              source_paths=None, include_dirs=None):
         cc = which("cc") or which("gcc") or which("clang")
         if not cc:
             return wall_result(
@@ -228,20 +230,29 @@ class CpuAdapter(Adapter):
 int main(void) { puts("probe_ok"); return 0; }
 """
         suffix = ".c"
+        flags = list(cflags) if cflags else ["-O0"]
+        extra_argv = list(argv) if argv else []
         with tempfile.TemporaryDirectory() as tmp:
-            src = os.path.join(tmp, "probe" + suffix)
             exe = os.path.join(tmp, "probe.exe" if sys.platform.startswith("win")
                                else "probe")
-            with open(src, "w", encoding="utf-8") as fh:
-                fh.write(source)
-            rc, out, err = run_cmd([cc, "-O0", "-o", exe, src], timeout=60)
+            cmd = [cc, *flags, "-o", exe]
+            for inc in include_dirs or []:
+                cmd.extend(["-I", inc])
+            if source_paths:
+                cmd.extend(list(source_paths))
+            else:
+                src = os.path.join(tmp, "probe" + suffix)
+                with open(src, "w", encoding="utf-8") as fh:
+                    fh.write(source)
+                cmd.append(src)
+            rc, out, err = run_cmd(cmd, timeout=60)
             if rc != 0:
                 return wall_result(
                     adapter=self.name, vendor=self.vendor, device="cpu:0",
                     reason=f"CPU probe compile failed rc={rc}: {(err or out)[:240]}",
                     path=cc,
                 )
-            rc, out, err = run_cmd([exe], timeout=30)
+            rc, out, err = run_cmd([exe, *extra_argv], timeout=timeout)
             if rc != 0:
                 return wall_result(
                     adapter=self.name, vendor=self.vendor, device="cpu:0",

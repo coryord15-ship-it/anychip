@@ -36,6 +36,8 @@ anychip regress --a <run> --b <run>
                       # stack/driver regression diff (Markdown + JSON)
 anychip regress --stale
                       # list verdicts whose stack no longer matches the lock
+anychip cpu-probe --smoke --out /tmp/cpu-smoke
+                      # Phase 7 CPU probes (CI smoke; live is the owner step)
 anychip-doctor        # runtime health check: layers report PASS / FAIL /
                       # UNKNOWN with evidence (UNKNOWN on a machine
                       # without ROCm — never a fake PASS)
@@ -88,6 +90,15 @@ never as "fine".
   Search existing upstream issues/PRs first and reply there; nothing
   posts without Cory's approval; if upstream does not move in 7 days
   the finding goes to our own page.
+- **CPU probes** (`cpu_probe.py`, `cpu_probes/`, `anychip cpu-probe`) —
+  Phase 7 families the battery scheduler can order: instruction
+  latency/throughput, cache/memory/core-to-core maps, AVX-512 cost,
+  boost/wake, and mitigation cost. The 9900X3D report card carries a
+  V-Cache CCD vs standard CCD comparison. Live measurements are the
+  owner's step. Smoke mode compiles and runs on generic x86 Linux.
+  Fixture files are labelled FIXTURE DATA. Rows without live data are
+  UNVERIFIED. A draft LLVM Znver5 scheduling-model generator writes
+  `upstream-drafts/llvm-znver5-sched/` marked `DRAFT - NOT POSTED`.
 - **Driver/stack regression tracking** (`regress.py`, `anychip regress`,
   `campaigns/sentinel-set.json`) — generalizes the 9-item sentinel set.
   `anychip regress --a <run> --b <run>` loads sentinel (or `--full`)

@@ -1064,6 +1064,9 @@ def build_report(device, *, root=None, fixtures=None):
             "roster_in_repo": extra.get("roster_in_repo"),
         }
     attach_detect(report, fixtures=fixtures)
+    if sku_id == "ryzen-9-9900x3d":
+        import cpu_probe
+        report["cpu_probes"] = cpu_probe.report_card_cpu_probes(root)
     return report
 
 
@@ -1206,7 +1209,63 @@ def render_markdown(report, *, link_prefix=""):
                     f"date={b.get('date')}; source={b.get('source_record') or row.get('evidence')}"
                 )
             lines.append("")
+    cpu_probes = report.get("cpu_probes")
+    if cpu_probes:
+        lines.extend(_render_cpu_probes_md(cpu_probes, link_prefix=link_prefix))
     return "\n".join(lines).rstrip() + "\n"
+
+
+def _render_cpu_probes_md(section, *, link_prefix=""):
+    lines = [
+        f"## {section.get('title') or 'CPU probes / CCD comparison'}",
+        "",
+        "V-Cache CCD versus standard CCD. Live 9900X3D measurements are "
+        "the owner's step. Fixture files are labelled FIXTURE DATA and "
+        "are not 9900X3D measurements. Rows without live data are UNVERIFIED.",
+        "",
+        "| CCD | Role | L3 | Pointer-chase | Copy bandwidth | Verdict |",
+        "|---|---|---|---|---|---|",
+    ]
+    cmp_ = section.get("ccd_comparison") or {}
+    for role, key in (("V-Cache CCD", "vcache_ccd"),
+                      ("standard CCD", "standard_ccd")):
+        ccd = cmp_.get(key) or {}
+        chase = ccd.get("pointer_chase_ns") or {}
+        chase_s = ", ".join(f"{k} B: {v} ns" for k, v in chase.items()) or "—"
+        bw = ccd.get("copy_gbs")
+        bw_s = f"{bw} GB/s" if bw is not None else "—"
+        l3 = ccd.get("l3_kb")
+        l3_s = f"{l3} KB" if l3 is not None else "—"
+        verdict = "UNVERIFIED" if not chase and bw is None else (
+            "UNVERIFIED" if not section.get("live") else "UNVERIFIED")
+        if section.get("live") and (chase or bw is not None):
+            verdict = "UNVERIFIED"
+        lines.append(
+            f"| {ccd.get('id') or '—'} | {role} | {l3_s} | {chase_s} | "
+            f"{bw_s} | {verdict} |")
+    lines.append("")
+    hint = section.get("scheduler_hint") or {}
+    lines.append(
+        f"OS scheduler hint: games={hint.get('games')}; "
+        f"AI={hint.get('ai')}; status={hint.get('status')}. "
+        f"{hint.get('note') or ''}".rstrip())
+    lines.append("")
+    errata = section.get("errata") or {}
+    lines.append(
+        f"Errata: {errata.get('status') or 'UNVERIFIED'}. "
+        f"{errata.get('note') or ''}".rstrip())
+    lines.append("")
+    lines.append("| Probe family | Measured | Verdict | Evidence | Note |")
+    lines.append("|---|---|---|---|---|")
+    for row in section.get("rows") or []:
+        evidence = _evidence_link(row.get("evidence"), prefix=link_prefix)
+        measured = row.get("measured") if row.get("measured") is not None else "—"
+        note = (row.get("note") or "").replace("|", "/")
+        lines.append(
+            f"| {row.get('label')} | {measured} | {row.get('verdict')} | "
+            f"{evidence} | {note} |")
+    lines.append("")
+    return lines
 
 
 def render_html(report, *, link_prefix=""):
@@ -1314,8 +1373,71 @@ def render_html(report, *, link_prefix=""):
                 f"<td>{esc(note)}</td>"
                 "</tr>")
         parts.append("</tbody></table>")
+    cpu_probes = report.get("cpu_probes")
+    if cpu_probes:
+        parts.extend(_render_cpu_probes_html(cpu_probes, link_prefix=link_prefix))
     parts.append("</body></html>")
     return "\n".join(parts) + "\n"
+
+
+def _render_cpu_probes_html(section, *, link_prefix=""):
+    def esc(value):
+        return html.escape("" if value is None else str(value))
+
+    parts = [
+        f"<h2>{esc(section.get('title') or 'CPU probes / CCD comparison')}</h2>",
+        "<p>V-Cache CCD versus standard CCD. Live 9900X3D measurements "
+        "are the owner's step. Fixture files are labelled FIXTURE DATA "
+        "and are not 9900X3D measurements. Rows without live data are "
+        "UNVERIFIED.</p>",
+        "<table><thead><tr><th>CCD</th><th>Role</th><th>L3</th>"
+        "<th>Pointer-chase</th><th>Copy bandwidth</th><th>Verdict</th>"
+        "</tr></thead><tbody>",
+    ]
+    cmp_ = section.get("ccd_comparison") or {}
+    for role, key in (("V-Cache CCD", "vcache_ccd"),
+                      ("standard CCD", "standard_ccd")):
+        ccd = cmp_.get(key) or {}
+        chase = ccd.get("pointer_chase_ns") or {}
+        chase_s = ", ".join(f"{k} B: {v} ns" for k, v in chase.items()) or "—"
+        bw = ccd.get("copy_gbs")
+        bw_s = f"{bw} GB/s" if bw is not None else "—"
+        l3 = ccd.get("l3_kb")
+        l3_s = f"{l3} KB" if l3 is not None else "—"
+        parts.append(
+            "<tr>"
+            f"<td>{esc(ccd.get('id') or '—')}</td>"
+            f"<td>{esc(role)}</td>"
+            f"<td>{esc(l3_s)}</td>"
+            f"<td>{esc(chase_s)}</td>"
+            f"<td>{esc(bw_s)}</td>"
+            "<td class='UNVERIFIED'>UNVERIFIED</td>"
+            "</tr>")
+    parts.append("</tbody></table>")
+    hint = section.get("scheduler_hint") or {}
+    parts.append(
+        f"<p>OS scheduler hint: games={esc(hint.get('games'))}; "
+        f"AI={esc(hint.get('ai'))}; status={esc(hint.get('status'))}. "
+        f"{esc(hint.get('note') or '')}</p>")
+    errata = section.get("errata") or {}
+    parts.append(
+        f"<p>Errata: {esc(errata.get('status') or 'UNVERIFIED')}. "
+        f"{esc(errata.get('note') or '')}</p>")
+    parts.append(
+        "<table><thead><tr><th>Probe family</th><th>Measured</th>"
+        "<th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>")
+    for row in section.get("rows") or []:
+        measured = row.get("measured") if row.get("measured") is not None else "—"
+        parts.append(
+            "<tr>"
+            f"<td>{esc(row.get('label'))}</td>"
+            f"<td>{esc(measured)}</td>"
+            f"<td class='UNVERIFIED'>{esc(row.get('verdict'))}</td>"
+            f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+            f"<td>{esc(row.get('note') or '')}</td>"
+            "</tr>")
+    parts.append("</tbody></table>")
+    return parts
 
 
 def write_reports(report, out_dir, *, formats=("md", "html"), link_prefix="../"):

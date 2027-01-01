@@ -13,3 +13,10 @@ venv/
 env/
 .muse-github-snapshot-sync.json
 battery-run/
+cpu_probes/insn_lat
+cpu_probes/cache_lat
+cpu_probes/membw
+cpu_probes/c2c_lat
+cpu_probes/avx512_cost
+cpu_probes/boost_wake
+cpu_probes/mitigation_cost

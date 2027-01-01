@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """anychip — suite CLI. Phase 1 adds `detect`. Phase 2 adds `report`.
 Phase 3 adds `gaps`. Phase 4 adds `fixpack`. Phase 5 adds `regress`.
+Phase 7 adds `cpu-probe`.
 
 Existing tools keep their own entry points (anychip-doctor,
 anychip-check, anychip-predict, anychip-battery). This command is the
@@ -20,6 +21,7 @@ Usage:
   anychip fixpack --list
   anychip regress --a <run> --b <run>
   anychip regress --stale
+  anychip cpu-probe --smoke --out /tmp/cpu-smoke
 """
 from __future__ import annotations
 
@@ -28,6 +30,7 @@ import json
 import sys
 
 from adapters import ADAPTER_ORDER, detect_all, load_adapters
+import cpu_probe
 import exposure_gaps
 import regress
 import report_card
@@ -186,6 +189,17 @@ def main(argv=None):
     rg.add_argument("--stale", action="store_true",
                     help="list verdicts/findings whose stack differs from the lock")
 
+    cp = sub.add_parser(
+        "cpu-probe",
+        help="CPU probe families (smoke on CI; live is the owner 9900X3D step)")
+    cp.add_argument("--smoke", action="store_true",
+                    help="short smoke run (default)")
+    cp.add_argument("--live", action="store_true",
+                    help="full owner run")
+    cp.add_argument("--out", default=None, help="write JSON results here")
+    cp.add_argument("--json", action="store_true")
+    cp.add_argument("--list-families", action="store_true")
+
     args = ap.parse_args(argv)
     if args.command == "detect":
         return cmd_detect(args)
@@ -223,6 +237,19 @@ def main(argv=None):
         if args.stale:
             argv_rg.append("--stale")
         return regress.main(argv_rg)
+    if args.command == "cpu-probe":
+        argv_cp = []
+        if args.live:
+            argv_cp.append("--live")
+        else:
+            argv_cp.append("--smoke")
+        if args.out:
+            argv_cp.extend(["--out", args.out])
+        if args.json:
+            argv_cp.append("--json")
+        if args.list_families:
+            argv_cp.append("--list-families")
+        return cpu_probe.main(argv_cp)
     if args.command == "report":
         return report_card.main([
             args.device,

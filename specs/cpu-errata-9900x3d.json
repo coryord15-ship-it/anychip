@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "sku": "AMD Ryzen 9 9900X3D",
+  "sku_id": "ryzen-9-9900x3d",
+  "policy": "Known errata are confirmed only from cited AMD revision guides. A guide that names a different product segment is not applied to this SKU. Missing coverage is UNVERIFIED.",
+  "product_page": {
+    "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html",
+    "claims": "Former Codename Granite Ridge AM5; Processor Architecture Zen 5; # of CPU Cores 12; L3 Cache 128 MB"
+  },
+  "guides_consulted": [
+    {
+      "title": "Revision Guide for AMD Family 1Ah Models 00h-0Fh Processors",
+      "publication": "58251",
+      "revision": "1.30",
+      "date": "July 2025",
+      "url": "https://docs.amd.com/v/u/en-US/58251_PUB_1.30",
+      "pdf_url": "https://www.amd.com/content/dam/amd/en/documents/processor-tech-docs/revision-guides/58251.pdf",
+      "products_named": "AMD EPYC 9005 Series Processors",
+      "covers_9900x3d": false
+    },
+    {
+      "title": "Revision Guide for AMD Family 1Ah Models 10h-1Fh Processors",
+      "publication": "58730",
+      "revision": "1.10",
+      "date": "March 2025",
+      "url": "https://www.amd.com/content/dam/amd/en/documents/processor-tech-docs/revision-guides/58730.pdf",
+      "products_named": "AMD EPYC 9005 Series Processors",
+      "covers_9900x3d": false
+    }
+  ],
+  "covering_guide": null,
+  "errata": [],
+  "status": "UNVERIFIED",
+  "note": "No public AMD revision guide covering Ryzen 9 9900X3D / Granite Ridge was located. Errata listed in the EPYC 9005 Family 1Ah guides 58251 and 58730 are not applied to this SKU."
+}

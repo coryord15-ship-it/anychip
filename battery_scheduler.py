@@ -1126,10 +1126,30 @@ def main(argv=None):
     ap.add_argument("--stop-after", type=int, default=None,
                     help="stop after N newly run cells (resume testing)")
     ap.add_argument("--job-id", default=None)
+    ap.add_argument("--cpu-probes", action="store_true",
+                    help="order and run Phase 7 CPU probe families")
+    ap.add_argument("--cpu-probes-live", action="store_true",
+                    help="with --cpu-probes, use live iteration counts")
     args = ap.parse_args(argv)
 
     dry_run = args.dry_run or args.catalog == "fake"
     catalog = args.catalog or ("fake" if dry_run else "planned")
+    if args.cpu_probes:
+        import cpu_probe
+        cells = cpu_probe.cpu_probe_cells()
+        if args.plan_only or dry_run:
+            os.makedirs(args.out, exist_ok=True)
+            plan_path = os.path.join(args.out, "cpu-probes-plan.json")
+            with open(plan_path, "w", encoding="utf-8") as fh:
+                json.dump({"families": list(cpu_probe.CPU_PROBE_FAMILIES),
+                           "cells": cells, "mode": "plan"}, fh, indent=2)
+            print(f"planned {len(cells)} CPU probe cells; wrote {plan_path}")
+            return 0
+        mode = "live" if args.cpu_probes_live else "smoke"
+        report = cpu_probe.run_families(mode=mode)
+        cpu_probe.write_outputs(report, args.out)
+        print(f"ran {len(cells)} CPU probe families; wrote {args.out}/cpu-probes.json")
+        return 0
     if not dry_run and not _gpu_present():
         print("battery_scheduler: no GPU on this machine. "
               "Re-run with --dry-run for the simulated battery.",

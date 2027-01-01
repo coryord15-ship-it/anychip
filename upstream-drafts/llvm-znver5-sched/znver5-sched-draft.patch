@@ -1,0 +1,7 @@
+DRAFT - NOT POSTED
+--- a/llvm/lib/Target/X86/X86.td
++++ b/llvm/lib/Target/X86/X86.td
+@@ znver5 currently aliases Znver4Model @@
+-def : ProcModel<"znver5", Znver4Model, ProcessorFeatures.ZN5Features,
++// DRAFT: point znver5 at a Znver5Model filled from measured latencies.
++// def : ProcModel<"znver5", Znver5Model, ProcessorFeatures.ZN5Features,

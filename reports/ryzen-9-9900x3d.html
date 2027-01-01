@@ -70,4 +70,22 @@ th{background:#f4f4f4;}
 <tr><td>11</td><td>INT4 WMMA iu4</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
 <tr><td>12</td><td>INT8 WMMA iu8</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td>UNVERIFIED</td><td class='UNVERIFIED'>UNVERIFIED</td><td class='unmeasured'>unmeasured</td><td>—</td><td>silicon UNVERIFIED. compiler UNVERIFIED (device pass). library UNVERIFIED. left on table UNVERIFIED (raw-path throughput missing from repo evidence). CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. CPU device: AMDGPU matrix instruction families are not applicable; no CPU SIMD exposure census in the repo record. upstream none in findings-ledger.json. duplicate-search placeholder; nothing posted</td></tr>
 </tbody></table>
+<h2>CPU probes / CCD comparison</h2>
+<p>V-Cache CCD versus standard CCD. Live 9900X3D measurements are the owner's step. Fixture files are labelled FIXTURE DATA and are not 9900X3D measurements. Rows without live data are UNVERIFIED.</p>
+<table><thead><tr><th>CCD</th><th>Role</th><th>L3</th><th>Pointer-chase</th><th>Copy bandwidth</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>—</td><td>V-Cache CCD</td><td>—</td><td>—</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+<tr><td>—</td><td>standard CCD</td><td>—</td><td>—</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td></tr>
+</tbody></table>
+<p>OS scheduler hint: games=UNVERIFIED; AI=UNVERIFIED; status=UNVERIFIED. No live 9900X3D measurement file.</p>
+<p>Errata: UNVERIFIED. No public AMD revision guide covering Ryzen 9 9900X3D / Granite Ridge was located. Errata listed in the EPYC 9005 Family 1Ah guides 58251 and 58730 are not applied to this SKU.</p>
+<table><thead><tr><th>Probe family</th><th>Measured</th><th>Verdict</th><th>Evidence</th><th>Note</th></tr></thead><tbody>
+<tr><td>Instruction latency/throughput tables</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live 9900X3D measurement. Left UNVERIFIED.</td></tr>
+<tr><td>Cache / memory pointer-chase latency</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live 9900X3D measurement. Left UNVERIFIED.</td></tr>
+<tr><td>Memory bandwidth per CCD</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live 9900X3D measurement. Left UNVERIFIED.</td></tr>
+<tr><td>Core-to-core latency map</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live 9900X3D measurement. Left UNVERIFIED.</td></tr>
+<tr><td>AVX-512 cost and clock offset</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live 9900X3D measurement. Left UNVERIFIED.</td></tr>
+<tr><td>Wake latency, clock ramp, sustained clocks</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live 9900X3D measurement. Left UNVERIFIED.</td></tr>
+<tr><td>Security-mitigation cost per workload</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td>—</td><td>No live 9900X3D measurement. Left UNVERIFIED.</td></tr>
+<tr><td>Known errata from cited AMD revision guides</td><td>—</td><td class='UNVERIFIED'>UNVERIFIED</td><td><a href="../specs/cpu-errata-9900x3d.json">specs/cpu-errata-9900x3d.json</a></td><td>No public AMD revision guide covering Ryzen 9 9900X3D / Granite Ridge was located. Errata listed in the EPYC 9005 Family 1Ah guides 58251 and 58730 are not applied to this SKU.</td></tr>
+</tbody></table>
 </body></html>
