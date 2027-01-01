@@ -38,7 +38,13 @@ def render_dockerfile(lane, *, root=None):
         str(next(e["latest_version"] for e in manifest["entries"] if e["id"] == "pytorch-rocm")).lstrip("v")
     )
     deferred = ",".join(_deferred_ids(manifest, lane))
-    check_flags = "--lane pinned --container --strict" if lane == "pinned" else "--lane latest --container"
+    if lane == "pinned":
+        check_run = "RUN anychip deps check --lane pinned --container --strict"
+    else:
+        check_run = (
+            "RUN anychip deps check --lane latest --container "
+            "|| echo latest-lane check did not fully match"
+        )
     return f"""# Generated from dependencies/manifest.json. Do not edit by hand.
 # Lane: {lane}. Host needs the GPU driver plus this image.
 FROM {base}
@@ -108,10 +114,7 @@ PY
 
 # Pinned-lane in-container check must pass for in-image pinned entries.
 # Latest-lane check is informational.
-RUN anychip deps check {check_flags} || {{
-      if [ "{lane}" = "pinned" ]; then exit 1; fi
-      echo "latest-lane check did not fully match; snapshot still recorded"
-    }}
+{check_run}
 
 CMD ["anychip", "deps", "check", "--lane", "{lane}", "--container", "--json"]
 """

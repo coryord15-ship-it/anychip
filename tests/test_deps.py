@@ -195,7 +195,9 @@ def test_dockerfiles_generated_from_manifest():
     latest = render_dockerfile("latest", root=ROOT)
     assert "7.2.4-complete" in pinned
     assert "ANYCHIP_LANE=pinned" in pinned
-    assert "--lane pinned --container --strict" in pinned
+    assert "RUN anychip deps check --lane pinned --container --strict" in pinned
+    assert "unknown instruction" not in pinned
+    assert "\nif [" not in pinned
     assert "7.14.0-full" in latest
     committed = (ROOT / "containers" / "Dockerfile.pinned").read_text()
     assert committed == pinned

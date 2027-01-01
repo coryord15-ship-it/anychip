@@ -67,9 +67,6 @@ PY
 
 # Pinned-lane in-container check must pass for in-image pinned entries.
 # Latest-lane check is informational.
-RUN anychip deps check --lane pinned --container --strict || {
-      if [ "pinned" = "pinned" ]; then exit 1; fi
-      echo "latest-lane check did not fully match; snapshot still recorded"
-    }
+RUN anychip deps check --lane pinned --container --strict
 
 CMD ["anychip", "deps", "check", "--lane", "pinned", "--container", "--json"]
