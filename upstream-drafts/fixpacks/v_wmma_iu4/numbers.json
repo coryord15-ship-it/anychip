@@ -18,11 +18,11 @@
         "layout": "TT",
         "rocm": "7.2.4",
         "shape": "2048^3",
-        "source_record": "profiles/gfx1201.json",
+        "source_record": "chips/amd/gfx1201/profile.json",
         "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
       },
       "evidence": [
-        "profiles/gfx1201.json"
+        "chips/amd/gfx1201/profile.json"
       ],
       "kind": "library_gemm",
       "label": "emulated INT4 library/grid path",
@@ -42,12 +42,12 @@
         "layout": "wave32",
         "rocm": "7.2.4",
         "shape": "16x16x32 WMMA tile (register-resident issue-rate bound)",
-        "source_record": "profiles/gfx1201.json",
+        "source_record": "chips/amd/gfx1201/profile.json",
         "upstream_lock": "upstream.lock.json (ROCm 7.2.4, /opt/rocm-7.2.4)"
       },
       "builtin": "__builtin_amdgcn_wmma_i32_16x16x32_iu4_w32_gfx12",
       "evidence": [
-        "profiles/gfx1201.json"
+        "chips/amd/gfx1201/profile.json"
       ],
       "instruction": "v_wmma_i32_16x16x32_iu4",
       "kind": "kernel_microbench",

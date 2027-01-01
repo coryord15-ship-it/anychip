@@ -80,7 +80,7 @@ def test_gfx1201_gaps_seed_numbers_from_repo_evidence():
     assert iu4["compiler"]["status"] == "HAS"
     assert iu4["compiler"]["pass_checked"] == "device"
     assert iu4["library"]["status"] == "NONE"
-    profile = json.loads((ROOT / "profiles/gfx1201.json").read_text(encoding="utf-8"))
+    profile = json.loads((ROOT / "chips/amd/gfx1201/profile.json").read_text(encoding="utf-8"))
     iu4_cur = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"]
     iu8_cur = profile["substrate"]["iu8_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"]
     sw_meas = profile["substrate"]["swmmac_2_4_sparse"]["measured_eff_tops"]
@@ -93,7 +93,7 @@ def test_gfx1201_gaps_seed_numbers_from_repo_evidence():
     assert iu4["library_path"]["shape"] == "2048^3"
     assert iu4["left_on_table"]["status"] == "UNVERIFIED"
     assert iu4["raw"]["boundary"]["shape"]
-    profile = json.loads((ROOT / "profiles/gfx1201.json").read_text(encoding="utf-8"))
+    profile = json.loads((ROOT / "chips/amd/gfx1201/profile.json").read_text(encoding="utf-8"))
     assert profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"] == iu4_cur
     assert profile["cells"]["int4"]["measured"] == 36.295
 
@@ -161,7 +161,7 @@ def test_cli_gaps_prints_table_and_writes_json(tmp_path):
     )
     assert proc.returncode == 0, proc.stderr
     assert "v_wmma_iu4" in proc.stdout
-    profile = json.loads((ROOT / "profiles/gfx1201.json").read_text(encoding="utf-8"))
+    profile = json.loads((ROOT / "chips/amd/gfx1201/profile.json").read_text(encoding="utf-8"))
     current = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"]
     sparse = profile["substrate"]["swmmac_2_4_sparse"]["measured_eff_tops"]["iu4_16x16x64"]["settlement_best"]["eff_tops"]
     assert str(current) in proc.stdout
@@ -190,7 +190,7 @@ def test_report_card_exposure_section_fed_from_gaps():
     assert "Placeholder for Phase 3" not in md
     assert "Fed from" in md
     assert "v_wmma_iu4" in md or "INT4 WMMA iu4" in md
-    profile = json.loads((ROOT / "profiles" / "gfx1201.json").read_text(encoding="utf-8"))
+    profile = json.loads((ROOT / "chips" / "amd" / "gfx1201" / "profile.json").read_text(encoding="utf-8"))
     current = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"]
     assert str(current) in md and str(current) in html
     assert "370.4" not in md and "370.4" not in html

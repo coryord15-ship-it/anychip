@@ -67,14 +67,14 @@ def test_swmmac_numbers_come_from_repo_evidence():
 def test_gfx1201_report_int4_and_swmmac_rows():
     report = report_card.build_report("gfx1201", root=ROOT, fixtures=str(FIXTURE))
     rows = {r["id"]: r for r in report["rows"]}
-    profile = json.loads((ROOT / "profiles" / "gfx1201.json").read_text(encoding="utf-8"))
+    profile = json.loads((ROOT / "chips" / "amd" / "gfx1201" / "profile.json").read_text(encoding="utf-8"))
     iu4_fb1 = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]
     iu8_fb1 = profile["substrate"]["iu8_wmma"]["settlement"]["feedback_matched_fb1"]
     sw = profile["substrate"]["swmmac_2_4_sparse"]["measured_eff_tops"]
     int4 = rows["int4_wmma_dense"]
     assert int4["measured"] == iu4_fb1["best_config_tops"]
     assert int4["library_exposure"] == "NONE"
-    assert int4["evidence"] == "profiles/gfx1201.json"
+    assert int4["evidence"] == "chips/amd/gfx1201/profile.json"
     assert int4["measurement_class"] == "rig-measured"
     assert "rig-measured" in (int4.get("measured_label") or "")
     assert int4["verdict"] != "MISSES"
@@ -182,7 +182,7 @@ def test_cli_report_both_formats(tmp_path):
     assert proc.returncode == 0, proc.stderr
     md = (tmp_path / "rx-9070-xt.md").read_text(encoding="utf-8")
     html = (tmp_path / "rx-9070-xt.html").read_text(encoding="utf-8")
-    profile = json.loads((ROOT / "profiles" / "gfx1201.json").read_text(encoding="utf-8"))
+    profile = json.loads((ROOT / "chips" / "amd" / "gfx1201" / "profile.json").read_text(encoding="utf-8"))
     current = profile["substrate"]["iu4_wmma"]["settlement"]["feedback_matched_fb1"]["best_config_tops"]
     assert str(current) in md and str(current) in html
     assert "370.4" not in md and "370.4" not in html
@@ -202,4 +202,4 @@ def test_committed_sample_reports_exist_after_generation():
     # generator can write both formats for the two required GPUs.
     report = report_card.build_report("gfx1201", root=ROOT)
     md = report_card.render_markdown(report, link_prefix="../")
-    assert "[`profiles/gfx1201.json`](../profiles/gfx1201.json)" in md
+    assert "[`chips/amd/gfx1201/profile.json`](../chips/amd/gfx1201/profile.json)" in md

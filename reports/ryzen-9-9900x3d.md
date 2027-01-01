@@ -3,7 +3,7 @@
 - Device query: `9900x3d`
 - Arch: `zen5`
 - Spec file: `specs/ryzen-9-9900x3d.json`
-- Profile: `profiles/cpu.json`
+- Profile: `chips/amd/cpu-package-0/profile.json`
 - Generated: 2027-01-01
 - Stack: ROCm 7.2.4; driver=in-tree amdgpu (ROCm 7.2.4 usecase install); clang=24
 - Stale verdicts: 1
@@ -28,13 +28,13 @@ Adapter listing (fixture):
 | Row | Claimed | Measured | Perf/W | Verdict | Expiry | Evidence | Note |
 |---|---|---|---|---|---|---|---|
 | CPU cores | 12 cores | — | UNVERIFIED | UNVERIFIED | unmeasured | — | upstream.lock.json records the host CPU name 'AMD Ryzen 9 9900X3D' and does not store a measured core count. Left UNVERIFIED. |
-| FP32 library GEMM (CPU profile) | null (AMD's Ryzen 9 9900X3D product page does not publish a peak FP32 TFLOPS figure.) | 1.948495383610839 TFLOPS | UNVERIFIED | UNVERIFIED | current | [`profiles/cpu.json`](../profiles/cpu.json) | CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED. |
-| FP64 library GEMM (CPU profile) | null | 0.8630053120506092 TFLOPS | UNVERIFIED | UNVERIFIED | current | [`profiles/cpu.json`](../profiles/cpu.json) | CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED. |
+| FP32 library GEMM (CPU profile) | null (AMD's Ryzen 9 9900X3D product page does not publish a peak FP32 TFLOPS figure.) | 1.948495383610839 TFLOPS | UNVERIFIED | UNVERIFIED | current | [`chips/amd/cpu-package-0/profile.json`](../chips/amd/cpu-package-0/profile.json) | CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED. |
+| FP64 library GEMM (CPU profile) | null | 0.8630053120506092 TFLOPS | UNVERIFIED | UNVERIFIED | current | [`chips/amd/cpu-package-0/profile.json`](../chips/amd/cpu-package-0/profile.json) | CPU profile cell. Claimed TFLOPS is unpublished, so UNVERIFIED. |
 
 Boundary fields for measured cells:
 
-- `lib_fp32`: device=AMD Ryzen 9 9900X3D; driver=None; rocm=None; clang=None; shape=2048^3; date=2026-12-17; source=profiles/cpu.json
-- `lib_fp64`: device=AMD Ryzen 9 9900X3D; driver=None; rocm=None; clang=None; shape=2048^3; date=2026-12-17; source=profiles/cpu.json
+- `lib_fp32`: device=AMD Ryzen 9 9900X3D; driver=None; rocm=None; clang=None; shape=2048^3; date=2026-12-17; source=chips/amd/cpu-package-0/profile.json
+- `lib_fp64`: device=AMD Ryzen 9 9900X3D; driver=None; rocm=None; clang=None; shape=2048^3; date=2026-12-17; source=chips/amd/cpu-package-0/profile.json
 
 ## Memory hierarchy
 

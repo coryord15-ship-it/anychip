@@ -1,5 +1,9 @@
 # Findings ledger
 
+Generated index. The source of each entry is
+`chips/<vendor>/<chip-id>/findings.json`. Rebuild with
+`anychip findings sync`.
+
 The upstream pipeline as a ledger: `findings-ledger.json` carries one
 entry per finding that left (or is staged to leave) this project —
 duplicate-search queries and matches, reply-vs-new-issue decision,
