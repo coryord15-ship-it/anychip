@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""anychip — suite CLI. Phase 1 adds `detect`.
+
+Existing tools keep their own entry points (anychip-doctor,
+anychip-check, anychip-predict, anychip-battery). This command is the
+adapter-backed device listing.
+
+Usage:
+  anychip detect
+  anychip detect --json
+  anychip detect --fixtures tests/fixtures/adapters/owner-roster.json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+from adapters import ADAPTER_ORDER, detect_all, load_adapters
+
+
+def format_detect(report):
+    lines = ["AnyChip detect"]
+    if report.get("fixture"):
+        lines.append("source: fixture (not a live measurement)")
+    else:
+        lines.append("source: live adapters")
+    lines.append("adapters: " + ", ".join(
+        a["adapter"] for a in report.get("adapters") or []))
+    lines.append("")
+    for entry in report.get("adapters") or []:
+        name = entry["adapter"]
+        devices = entry.get("devices") or []
+        walls = entry.get("walls") or []
+        if devices:
+            for dev in devices:
+                bits = [
+                    f"[{name}]",
+                    dev.get("name") or dev.get("id"),
+                ]
+                if dev.get("arch"):
+                    bits.append(dev["arch"])
+                if dev.get("vendor"):
+                    bits.append(f"vendor={dev['vendor']}")
+                if dev.get("kind"):
+                    bits.append(dev["kind"])
+                lines.append("  " + "  ".join(str(b) for b in bits if b))
+        if walls:
+            for wall in walls:
+                lines.append(f"  [{name}] wall: {wall.get('reason')}")
+        if not devices and not walls:
+            lines.append(f"  [{name}] no devices")
+    lines.append("")
+    lines.append(f"devices listed: {len(report.get('devices') or [])}")
+    return "\n".join(lines) + "\n"
+
+
+def cmd_detect(args):
+    names = None
+    if args.adapter:
+        names = tuple(args.adapter)
+        unknown = [n for n in names if n not in ADAPTER_ORDER]
+        if unknown and not args.fixtures:
+            print(f"anychip detect: unknown adapter(s): {', '.join(unknown)}",
+                  file=sys.stderr)
+            return 2
+    report = detect_all(fixtures=args.fixtures, names=names)
+    # Touch identity for listed devices so detect exercises the interface
+    # without inventing sensor numbers in the listing.
+    adapters = {a.name: a for a in load_adapters(
+        fixtures=args.fixtures, names=names)}
+    for dev in report["devices"]:
+        adapter = adapters.get(dev.get("adapter"))
+        if adapter is None:
+            continue
+        ident = adapter.read_identity(dev["id"])
+        dev["identity_status"] = ident.get("status")
+        if ident.get("status") == "ok":
+            identity = ident.get("identity") or {}
+            if identity.get("name") and not dev.get("name"):
+                dev["name"] = identity["name"]
+            if identity.get("arch") and not dev.get("arch"):
+                dev["arch"] = identity["arch"]
+            dev["identity"] = identity
+    if args.json:
+        print(json.dumps(report, indent=2, sort_keys=True))
+    else:
+        sys.stdout.write(format_detect(report))
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(
+        prog="anychip",
+        description="AnyChip suite CLI")
+    sub = ap.add_subparsers(dest="command")
+
+    det = sub.add_parser("detect", help="list devices via all adapters")
+    det.add_argument("--json", action="store_true",
+                     help="machine-readable detect report")
+    det.add_argument("--adapter", action="append", default=None,
+                     help="limit to one adapter (repeatable)")
+    det.add_argument("--fixtures", default=None,
+                     help="load fake adapters from a JSON fixture")
+
+    args = ap.parse_args(argv)
+    if args.command == "detect":
+        return cmd_detect(args)
+    ap.print_help()
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

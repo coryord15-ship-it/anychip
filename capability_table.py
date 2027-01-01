@@ -135,6 +135,8 @@ def load_profile(path, registry=None):
         "kind": prof["kind"],
         "detail": prof.get("detail", ""),
         "source": prof["source"],
+        "vendor": prof.get("vendor"),
+        "adapter": prof.get("adapter"),
         "cells": cells,
     }
 
