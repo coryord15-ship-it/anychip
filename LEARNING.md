@@ -121,6 +121,47 @@ Worked example (9070 XT / gfx1201, values from the committed profile):
 IU8 dense is 240.3. F16 dense is 108.5 / 104.5. Sparse headlines are
 905.4 / 462.6 / 213.7 / 380.6-382.6, with the 960x1 rows secondary.
 
+## Compare and best-known configs
+
+`anychip compare <chip-id>` (also `--json` and the MCP `compare` tool)
+keeps every committed unit. It never averages units away and never
+drops a unit.
+
+For each test/config it clock-normalizes measured rates when a
+device `sclk_stamp` exists, then reports sample size, spread, a
+simple confidence interval, and outlier flags. Spread is split into:
+
+- **settings-explained** differences: driver/ROCm/stack version,
+  power limit, undervolt/overclock, memory clock, cooling,
+  BIOS/firmware, resizable BAR, iGPU state, env overrides such as
+  `HSA_OVERRIDE_GFX_VERSION`, OS/kernel
+- **unexplained** unit-to-unit (silicon) variation
+
+Settings-explained spread is **correlation, not cause**.
+
+**Best-known config** is the settings block behind the top result
+per family. The label is `correlation, n=<units>` until a controlled
+A/B exists: same unit, exactly one setting changed, both runs
+committed. After that A/B the label is `confirmed`.
+
+`anychip compare <chip-id> --write-suggestions` writes single-setting
+A/B proposals into that chip's `SETTINGS-AND-SUGGESTIONS.md` under
+**Make suggestions** (and **Open proposals**) so the suggestion loop
+can pick them up.
+
+Report cards carry an **Across units** section: unit count, spread,
+and best-known config with its label. When only one unit exists the
+section stays `UNVERIFIED` / `n=1`. That is true for every chip in
+this repo today.
+
+Public unit IDs for new units are random (`unit_<16 hex>`). Public
+records must not contain serial numbers, hostnames, usernames, or
+emails. `anychip validate` rejects those.
+
+Kernel TF/TOPS stay separate from tok/s. Multi-unit examples in
+tests use labelled **FIXTURE DATA** only; fixture units are never
+written under `chips/`.
+
 ## Signing
 
 `anychip keygen` creates a local Ed25519 key. `anychip submit`
@@ -169,7 +210,8 @@ Say which AI drove the tools, for example `AI-assisted (Grok)`.
 6. Fill every required field, including `settings_id`.
 7. Record BIOS, driver, power, clocks, OS, cooling, ReBAR, iGPU, and
    env vars in `SETTINGS-AND-SUGGESTIONS.md`. Add suggestions under
-   Open proposals.
+   Open proposals. Run `anychip compare <chip-id>` to see across-unit
+   spread and best-known configs.
 8. Run `anychip validate chips/<vendor>/<chip-id>` or
    `anychip post --dry-run`.
 9. Open a PR with `.github/PULL_REQUEST_TEMPLATE/data.md`.

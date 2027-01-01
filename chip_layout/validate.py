@@ -10,6 +10,11 @@ from pathlib import Path
 from chip_layout.paths import iter_chip_dirs, repo_root, sanitize_unit_id
 from chip_layout.settings import SETTINGS_FIELDS
 from trust.counting import COUNTING_BASIS, validate_throughput_record
+from unit_variation.privacy import (
+    scan_public_blob,
+    scan_public_text,
+    scan_unit_id,
+)
 
 PCI_ID_RE = re.compile(r"^[0-9a-f]{4}:[0-9a-f]{4}$")
 REQUIRED_NEW = (
@@ -75,6 +80,9 @@ def validate_record(record, *, path, chip_id, unit_folder, folder_ids):
     if rec_unit and sanitize_unit_id(rec_unit) != unit_folder:
         problems.append(
             f"{path}: unit folder {unit_folder} does not match unit_id {rec_unit}")
+    problems.extend(scan_public_blob(record, path=path))
+    if rec_unit:
+        problems.extend(scan_unit_id(rec_unit, path=f"{path}.unit_id"))
     attr = record.get("attribution")
     if isinstance(attr, dict):
         pci = attr.get("pci")
@@ -149,6 +157,7 @@ def validate_chip_folder(folder, *, root, base_ref=None):
     measured_values = []
     if records_dir.is_dir():
         for unit in sorted(p for p in records_dir.iterdir() if p.is_dir()):
+            problems.extend(scan_unit_id(unit.name, path=f"{vendor}/{chip_id}/records/{unit.name}"))
             for rec_path in sorted(unit.rglob("*.json")):
                 rel = rec_path.relative_to(root)
                 try:
@@ -156,6 +165,7 @@ def validate_chip_folder(folder, *, root, base_ref=None):
                 except json.JSONDecodeError as exc:
                     problems.append(f"{rel}: invalid JSON ({exc})")
                     continue
+                problems.extend(scan_public_blob(data, path=str(rel)))
                 records = []
                 if isinstance(data, list):
                     records = data
@@ -300,6 +310,14 @@ def validate_tree(root=None, *, chip=None, base_ref=None):
         settings = folder / "SETTINGS-AND-SUGGESTIONS.md"
         if settings.is_file():
             problems.extend(_validate_settings_path(settings))
+            problems.extend(scan_public_text(
+                settings.read_text(encoding="utf-8"),
+                path=str(settings.relative_to(root))))
+        readme = folder / "README.md"
+        if readme.is_file():
+            problems.extend(scan_public_text(
+                readme.read_text(encoding="utf-8"),
+                path=str(readme.relative_to(root))))
     problems.extend(duplicate_chip_folders(root))
     warnings.extend(outlier_warnings(root))
     return {
@@ -346,3 +364,7 @@ def main(argv=None):
         else:
             print("data-validate passed")
     return 0 if report["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

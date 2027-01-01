@@ -21,7 +21,8 @@ from unit_variation.common import (  # noqa: F401
     load_sample_set,
     sku_id_for_device,
 )
-from unit_variation.report import variation_section  # noqa: F401
+from unit_variation.compare import compare_chip  # noqa: F401
+from unit_variation.report import across_units_section, variation_section  # noqa: F401
 from unit_variation.schema import (  # noqa: F401
     sanitize_sample,
     validate_sample,

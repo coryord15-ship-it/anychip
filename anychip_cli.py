@@ -10,6 +10,7 @@ Phase 13 adds `dtype-matrix` and `ids resolve`.
 Phase 11 adds `ai-boxes`.
 Phase 14 adds `plan`, `run`, `submit`, `confirm`, `mcp`, and `--json`
 on every command.
+Phase 15 adds `compare` (cross-unit diff and best-known configs).
 
 Existing tools keep their own entry points (anychip-doctor,
 anychip-check, anychip-predict, anychip-battery). This command is the
@@ -56,6 +57,7 @@ Usage:
   anychip submit --sign --fixture --out /tmp/bundle.json --json
   anychip confirm --action destructive
   anychip mcp
+  anychip compare gfx1201 --json
 """
 from __future__ import annotations
 
@@ -79,6 +81,7 @@ import ids.cli as ids_cli
 import ai_boxes.cli as ai_boxes_cli
 import driver.cli as driver_cli
 import chip_layout.cli as chip_cli
+import unit_variation.cli_compare as compare_cli
 from fixpacks.generate import main as fixpack_main
 from trust.private import enable_private
 
@@ -391,9 +394,16 @@ def main(argv=None):
     findp = sub.add_parser("findings", help="sync generated findings indexes")
     findp.add_argument("findings_args", nargs=argparse.REMAINDER)
 
+    cmp_p = sub.add_parser(
+        "compare",
+        help="Phase 15 clock-normalized comparison across units")
+    cmp_p.add_argument("compare_args", nargs=argparse.REMAINDER,
+                       help="<chip-id> [--json] [--write-suggestions]")
+
     raw = list(sys.argv[1:] if argv is None else argv)
     if raw and raw[0] in ("plan", "run", "submit", "confirm", "mcp",
-                          "chip", "coverage", "validate", "post", "findings"):
+                          "chip", "coverage", "validate", "post", "findings",
+                          "compare"):
         cmd, rest = raw[0], raw[1:]
         if rest and rest[0] == "--":
             rest = rest[1:]
@@ -408,6 +418,8 @@ def main(argv=None):
             return chip_cli.cmd_validate(filtered)
         if cmd == "findings":
             return chip_cli.cmd_findings(rest or ["sync"])
+        if cmd == "compare":
+            return compare_cli.main(rest)
         if cmd == "plan":
             return driver_cli.cmd_plan(rest)
         if cmd == "run":
@@ -626,6 +638,11 @@ def main(argv=None):
         if rest and rest[0] == "--":
             rest = rest[1:]
         return ai_boxes_cli.main(rest or ["list"])
+    if args.command == "compare":
+        rest = list(args.compare_args or [])
+        if rest and rest[0] == "--":
+            rest = rest[1:]
+        return compare_cli.main(rest)
     if args.command == "report":
         argv_rp = []
         if getattr(args, "system", False):

@@ -1280,6 +1280,7 @@ def build_report(device, *, root=None, fixtures=None):
     attach_detect(report, fixtures=fixtures)
     report["platform"] = platform_probes.platform_section(spec, root=root)
     report["unit_variation"] = unit_variation.variation_section(spec, root=root)
+    report["across_units"] = unit_variation.across_units_section(spec, root=root)
     report["question_coverage"] = questions_report.report_card_section(spec)
     report["dtype_matrix"] = dtype_matrix_report.report_card_section(spec)
     report["ai_boxes"] = ai_boxes_report.report_card_section(spec)
@@ -1450,6 +1451,9 @@ def render_markdown(report, *, link_prefix=""):
     variation = report.get("unit_variation")
     if variation:
         lines.extend(_render_variation_md(variation, link_prefix=link_prefix))
+    across = report.get("across_units")
+    if across:
+        lines.extend(_render_across_md(across, link_prefix=link_prefix))
     coverage = report.get("question_coverage")
     if coverage:
         lines.extend(questions_report.render_coverage_markdown(coverage))
@@ -1503,6 +1507,32 @@ def _render_variation_md(section, *, link_prefix=""):
             "Fed from Phase 9 sample records and the read-only "
             "enabled-unit census. Rows with no live measurement are "
             "UNVERIFIED."),
+        "",
+        "| Row | Measured | Verdict | Evidence | Note |",
+        "|---|---|---|---|---|",
+    ]
+    for row in section.get("rows") or []:
+        evidence = _evidence_link(row.get("evidence"), prefix=link_prefix)
+        measured = row.get("measured")
+        if measured is None:
+            measured_s = "—"
+        else:
+            unit = row.get("unit") or ""
+            measured_s = f"{measured} {unit}".strip()
+        note = (row.get("note") or "").replace("|", "/")
+        lines.append(
+            f"| {row.get('label')} | {measured_s} | "
+            f"{row.get('verdict') or 'UNVERIFIED'} | {evidence} | {note} |")
+    lines.append("")
+    return lines
+
+
+def _render_across_md(section, *, link_prefix=""):
+    lines = [
+        f"## {section.get('title') or 'Across units'}",
+        "",
+        section.get("intro") or (
+            "Across-units comparison. n=1 stays UNVERIFIED."),
         "",
         "| Row | Measured | Verdict | Evidence | Note |",
         "|---|---|---|---|---|",
@@ -1729,6 +1759,9 @@ def render_html(report, *, link_prefix=""):
     variation = report.get("unit_variation")
     if variation:
         parts.extend(_render_variation_html(variation, link_prefix=link_prefix))
+    across = report.get("across_units")
+    if across:
+        parts.extend(_render_across_html(across, link_prefix=link_prefix))
     coverage = report.get("question_coverage")
     if coverage:
         parts.extend(_render_question_coverage_html(coverage, link_prefix=link_prefix))
@@ -1783,6 +1816,35 @@ def _render_variation_html(section, *, link_prefix=""):
 
     parts = [
         f"<h2>{esc(section.get('title') or 'Unit variation')}</h2>",
+        f"<p>{esc(section.get('intro') or '')}</p>",
+        "<table><thead><tr><th>Row</th><th>Measured</th><th>Verdict</th>"
+        "<th>Evidence</th><th>Note</th></tr></thead><tbody>",
+    ]
+    for row in section.get("rows") or []:
+        measured = row.get("measured")
+        if measured is None:
+            measured_s = "—"
+        else:
+            unit = row.get("unit") or ""
+            measured_s = f"{measured} {unit}".strip()
+        parts.append(
+            "<tr>"
+            f"<td>{esc(row.get('label'))}</td>"
+            f"<td>{esc(measured_s)}</td>"
+            f"<td class='UNVERIFIED'>{esc(row.get('verdict') or 'UNVERIFIED')}</td>"
+            f"<td>{_evidence_link(row.get('evidence'), html_mode=True, prefix=link_prefix)}</td>"
+            f"<td>{esc(row.get('note') or '')}</td>"
+            "</tr>")
+    parts.append("</tbody></table>")
+    return parts
+
+
+def _render_across_html(section, *, link_prefix=""):
+    def esc(value):
+        return html.escape("" if value is None else str(value))
+
+    parts = [
+        f"<h2>{esc(section.get('title') or 'Across units')}</h2>",
         f"<p>{esc(section.get('intro') or '')}</p>",
         "<table><thead><tr><th>Row</th><th>Measured</th><th>Verdict</th>"
         "<th>Evidence</th><th>Note</th></tr></thead><tbody>",

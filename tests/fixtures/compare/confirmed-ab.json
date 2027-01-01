@@ -1,0 +1,87 @@
+{
+  "schema": "anychip.compare.fixture.v1",
+  "fixture": true,
+  "label": "FIXTURE DATA - not a real measurement",
+  "chip_id": "fixture-ab",
+  "vendor": "fixture",
+  "settings": [
+    {
+      "id": "ab-power-300",
+      "driver_stack": "ROCm 7.2.4",
+      "power_limit": "300W",
+      "memory_clocks": "stock",
+      "cooling": "air",
+      "bios_firmware": "1.0",
+      "resizable_bar": "on",
+      "igpu": "off",
+      "env_overrides": "none",
+      "os_kernel": "linux-fixture"
+    },
+    {
+      "id": "ab-power-250",
+      "driver_stack": "ROCm 7.2.4",
+      "power_limit": "250W",
+      "memory_clocks": "stock",
+      "cooling": "air",
+      "bios_firmware": "1.0",
+      "resizable_bar": "on",
+      "igpu": "off",
+      "env_overrides": "none",
+      "os_kernel": "linux-fixture"
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "unit_ffffffffffffffff",
+      "settings_id": "ab-power-300",
+      "records": [
+        {
+          "id": "ab-run-300",
+          "family": "iu4_wmma",
+          "config": "FB1",
+          "measured": 100.0,
+          "unit": "TOPS",
+          "kind": "kernel",
+          "sclk_stamp": 2500,
+          "counting_basis": "tops_v1",
+          "settings_id": "ab-power-300",
+          "settings": {
+            "id": "ab-power-300",
+            "driver_stack": "ROCm 7.2.4",
+            "power_limit": "300W",
+            "memory_clocks": "stock",
+            "cooling": "air",
+            "bios_firmware": "1.0",
+            "resizable_bar": "on",
+            "igpu": "off",
+            "env_overrides": "none",
+            "os_kernel": "linux-fixture"
+          }
+        },
+        {
+          "id": "ab-run-250",
+          "family": "iu4_wmma",
+          "config": "FB1",
+          "measured": 90.0,
+          "unit": "TOPS",
+          "kind": "kernel",
+          "sclk_stamp": 2500,
+          "counting_basis": "tops_v1",
+          "settings_id": "ab-power-250",
+          "settings": {
+            "id": "ab-power-250",
+            "driver_stack": "ROCm 7.2.4",
+            "power_limit": "250W",
+            "memory_clocks": "stock",
+            "cooling": "air",
+            "bios_firmware": "1.0",
+            "resizable_bar": "on",
+            "igpu": "off",
+            "env_overrides": "none",
+            "os_kernel": "linux-fixture"
+          }
+        }
+      ]
+    }
+  ]
+}

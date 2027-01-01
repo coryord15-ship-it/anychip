@@ -30,6 +30,7 @@ TOOL_NAMES = (
     "chip_init",
     "coverage",
     "validate",
+    "compare",
 )
 
 CATALOGS = (
@@ -626,6 +627,33 @@ def handle_coverage(args=None):
     return _ok("coverage", result, args)
 
 
+def handle_compare(args=None):
+    args = dict(args or {})
+    from unit_variation.ab_suggest import propose_experiments, write_chip_suggestions
+    from unit_variation.compare import compare_chip
+    chip_id = args.get("chip_id") or args.get("device")
+    fixture = args.get("fixture")
+    if not chip_id and not fixture:
+        return _err("compare", "chip_id required", args, code="missing_chip")
+    try:
+        result = compare_chip(
+            chip_id or "fixture", fixture=fixture)
+    except (KeyError, ValueError, OSError) as exc:
+        return _err("compare", str(exc), args, code="unknown_chip")
+    result = dict(result)
+    result["ab_experiments"] = propose_experiments(result)
+    if args.get("write_suggestions"):
+        if fixture:
+            return _err(
+                "compare",
+                "refusing to write fixture suggestions under chips/",
+                args, code="fixture_write_refused")
+        result["suggestions_written"] = write_chip_suggestions(
+            result.get("chip_id") or chip_id, result)
+    result["posted"] = False
+    return _ok("compare", result, args)
+
+
 def handle_validate(args=None):
     args = dict(args or {})
     from chip_layout.validate import validate_tree
@@ -648,6 +676,7 @@ HANDLERS = {
     "chip_init": handle_chip_init,
     "coverage": handle_coverage,
     "validate": handle_validate,
+    "compare": handle_compare,
 }
 
 

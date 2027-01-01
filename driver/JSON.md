@@ -60,6 +60,16 @@ Counts come from the expander / scheduler, not from estimates.
 `--live` is required for live execution.
 `--allow-destructive` also needs `--confirm-token` from `anychip confirm`.
 
+## compare
+
+`anychip compare <chip-id> --json` — `schema` `anychip.compare.v1`.
+Fields: `n_units`, `unit_ids`, `groups` (clock-normalized spread,
+confidence interval, outliers, settings-explained vs unexplained
+decomposition), `best_known` (label `correlation, n=<units>` or
+`confirmed`), `controlled_ab`, `ab_experiments`. Every unit is kept.
+Kernel TF/TOPS stay separate from tok/s. `--fixture` loads labelled
+FIXTURE DATA and never writes it under `chips/`.
+
 ## report
 
 `anychip report <device> --json` — report card object.
