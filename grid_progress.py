@@ -26,10 +26,10 @@ is "unknown", or that the profile omits entirely (capability_table
 renders those UNKNOWN, "not probed - no cell supplied"), is unfilled.
 
 Devices: the campaign roster below names the devices the full-grid
-stage is chartered to fill (stage report: the discovery-9070xt stage
-report, scope expansion Dec 12, 5:43 PM EST - that report was never
-committed to this repo; it lives in the project workspace, noted
-Jan 1, 2027). The roster only supplies display
+stage is chartered to fill (stage report: discovery-9070xt-stage.md,
+scope expansion Dec 12, 5:43 PM EST; the stage report was restored to
+this repo Jan 1, 2027 - it had only ever lived in the project
+workspace). The roster only supplies display
 names and 0/52 starting lines for devices that have no profile yet;
 every count comes from profiles. Any profile found for a device not on
 the roster gets its own line, appended. Combo devices appear as their

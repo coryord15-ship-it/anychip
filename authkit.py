@@ -7,9 +7,9 @@ NOT import format_simulator: a VM-side read of that file failed the
 runtime's security checks on Dec 12, so this module re-implements the
 campaign's quantize-to-grid + dequantize construction from the specs and
 is validated against the capability campaign's published error
-fingerprint before any verdict rests on it (see the authentication
-stage report, Drop 0 - that report was never committed to this repo;
-it lives in the project workspace, noted Jan 1, 2027).
+fingerprint before any verdict rests on it (see authentication-stage.md
+Drop 0; the stage report was restored to this repo Jan 1, 2027 - it had
+only ever lived in the project workspace).
 
 Semantics (the campaign's construction):
 - block specs: the flattened (row-major) value stream is cut into
