@@ -119,3 +119,12 @@ The grid runs on EVERY processor in the rig, not just the 9070 XT:
 - **iGPU** (gfx1036) - torch/Vulkan lanes, name-asserted device pick.
 - **CPU** (Ryzen 9 9900X3D) - anchor duty plus the CPU-only formats (FP128/FP80) and every format's CPU-emulation track.
 Tonight's first batch (lanes A-F) is 9070-only; lane G (iGPU) and lane H (CPU) are queued behind it, and the 5700 lane batch follows through its HIP/emulation paths.
+
+## WONT is a routing state, not a verdict (Cory, Jan 2, 2027)
+
+A WONT does not close a cell. Every WONT is attempted on the emulation path:
+
+- Emulation runs -> the cell is graded on the emulation track, with the native WONT kept on record beside it.
+- Emulation also fails -> only then does the cell close, tagged **NO PATH**, with both failures (native error + emulation error) recorded.
+
+The ladder for every processor x format cell: attempt native/built -> if WONT, attempt emulation -> if that fails, NO PATH. Nothing ends at WONT. Tonight's standing WONTs (5700 XT and iGPU torch segfaults; FNUZ HIPBLAS_STATUS_NOT_SUPPORTED on the 9070 XT) are owed emulation attempts under this rule.
