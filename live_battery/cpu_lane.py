@@ -260,11 +260,15 @@ def sweep_sizes(ram_bytes=None):
     return tuple(sizes)
 
 
-def _gemm_fn(backend, size):
+def _gemm_fn(backend, size, fmt="fp32"):
     if backend == "torch-cpu":
         import torch
-        a = torch.randn(size, size, dtype=torch.float32)
-        b = torch.randn(size, size, dtype=torch.float32)
+        dtype_name = {"fp32": "float32", "fp16": "float16", "bf16": "bfloat16", "fp64": "float64"}.get(fmt, fmt)
+        dtype = getattr(torch, dtype_name, None)
+        if dtype is None:
+            raise RuntimeError(f"torch has no dtype for {fmt}")
+        a = torch.randn(size, size, dtype=dtype)
+        b = torch.randn(size, size, dtype=dtype)
 
         def gemm():
             return torch.matmul(a, b)
@@ -340,6 +344,16 @@ def run_cpu_gemm(fmt, size=None, backend="torch-cpu", pin=False, ccd="cache", si
             "device_run": False,
         }
 
+    if backend == "numpy-openblas" and fmt not in (None, "fp32"):
+        return {
+            "status": "needs-emulation",
+            "coverage_status": "needs-emulation",
+            "metric": None,
+            "wall_reason": f"numpy-openblas lane received format {fmt} and has no {fmt} GEMM path yet",
+            "format": fmt,
+            "backend": backend,
+            "device_run": False,
+        }
     chosen = (int(size),) if size else tuple(sizes or sweep_sizes())
     pin_kind = ccd if pin else None
     rows = []
@@ -350,7 +364,18 @@ def run_cpu_gemm(fmt, size=None, backend="torch-cpu", pin=False, ccd="cache", si
     with pin_cell(pin_kind, sys_root=sys_root) as pin_record:
         clock_cpus = pin_record.get("cpus") or sorted(_affinity() or [])
         for edge in chosen:
-            gemm = _gemm_fn(backend, edge)
+            try:
+                gemm = _gemm_fn(backend, edge, fmt)
+            except Exception as exc:
+                return {
+                    "status": "needs-emulation",
+                    "coverage_status": "needs-emulation",
+                    "metric": None,
+                    "wall_reason": f"{type(exc).__name__}: {exc}",
+                    "format": fmt,
+                    "backend": backend,
+                    "device_run": False,
+                }
             timed = measure_size(gemm)
             clock = cpu_clocks_mhz(clock_cpus, sys_root=sys_root)
             per_op = timed["per_op_s"] or 0.0

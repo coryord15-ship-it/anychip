@@ -80,7 +80,7 @@ def test_under_floor_cell_is_not_measured(monkeypatch):
         }
 
     monkeypatch.setattr("live_battery.cpu_lane.measure_size", fake_measure)
-    monkeypatch.setattr("live_battery.cpu_lane._gemm_fn", lambda backend, size: (lambda: None))
+    monkeypatch.setattr("live_battery.cpu_lane._gemm_fn", lambda backend, size, fmt="fp32": (lambda: None))
     monkeypatch.setattr("live_battery.cpu_lane.available_backends", lambda: ["numpy-openblas"])
     out = run_cpu_gemm("fp32", size=256, backend="numpy-openblas")
     assert out["coverage_status"] == "noise"
@@ -200,7 +200,7 @@ def test_blas_record_is_built_once(monkeypatch):
         "per_op_s": 0.00625,
         "under_floor": False,
     })
-    monkeypatch.setattr(cpu_lane, "_gemm_fn", lambda backend, size: (lambda: None))
+    monkeypatch.setattr(cpu_lane, "_gemm_fn", lambda backend, size, fmt="fp32": (lambda: None))
     monkeypatch.setattr(cpu_lane, "available_backends", lambda: ["numpy-openblas"])
     out = run_cpu_gemm("fp32", size=256, backend="numpy-openblas")
     assert calls["n"] == 1
@@ -234,7 +234,7 @@ def test_cpu_clock_is_read_from_pinned_ccd_during_the_cell(tmp_path, monkeypatch
         "per_op_s": 0.00625,
         "under_floor": False,
     })
-    monkeypatch.setattr(cpu_lane, "_gemm_fn", lambda backend, size: (lambda: None))
+    monkeypatch.setattr(cpu_lane, "_gemm_fn", lambda backend, size, fmt="fp32": (lambda: None))
     monkeypatch.setattr(cpu_lane, "available_backends", lambda: ["numpy-openblas"])
     before = set(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None
     out = run_cpu_gemm(

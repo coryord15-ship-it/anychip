@@ -149,49 +149,78 @@ def run_cell(cell, *, runner=None):
         outcome = run_question(question, runner=runner)
         outcome["cell_id"] = cell["id"]
         return outcome
-    if cell.get("processor") == "cpu-9900x3d" and cell.get("backend") in (
-            "torch-cpu", "numpy-openblas", "onednn"):
+    if cell.get("kind") == "grid":
+        return _run_grid_cell(cell, runner=runner)
+    planned = cell.get("planned_status")
+    status = planned if planned in (
+        "needs-executor", "needs-emulation", "not-applicable") else "needs-executor"
+    return {
+        "cell_id": cell["id"],
+        "status": status,
+        "coverage_status": status,
+        "run_path": cell.get("run_path"),
+        "wall_reason": cell.get("reason") or "no executor for this combination yet",
+        "metric": None,
+    }
+
+
+def _logged(cell, status, reason):
+    return {
+        "cell_id": cell["id"],
+        "status": status,
+        "coverage_status": status,
+        "run_path": cell.get("run_path"),
+        "wall_reason": reason,
+        "metric": None,
+        "processor": cell.get("processor"),
+        "format": cell.get("format"),
+        "input_set": cell.get("input_set"),
+        "backend": cell.get("backend"),
+        "lane": cell.get("backend"),
+    }
+
+
+def _run_grid_cell(cell, *, runner=None):
+    processor = cell.get("processor")
+    fmt = cell.get("format")
+    inputs = cell.get("input_set")
+    backend = cell.get("backend")
+    planned = cell.get("planned_status")
+    if planned == "not-applicable" or cell.get("run_path") == "not-applicable":
+        return _logged(cell, "not-applicable", cell.get("reason"))
+    if inputs not in (None, "normal"):
+        return _logged(
+            cell, "needs-executor",
+            f"input set {inputs} is planned for {processor}/{fmt}/{backend} and has no generator yet")
+    if processor == "cpu-9900x3d" and backend in ("torch-cpu", "numpy-openblas", "onednn"):
         from live_battery.cpu_lane import run_cpu_gemm
         outcome = run_cpu_gemm(
-            cell.get("format") or "fp32",
-            backend=cell.get("backend"),
+            fmt,
+            backend=backend,
             pin=bool(cell.get("pin_ccd")) or os.environ.get("ANYCHIP_PIN_CCD") in ("1", "cache", "frequency"),
             ccd=os.environ.get("ANYCHIP_PIN_CCD") if os.environ.get("ANYCHIP_PIN_CCD") in ("cache", "frequency") else "cache",
         )
         outcome["cell_id"] = cell["id"]
+        outcome["lane"] = backend
+        outcome.setdefault("wall_reason", cell.get("reason"))
         return outcome
-    if cell.get("processor") == "gfx1036" and cell.get("backend") == "torch":
+    if processor == "gfx1036" and backend == "torch":
         from live_battery.igpu_lane import run_igpu_gemm
         from live_battery.runner import import_torch
-        outcome = run_igpu_gemm(import_torch(), fmt=cell.get("format") or "fp32")
+        outcome = run_igpu_gemm(import_torch(), fmt=fmt, processor=processor)
         outcome["cell_id"] = cell["id"]
+        outcome["lane"] = backend
         return outcome
-    planned = cell.get("planned_status")
-    if planned == "not-applicable" or cell.get("run_path") == "not-applicable":
-        return {
-            "cell_id": cell["id"],
-            "status": "not-applicable",
-            "coverage_status": "not-applicable",
-            "run_path": "not-applicable",
-            "wall_reason": cell.get("reason"),
-            "metric": None,
-        }
-    if (
-        runner is not None
-        and cell.get("backend") == "torch"
-        and cell.get("processor") == "gfx1201"
-        and cell.get("format") in (
-            "fp16", "fp32", "bf16", "fp64", "int8", "fp8_e4m3", "fp8_e5m2")
-        and cell.get("input_set") == "normal"
-    ):
+    if processor in ("gfx1201", "gfx1010") and backend == "torch" and runner is not None:
         spec = {
             "id": cell["id"],
-            "format": cell["format"],
+            "format": fmt,
             "family": "pick_atlas",
             "layout": "NN",
         }
         outcome = dict(runner.run(spec, size=32, reps=5, stage=2))
         outcome["cell_id"] = cell["id"]
+        outcome["lane"] = backend
         if outcome.get("status") == "emulated" and (outcome.get("emulation") or {}).get("verified"):
             outcome["coverage_status"] = "emulated"
             outcome["device_run"] = False
@@ -203,17 +232,11 @@ def run_cell(cell, *, runner=None):
             outcome["coverage_status"] = outcome.get("status")
         else:
             outcome["coverage_status"] = "wall"
+            outcome["wall_reason"] = outcome.get("wall_reason") or cell.get("reason")
         return outcome
     status = planned if planned in (
         "needs-executor", "needs-emulation", "not-applicable") else "needs-executor"
-    return {
-        "cell_id": cell["id"],
-        "status": status,
-        "coverage_status": status,
-        "run_path": cell.get("run_path"),
-        "wall_reason": cell.get("reason") or "no executor for this combination yet",
-        "metric": None,
-    }
+    return _logged(cell, status, cell.get("reason") or "no executor for this combination yet")
 
 
 def thermal_pause(hwmon, edge_c, junction_c, power_w):
@@ -306,6 +329,13 @@ def soak_cycle(out_dir, queue, *, runner=None, max_cells=None, hwmon=None,
         f"needs-executor: {report['status_counts'].get('needs-executor', 0)}",
         f"needs-emulation: {report['status_counts'].get('needs-emulation', 0)}",
         f"Status counts: {json.dumps(report['status_counts'], sort_keys=True)}",
+        "Counts per lane: " + json.dumps(
+            {
+                lane: bucket.get("planned", 0)
+                for lane, bucket in (report.get("by_axis") or {}).get("lane", {}).items()
+            },
+            sort_keys=True,
+        ),
         f"Executor todo: {todo['n_questions']}",
         "",
         "Coverage is the share of the planned grid that was measured on the native path.",
