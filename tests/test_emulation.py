@@ -81,6 +81,36 @@ def test_zeros_shift_and_one_ulp_bias_fail_verification():
     assert verify_against_reference("fp8_e4m3", qa, qb, biased)["verified"] is False
 
 
+def test_all_inf_and_all_nan_outputs_fail_verification():
+    torch.manual_seed(1)
+    a = torch.randn(8, 8)
+    b = torch.randn(8, 8)
+    result = emulated_gemm("fp8_e5m2", a, b)
+    assert result["verdict"]["verified"] is True
+    qa, qb = result["inputs"]
+    shape = result["output"].shape
+    inf_codes = encode_tensor("fp8_e5m2", torch.full(shape, float("inf")))
+    nan_codes = encode_tensor("fp8_e5m2", torch.full(shape, float("nan")))
+    assert verify_against_reference("fp8_e5m2", qa, qb, inf_codes)["verified"] is False
+    assert verify_against_reference("fp8_e5m2", qa, qb, nan_codes)["verified"] is False
+    e4 = emulated_gemm("fp8_e4m3", a, b)
+    nan_e4 = encode_tensor("fp8_e4m3", torch.full(e4["output"].shape, float("nan")))
+    assert verify_against_reference(
+        "fp8_e4m3", e4["inputs"][0], e4["inputs"][1], nan_e4)["verified"] is False
+
+
+def test_nonfinite_output_is_allowed_only_when_reference_overflows():
+    from live_battery.emulate import _check_block
+
+    reference = torch.tensor([[1000.0, 1.0]])
+    overflow_inf = torch.tensor([[float("inf"), 1.0]])
+    ok, _, _ = _check_block("fp8_e4m3", overflow_inf, reference, 2)
+    assert ok is True
+    both_inf = torch.tensor([[float("inf"), float("inf")]])
+    ok, _, _ = _check_block("fp8_e4m3", both_inf, reference, 2)
+    assert ok is False
+
+
 def test_int8_accumulator_is_not_clamped_to_int8():
     a = torch.full((4, 4), 100.0)
     b = torch.full((4, 4), 100.0)

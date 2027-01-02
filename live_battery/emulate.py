@@ -56,9 +56,19 @@ def _check_block(fmt, got, reference, k_depth):
     # NaN must stay NaN. Inf must stay Inf with the same sign.
     special_bad = (reference.isnan() != got.isnan()) | (
         reference.isinf() & ((got != reference) | got.isnan()))
+    # A finite reference with a non-finite output is a failed check,
+    # unless the reference itself overflowed the format.
+    spec = float_spec(fmt)
+    if spec is None:
+        overflow = reference.new_zeros(reference.shape, dtype=_torch().bool)
+    else:
+        overflow = reference.abs() > spec["max_finite"]
+    nonfinite_bad = reference.isfinite() & ~got.isfinite() & ~overflow
     max_abs = float(err[finite].max()) if finite.any() else 0.0
     max_tol = float(limit[finite].max()) if finite.any() else 0.0
-    return (not bool(bad.any())) and (not bool(special_bad.any())), max_abs, max_tol
+    ok = (not bool(bad.any())) and (not bool(special_bad.any())) and (
+        not bool(nonfinite_bad.any()))
+    return ok, max_abs, max_tol
 
 
 def sample_slices(rows, cols):
