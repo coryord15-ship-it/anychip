@@ -106,7 +106,43 @@ def build_queue(*, formats=None, processors=None, include_questions=True,
         queue.extend(question_cells())
     queue.extend(campaign_cells())
     queue.extend(emulation_cells())
+    queue.extend(program_cells(
+        formats=formats, processors=processors, cpu_flag_text=cpu_flag_text))
     return queue
+
+
+def _program_slug(name):
+    chars = []
+    for ch in str(name).lower():
+        chars.append(ch if ch.isalnum() else "-")
+    slug = "".join(chars).strip("-")
+    while "--" in slug:
+        slug = slug.replace("--", "-")
+    return slug or "program"
+
+
+def program_cells(*, formats=None, processors=None, cpu_flag_text=None, root=None):
+    from live_battery.lanes import program_names
+    planned = plan_grid(
+        processors=processors, formats=formats, cpu_flag_text=cpu_flag_text)
+    cells = []
+    for name in program_names(root):
+        slug = _program_slug(name)
+        for cell in planned:
+            row = dict(cell)
+            row["kind"] = "program"
+            row["program"] = name
+            row["lane"] = name
+            row["id"] = "program/" + slug + "/" + cell["id"]
+            row["code_sha"] = code_sha(name)
+            if row.get("planned_status") != "not-applicable":
+                row["planned_status"] = "needs-executor"
+                row["run_path"] = "needs-executor"
+                row["reason"] = (
+                    f"program {name} is queued across the full grid and has no executor yet"
+                )
+            cells.append(row)
+    return cells
 
 
 def executor_todo(queue):
@@ -151,6 +187,14 @@ def run_cell(cell, *, runner=None):
         return outcome
     if cell.get("kind") == "grid":
         return _run_grid_cell(cell, runner=runner)
+    if cell.get("kind") == "program":
+        status = cell.get("planned_status")
+        if status not in ("needs-executor", "needs-emulation", "not-applicable"):
+            status = "needs-executor"
+        outcome = _logged(cell, status, cell.get("reason") or "program cell has no executor yet")
+        outcome["program"] = cell.get("program")
+        outcome["lane"] = cell.get("program")
+        return outcome
     planned = cell.get("planned_status")
     status = planned if planned in (
         "needs-executor", "needs-emulation", "not-applicable") else "needs-executor"
@@ -316,8 +360,13 @@ def soak_cycle(out_dir, queue, *, runner=None, max_cells=None, hwmon=None,
     grid_plan = [cell for cell in queue if cell.get("kind") == "grid"]
     grid_rows = [row for row in rows if row.get("kind") == "grid"]
     report = coverage(grid_plan, grid_rows)
+    program_plan = [cell for cell in queue if cell.get("kind") == "program"]
+    program_rows = [row for row in rows if row.get("kind") == "program"]
+    program_report = coverage(program_plan, program_rows) if program_plan else None
     todo = executor_todo(queue)
     _write(cycle_dir / "coverage.json", report)
+    if program_report is not None:
+        _write(cycle_dir / "program-coverage.json", program_report)
     _write(cycle_dir / "executor-todo.json", todo)
     _write(cycle_dir / "comparison.json", side_by_side(grid_rows))
     lines = [
@@ -329,6 +378,11 @@ def soak_cycle(out_dir, queue, *, runner=None, max_cells=None, hwmon=None,
         f"needs-executor: {report['status_counts'].get('needs-executor', 0)}",
         f"needs-emulation: {report['status_counts'].get('needs-emulation', 0)}",
         f"Status counts: {json.dumps(report['status_counts'], sort_keys=True)}",
+        "Program cells: " + (
+            f"{program_report['planned']} planned, "
+            + json.dumps(program_report["status_counts"], sort_keys=True)
+            if program_report is not None else "0 planned"
+        ),
         "Counts per lane: " + json.dumps(
             {
                 lane: bucket.get("planned", 0)

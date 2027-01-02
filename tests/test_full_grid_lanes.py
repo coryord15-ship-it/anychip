@@ -5,7 +5,7 @@ import ast
 from pathlib import Path
 
 from live_battery.grid import BACKENDS, INPUT_SETS, PROCESSORS, plan_grid, registry_formats
-from live_battery.lanes import LANES, lane_axis_values
+from live_battery.lanes import LANES, lane_axis_values, program_lanes
 from live_battery.soak import run_cell
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,6 +27,13 @@ def test_every_lane_declares_the_full_grid_axes():
         assert set(lane_axis_values(lane, "formats")) == formats, lane["name"]
         assert set(lane_axis_values(lane, "input_sets")) == inputs, lane["name"]
         assert lane["backends"], lane["name"]
+    programs = program_lanes()
+    assert programs
+    for lane in programs:
+        assert set(lane_axis_values(lane, "processors")) == processors, lane["name"]
+        assert set(lane_axis_values(lane, "formats")) == formats, lane["name"]
+        assert set(lane_axis_values(lane, "input_sets")) == inputs, lane["name"]
+        assert set(lane_axis_values(lane, "backends")) == set(BACKENDS), lane["name"]
 
 
 def test_lane_sources_do_not_hardwire_a_narrow_dtype_or_device_list():
@@ -75,3 +82,35 @@ def test_soak_logs_a_reason_for_every_planned_combination():
         ), outcome
         if status not in ("measured", "emulated"):
             assert outcome.get("wall_reason"), outcome
+
+
+def test_every_joe_program_is_queued_across_the_grid():
+    from live_battery.lanes import program_names
+    from live_battery.soak import program_cells
+    names = program_names()
+    assert len(names) == 33
+    cells = program_cells(
+        formats=["fp16", "fp8_e4m3"],
+        processors=None,
+        cpu_flag_text="flags :\n",
+    )
+    # 33 programs x 4 processors x 2 formats x 9 input sets x 12 backends
+    assert len(cells) == 33 * 4 * 2 * 9 * 12
+    by_program = {}
+    for cell in cells:
+        by_program.setdefault(cell["program"], set()).add(
+            (cell["processor"], cell["format"], cell["input_set"], cell["backend"]))
+    assert set(by_program) == set(names)
+    expected = {
+        (processor["id"], fmt, inputs, backend)
+        for processor in PROCESSORS
+        for fmt in ("fp16", "fp8_e4m3")
+        for inputs in INPUT_SETS
+        for backend in BACKENDS
+    }
+    for name, combos in by_program.items():
+        assert combos == expected, name
+    sample = next(cell for cell in cells if cell["planned_status"] != "not-applicable")
+    outcome = run_cell(sample, runner=None)
+    assert outcome["coverage_status"] == "needs-executor"
+    assert outcome.get("wall_reason")
