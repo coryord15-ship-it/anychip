@@ -59,6 +59,11 @@
    "id": "lane-j-9070-attempts",
    "title": "RX 9070 XT attempt-everything dtype census at 1024^3 (RUNS/WONT per format)",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-j-9070-attempts.py"
+  },
+  {
+   "id": "lane-i-census-tails",
+   "title": "Census tails: CPU anchors (FP128/FP80), HIP int-shader GEMM, mixed WMMA exposure (s2_census_tails)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/s2_census_tails.py"
   }
  ]
 }
