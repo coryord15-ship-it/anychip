@@ -16,10 +16,8 @@ Source: Grok_harness_pack.zip (250 files) and All_remaining_scripts.zip (4,256 f
 
 No real credentials found. No .env, .pem, key, or token files. Pattern hits that were checked and are false positives:
 - harness_pack/files/vulkan/batchA/job_packeddot.py:770 and remaining/anychip-probes/vulkan_batchA/job_packeddot.py:770: `AKIA...` inside a base64-encoded SPIR-V shader (GEMV_I8_SPV_B64).
-- remaining/joe-link/disk-version-probe-v19.py:1: `sk-version-probe-v19` is part of the word disk-version-probe.
 - remaining/unsloth_qwen5700.py:4: key read from os.environ["UNSLOTH_KEY"]; no value stored.
 - remaining/anychip-harvest/harvest_anychip.py:104: token read from GITHUB_TOKEN env; no value stored.
-- remaining/joe-link/dashboard-link-fix.py:13: the guard secret pattern matched the URL construction. The token expression was replaced with `<redacted-secret>`. No token value was stored.
 - Password/secret word hits elsewhere are code checks (`parts.username or parts.password`), `secrets.token_urlsafe` generation, or prose.
 
 ## Removed binaries
@@ -32,7 +30,7 @@ Long base64 shader strings were moved to `payloads/`. Chat-role marker lines wer
 
 ## Not compute scripts (kept, flagged)
 
-remaining/email-cleanup/bulk_mail.py and bulk_trash.py are Gmail cleanup scripts. Mailbox, restore, PC cleanup and Joe Link agent scripts are kept too; they are grouped as non-compute in INVENTORY.md.
+Mailbox, restore, and PC cleanup scripts outside `remaining/joe-link/` are kept. The joe-link remote bridge was removed.
 
 ## Per-file changes
 
@@ -455,243 +453,6 @@ remaining/email-cleanup/bulk_mail.py and bulk_trash.py are Gmail cleanup scripts
 | `remaining/goals/rx-5700-xt-rocm-project/hidden_files/script-versions/20261211-0852-expert-offload.py` | windows-home: 1 |
 | `remaining/goals/rx-5700-xt-rocm-project/hidden_files/script-versions/20261211-0855-both-cards-moe.py` | windows-home: 1 |
 | `remaining/goals/rx-5700-xt-rocm-project/hidden_files/script-versions/20261211-0902-igpu-one-layer.py` | windows-home: 1 |
-| `remaining/joe-link/bat-cleanup-submit.py` | tailscale-ip: 1 |
-| `remaining/joe-link/batch1-checks.py` | windows-home: 1 |
-| `remaining/joe-link/batch1-envvar.py` | windows-home: 1 |
-| `remaining/joe-link/batch1-envvar2.py` | windows-home: 1 |
-| `remaining/joe-link/batch1-envvar3.py` | windows-home: 1 |
-| `remaining/joe-link/batch1-envvar4.py` | windows-home: 1 |
-| `remaining/joe-link/batch1-envvar5.py` | windows-home: 1 |
-| `remaining/joe-link/batch1-kv.py` | windows-home: 1 |
-| `remaining/joe-link/batch1-kv2.py` | windows-home: 1 |
-| `remaining/joe-link/batch1-lottery-rocm.py` | windows-home: 2 |
-| `remaining/joe-link/batch1-lottery-vk.py` | windows-home: 1 |
-| `remaining/joe-link/batch2-finalcheck.py` | windows-home: 1 |
-| `remaining/joe-link/batch2-lemonade.py` | windows-home: 1 |
-| `remaining/joe-link/batch2-ngram.py` | windows-home: 1 |
-| `remaining/joe-link/batch2-ngram2.py` | windows-home: 1 |
-| `remaining/joe-link/batch2-perf.py` | windows-home: 1 |
-| `remaining/joe-link/build_crsm_v3.py` | windows-home: 1 |
-| `remaining/joe-link/build_t4.py` | windows-home: 1 |
-| `remaining/joe-link/cache-nommap-fix.py` | windows-home: 1 |
-| `remaining/joe-link/cache-nommap-fix2.py` | windows-home: 1 |
-| `remaining/joe-link/cache-nommap.py` | windows-home: 1 |
-| `remaining/joe-link/cdrive-p2b-lmstudio.py` | windows-home: 1 |
-| `remaining/joe-link/cdrive-p2c-profile2.py` | windows-home: 1 |
-| `remaining/joe-link/cdrive-p2d-appdata.py` | windows-home: 1 |
-| `remaining/joe-link/cdrive-p2e-packages.py` | windows-home: 1 |
-| `remaining/joe-link/cdrive-p2f-downloads.py` | windows-home: 1 |
-| `remaining/joe-link/cdrive-phase2-profile.py` | windows-home: 1 |
-| `remaining/joe-link/cdrive-phase4-clipping.py` | windows-home: 1 |
-| `remaining/joe-link/cleanup-1a-rescue-enumerate.py` | windows-home: 2 |
-| `remaining/joe-link/cleanup-1a2-listfile.py` | windows-home: 3 |
-| `remaining/joe-link/cleanup-1b-delete-downloads.py` | windows-home: 2 |
-| `remaining/joe-link/cleanup-1c-retry-folders.py` | windows-home: 3 |
-| `remaining/joe-link/cleanup-scratch/staging/20261209-173321-crash-diagnostics-r2/job.py` | windows-home: 3 |
-| `remaining/joe-link/codekl-recon.py` | windows-home: 2 |
-| `remaining/joe-link/codekl-runs.py` | windows-home: 2 |
-| `remaining/joe-link/combined-cold-job.py` | windows-home: 1 |
-| `remaining/joe-link/combined-crsm-job.py` | windows-home: 1 |
-| `remaining/joe-link/combined-crsm-v2-job.py` | windows-home: 1 |
-| `remaining/joe-link/combined-job.py` | windows-home: 1 |
-| `remaining/joe-link/combined-launcher.py` | windows-home: 1 |
-| `remaining/joe-link/confirm1-32k.py` | windows-home: 1 |
-| `remaining/joe-link/confirm2-server.py` | tailscale-ip: 2, windows-home: 2 |
-| `remaining/joe-link/cpu-snapshot-driver.py` | tailscale-ip: 1 |
-| `remaining/joe-link/crash-diagnostics-r2.py` | windows-home: 3 |
-| `remaining/joe-link/crsm-v2-ab-job.py` | windows-home: 1 |
-| `remaining/joe-link/crsm-v2-ab2-job.py` | windows-home: 1 |
-| `remaining/joe-link/crsm-v2-ab3-job.py` | windows-home: 1 |
-| `remaining/joe-link/crsm-v2-ab4-job.py` | windows-home: 1 |
-| `remaining/joe-link/crsm-v2-ab5-job.py` | windows-home: 1 |
-| `remaining/joe-link/crsm-v3-grid-job.py` | windows-home: 1 |
-| `remaining/joe-link/crsm-v3-layout-job.py` | windows-home: 1 |
-| `remaining/joe-link/dashboard-link-fix.py` | tailscale-ip: 1 |
-| `remaining/joe-link/depth-bench.py` | windows-home: 1 |
-| `remaining/joe-link/depth-bench2-replication.py` | windows-home: 1 |
-| `remaining/joe-link/depth-census-detail.py` | windows-home: 1 |
-| `remaining/joe-link/depth-census-search.py` | windows-home: 2 |
-| `remaining/joe-link/depth-recon.py` | windows-home: 4 |
-| `remaining/joe-link/depth-vendor-server.py` | windows-home: 2 |
-| `remaining/joe-link/dl/dl_api.py` | tailscale-ip: 1 |
-| `remaining/joe-link/dl/submit_wait.py` | tailscale-ip: 1 |
-| `remaining/joe-link/draft-loop-cache-audit.py` | windows-home: 4 |
-| `remaining/joe-link/ext-e2-battery.py` | windows-home: 1 |
-| `remaining/joe-link/ext-e2-ngram.py` | windows-home: 1 |
-| `remaining/joe-link/ext-e4-recon.py` | windows-home: 3 |
-| `remaining/joe-link/ext-e5-stacked.py` | windows-home: 1 |
-| `remaining/joe-link/ext-e6-iq3-32k.py` | windows-home: 1 |
-| `remaining/joe-link/fan-job-driver.py` | tailscale-ip: 1 |
-| `remaining/joe-link/firecut-hunt3.py` | windows-home: 3 |
-| `remaining/joe-link/firecut-hunt6.py` | windows-home: 3 |
-| `remaining/joe-link/fmt-battery.py` | windows-home: 1 |
-| `remaining/joe-link/fsr-gate1-force-enable.py` | windows-home: 1 |
-| `remaining/joe-link/igpu-inference-seat.py` | windows-home: 3 |
-| `remaining/joe-link/jl-status.py` | tailscale-ip: 1 |
-| `remaining/joe-link/joe_link.py` | tailscale-ip: 2 |
-| `remaining/joe-link/knob-diag.py` | windows-home: 1 |
-| `remaining/joe-link/knob-probe.py` | windows-home: 1 |
-| `remaining/joe-link/knob-sweep.py` | windows-home: 1 |
-| `remaining/joe-link/linux-inventory-ff.py` | tailscale-ip: 1 |
-| `remaining/joe-link/llama-cpp-toolchain-check.py` | windows-home: 1 |
-| `remaining/joe-link/llamacpp-inventory.py` | windows-home: 1 |
-| `remaining/joe-link/lm-anomaly-confirm.py` | windows-home: 1 |
-| `remaining/joe-link/lm-anomaly-final.py` | windows-home: 1 |
-| `remaining/joe-link/lm-anomaly-isolate.py` | windows-home: 1 |
-| `remaining/joe-link/lm-anomaly-pair.py` | windows-home: 2 |
-| `remaining/joe-link/lm-anomaly-recon.py` | windows-home: 1 |
-| `remaining/joe-link/lm-anomaly-vulkan.py` | windows-home: 1 |
-| `remaining/joe-link/lm-create-30b-config.py` | windows-home: 1 |
-| `remaining/joe-link/lm-fa-all-models.py` | windows-home: 1 |
-| `remaining/joe-link/lm-fa-fix-apply.py` | windows-home: 1 |
-| `remaining/joe-link/lm-fa-ui-check.py` | windows-home: 1 |
-| `remaining/joe-link/lm-fa-ui-recon.py` | windows-home: 1 |
-| `remaining/joe-link/lm-find-gpu-config.py` | windows-home: 1 |
-| `remaining/joe-link/lm-fix-30b-config.py` | windows-home: 2 |
-| `remaining/joe-link/lm-log-read.py` | windows-home: 1 |
-| `remaining/joe-link/lm-read-presets.py` | windows-home: 1 |
-| `remaining/joe-link/lm-serverlog.py` | windows-home: 1 |
-| `remaining/joe-link/lm-set-ratio-05.py` | windows-home: 1 |
-| `remaining/joe-link/lm-set-ratio-085.py` | windows-home: 1 |
-| `remaining/joe-link/ls-submit.py` | tailscale-ip: 1 |
-| `remaining/joe-link/lt-read.py` | tailscale-ip: 1 |
-| `remaining/joe-link/lt-submit-file.py` | tailscale-ip: 1 |
-| `remaining/joe-link/lt-submit.py` | tailscale-ip: 1 |
-| `remaining/joe-link/mirror/mirror_check.py` | tailscale-ip: 1 |
-| `remaining/joe-link/model-blender.py` | windows-home: 3 |
-| `remaining/joe-link/moe-arm2-bridge.py` | windows-home: 1 |
-| `remaining/joe-link/moe-arm2-forkfetch.py` | windows-home: 1 |
-| `remaining/joe-link/moe-arm2-help.py` | windows-home: 1 |
-| `remaining/joe-link/moe-arm2-inventory.py` | windows-home: 1 |
-| `remaining/joe-link/moe-arm2-lmlog.py` | windows-home: 1 |
-| `remaining/joe-link/moe-arm2-proof.py` | windows-home: 1 |
-| `remaining/joe-link/moe-arm2-run.py` | windows-home: 1 |
-| `remaining/joe-link/moe-arm2b-inventory.py` | windows-home: 1 |
-| `remaining/joe-link/moe-arm2b-place.py` | windows-home: 1 |
-| `remaining/joe-link/moe-arm2b-profile.py` | windows-home: 1 |
-| `remaining/joe-link/moe-arm2b-proof.py` | windows-home: 1 |
-| `remaining/joe-link/moe-arm2c-vcache.py` | windows-home: 1 |
-| `remaining/joe-link/mtp-fit-pivot.py` | windows-home: 2 |
-| `remaining/joe-link/mtp-ourbin-bench.py` | windows-home: 2 |
-| `remaining/joe-link/mtp-sidecar-bench.py` | windows-home: 2 |
-| `remaining/joe-link/n10-kv-depth.py` | windows-home: 1 |
-| `remaining/joe-link/n2-mmvq-rep.py` | windows-home: 1 |
-| `remaining/joe-link/n2-mmvq.py` | windows-home: 1 |
-| `remaining/joe-link/n3-fusion.py` | windows-home: 1 |
-| `remaining/joe-link/n3-perf.py` | windows-home: 1 |
-| `remaining/joe-link/n4-vulkan-32k.py` | windows-home: 1 |
-| `remaining/joe-link/n5-combo-probe.py` | windows-home: 1 |
-| `remaining/joe-link/n5-grid-completion.py` | windows-home: 1 |
-| `remaining/joe-link/n5-ngram-tuning.py` | windows-home: 1 |
-| `remaining/joe-link/n6-agent-loop.py` | tailscale-ip: 2, windows-home: 2 |
-| `remaining/joe-link/n6-recon.py` | windows-home: 3 |
-| `remaining/joe-link/n7-serving.py` | windows-home: 1 |
-| `remaining/joe-link/n8-lms-runtime.py` | windows-home: 1 |
-| `remaining/joe-link/n9-bench.py` | windows-home: 1 |
-| `remaining/joe-link/n9-control-test.py` | windows-home: 1 |
-| `remaining/joe-link/n9-diag5.py` | windows-home: 1 |
-| `remaining/joe-link/n9-diag6.py` | windows-home: 1 |
-| `remaining/joe-link/n9-recon2.py` | windows-home: 1 |
-| `remaining/joe-link/non-graphics-compute-vulkan.py` | windows-home: 1 |
-| `remaining/joe-link/prefill-a-rerun.py` | windows-home: 1 |
-| `remaining/joe-link/q3-battery-coding.py` | windows-home: 2 |
-| `remaining/joe-link/q3-bench.py` | windows-home: 1 |
-| `remaining/joe-link/q3-download.py` | windows-home: 1 |
-| `remaining/joe-link/q3-kl.py` | windows-home: 2 |
-| `remaining/joe-link/q3-kl2.py` | windows-home: 2 |
-| `remaining/joe-link/q3-kl3.py` | windows-home: 2 |
-| `remaining/joe-link/q3-prefill.py` | windows-home: 2 |
-| `remaining/joe-link/q3-rocm-battery.py` | windows-home: 2 |
-| `remaining/joe-link/qtip-auth-recon-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-diag-task2raw-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task1-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task1v2-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task1v3-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task2-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task2-normal-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task2-normal48-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task2v2-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task2v3-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task3-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task3-normal-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task3-normal48-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task3v2-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task3v3-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task4-normal-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task4-normal48-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task4-uncensored-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task5-normal-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task5-normal48-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task5-uncensored-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task6-normal-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task6-normal48-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-grade-task6-uncensored-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-normal-test-20261207.py` | windows-home: 3 |
-| `remaining/joe-link/qtip-read-answer-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-read-answer3-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-read-answer3gz-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-read-normalgz-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-read-refheads-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-read-refheadsunc-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-read-t2n48-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-read-t2unc-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-read-t3n48-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-read-t3unc-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-read-t4n48-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-read-t4unc-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-read-t5n48-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-read-t5unc-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-read-t6n48-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-read-t6unc-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-read-task4gz-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-refusal-normal-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/qtip-refusal-uncensored-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/recon-bobs-order.py` | windows-home: 1 |
-| `remaining/joe-link/recon-tools2.py` | windows-home: 1 |
-| `remaining/joe-link/records-retest.py` | windows-home: 3 |
-| `remaining/joe-link/resources-install-driver.py` | tailscale-ip: 1 |
-| `remaining/joe-link/resources_server.py` | tailscale-ip: 1 |
-| `remaining/joe-link/resources_server_linux.py` | tailscale-ip: 1 |
-| `remaining/joe-link/rocblaslt-envtest.py` | windows-home: 2 |
-| `remaining/joe-link/rocblaslt-envtest2.py` | windows-home: 2 |
-| `remaining/joe-link/rocblaslt-finalcheck.py` | windows-home: 1 |
-| `remaining/joe-link/rocblaslt-forensics.py` | windows-home: 1 |
-| `remaining/joe-link/rocblaslt-forensics2.py` | windows-home: 1 |
-| `remaining/joe-link/rocblaslt-forensics3.py` | windows-home: 1 |
-| `remaining/joe-link/second-seat-serving.py` | windows-home: 1 |
-| `remaining/joe-link/self-driven-draft-loop.py` | windows-home: 4 |
-| `remaining/joe-link/settings-diff-lm.py` | windows-home: 1 |
-| `remaining/joe-link/settings-diff-lmgrep.py` | windows-home: 1 |
-| `remaining/joe-link/settings-diff-logdump.py` | windows-home: 1 |
-| `remaining/joe-link/settings-diff-logdump2.py` | windows-home: 1 |
-| `remaining/joe-link/settings-diff-standalone.py` | windows-home: 1 |
-| `remaining/joe-link/settings-diff-vram.py` | windows-home: 1 |
-| `remaining/joe-link/spec-draft-fetch.py` | windows-home: 2 |
-| `remaining/joe-link/speculative-bench.py` | windows-home: 3 |
-| `remaining/joe-link/t2-diag.py` | windows-home: 1 |
-| `remaining/joe-link/t2-speed-pinned.py` | windows-home: 1 |
-| `remaining/joe-link/t2-unpinned-id.py` | windows-home: 1 |
-| `remaining/joe-link/t3-lmstudio.py` | windows-home: 1 |
-| `remaining/joe-link/t4-loop-split.py` | tailscale-ip: 2, windows-home: 2 |
-| `remaining/joe-link/t5-bench.py` | windows-home: 2 |
-| `remaining/joe-link/t5-reboot.py` | windows-home: 2 |
-| `remaining/joe-link/test/joe_link.py` | tailscale-ip: 2 |
-| `remaining/joe-link/unsloth-bind-hunt-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/unsloth-lan-flip-20261207.py` | windows-home: 2 |
-| `remaining/joe-link/unsloth-launch-line-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/unsloth-load-model-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/unsloth-load-model2-20261207.py` | windows-home: 4 |
-| `remaining/joe-link/unsloth-optpack-20261207.py` | windows-home: 2 |
-| `remaining/joe-link/unsloth-relaunch-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/unsloth-remote-hunt-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/unsloth-remote-hunt2-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/unsloth-remote-hunt3-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/unsloth-study-20261207.py` | windows-home: 1 |
-| `remaining/joe-link/vocab-mtp-probe.py` | windows-home: 3 |
-| `remaining/joe-link/vulkan-backend-check.py` | windows-home: 1 |
-| `remaining/joe-link/vulkan-layer-split-bench.py` | windows-home: 1 |
-| `remaining/joe-link/vulkan-quant-ab.py` | windows-home: 2 |
-| `remaining/joe-link/vulkan-vs-rocm-matched.py` | windows-home: 2 |
 | `remaining/keepawake.py` | tailscale-ip: 2 |
 | `remaining/keepawake2.py` | tailscale-ip: 2 |
 | `remaining/mount-check-job.py` | windows-home: 2 |
@@ -706,3 +467,8 @@ remaining/email-cleanup/bulk_mail.py and bulk_trash.py are Gmail cleanup scripts
 | `remaining/syophyte-0-3-probe.py` | tailscale-ip: 1 |
 | `remaining/syophyte-0-3-q.py` | tailscale-ip: 1 |
 | `remaining/unsloth_qwen5700.py` | tailscale-ip: 1 |
+
+## Removed remote-access tooling
+
+`remaining/joe-link/` was removed in full: 606 files. That folder is Joe's remote bridge to the PC, not benchmark code.
+Other scripts that only mention Tailscale in passing were left in place.

@@ -66,12 +66,13 @@ def test_training_data_inventory_counts():
     assert (DATA / "README.md").is_file()
     assert "never imported" in (DATA / "README.md").read_text(encoding="utf-8")
     assert not any(path.suffix.lower() in {".bin", ".spv"} for path in files)
-    assert len(files) > 4500
+    assert not (DATA / "remaining" / "joe-link").exists()
+    assert len(files) == 3999
     text = (DATA / "INVENTORY.md").read_text(encoding="utf-8")
-    assert "Source files: 4,506" in text
-    assert "4410" in text
+    assert "Stored files now: 3999" in text
+    assert "Scripts still listed in inventory.csv and inventory-2.csv: 3804" in text
     programs = [
         line for line in text.splitlines()
         if line.startswith("| ") and not line.startswith("| Program") and not line.startswith("| ---")
     ]
-    assert len(programs) == 40
+    assert len(programs) == 33

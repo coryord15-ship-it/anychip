@@ -13,3 +13,5 @@ aimed at an agent.
 
 Binary blobs that arrived with the archive were removed. See
 `harness_pack/files/vulkan/batchA/REMOVED-BINARIES.md`.
+
+`remaining/joe-link/` was removed. It was remote-access tooling, not benchmark code.
