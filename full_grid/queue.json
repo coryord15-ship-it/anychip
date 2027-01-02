@@ -44,6 +44,21 @@
    "id": "lane-c2-cache-cliff-fixed",
    "title": "Infinity Cache cliff timing (s1_cliff_timing, bounded-search fix Jan 2)",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/s1_cliff_timing.py"
+  },
+  {
+   "id": "lane-g2-igpu-fixed",
+   "title": "iGPU GEMM census (corrected pick: torch names it AMD Ryzen 9 9900X3D 12-Core Processor)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-g2-igpu.py"
+  },
+  {
+   "id": "lane-i-5700-attempt",
+   "title": "RX 5700 XT stock-torch attempt census (RUNS/WONT per format)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-i-5700-attempt.py"
+  },
+  {
+   "id": "lane-j-9070-attempts",
+   "title": "RX 9070 XT attempt-everything dtype census at 1024^3 (RUNS/WONT per format)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-j-9070-attempts.py"
   }
  ]
 }
