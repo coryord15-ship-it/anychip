@@ -46,6 +46,7 @@ TERMINAL = (
     "needs-emulation",
     "needs-executor",
     "not-applicable",
+    "impossible",
     "wall",
     "noise",
     "suspect",
@@ -197,12 +198,22 @@ def coverage(planned, results):
             }
             for key, value in sorted(buckets.items())
         }
+    impossible = (
+        status_counts.get("impossible", 0)
+        + status_counts.get("not-applicable", 0)
+    )
     return {
         "planned": total,
         "covered": covered,
         "percent": (100.0 * covered / total) if total else 0.0,
         "status_counts": status_counts,
         "by_axis": breakdown,
+        "buckets": {
+            "measured": status_counts.get("measured", 0),
+            "emulated": status_counts.get("emulated", 0),
+            "impossible": impossible,
+            "needs-executor": status_counts.get("needs-executor", 0),
+        },
     }
 
 

@@ -188,10 +188,9 @@ def run_cell(cell, *, runner=None):
     if cell.get("kind") == "grid":
         return _run_grid_cell(cell, runner=runner)
     if cell.get("kind") == "program":
-        status = cell.get("planned_status")
-        if status not in ("needs-executor", "needs-emulation", "not-applicable"):
-            status = "needs-executor"
-        outcome = _logged(cell, status, cell.get("reason") or "program cell has no executor yet")
+        from live_battery.program_executors import run_program
+        outcome = run_program(cell, runner=runner)
+        outcome["cell_id"] = cell["id"]
         outcome["program"] = cell.get("program")
         outcome["lane"] = cell.get("program")
         return outcome
@@ -380,9 +379,12 @@ def soak_cycle(out_dir, queue, *, runner=None, max_cells=None, hwmon=None,
         f"Status counts: {json.dumps(report['status_counts'], sort_keys=True)}",
         "Program cells: " + (
             f"{program_report['planned']} planned, "
-            + json.dumps(program_report["status_counts"], sort_keys=True)
+            + json.dumps(program_report.get("buckets") or {}, sort_keys=True)
             if program_report is not None else "0 planned"
         ),
+        "measured: " + str((program_report or report).get("buckets", {}).get("measured", 0)),
+        "emulated: " + str((program_report or report).get("buckets", {}).get("emulated", 0)),
+        "impossible-with-reason: " + str((program_report or report).get("buckets", {}).get("impossible", 0)),
         "Counts per lane: " + json.dumps(
             {
                 lane: bucket.get("planned", 0)
@@ -406,6 +408,10 @@ def soak_cycle(out_dir, queue, *, runner=None, max_cells=None, hwmon=None,
         + f"- coverage: {report['percent']:.2f}%\n",
         encoding="utf-8",
     )
+    if program_report is not None:
+        report = dict(report)
+        report["program_buckets"] = program_report.get("buckets")
+        report["program_needs_executor"] = (program_report.get("buckets") or {}).get("needs-executor", 0)
     return report
 
 
@@ -444,6 +450,11 @@ def main(argv=None):
     parser.add_argument("--junction-c", type=float, default=105.0)
     parser.add_argument("--power-w", type=float, default=400.0)
     parser.add_argument(
+        "--require-no-needs-executor",
+        action="store_true",
+        help="exit 1 if any planned cell is still needs-executor",
+    )
+    parser.add_argument(
         "--pin-ccd",
         nargs="?",
         const="cache",
@@ -476,6 +487,16 @@ def main(argv=None):
             print(
                 f"cycle {cycle} coverage {report['covered']}/{report['planned']} "
                 f"({report['percent']:.2f}%)")
+            pending = (
+                (report.get("buckets") or {}).get("needs-executor", 0)
+                + int(report.get("program_needs_executor") or 0)
+            )
+            if args.require_no_needs_executor and pending:
+                print(
+                    f"needs-executor remains: {pending}",
+                    file=__import__("sys").stderr,
+                )
+                return 1
             if args.cycles is not None and cycle >= args.cycles:
                 break
             if args.max_cells is not None:

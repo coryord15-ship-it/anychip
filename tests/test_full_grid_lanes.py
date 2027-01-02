@@ -78,7 +78,7 @@ def test_soak_logs_a_reason_for_every_planned_combination():
         status = outcome.get("coverage_status") or outcome.get("status")
         assert status in (
             "measured", "emulated", "needs-emulation", "needs-executor",
-            "not-applicable", "wall", "noise", "suspect",
+            "not-applicable", "impossible", "wall", "noise", "suspect",
         ), outcome
         if status not in ("measured", "emulated"):
             assert outcome.get("wall_reason"), outcome
@@ -110,7 +110,41 @@ def test_every_joe_program_is_queued_across_the_grid():
     }
     for name, combos in by_program.items():
         assert combos == expected, name
-    sample = next(cell for cell in cells if cell["planned_status"] != "not-applicable")
+    sample = next(
+        cell for cell in cells
+        if cell["program"] == "BLAS pick (top5pick)" and cell["planned_status"] != "not-applicable"
+    )
     outcome = run_cell(sample, runner=None)
     assert outcome["coverage_status"] == "needs-executor"
     assert outcome.get("wall_reason")
+    assert sample["processor"] in outcome["wall_reason"]
+    assert sample["backend"] in outcome["wall_reason"]
+
+
+def test_census_program_and_non_compute_program_return_specific_outcomes():
+    from live_battery.soak import program_cells
+    cells = program_cells(
+        formats=["fp8_e4m3"],
+        processors=[{"id": "gfx1010", "class": "dgpu", "name": "RX 5700 XT", "vendor": "amd"}],
+        cpu_flag_text="flags :\n",
+    )
+    census = next(
+        cell for cell in cells
+        if cell["program"] == "Census and layouts (battery torch lane)"
+        and cell["backend"] == "torch" and cell["input_set"] == "normal"
+    )
+    outcome = run_cell(census, runner=None)
+    assert outcome["coverage_status"] in ("measured", "emulated", "impossible")
+    assert outcome.get("wall_reason") or outcome["coverage_status"] in ("measured", "emulated")
+    if outcome["coverage_status"] == "impossible":
+        assert outcome["wall_reason"]
+        assert "gfx1010" in outcome["wall_reason"] or "fp8" in outcome["wall_reason"]
+    helper = next(
+        cell for cell in cells
+        if cell["program"] == "AnyChip harvest" and cell["backend"] == "torch"
+        and cell["input_set"] == "normal"
+    )
+    blocked = run_cell(helper, runner=None)
+    assert blocked["coverage_status"] == "impossible"
+    assert "harvest" in blocked["wall_reason"]
+    assert "gfx1010" in blocked["wall_reason"]
