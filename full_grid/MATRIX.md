@@ -20,7 +20,7 @@ are VOID.
 | Format | Total | Done (counted) | State |
 |---|---|---|---|
 | FP8 (E4M3/E5M2) | 2000 | 1852 | campaign complete (hand-run); ~148 carry into grid |
-| BF16 | 2000 | 199 | FOCUS FORMAT (S14) — lanes grouped, draining first |
+| BF16 | 2000 | 225 | FOCUS FORMAT (S14) — lanes grouped, draining first |
 | FP16 | 2000 | 90 | pending its turn |
 | GGUF block-scaled | 2000 | 51 | pending its turn |
 | All other formats (roster in FULL-GRID-RUN.md, GRID-RULES order) | 2000 each | counted in family tables / lane logs below | pending their turns |
@@ -270,3 +270,26 @@ Batch 25 lanes (all BF16 focus, pending):
 - AR6 S18 mini check-up: CPU bf16 bmm grade native vs emu (AQ2 flag) — pending
 - Queue reordered per S14: unrun BF16 lanes (AR0-AR6) are the whole unrun tail; driver was idle-polling on a drained queue at staging time and picks them up within ~60 s on its own.
 - S16 audit marks so far: AP2 MULTICORE, AP6 MULTICORE, AQ2 MULTICORE, AM5 UNKNOWN (int64/int32 timing cells owed a multi-core rerun). Multi-core build + AJ6 16384 / AL6 8192 owed cells still wait for the FP16 block per S14.
+
+## Batch 26 (lanes AS0-AS6, queued 2027-01-02 ~12:50 ET) — BF16 FOCUS BATCH (GRID-RULES S14)
+
+Results recorded from batch 25 lanes AR0-AR6 (logs on PC):
+- AR0 S18 CHECK-UP #3b VERDICT — pattern separated, both halves resolved: (1) Pattern A (blocked, alloc once, no empty_cache between reps): NT 24576 stable 133.897-134.313, NN 32768 stable 47.081-47.468, NT 32768 stable 47.053-47.282 — all healthy-or-intrinsic, no collapse beyond the known 32768 rate. TN 24576 ran 106.597/106.991/107.535 then transitioned to 134.702/134.509 at reps 3-4 (kernel-selection transition; follow-up staged as AS2, 10 reps). (2) Pattern B (interleaved, fresh alloc + empty_cache per rep, shapes cycled): rep0 healthy (NT 24576 118.684, TN 133.732, NT 32768 50.124), reps 1-4 collapsed NT 24576 to 24.732-24.787, TN 24576 to 24.732-24.817, NT 32768 to 8.702-9.809, while NN 32768 held 46.316-46.519. VERDICTS: the 24576 NT/TN collapse and the extra 32768 NT collapse under interleaving are ARTIFACTS of the interleaved measurement pattern (fresh-alloc/empty_cache cycling), not device rates — blocked reps are stable. The 32768 NN+NT rate of ~47 TFLOP/s in BOTH patterns is CONFIRMED intrinsic (extends the AQ0 FINDINGS entry from NN to NT). Peak memory recorded: 24576 = 6.78 GiB, 32768 NN = 10.03 GiB, NT = 12.03 GiB. 8 cells.
+- AR1 death ladder r4: 43008 NN RUNS 131.441, 45056 NN RUNS 135.379, 47104 NN WONT OutOfMemoryError (tried +4.13 GiB, 12.43 GiB allocated, 3.19 GiB free). Death rung for square bf16 NN is now between 45056 and 47104; AS1 bisects 46080 and tries 47104 NT. 2 cells.
+- AR2 vehicles r2: baddbmm FIXED runs 115.097 TFLOP/s (the AQ5 WONT was the harness bias-shape bug, closed); addmm grade 8192 err 0.030475, in family with the other bf16 grades. 2 cells.
+- AR3 CPU bf16: PRECHECK 2.1558 TFLOP/s threads=12 — S16 audit: MULTICORE. Long-K 4096x65536x4096 chunked total 5.2678 TFLOP/s (8 chunks 5.1258-5.3850, consistent); long-K grade err 0.022295. 3 cells.
+- AR4 isolated skinny/long-K: 5700 XT WONT rc=-11 x2, iGPU WONT rc=-11 x2 (native WONTs on record); emu grades 1024x16384x1024 err 0.020215, 2048x32768x2048 err 0.021385. 6 cells.
+- AR5 emu rotation: norot grade 4096 err 0.028891; rot(signflip) grade err 12.421753 FLAGGED per S18 — on inspection the AR5 lane itself divided b by s as a row vector (scaling b's columns) while a was column-scaled, so the rotated product cannot equal the reference by construction: suspected HARNESS BUG, not a format result. Check-up staged as AS0 (leads this batch): corrected rotation (b rows scaled) vs norot vs the buggy variant reproduced, interleaved, same seeds. Tiny-scale grade read rel-err 0.000000 — degenerate clamped metric at 1e-30 inputs; AS0 re-grades it with an RMS-normalized error. 3 cells (norot stands; rot + tiny-scale flagged pending AS0).
+- AR6 S18 mini check-up VERDICT — ARTIFACT: AQ2's flagged CPU bmm slice0 err 0.057700 reproduced EXACTLY (seed331 slice0 native 0.057700) with the emu track at 0.057323 on identical inputs; all 10 slice/seed pairs agree native-vs-emu within 0.0004 (range 0.019207-0.057700). There is no native-path effect: slice0 of seed331 is simply a high-error input slice on both tracks. Flag closed as ARTIFACT (input-slice variance). 2 cells.
+- BF16 counted total: 199 -> 225. Batch 25 total: 26 cells, all lanes rc=0.
+- S16 audit marks added: AR3 MULTICORE (thread line + rate). CPU bf16 24576 whole cell remains OWED (projected ~100 min at ~5.3 TFLOP/s even chunked; reruns on the multi-core build per S16, not dropped). Multi-core build + AJ6 16384 / AL6 8192 owed cells still wait for the FP16 block per S14.
+
+Batch 26 lanes (all BF16 focus, pending):
+- AS0 S18 check-up: emu rot corrected vs norot vs buggy repro + tiny-scale RMS — pending (leads the batch)
+- AS1 9070 bf16 death ladder r5 (46080 NN bisect, 47104 NT) — pending
+- AS2 9070 bf16 TN 24576 10-rep transition check + NT control — pending
+- AS3 CPU bf16 pre-check + 12288 NN chunked timed + grade — pending
+- AS4 isolated bf16 bmm/addmm attempts 5700/iGPU (contained) + emu grades — pending
+- AS5 emu bf16 specials NaN/Inf/zero + scale axis grades — pending
+- AS6 9070 bf16 orientation ladder NT/TN/TT 16384/20480 + TT grade — pending
+- Queue reordered per S14: unrun BF16 lanes (AS0-AS6) are the whole unrun tail; driver was idle-polling on a drained queue at staging time and picks them up within ~60 s on its own.

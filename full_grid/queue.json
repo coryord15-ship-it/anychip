@@ -699,6 +699,41 @@
    "id": "lane-ar6-cpu-bf16bmm-recheck",
    "title": "BF16 focus S18 mini check-up: CPU bf16 bmm grade (AQ2 flag) native vs emu, 5 slices x 2 seeds, threads recorded",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ar6-cpu-bf16bmm-recheck.py"
+  },
+  {
+   "id": "lane-as0-emu-bf16rotfix",
+   "title": "BF16 focus S18 CHECK-UP: AR5 emu rot grade (12.42) - corrected rotation vs norot vs buggy repro, interleaved, + tiny-scale RMS metric",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-as0-emu-bf16rotfix.py"
+  },
+  {
+   "id": "lane-as1-9070-bf16death5",
+   "title": "BF16 focus: 9070 XT bf16 death ladder r5 bisect 46080 NN + 47104 NT attempt",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-as1-9070-bf16death5.py"
+  },
+  {
+   "id": "lane-as2-9070-bf16tn-trans",
+   "title": "BF16 focus: 9070 XT bf16 TN 24576 blocked 10-rep transition check + NT control",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-as2-9070-bf16tn-trans.py"
+  },
+  {
+   "id": "lane-as3-cpu-bf16massive12288",
+   "title": "BF16 focus: CPU bf16 pre-check + 12288 NN chunked row-blocks timed + grade 4096, threads recorded",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-as3-cpu-bf16massive12288.py"
+  },
+  {
+   "id": "lane-as4-isolated-bf16bmm2",
+   "title": "BF16 focus: 5700 XT + iGPU isolated bf16 bmm/addmm attempts (segfault contained) + emu grades",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-as4-isolated-bf16bmm2.py"
+  },
+  {
+   "id": "lane-as5-emu-bf16specials",
+   "title": "BF16 focus: emulation-track bf16 specials NaN/Inf/zero + scale axis grades with RMS metric",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-as5-emu-bf16specials.py"
+  },
+  {
+   "id": "lane-as6-9070-bf16orient2",
+   "title": "BF16 focus: 9070 XT bf16 orientation ladder NT/TN/TT at 16384/20480 blocked 5 reps + TT grade 4096",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-as6-9070-bf16orient2.py"
   }
  ]
 }

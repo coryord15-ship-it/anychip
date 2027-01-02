@@ -64,3 +64,6 @@ loop that never reaches the BLAS engine.
 
 ## BF16 32768 NN collapse (S18 check-up #3, CONFIRMED 2027-01-02)
 9070 XT bf16 NN 32768^3 runs 46.6-47.9 TFLOP/s across blocked (AP1) and interleaved (AQ0) reps vs ~130 at 28672 and ~103-123 at 40960 in the same lanes - a persistent ~2.2-2.8x collapse at exactly n=32768. Neighbor orientations/sizes at 24576 are pattern-dependent (UNRESOLVED, re-queued as AR0). AI-assisted (Muse).
+
+## BF16 32768 NT collapse + interleaved-pattern artifact (S18 check-up #3b, AR0, 2027-01-02)
+9070 XT bf16 NT 32768^3 also runs ~47 TFLOP/s blocked (47.053-47.282, 5 reps), confirming the 32768 collapse extends from NN to NT. Separately, the interleaved fresh-alloc + empty_cache measurement pattern collapses 24576 NT/TN to ~24.8 TFLOP/s and 32768 NT to ~9 TFLOP/s from rep1 onward while blocked reps of the same shapes stay at full rate - an allocator/measurement-pattern ARTIFACT, recorded so no future lane grades those shapes interleaved. AI-assisted (Muse).
