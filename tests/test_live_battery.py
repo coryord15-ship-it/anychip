@@ -13,7 +13,11 @@ sys.path.insert(0, str(ROOT))
 
 import battery_scheduler as bs
 from live_battery.census import probe_device_census
-from live_battery.device import pin_selected_device, torch_index_for
+from live_battery.device import (
+    pin_selected_device,
+    torch_index_for,
+    verify_pinned_device,
+)
 from live_battery.hygiene import (
     SIZE_CAP_BYTES,
     compact_run_summary,
@@ -71,6 +75,10 @@ class FakeEvent:
 class FakeCuda:
     Event = FakeEvent
 
+    def __init__(self, name="Fake Radeon", pci=None):
+        self._name = name
+        self._pci = pci
+
     def is_available(self):
         return True
 
@@ -80,8 +88,12 @@ class FakeCuda:
     def synchronize(self):
         return None
 
+    def get_device_name(self, index):
+        return self._name
+
     def get_device_properties(self, index):
-        return SimpleNamespace(name="Fake Radeon", gcnArchName="gfx1201:sramecc+")
+        return SimpleNamespace(
+            name=self._name, gcnArchName="gfx1201:sramecc+", pci_bus_id=self._pci)
 
 
 class FakeTorch:
@@ -92,7 +104,9 @@ class FakeTorch:
     int8 = "int8"
     float8_e4m3fn = "fp8_e4m3"
     float8_e5m2 = "fp8_e5m2"
-    cuda = FakeCuda()
+
+    def __init__(self, name="Fake Radeon", pci=None):
+        self.cuda = FakeCuda(name=name, pci=pci)
 
     def randn(self, m, n, device=None, dtype=None):
         return FakeTensor((m, n), dtype or self.float32)
@@ -189,15 +203,33 @@ def test_device_mapping_and_pin_sets_visible_devices():
         "name": "RX 9070 XT",
     }
     agents = [
-        {"arch": "gfx1201", "pci": "0000:03:00.0"},
-        {"arch": "gfx1036", "pci": "0000:0c:00.0"},
+        {"arch": "gfx1036", "pci": "0000:0c:00.0", "name": "AMD Radeon Graphics"},
+        {"arch": "gfx1201", "pci": "0000:03:00.0", "name": "AMD Radeon RX 9070 XT"},
+        {"arch": "gfx1010", "pci": "0000:04:00.0", "name": "AMD Radeon RX 5700 XT"},
     ]
-    assert torch_index_for(device, agents=agents) == 0
+    assert torch_index_for(device, agents=agents) == 1
     env = {}
     pin = pin_selected_device(device, agents=agents, env=env)
-    assert env["HIP_VISIBLE_DEVICES"] == "0"
+    assert env["HIP_VISIBLE_DEVICES"] == "1"
     assert pin["torch_index"] == 0
+    assert pin["hip_index"] == 1
     assert pin["alias_arch"] == "gfx1201"
+    seen = verify_pinned_device(
+        device,
+        pin,
+        FakeTorch(name="AMD Radeon RX 9070 XT", pci="0000:03:00.0"),
+    )
+    assert seen["name"] == "AMD Radeon RX 9070 XT"
+    try:
+        verify_pinned_device(
+            device,
+            pin,
+            FakeTorch(name="AMD Radeon Graphics", pci="0000:0c:00.0"),
+        )
+    except ValueError as exc:
+        assert "mismatch" in str(exc)
+    else:
+        raise AssertionError("expected a torch device mismatch")
 
 
 def test_sampler_reads_fake_sysfs(tmp_path):

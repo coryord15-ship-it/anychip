@@ -170,6 +170,9 @@ def test_gfx1010_report_renders_and_unverified_gaps():
 def test_cpu_report_renders():
     report = report_card.build_report("9900x3d", root=ROOT, fixtures=str(FIXTURE))
     assert report["sku_id"] == "ryzen-9-9900x3d"
+    by_chip = report_card.build_report(
+        "cpu-package-0", root=ROOT, fixtures=str(FIXTURE))
+    assert by_chip["sku_id"] == "ryzen-9-9900x3d"
     md = report_card.render_markdown(report)
     assert "9900X3D" in md
     for row in report["rows"]:

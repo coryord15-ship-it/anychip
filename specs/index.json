@@ -12,7 +12,7 @@
     },
     "ryzen-9-9900x3d": {
       "file": "ryzen-9-9900x3d.json",
-      "ids": ["9900x3d", "9900X3D", "ryzen-9-9900x3d", "cpu", "AMD Ryzen 9 9900X3D"]
+      "ids": ["9900x3d", "9900X3D", "ryzen-9-9900x3d", "cpu", "cpu-package-0", "cpu:package:0", "AMD Ryzen 9 9900X3D"]
     },
     "strix-halo": {
       "file": "strix-halo.json",

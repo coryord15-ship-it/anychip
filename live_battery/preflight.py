@@ -8,7 +8,7 @@ import sys
 PREFLIGHT_HELP = (
     "Torch preflight failed. Point --torch-python at the interpreter "
     "that already has torch and a GPU, for example "
-    "`python3 -m anychip.firsttimer --sha <SHA> --torch-python ~/gpu-venv/bin/python`. "
+    "`python3 -m anychip.firsttimer --sha <SHA> --torch-python <venv-with-torch>/bin/python`. "
     "This command does not install torch or modify that environment."
 )
 

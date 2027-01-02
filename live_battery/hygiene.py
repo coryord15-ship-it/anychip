@@ -87,6 +87,7 @@ def compact_run_summary(summary, rows=None):
         "job_id": summary.get("job_id"),
         "device": summary.get("device"),
         "device_name": summary.get("device_name"),
+        "device_pci": summary.get("device_pci"),
         "gfx_id": summary.get("gfx_id"),
         "n_cells": summary.get("n_cells"),
         "n_results": summary.get("n_results"),
