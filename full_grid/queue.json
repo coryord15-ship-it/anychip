@@ -1,7 +1,7 @@
 {
  "lanes": [
   {
-   "cmd": "bash full_grid/lanes/lane-a-engine.sh",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-a-engine.py",
    "id": "lane-a-engine-catalog",
    "title": "Engine full planned catalog, live on the 9070 XT (stock defaults)"
   },

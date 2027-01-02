@@ -8,6 +8,13 @@ Boundary: gfx1201, ROCm 7.2.4, pinned high for timed arms, sclk
 sampled from the measured card's own hwmon (PCI-resolved)."""
 import json, os, re, subprocess, sys, time, threading
 
+# NOTE (Jan 2, 2027): this lane originally drove its probes through a
+# shell-string helper. It was rewritten to argv-list subprocess calls
+# because pr-guard bars shell invocation in this repo. Each call site keeps
+# the original semantics (2>/dev/null, 2>&1, pipes to head/grep/sort,
+# && chains) reproduced in Python; outputs land in the same res[]
+# fields in the same order.
+
 OUT = os.path.expanduser("~/battery-out")
 WORK = os.path.expanduser("~/battery-out/s2")
 os.makedirs(WORK, exist_ok=True)
@@ -15,13 +22,36 @@ res = {"boundary": {"device": "RX 9070 XT gfx1201", "rocm": "7.2.4",
                     "date": time.strftime("%Y-%m-%d %H:%M %Z")}}
 def beat(m):
     print(f"[{time.strftime('%H:%M:%S')}] {m}", flush=True)
-def sh(cmd, timeout=600, cwd=WORK):
+def run(argv, timeout=600, cwd=WORK, merge=False, drop_err=False):
+    """Run one command as an argv list (no shell). Returns
+    (rc, stdout+stderr) — the old sh() contract. merge=True folds
+    stderr into stdout (2>&1); drop_err=True discards it (2>/dev/null)."""
     try:
-        r = subprocess.run(cmd, shell=True, capture_output=True, text=True,
-                           timeout=timeout, cwd=cwd)
-        return r.returncode, (r.stdout + r.stderr)
+        r = subprocess.run(argv, stdout=subprocess.PIPE, text=True,
+                           timeout=timeout, cwd=cwd,
+                           stderr=(subprocess.STDOUT if merge else
+                                   subprocess.DEVNULL if drop_err else
+                                   subprocess.PIPE))
+        return r.returncode, (r.stdout or "") + (r.stderr or "")
     except subprocess.TimeoutExpired:
         return -9, "TIMEOUT"
+def head(text, n=10):
+    """First n lines of text, like head (default 10)."""
+    return "".join(text.splitlines(keepends=True)[:n])
+def grep_lines(text, needle, ignore_case=False):
+    if ignore_case:
+        return "".join(l for l in text.splitlines(keepends=True)
+                       if needle.lower() in l.lower())
+    return "".join(l for l in text.splitlines(keepends=True)
+                   if needle in l)
+def grep_after(text, needle, after):
+    """grep -A<after>: matching lines plus <after> following lines."""
+    lines = text.splitlines(keepends=True)
+    keep = set()
+    for i, l in enumerate(lines):
+        if needle in l:
+            keep.update(range(i, min(len(lines), i + after + 1)))
+    return "".join(lines[i] for i in sorted(keep))
 
 # ---------- device attribution: PCI endpoint is the identity ----------
 def hwmon_for_pci(pci):
@@ -57,23 +87,42 @@ def sampler():
         time.sleep(0.01)
 
 def pin(level):
-    rc, out = sh(f"sudo -n rocm-smi --setperflevel={level}", timeout=60)
+    rc, out = run(["sudo", "-n", "rocm-smi", f"--setperflevel={level}"],
+                  timeout=60)
     return out.strip()[:150]
 
 # ---------- recon ----------
 beat("recon")
-rc, out = sh("ls /mnt/nvme-stage/models/llm 2>/dev/null; echo --; "
-             "ls ~/models 2>/dev/null; echo --; "
-             "ls ~/.cache/huggingface/hub 2>/dev/null; echo --; "
-             "find /mnt/nvme-stage/models -maxdepth 3 -name '*.gguf' 2>/dev/null | head -8; echo --; "
-             "ls ~/wave4-llama 2>/dev/null; ls ~/wave4-llama/src 2>/dev/null | head")
+rc, out = run(["ls", "/mnt/nvme-stage/models/llm"], drop_err=True)
+out += "--\n"
+_, o = run(["ls", os.path.expanduser("~/models")], drop_err=True)
+out += o + "--\n"
+_, o = run(["ls", os.path.expanduser("~/.cache/huggingface/hub")],
+           drop_err=True)
+out += o + "--\n"
+_, o = run(["find", "/mnt/nvme-stage/models", "-maxdepth", "3",
+            "-name", "*.gguf"], drop_err=True)
+out += head(o, 8) + "--\n"
+_, o = run(["ls", os.path.expanduser("~/wave4-llama")], drop_err=True)
+out += o
+_, o = run(["ls", os.path.expanduser("~/wave4-llama/src")], drop_err=True)
+out += head(o)
 res['recon_models'] = out[:2500]
-rc, out = sh("python3 -c 'import gguf; print(\"gguf-pkg\", gguf.__version__)' 2>&1 | head -2; "
-             "~/torch211-venv/bin/python -c 'import gguf; print(\"venv gguf ok\")' 2>&1 | head -2; "
-             "python3 -c 'import numpy; print(\"sys numpy\", numpy.__version__)' 2>&1 | head -2; "
-             "which glslangValidator gcc g++ 2>/dev/null; "
-             "ldconfig -p | grep -i quadmath | head -2; "
-             "vulkaninfo --summary 2>/dev/null | grep -A1 'deviceName' | head -12")
+_, o = run(["python3", "-c", 'import gguf; print("gguf-pkg", gguf.__version__)'],
+           merge=True)
+out = head(o, 2)
+_, o = run([os.path.expanduser("~/torch211-venv/bin/python"), "-c",
+            'import gguf; print("venv gguf ok")'], merge=True)
+out += head(o, 2)
+_, o = run(["python3", "-c", 'import numpy; print("sys numpy", numpy.__version__)'],
+           merge=True)
+out += head(o, 2)
+_, o = run(["which", "glslangValidator", "gcc", "g++"], drop_err=True)
+out += o
+_, o = run(["ldconfig", "-p"])
+out += head(grep_lines(o, "quadmath", ignore_case=True), 2)
+_, o = run(["vulkaninfo", "--summary"], drop_err=True)
+out += head(grep_after(o, "deviceName", 1), 12)
 res['recon_tools'] = out[:2000]
 
 # ---------- CPU anchors: FP128 (libquadmath) + FP80 ----------
@@ -91,14 +140,25 @@ int main(void) {
   return 0;
 }'''
 open(os.path.join(WORK, 'anchors.c'), 'w').write(csrc)
-rc, out = sh("gcc anchors.c -lquadmath -o anchors 2>&1 && ./anchors")
+rc, out = run(["gcc", "anchors.c", "-lquadmath", "-o", "anchors"],
+              merge=True)
+if rc == 0:
+    rc, o = run(["./anchors"])
+    out += o
 res['cpu_anchors'] = {'rc': rc, 'out': out.strip()[:400]}
 
 # ---------- GGUF vehicle type list ----------
 beat("GGUF vehicle census")
-rc, out = sh("grep -n 'GGML_TYPE_' ~/wave4-llama/src/ggml/include/ggml.h 2>/dev/null | "
-             "sed -n '1,80p'; echo --TREE--; ls ~/wave4-llama/src 2>/dev/null | head -5; "
-             "find ~/wave4-llama -name 'libggml*.a' 2>/dev/null | head -6")
+_, o = run(["grep", "-n", "GGML_TYPE_",
+            os.path.expanduser("~/wave4-llama/src/ggml/include/ggml.h")],
+           drop_err=True)
+out = head(o, 80)
+out += "--TREE--\n"
+_, o = run(["ls", os.path.expanduser("~/wave4-llama/src")], drop_err=True)
+out += head(o, 5)
+_, o = run(["find", os.path.expanduser("~/wave4-llama"), "-name",
+            "libggml*.a"], drop_err=True)
+out += head(o, 6)
 res['gguf_vehicle_raw'] = out[:3000]
 
 # ---------- exposure refinement: mixed fp8/bf8 WMMA at 16x16x16 ----------
@@ -114,8 +174,8 @@ src = "\n".join(
     f"#if __has_builtin({n})\nTOKEN_YES_{i}\n#else\nTOKEN_NO_{i}\n#endif"
     for i, n in enumerate(CANDS)) + "\n"
 open(os.path.join(WORK, 'hasb2.cpp'), 'w').write(src)
-rc, out = sh("/opt/rocm/bin/hipcc -x hip --offload-arch=gfx1201 "
-             "--cuda-device-only -E hasb2.cpp -o hasb2.ii")
+rc, out = run(["/opt/rocm/bin/hipcc", "-x", "hip", "--offload-arch=gfx1201",
+               "--cuda-device-only", "-E", "hasb2.cpp", "-o", "hasb2.ii"])
 ii = ''
 try:
     ii = open(os.path.join(WORK, 'hasb2.ii')).read()
@@ -141,11 +201,17 @@ for nm, a_ty in (("fp8_bf8", "fp8"), ("bf8_fp8", "bf8")):
             'int main() { return 0; }\n')
     fn = f'call_{nm}.cpp'
     open(os.path.join(WORK, fn), 'w').write(code)
-    rc, out = sh(f"/opt/rocm/bin/hipcc -x hip --offload-arch=gfx1201 -c {fn} -o {fn}.o 2>&1")
+    rc, out = run(["/opt/rocm/bin/hipcc", "-x", "hip",
+                   "--offload-arch=gfx1201", "-c", fn, "-o", f"{fn}.o"],
+                  merge=True)
     dis = ''
     if rc == 0:
-        rc2, out2 = sh(f"/opt/rocm/llvm/bin/llvm-objdump -d {fn}.o 2>/dev/null | "
-                       "grep -o 'v_wmma[^ ]*' | sort -u | head -4")
+        rc2, o = run(["/opt/rocm/llvm/bin/llvm-objdump", "-d", f"{fn}.o"],
+                     drop_err=True)
+        found = []
+        for line in o.splitlines():
+            found += re.findall(r"v_wmma[^ ]*", line)
+        out2 = "".join(s + "\n" for s in sorted(set(found))[:4])
         dis = out2.strip()
     res.setdefault('exposure_mixed_calls', {})[nm] = {
         'compiles': rc == 0, 'instr': dis, 'err': out[:200] if rc != 0 else ''}
@@ -197,7 +263,11 @@ int main() {
 }
 '''
 open(os.path.join(WORK, 'intgemm.cpp'), 'w').write(hip)
-rc, out = sh("/opt/rocm/bin/hipcc -O3 --offload-arch=gfx1201 intgemm.cpp -o intgemm 2>&1 && ./intgemm")
+rc, out = run(["/opt/rocm/bin/hipcc", "-O3", "--offload-arch=gfx1201",
+               "intgemm.cpp", "-o", "intgemm"], merge=True)
+if rc == 0:
+    rc, o = run(["./intgemm"])
+    out += o
 res['int_gemm'] = {'rc': rc, 'out': out.strip()[:800]}
 sampling.set()
 if samples:

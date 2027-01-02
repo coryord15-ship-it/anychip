@@ -9,7 +9,7 @@ running from stalled. A lane reports its result count by printing a final
 line of the form:  CELLS <n>
 Re-running the driver resumes: lanes already done are skipped.
 """
-import json, os, subprocess, sys, threading, time  # noqa: F401  (threading used by save())
+import json, os, shlex, subprocess, sys, threading, time  # noqa: F401  (threading used by save())
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FG = os.path.join(ROOT, "full_grid")
@@ -101,7 +101,7 @@ def main():
         with open(log_path, "a") as log:
             log.write(f"\n=== {lid} start {now()} ===\n")
             log.flush()
-            p = subprocess.Popen(lane["cmd"], shell=True, cwd=ROOT,
+            p = subprocess.Popen([os.path.expanduser(t) for t in shlex.split(lane["cmd"])], cwd=ROOT,
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                  text=True, bufsize=1)
             for line in p.stdout:

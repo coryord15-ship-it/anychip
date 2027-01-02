@@ -213,8 +213,11 @@ with open(srcp, "w") as f:
 res["pin"] = pin("high")
 time.sleep(2)
 beat("compiling followup rig")
-rc = subprocess.run(f"/opt/rocm/bin/hipcc -O3 --offload-arch=gfx1201 {srcp} -o {WORK}/followup_rig > {WORK}/build.log 2>&1; grep -E 'error' {WORK}/build.log | head -20",
-                    shell=True, capture_output=True, text=True, timeout=600, cwd=WORK)
+with open(f"{WORK}/build.log", "w") as _bf:
+    subprocess.run(["/opt/rocm/bin/hipcc", "-O3", "--offload-arch=gfx1201", srcp, "-o", f"{WORK}/followup_rig"],
+                   stdout=_bf, stderr=subprocess.STDOUT, text=True, timeout=600, cwd=WORK)
+_errs = [l for l in open(f"{WORK}/build.log").read().splitlines() if "error" in l][:20]
+rc = subprocess.CompletedProcess([], 0, stdout="\n".join(_errs) + ("\n" if _errs else ""), stderr="")
 build_log = (rc.stdout + rc.stderr).strip()
 res["build_tail"] = build_log[-1500:]
 binp = os.path.join(WORK, "followup_rig")
