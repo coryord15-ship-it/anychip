@@ -32,7 +32,7 @@ def test_planned_catalog_is_registry_times_families():
     assert filt["cells_before"] == unfiltered
     assert filt["cells_removed"] > 0
     assert len(cells) == filt["cells_after"]
-    assert len(cells) == unfiltered - filt["cells_removed"]
+    assert len(cells) == unfiltered - filt["cells_removed"] - filt["layout_duplicates_removed"]
     ids = [c["id"] for c in cells]
     assert len(ids) == len(set(ids))
     formats = {c["format"] for c in cells}

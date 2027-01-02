@@ -191,6 +191,29 @@ def _is_view(tensor):
     return tuple(stride) != (int(shape[1]), 1)
 
 
+def physical_layout(a, b):
+    """Layout implied by the operand strides, not by the requested label."""
+    a_t = _is_view(a)
+    b_t = _is_view(b)
+    if not a_t and not b_t:
+        return "NN"
+    if not a_t and b_t:
+        return "NT"
+    if a_t and not b_t:
+        return "TN"
+    return "TT"
+
+
+def predicted_fp8_int8_layout(layout):
+    """fp8/int8 store B as a column-major view, so NN and NT share one layout."""
+    layout = (layout or "NN").upper()
+    a_t = layout in ("TN", "TT")
+    b_t = True
+    if not a_t and b_t:
+        return "NT"
+    return "TT"
+
+
 def column_major_view(b):
     """Return B as a column-major view. _scaled_mm and _int_mm require that.
 
@@ -439,6 +462,34 @@ class TorchLiveRunner:
             a = a.to(torch.float32)
             b = b.to(torch.float32)
         setup_s = time.perf_counter() - setup_t0
+        physical = physical_layout(a, b)
+        if fmt in NATIVE_FP8 + NATIVE_INT8 and path == "native" and physical in ("TN", "TT"):
+            op = "torch._scaled_mm" if fmt in NATIVE_FP8 else "torch._int_mm"
+            return {
+                "status": "not-applicable",
+                "elapsed_s": 0.0,
+                "setup_s": setup_s,
+                "metric": None,
+                "wall_reason": (
+                    f"{op} rejects transposed A; requested {cell.get('layout')} "
+                    f"is physical layout {physical}"
+                ),
+                "run_path": "not-applicable",
+                "requested_layout": cell.get("layout"),
+                "physical_layout": physical,
+                "layout": physical,
+                "needs_executor": "hipblaslt-direct",
+                "needs_executor_reason": (
+                    "hipBLASLt-direct path for transposed-A layouts is not built yet"
+                ),
+                "simulated": False,
+                "device_name": self.device_name,
+                "gfx_id": self.gfx_id,
+                "a_stride": _stride(a),
+                "b_stride": _stride(b),
+                "a_view": _is_view(a),
+                "b_view": _is_view(b),
+            }
         dtype_error = self._dtype_mismatch(fmt, a, b, path)
         if dtype_error:
             failed = self._wall(dtype_error)
@@ -542,7 +593,9 @@ class TorchLiveRunner:
             "reps": timed_reps,
             "inner_iters": inner,
             "stage": stage,
-            "layout": cell.get("layout"),
+            "layout": physical_layout(a, b),
+            "requested_layout": cell.get("layout"),
+            "physical_layout": physical_layout(a, b),
             "a_dtype": dtype_label(getattr(a, "dtype", None)),
             "b_dtype": dtype_label(getattr(b, "dtype", None)),
             "out_dtype": dtype_label(getattr(out, "dtype", None)),

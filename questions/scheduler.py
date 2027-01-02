@@ -54,7 +54,8 @@ def gemm_filter_report(registry=None):
             removed.append(entry["name"])
     n_before = len(registry["types"]) * per_type
     n_removed = len(removed) * per_type
-    n_after = len(kept) * per_type
+    import battery_scheduler
+    n_after = len(battery_scheduler.planned_catalog(registry=registry))
     return {
         "n_types": len(registry["types"]),
         "n_gemm_types": len(kept),

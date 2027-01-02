@@ -181,7 +181,17 @@ def emulation_todo(rows):
     """Compact to-do list of formats with no native or verified emulation path."""
     counts = {}
     reasons = {}
+    executors = []
     for row in rows or []:
+        if row.get("needs_executor"):
+            executors.append({
+                "cell_id": row.get("cell_id"),
+                "format": row.get("format"),
+                "requested_layout": row.get("requested_layout"),
+                "physical_layout": row.get("physical_layout"),
+                "executor": row.get("needs_executor"),
+                "reason": row.get("needs_executor_reason") or row.get("wall_reason"),
+            })
         if row.get("kind") != "cell":
             continue
         if row.get("status") not in ("needs-emulation", "skipped"):
@@ -200,4 +210,5 @@ def emulation_todo(rows):
         ],
         "n_formats": len(counts),
         "n_cells": sum(counts.values()),
+        "needs_executor": executors,
     }

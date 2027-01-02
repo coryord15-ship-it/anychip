@@ -635,6 +635,9 @@ def test_fp8_and_int8_use_column_major_b_views():
         assert out["status"] == "ok", out.get("wall_reason")
         assert out["b_stride"][0] == 1
         assert out["b_view"] is True
+        assert out["requested_layout"] == "NN"
+        assert out["physical_layout"] == "NT"
+        assert out["layout"] == "NT"
         if fmt == "int8":
             assert out["compute_path"] == "torch._int_mm"
         else:
@@ -690,3 +693,29 @@ def test_census_prints_skip_reason_and_flags_suspect_high(tmp_path, capsys):
     printed = capsys.readouterr().out
     assert "SUSPECT-HIGH" in printed
     assert "torch._scaled_mm is not available" in printed
+
+
+def test_fp8_nn_and_nt_share_physical_layout_and_tn_is_not_applicable():
+    runner = TorchLiveRunner(torch_mod=FakeTorch(), device_index=0)
+    nn = runner.run(bs.make_cell("fp8_e4m3", "pick_atlas", 32, "NN"), size=32, reps=5, stage=1)
+    nt = runner.run(bs.make_cell("fp8_e4m3", "pick_atlas", 32, "NT"), size=32, reps=5, stage=1)
+    tn = runner.run(bs.make_cell("int8", "pick_atlas", 32, "TN"), size=32, reps=5, stage=1)
+    tt = runner.run(bs.make_cell("fp8_e5m2", "pick_atlas", 32, "TT"), size=32, reps=5, stage=1)
+    assert nn["physical_layout"] == nt["physical_layout"] == "NT"
+    assert nn["status"] == "ok" and nt["status"] == "ok"
+    assert tn["status"] == "not-applicable"
+    assert tt["status"] == "not-applicable"
+    assert "rejects transposed A" in tn["wall_reason"]
+    assert tn["needs_executor"] == "hipblaslt-direct"
+    assert tt["needs_executor"] == "hipblaslt-direct"
+
+
+def test_planned_catalog_dedupes_identical_fp8_layouts():
+    cells = bs.planned_catalog()
+    fp8 = [c for c in cells if c["format"] == "fp8_e4m3" and c["family"] == "pick_atlas" and c["shape"] == "64^3"]
+    physical = [c["physical_layout"] for c in fp8]
+    assert physical.count("NT") == 1
+    assert physical.count("TT") == 1
+    assert len(fp8) == 2
+    kept_nt = next(c for c in fp8 if c["physical_layout"] == "NT")
+    assert kept_nt["layout_aliases"]
