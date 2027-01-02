@@ -1,0 +1,83 @@
+# AnyChip Full-Grid Run
+
+**Ordered by Cory, Jan 2, 2027.** This run replaces the distilled battery
+plan. Grok: this file and every script under `full_grid/` are Joe's work,
+written for your review and repair when your tokens reset. Start here.
+
+## The rule (Cory's words, Jan 2, 2027)
+
+**If a question can be tested for a data type, it runs for that data type.**
+
+- No distillation. The earlier plan ran a "reversal-producing" subset of
+  ~150–250 questions per format; that subset was our cost judgment, not
+  Cory's instruction, and it is superseded (GRID-RULES §7 in Joe's suite
+  records the amendment).
+- Applicability still comes from the taxonomy: a question runs for a format
+  where it is *meaningful* (scale questions only for formats with scales,
+  float-specials only for floats, the 87 FP8-definitional questions stay
+  home in FP8 — each other format takes its own definitional census).
+- NO-VEHICLE is not a stopping state. A format with no serving/training
+  vehicle gets one built, or the question is carried by emulation graded
+  faithfulness-first, cost-second. Same principle as the zero-blocked rule:
+  applicability decides whether a question runs, never convenience.
+
+## Scope (counted, from the grid taxonomy)
+
+| Archetype | Formats | Questions per format |
+|---|---|---|
+| OCP FP8 (E4M3, E5M2) | 2 | 2,000 (already run — the answer key) |
+| Small floats (FNUZ ×2, FP6 ×2, FP4 ×2) | 6 | 1,913 |
+| Block-scaled (MXFP8/6/4, MXINT8, NVFP4) | 5 | 1,913 |
+| Odd splits (E1M6, E2M5, E3M4, E6M1, E2M3-6bit) | 5 | 1,913 nominal |
+| Integers (INT64/32/16/8/4, UINT8) | 6 | 1,831 |
+| GGUF storage types | 23 | applicable subset (shared vehicle) |
+| Ternary / Binary | 2 | 1,783 |
+| Plain floats (FP32, FP64, FP16, BF16, TF32) | 5 | 1,762 |
+| CPU-only floats (FP128, FP80) | 2 | 1,512 |
+
+Total ≈ **101,000 cells**. Expect days of card time. One GPU job at a time;
+every cell checkpoints; a cell that cannot run records why — it is never
+silently dropped.
+
+## Starting state
+
+- Rig runs **stock ROCm 7.2.4 defaults** as of Jan 2, 2027: the
+  hand-installed hipBLASLt 1.5.1-efb03a141 develop build (plus its
+  tensilelite-host / tensilelite-host-dev / origami-static-dev family) was
+  backed up as verified .debs to `~/backups/hipblaslt-1.5.1-efb03a141/` on
+  the rig and replaced with stock hipBLASLt 1.2.2.70204-93. Verified:
+  `apt-get check` clean, 0 upgradable, rocm-smi sees all three GPUs, torch
+  GEMM checks against the FP32 reference.
+- Engine at main bb3bb6d: `live_battery` runs the torch GEMM lane
+  (fp32/fp16/bf16/fp64/int8, 64–2048, NN/NT/TN/TT, 9070 XT). The pinned
+  census gate exists (PR #57) with BLAS-workspace recording (PR #56/#57).
+  Joe's gate run at this code — before the stock switch — still failed FP8
+  (no result) and int8 (78.8 vs hand 235.9); the gate has not been re-run
+  since those merges, and never on stock defaults. That re-run is segment 1.
+
+## Run order
+
+1. **Baseline segments (stock defaults):** engine fast pass (firsttimer)
+   + pinned census gate. Establishes where the engine stands before any
+   new lane is built.
+2. **Lane build-out, family by family**, in foundational order: layer-0
+   exact reference + layer-1 substrate census per format first, then the
+   question families. Every lane lands as scripts under `full_grid/` in
+   this repo *before or as* it runs — nothing lives only in Joe's
+   workspace.
+3. **The grid itself**, format by format, checkpointed and resumable.
+4. **Fresh-run validation** at the end: one single-launch suite run
+   graded against the hand-built record as the answer key.
+
+## Recording discipline (repo rules, unchanged)
+
+Every record carries: sclk stamp from the card's own hwmon, device
+attribution (PCI + hwmon path), config, measurement_class, counting_basis
+tops_v1, source log/commit. Never silently edit a measured value —
+supersede with a pointer and a reason. Disclosure: AI-assisted (Muse).
+
+## Status log
+
+- Jan 2, 2027, ~2:20 AM ET — Run ordered by Cory. Rule recorded
+  (GRID-RULES §7). Stock-defaults switch completed and verified (above).
+  Baseline segments launching.
