@@ -81,3 +81,5 @@ supersede with a pointer and a reason. Disclosure: AI-assisted (Muse).
 - Jan 2, 2027, ~2:20 AM ET — Run ordered by Cory. Rule recorded
   (GRID-RULES §7). Stock-defaults switch completed and verified (above).
   Baseline segments launching.
+
+- Jan 2, 2027, ~2:19 AM ET — Cory: PR #75 (and this branch's merges generally) wait for Grok — he merges when he gets back next week. The run itself continues; scripts keep landing on this branch.
