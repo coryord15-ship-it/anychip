@@ -204,6 +204,36 @@
    "id": "lane-aa6-cpu-longfloat",
    "title": "CPU FP80 (long double) deep 512-2048 + FP128 (mpmath) 64/128",
    "cmd": "python3 full_grid/lanes/lane-aa6-cpu-longfloat.py"
+  },
+  {
+   "id": "lane-ab1-gguf-v2",
+   "title": "GGUF vehicle v2: 10 remaining types graded at 1024 + v1 types graded at 2048",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ab1-gguf-v2.py"
+  },
+  {
+   "id": "lane-ab2-9070-oddsplit-gpu",
+   "title": "9070 XT odd-split GPU emulation deep: 5 formats timed 2048/4096 + errgrade 1024",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ab2-9070-oddsplit-gpu.py"
+  },
+  {
+   "id": "lane-ab3-cpu-intdeep",
+   "title": "CPU integer deep: 5 dtypes at 1024/2048, int32/int64 at 4096, CPU _int_mm attempt",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ab3-cpu-intdeep.py"
+  },
+  {
+   "id": "lane-ab4-9070-fp8orient",
+   "title": "9070 XT FP8 orientations at 8192 (8 attempts) + 12288 massive + e5m2 rotation",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ab4-9070-fp8orient.py"
+  },
+  {
+   "id": "lane-ab5-cpu-fp8emu",
+   "title": "CPU FP8 emulation deep: graded 2048, timed 4096, e4m3 timed 8192",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ab5-cpu-fp8emu.py"
+  },
+  {
+   "id": "lane-ab6-9070-sub4gpu",
+   "title": "9070 XT sub-4 native attempts + GPU emulation deep 2048/4096 + rotation for int2/e2m1",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ab6-9070-sub4gpu.py"
   }
  ]
 }
