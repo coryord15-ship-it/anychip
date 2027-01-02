@@ -174,6 +174,36 @@
    "id": "lane-z6-sub4-emu",
    "title": "Sub-4-bit + ternary/binary emulation deep with rotation axis, graded vs fp64",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-z6-sub4-emu.py"
+  },
+  {
+   "id": "lane-aa1-9070-blockscale",
+   "title": "9070 XT block-scaled native attempts (WONT recorded) + GPU emulation deep 2048/4096, error grade, rotation for 4-bit formats",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aa1-9070-blockscale.py"
+  },
+  {
+   "id": "lane-aa2-5700-blockscale",
+   "title": "5700 XT isolated block-scaled attempts (6 formats x 256/1024, segfault contained)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aa2-5700-blockscale.py 5700 5700xt"
+  },
+  {
+   "id": "lane-aa3-igpu-blockscale",
+   "title": "iGPU isolated block-scaled attempts (6 formats x 256/1024, segfault contained)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aa3-igpu-blockscale.py \"Ryzen 9\" igpu"
+  },
+  {
+   "id": "lane-aa4-cpu-blockscale-deep",
+   "title": "CPU block-scaled emulation deep: 6 formats x 1024/2048 x rot/norot graded vs fp64",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aa4-cpu-blockscale-deep.py"
+  },
+  {
+   "id": "lane-aa5-gguf-vehicle",
+   "title": "GGUF storage-type vehicle v1: 12 types graded at 1024 vs fp64, q4_0/q8_0/q4_k timed at 2048",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aa5-gguf-vehicle.py"
+  },
+  {
+   "id": "lane-aa6-cpu-longfloat",
+   "title": "CPU FP80 (long double) deep 512-2048 + FP128 (mpmath) 64/128",
+   "cmd": "python3 full_grid/lanes/lane-aa6-cpu-longfloat.py"
   }
  ]
 }
