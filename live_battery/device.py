@@ -1,7 +1,10 @@
 """Map --device to a torch index and pin visibility before torch init."""
 from __future__ import annotations
 
+import json
 import os
+import subprocess
+import sys
 
 
 def _norm(value):
@@ -51,6 +54,11 @@ def names_match(left, right):
     return a == b or a in b or b in a
 
 
+def _arch_key(value):
+    text = _norm(value)
+    return text.split(":", 1)[0] if text else ""
+
+
 def torch_index_for(device, agents=None):
     """Pick a HIP/CUDA index by PCI bus id, then by device name.
 
@@ -76,6 +84,17 @@ def torch_index_for(device, agents=None):
         if len(matched) > 1:
             raise ValueError(
                 f"device name {name!r} matches more than one torch/HIP device")
+    arch = _arch_key(device.get("arch"))
+    if arch:
+        matched = [
+            i for i, agent in enumerate(agents)
+            if _arch_key(agent.get("arch")) == arch
+        ]
+        if len(matched) == 1:
+            return matched[0]
+        if len(matched) > 1:
+            raise ValueError(
+                f"device arch {arch!r} matches more than one torch/HIP device")
     hip = device.get("hip_index")
     if hip is not None and agents:
         index = int(hip)
@@ -144,13 +163,73 @@ def verify_pinned_device(device, pin, torch_mod):
         f"pci={seen_pci or seen.get('pci')!r} name={seen_name!r}")
 
 
+_TORCH_AGENT_SCRIPT = """
+import json
+agents = []
+try:
+    import torch
+    cuda = getattr(torch, "cuda", None)
+    count = int(cuda.device_count()) if cuda is not None and cuda.is_available() else 0
+    for index in range(count):
+        props = cuda.get_device_properties(index)
+        agents.append({
+            "name": props.name,
+            "arch": getattr(props, "gcnArchName", None),
+            "pci": getattr(props, "pci_bus_id", None),
+        })
+except Exception:
+    agents = []
+print(json.dumps(agents))
+"""
+
+
+def list_torch_agents(python=None, timeout=60):
+    """List torch devices in a subprocess, with visibility pins cleared."""
+    env = dict(os.environ)
+    for key in ("HIP_VISIBLE_DEVICES", "CUDA_VISIBLE_DEVICES", "ROCR_VISIBLE_DEVICES"):
+        env.pop(key, None)
+    try:
+        proc = subprocess.run(
+            [python or sys.executable, "-c", _TORCH_AGENT_SCRIPT],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+            env=env,
+        )
+    except Exception:
+        return []
+    lines = [
+        line.strip() for line in (proc.stdout or "").splitlines()
+        if line.strip().startswith("[")
+    ]
+    if not lines:
+        return []
+    try:
+        payload = json.loads(lines[-1])
+    except json.JSONDecodeError:
+        return []
+    return payload if isinstance(payload, list) else []
+
+
+def _usable(agents):
+    return bool(agents) and any(
+        agent.get("name") or agent.get("pci") or agent.get("arch")
+        for agent in agents
+        if isinstance(agent, dict)
+    )
+
+
 def list_rocm_agents():
     try:
         from adapters.rocm import RocmAdapter
         listing = RocmAdapter().enumerate_devices()
-        return listing.get("devices") or []
+        agents = listing.get("devices") or []
     except Exception:
-        return []
+        agents = []
+    if _usable(agents):
+        return agents
+    return list_torch_agents()
 
 
 def pin_selected_device(device, *, agents=None, env=None):
