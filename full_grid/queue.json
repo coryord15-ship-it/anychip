@@ -446,6 +446,46 @@
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aj6-cpu-massive16384b.py"
   },
   {
+   "id": "lane-ak6-isolated-bf16",
+   "title": "5700 XT + iGPU isolated bf16 GEMM attempts at 4096 (segfault contained per card)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ak6-isolated-bf16.py"
+  },
+  {
+   "id": "lane-am1-9070-bf16massive-orient",
+   "title": "9070 XT bf16 massive orientations round 2: NT/TN/TT timed 16384, NN graded 4096",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-am1-9070-bf16massive-orient.py"
+  },
+  {
+   "id": "lane-an1-9070-bf16orient8192",
+   "title": "BF16 focus: 9070 XT bf16 orientations at 8192 NN/NT/TN/TT timed + NN graded 8192",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-an1-9070-bf16orient8192.py"
+  },
+  {
+   "id": "lane-an2-9070-bf16specials",
+   "title": "BF16 focus: 9070 XT bf16 float specials at 4096 NaN/Inf/mixed propagation",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-an2-9070-bf16specials.py"
+  },
+  {
+   "id": "lane-an3-cpu-bf16orient8192",
+   "title": "BF16 focus: CPU bf16 orientations at 8192 NN/NT/TN/TT timed + NN graded 2048",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-an3-cpu-bf16orient8192.py"
+  },
+  {
+   "id": "lane-an4-isolated-bf16-8192",
+   "title": "BF16 focus: 5700 XT + iGPU isolated bf16 GEMM attempts at 8192 (segfault contained)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-an4-isolated-bf16-8192.py"
+  },
+  {
+   "id": "lane-an5-emu-bf16track",
+   "title": "BF16 focus: emulation track bf16 graded 8192 + rotation attempt graded 4096 (5700/iGPU/CPU)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-an5-emu-bf16track.py"
+  },
+  {
+   "id": "lane-an6-9070-bf16deathladder",
+   "title": "BF16 focus: 9070 XT bf16 death ladder NN timed at 20480/24576, death size recorded",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-an6-9070-bf16deathladder.py"
+  },
+  {
    "id": "lane-ak1-9070-fp8orient2",
    "title": "9070 XT FP8 orientation massive round 2: e4m3/e5m2 TN/TT timed 8192, graded 4096",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ak1-9070-fp8orient2.py"
@@ -469,11 +509,6 @@
    "id": "lane-ak5-cpu-tf32massive",
    "title": "CPU TF32 emulation massive: graded 8192, timed 16384, 1 rep (long lane)",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ak5-cpu-tf32massive.py"
-  },
-  {
-   "id": "lane-ak6-isolated-bf16",
-   "title": "5700 XT + iGPU isolated bf16 GEMM attempts at 4096 (segfault contained per card)",
-   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ak6-isolated-bf16.py"
   },
   {
    "id": "lane-al1-9070-intmassive",
@@ -504,11 +539,6 @@
    "id": "lane-al6-cpu-fp16diag",
    "title": "CPU fp16 diagnostic rung: threads, grade 2048, timed 8192 (AJ6 long-pole probe)",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-al6-cpu-fp16diag.py"
-  },
-  {
-   "id": "lane-am1-9070-bf16massive-orient",
-   "title": "9070 XT bf16 massive orientations round 2: NT/TN/TT timed 16384, NN graded 4096",
-   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-am1-9070-bf16massive-orient.py"
   },
   {
    "id": "lane-am2-cpu-ggufrot8192",

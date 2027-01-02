@@ -7,6 +7,27 @@ Run: feat/full-grid-run-20270102, stock ROCm 7.2.4. AI-assisted (Muse).
 Legend: processors 9070 = RX 9070 XT (16 GB), 5700 = RX 5700 XT (8 GB),
 iGPU = 9900X3D integrated (shared RAM), CPU = 9900X3D (system RAM).
 
+## Per-format totals (GRID-RULES S15, Cory Jan 2 2027 — full cross product)
+
+Every idea on the 2,000-question list runs on every format. Every format's
+total is 2,000 ideas — here, on the board, everywhere. No applicability
+trimming, no format excused from a question; a question that does not fit a
+format still gets its attempt and the outcome (RUNS / WONT / EMULATED /
+NO PATH) is the record. All earlier applicable-totals figures (1,913 /
+1,831 / 1,762 / 1,512 / 1,900 and the ~101,000 grid estimate built on them)
+are VOID.
+
+| Format | Total | Done (counted) | State |
+|---|---|---|---|
+| FP8 (E4M3/E5M2) | 2000 | 1852 | campaign complete (hand-run); ~148 carry into grid |
+| BF16 | 2000 | 96 | FOCUS FORMAT (S14) — lanes grouped, draining first |
+| FP16 | 2000 | 88 | pending its turn |
+| GGUF block-scaled | 2000 | 41 | pending its turn |
+| All other formats (roster in FULL-GRID-RUN.md, GRID-RULES order) | 2000 each | counted in family tables / lane logs below | pending their turns |
+
+Focus order (S14): BF16 first, then the roster in GRID-RULES.md order;
+FP8's remaining cells close out on their turn like any other remainder.
+
 ## RX 9070 XT
 
 | Family | Plain floats (fp64/32/16, bf16, tf32) | FP8 (e4m3/e5m2) | Integers (int64/32/16/8, uint8) | Block-scaled (MX/NV) | Odd splits / sub-4 |
@@ -143,3 +164,13 @@ Batch 12 (lanes AE1-AE6) queued 2027-01-02 ~07:15 ET: AE1 9070 fp64 orientations
 - AM5 CPU int64 massive 16384 int64/int32 NN timed, int64 grade 4096 — pending
 - AM6 9070 fp32 massive orientations NT/TN/TT timed 16384, NN graded 4096 — pending
 - Batches 18-19 (AK1-AK6, AL1-AL6) pending behind AJ6 at staging. AJ6 status: CPU massive round 3, fp32 NN/NT at 16384 done earlier (1.41 TFLOP/s each); fp16 NN 16384 still running ~88 min at staging — torch CPU fp16 GEMM effectively single-threaded (102% CPU, load 1.00), alive and computing, not hung. Cells done (state.json): 685 at 2027-01-02T15:42Z, driver alive, heartbeat fresh.
+
+## Batch 21 (lanes AN1-AN6, queued 2027-01-02 ~11:10 ET) — BF16 FOCUS BATCH (GRID-RULES S14)
+
+- AN1 9070 bf16 orientations 8192 NN/NT/TN/TT timed + NN graded 8192 — pending
+- AN2 9070 bf16 specials 4096 NaN/Inf/mixed — pending
+- AN3 CPU bf16 orientations 8192 + grade 2048 — pending
+- AN4 5700/iGPU isolated bf16 attempts 8192 — pending
+- AN5 emu bf16 track graded 8192 + rotation attempt 4096 — pending
+- AN6 9070 bf16 death ladder 20480/24576 — pending
+- Queue reordered this batch per S14: unrun BF16 lanes (AK6, AM1, AN1-AN6) lead the unrun tail; the running lane (AJ6) was not disturbed. Non-BF16 unrun lanes (AK1-AK5, AL1-AL6, AM2-AM6) follow in their prior relative order.
