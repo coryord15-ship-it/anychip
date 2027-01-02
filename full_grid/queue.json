@@ -239,6 +239,31 @@
    "id": "lane-ac1-cpu-fp8massive",
    "title": "CPU FP8 emulation massive: e4m3 at 16384^3 timed, e5m2 at 12288^3 timed (1 rep each)",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ac1-cpu-fp8massive.py"
+  },
+  {
+   "id": "lane-ad1-isolated-fp8mm",
+   "title": "5700 XT + iGPU isolated scaled_mm/int_mm attempts (segfault contained per card)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ad1-isolated-fp8mm.py"
+  },
+  {
+   "id": "lane-ad2-cpu-massive-orient",
+   "title": "CPU massive orientations: fp32/fp64 NT/TN/TT at 8192/16384 + fp32 NN 16384 reps",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ad2-cpu-massive-orient.py"
+  },
+  {
+   "id": "lane-ad3-9070-orient8192",
+   "title": "9070 XT plain-float orientations at 8192 (fp16/bf16/fp32 x 4 orientations)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ad3-9070-orient8192.py"
+  },
+  {
+   "id": "lane-ad4-gguf-deep4096",
+   "title": "GGUF vehicle deep at 4096 (6 types graded) + rotation for q4_0/q4_k",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ad4-gguf-deep4096.py"
+  },
+  {
+   "id": "lane-ad5-cpu-fp16slow",
+   "title": "CPU fp16/bf16 slow-path depth: 4096 NT/TT + 8192 NN timed, fp16 errgrade",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ad5-cpu-fp16slow.py"
   }
  ]
 }
