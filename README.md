@@ -408,7 +408,7 @@ stay walls.
 continues into the battery. Stage 0 census probes dtypes on the
 selected device; it does not copy paths from other chips' profiles.
 A background sampler reads the chosen device's amdgpu hwmon at about 4 Hz. If no sensor matches that PCI address, power is recorded as unavailable. `--quick`
-stops after stage-0. `--max-cells` and `--formats` limit a sanity
+stops after stage-0. `--deep` adds 4096 and 8192, and 16384 when free VRAM allows. `--max-cells` and `--formats` limit a sanity
 run. Submission output is `summary.json` plus `results.jsonl.gz`,
 redacted and kept under the 1 MiB guard cap.
 

@@ -66,12 +66,15 @@ def compact_run_summary(summary, rows=None):
         "measured": 0,
         "emulated": 0,
         "needs_emulation": 0,
+        "not_applicable": 0,
         "wall": 0,
     }
     for row in cells:
         status = row.get("status")
         path = row.get("run_path")
-        if status in ("needs-emulation", "skipped"):
+        if status == "not-applicable" or path == "not-applicable":
+            counts["not_applicable"] += 1
+        elif status in ("needs-emulation", "skipped"):
             counts["needs_emulation"] += 1
         elif status == "wall":
             counts["wall"] += 1
@@ -177,18 +180,22 @@ def write_submission_artifacts(out_dir, summary, rows=None):
 def emulation_todo(rows):
     """Compact to-do list of formats with no native or verified emulation path."""
     counts = {}
+    reasons = {}
     for row in rows or []:
         if row.get("kind") != "cell":
             continue
         if row.get("status") not in ("needs-emulation", "skipped"):
             continue
+        if row.get("status") == "not-applicable" or row.get("run_path") == "not-applicable":
+            continue
         fmt = row.get("format") or "unknown"
         counts[fmt] = counts.get(fmt, 0) + 1
+        reasons[fmt] = row.get("wall_reason") or reasons.get(fmt)
     return {
         "schema": "anychip.battery.emulation-todo.v1",
         "reason": "no native path and no verified emulation yet",
         "formats": [
-            {"format": fmt, "cells": counts[fmt]}
+            {"format": fmt, "cells": counts[fmt], "reason": reasons.get(fmt)}
             for fmt in sorted(counts)
         ],
         "n_formats": len(counts),

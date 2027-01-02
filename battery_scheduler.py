@@ -86,8 +86,9 @@ SUBSTRATE_FORMATS = frozenset({
 ANCHOR_FORMATS = frozenset({"fp16", "bf16", "fp32", "fp64", "tf32", "int8"})
 
 # Result statuses. BLOCKED is intentionally absent.
-RESULT_STATUSES = ("ok", "wall", "crash", "hang", "timeout", "needs-emulation")
-RUN_PATHS = ("native", "built", "emulated", "needs-emulation")
+RESULT_STATUSES = (
+    "ok", "wall", "crash", "hang", "timeout", "needs-emulation", "not-applicable")
+RUN_PATHS = ("native", "built", "emulated", "needs-emulation", "not-applicable")
 
 DEFAULT_SENTINEL_EVERY = 25
 DEFAULT_DRIFT_THRESHOLD = 0.15
@@ -180,7 +181,7 @@ def make_cell(fmt, family, size, layout, *, format_status=None,
         "accumulator": accumulator,
         "pilot_size": PILOT_SIZE,
         "pilot_reps": PILOT_REPS,
-        "full_reps": FULL_REPS,
+        "full_reps": 11 if int(size) >= 4096 else FULL_REPS,
         "depth": "deep" if deep else "shallow",
         "checkpoint": checkpoint or f"ckpt:{fmt}",
         "kernel": kernel or f"kern:{fmt}:{family}",
@@ -225,7 +226,39 @@ def planned_catalog_filter_report(registry=None):
     }
 
 
-def planned_catalog(registry=None, anomalies=None):
+DEEP_SIZES = (4096, 8192, 16384)
+NATIVE_DEEP_FORMATS = frozenset({
+    "fp16", "bf16", "fp32", "fp64", "int8", "fp8_e4m3", "fp8_e5m2",
+})
+
+
+def _free_vram_bytes():
+    """Free device memory, or 0 when the live check cannot run."""
+    try:
+        from live_battery.runner import import_torch
+        torch = import_torch()
+        if torch is None or not torch.cuda.is_available():
+            return 0
+        free, _total = torch.cuda.mem_get_info()
+        return int(free)
+    except Exception:
+        return 0
+
+
+def deep_sizes_for(fmt, free_bytes=None):
+    """Deep GEMM sizes. 16384 is included only when free memory allows."""
+    if fmt not in NATIVE_DEEP_FORMATS:
+        return ()
+    sizes = [4096, 8192]
+    item = 2 if fmt in ("fp16", "bf16", "fp8_e4m3", "fp8_e5m2") else (
+        1 if fmt == "int8" else (8 if fmt == "fp64" else 4))
+    need = 3 * 16384 * 16384 * item
+    if free_bytes is None or free_bytes > int(need * 1.25):
+        sizes.append(16384)
+    return tuple(sizes)
+
+
+def planned_catalog(registry=None, anomalies=None, deep=False, free_bytes=None):
     """Registry types x probe families x layout x size.
 
     Non-GEMM types (power_state_hold, rotation_incoherence, quant
@@ -244,8 +277,11 @@ def planned_catalog(registry=None, anomalies=None):
         fmt = entry["name"]
         status = entry.get("status")
         anomaly = fmt in anomalies
+        sizes = list(DEFAULT_SIZES)
+        if deep:
+            sizes.extend(deep_sizes_for(fmt, free_bytes=free_bytes))
         for family in PROBE_FAMILIES:
-            for size in DEFAULT_SIZES:
+            for size in sizes:
                 for layout in DEFAULT_LAYOUTS:
                     cells.append(make_cell(
                         fmt, family, size, layout,
@@ -958,7 +994,7 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
                 stop_after=None, job_id=None, sentinel_set=False,
                 device_record=None, pin=None, quick=False,
                 max_cells=None, formats=None, sampler=None,
-                torch_report=None):
+                torch_report=None, deep=False, free_bytes=None):
     store = ResultStore(out_dir)
     job_id = job_id or f"battery-{utc_now().replace(':', '').replace('-', '')}"
     stack = load_stack_defaults()
@@ -970,7 +1006,8 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
     torch_report = torch_report or {}
 
     if catalog == "planned":
-        cells = planned_catalog(anomalies=anomalies)
+        cells = planned_catalog(
+            anomalies=anomalies, deep=deep, free_bytes=free_bytes)
     elif catalog == "fake":
         cells = fake_catalog()
     elif catalog in REGISTERED_CATALOGS:
@@ -1080,6 +1117,11 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
             "stage": stage,
             "format": cell["format"],
             "family": cell["family"],
+            "layout": cell.get("layout"),
+            "a_dtype": outcome.get("a_dtype"),
+            "b_dtype": outcome.get("b_dtype"),
+            "out_dtype": outcome.get("out_dtype"),
+            "compute_path": outcome.get("compute_path"),
             "run_path": cell.get("run_path"),
             "status": outcome["status"],
             "elapsed_s": outcome["elapsed_s"],
@@ -1325,6 +1367,8 @@ def _summary(store, job_id, cells, model, eta, dry_run, stopped=False):
         1 for r in cell_rows
         if r.get("status") == "ok" and r.get("run_path") == "emulated")
     skipped = sum(1 for r in cell_rows if r.get("status") == "needs-emulation")
+    not_applicable = sum(
+        1 for r in cell_rows if r.get("status") == "not-applicable")
     walls = sum(1 for r in cell_rows if r.get("status") == "wall")
     return {
         "job_id": job_id,
@@ -1341,6 +1385,7 @@ def _summary(store, job_id, cells, model, eta, dry_run, stopped=False):
         "emulated": emulated,
         "skipped": skipped,
         "needs_emulation": skipped,
+        "not_applicable": not_applicable,
         "stage": "dry-run" if dry_run else "full",
     }
 
@@ -1420,6 +1465,8 @@ def main(argv=None):
                     help="limit the catalog to the first N cells")
     ap.add_argument("--formats", default=None,
                     help="comma-separated format names to keep")
+    ap.add_argument("--deep", action="store_true",
+                    help="add 4096/8192/16384 GEMM sizes for native formats")
     ap.add_argument("--job-id", default=None)
     ap.add_argument("--cpu-probes", action="store_true",
                     help="order and run Phase 7 CPU probe families")
@@ -1722,6 +1769,8 @@ def main(argv=None):
             if args.formats else None),
         sampler=sampler,
         torch_report=torch_report,
+        deep=bool(getattr(args, "deep", False)),
+        free_bytes=_free_vram_bytes() if getattr(args, "deep", False) else None,
     )
     if args.plan_only:
         axis_payload = None

@@ -65,17 +65,71 @@ def torch_device_ready(torch, index=0):
     return True, None
 
 
-def _dtype_for(torch, fmt):
+def _dtype_for(torch, fmt, gfx_id=None):
+    gfx = str(gfx_id or "").split(":")[0].lower()
+    # gfx94x (MI300) uses FNUZ fp8. gfx11/gfx12, including gfx1201, use OCP fp8.
+    fnuz = gfx.startswith("gfx94")
     mapping = {
         "fp32": getattr(torch, "float32", None),
         "fp16": getattr(torch, "float16", None),
         "bf16": getattr(torch, "bfloat16", None),
         "fp64": getattr(torch, "float64", None),
         "int8": getattr(torch, "int8", None),
-        "fp8_e4m3": getattr(torch, "float8_e4m3fn", None),
-        "fp8_e5m2": getattr(torch, "float8_e5m2", None),
+        "fp8_e4m3": getattr(
+            torch, "float8_e4m3fnuz" if fnuz else "float8_e4m3fn", None),
+        "fp8_e5m2": getattr(
+            torch, "float8_e5m2fnuz" if fnuz else "float8_e5m2", None),
+        "fp8_e4m3_fnuz": getattr(torch, "float8_e4m3fnuz", None),
+        "fp8_e5m2_fnuz": getattr(torch, "float8_e5m2fnuz", None),
     }
     return mapping.get(fmt)
+
+
+def dtype_label(value):
+    text = str(value or "")
+    return text.replace("torch.", "")
+
+
+EXPECTED_DTYPES = {
+    "fp32": ("float32", "fp32"),
+    "fp16": ("float16", "fp16", "half"),
+    "bf16": ("bfloat16", "bf16"),
+    "fp64": ("float64", "fp64", "double"),
+    "int8": ("int8",),
+    "fp8_e4m3": ("float8_e4m3fn", "float8_e4m3fnuz", "fp8_e4m3"),
+    "fp8_e5m2": ("float8_e5m2", "float8_e5m2fnuz", "fp8_e5m2"),
+}
+
+
+ISA_PREFIXES = (
+    "amx_", "avx512_", "arm_", "neon_", "sve_", "sme_", "mve_", "cpu_",
+)
+
+
+def format_not_applicable(fmt, device_class="dgpu"):
+    """CPU and ISA-specific formats are not GPU GEMM targets."""
+    if device_class not in ("dgpu", "igpu", "soc-unified", None, ""):
+        return False
+    name = str(fmt or "")
+    if name.startswith(ISA_PREFIXES):
+        return True
+    try:
+        import dtype_registry
+        entry = None
+        for row in dtype_registry.load_registry()["types"]:
+            if row.get("name") == name:
+                entry = row
+                break
+    except Exception:
+        entry = None
+    if entry and entry.get("domain") == "cpu":
+        return True
+    return False
+
+
+def integer_format(fmt):
+    name = str(fmt or "")
+    return name.startswith(("int", "uint")) or name in ("ternary",)
 
 
 def _apply_layout(a, b, layout):
@@ -169,7 +223,7 @@ class TorchLiveRunner:
     def _make_inputs(self, fmt, size, layout, *, compute_fmt=None):
         torch = self.torch
         use = compute_fmt or fmt
-        dtype = _dtype_for(torch, use)
+        dtype = _dtype_for(torch, use, self.gfx_id)
         device = f"cuda:{self.device_index}"
         if fmt in NATIVE_INT8 and compute_fmt is None:
             a = torch.randint(-8, 8, (size, size), dtype=dtype, device=device)
@@ -227,16 +281,24 @@ class TorchLiveRunner:
             return cached.get("run_path"), cached.get("reason")
         if not self.ready:
             return "wall", self.ready_reason or NO_TORCH
+        if format_not_applicable(fmt, self.device_info.get("class") or "dgpu"):
+            return "not-applicable", (
+                f"{fmt} is a CPU or ISA-specific format and is not applicable "
+                "on this GPU target")
         try:
             if self._try_native(fmt):
                 return "native", None
         except Exception as exc:
-            native_reason = str(exc)
+            native_reason = f"{type(exc).__name__}: {exc}"
         else:
-            native_reason = f"torch has no native GEMM for {fmt}"
+            dtype = _dtype_for(self.torch, fmt, self.gfx_id)
+            native_reason = (
+                f"torch has no native GEMM for {fmt}"
+                + (f" (dtype {dtype_label(dtype)}, gfx {self.gfx_id})" if fmt.startswith("fp8") else "")
+            )
         # Unverified upcast is not a measured emulation. Those formats
         # stay on the emulation to-do list until a verified path exists.
-        return "needs-emulation", "no native path and no verified emulation yet"
+        return "needs-emulation", native_reason
 
     def run(self, cell, *, size, reps, stage):
         if not self.ready:
@@ -255,6 +317,18 @@ class TorchLiveRunner:
         path, reason = self.path_for(fmt)
         if path == "wall":
             return self._wall(reason or NO_TORCH)
+        if path == "not-applicable":
+            return {
+                "status": "not-applicable",
+                "elapsed_s": 0.0,
+                "setup_s": 0.0,
+                "metric": None,
+                "wall_reason": reason,
+                "run_path": "not-applicable",
+                "simulated": False,
+                "device_name": self.device_name,
+                "gfx_id": self.gfx_id,
+            }
         if path in ("unsupported", "needs-emulation"):
             return self._needs_emulation(reason)
 
@@ -267,6 +341,13 @@ class TorchLiveRunner:
             a = a.to(torch.float32)
             b = b.to(torch.float32)
         setup_s = time.perf_counter() - setup_t0
+        dtype_error = self._dtype_mismatch(fmt, a, b, path)
+        if dtype_error:
+            failed = self._wall(dtype_error)
+            failed["a_dtype"] = dtype_label(getattr(a, "dtype", None))
+            failed["b_dtype"] = dtype_label(getattr(b, "dtype", None))
+            failed["compute_path"] = path
+            return failed
 
         def one():
             if path == "emulated":
@@ -291,11 +372,34 @@ class TorchLiveRunner:
         if self.sampler and self.sampler.started is not None:
             sampler_t0 = cell_t0 - self.sampler.started
         timed_reps = max(5, int(reps))
+        deep_size = int(size) >= 4096
+        if deep_size:
+            timed_reps = max(11, timed_reps)
         for _ in range(timed_reps):
-            times.append(_time_op(torch, op))
+            if not deep_size:
+                times.append(_time_op(torch, op))
+                continue
+            # Deep tier: keep each rep long enough that launch noise is small,
+            # then report the per-op time so throughput stays comparable.
+            spent = 0.0
+            loops = 0
+            while spent < 0.05 and loops < 64:
+                spent += _time_op(torch, op)
+                loops += 1
+            times.append(spent / max(loops, 1))
         stats = summarize_reps(times)
         elapsed = stats["median_s"] or 0.0
-        integer = fmt in NATIVE_INT8 and path == "native"
+        out = one()
+        dtype_error = self._dtype_mismatch(fmt, a, b, path, out)
+        if dtype_error:
+            failed = self._wall(dtype_error)
+            failed["a_dtype"] = dtype_label(getattr(a, "dtype", None))
+            failed["b_dtype"] = dtype_label(getattr(b, "dtype", None))
+            failed["out_dtype"] = dtype_label(getattr(out, "dtype", None))
+            failed["compute_path"] = "torch.matmul" if path != "native" or fmt not in NATIVE_INT8 + NATIVE_FP8 else (
+                "torch._int_mm" if fmt in NATIVE_INT8 else "torch._scaled_mm")
+            return failed
+        integer = integer_format(fmt) and path == "native"
         rate = throughput(int(size), elapsed, integer=integer, inner_iters=inner)
         power = None
         power_note = None
@@ -330,4 +434,35 @@ class TorchLiveRunner:
             "reps": timed_reps,
             "inner_iters": inner,
             "stage": stage,
+            "layout": cell.get("layout"),
+            "a_dtype": dtype_label(getattr(a, "dtype", None)),
+            "b_dtype": dtype_label(getattr(b, "dtype", None)),
+            "out_dtype": dtype_label(getattr(out, "dtype", None)),
+            "compute_path": (
+                "torch._int_mm" if fmt in NATIVE_INT8 and path == "native"
+                else "torch._scaled_mm" if fmt in NATIVE_FP8 and path == "native"
+                else "torch.matmul"
+            ),
         }
+
+    def _dtype_mismatch(self, fmt, a, b, path, out=None):
+        if path != "native":
+            return None
+        expected = EXPECTED_DTYPES.get(fmt)
+        if not expected:
+            return None
+        for label, tensor in (("a", a), ("b", b)):
+            got = dtype_label(getattr(tensor, "dtype", None))
+            if got and got not in expected:
+                return (
+                    f"{fmt} cell used {label}_dtype {got}, expected one of "
+                    + ", ".join(expected)
+                )
+        if out is not None and fmt in NATIVE_FLOAT:
+            got = dtype_label(getattr(out, "dtype", None))
+            if got and got not in expected:
+                return (
+                    f"{fmt} cell used out_dtype {got}, expected one of "
+                    + ", ".join(expected)
+                )
+        return None
