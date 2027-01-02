@@ -600,6 +600,14 @@ def test_pinned_census_fails_more_than_ten_percent_below(tmp_path):
 
     reference = load_reference()
     assert reference["provenance"] == "hand-run, owner rig"
+    assert reference["fail_below_fraction"] == 0.9
+    assert "90%" in reference["tolerance"]
+    gated = {cell["id"]: cell["metric"] for cell in reference["cells"] if cell.get("gate")}
+    assert gated["fp16/2048^3/NN"] == 110.6
+    assert gated["fp16/2048^3/NT"] == 111.7
+    assert gated["fp16/2048^3/TN"] == 108.5
+    assert gated["fp16/2048^3/TT"] == 38.25
+    assert gated["fp16/4096^3/NN"] == 100.8
     good = [
         {"id": cell["id"], "metric": cell["metric"], "status": "ok"}
         for cell in reference["cells"]
@@ -609,6 +617,8 @@ def test_pinned_census_fails_more_than_ten_percent_below(tmp_path):
     low[0]["metric"] = reference["cells"][0]["metric"] * 0.89
     report = compare_pinned(reference, low)
     assert report["ok"] is False
+    assert report["fail_below_fraction"] == 0.9
+    assert "90%" in report["tolerance"]
     path = tmp_path / "low.json"
     path.write_text(json.dumps(low), encoding="utf-8")
     assert main(["--pinned", "--measurements", str(path)]) == 1

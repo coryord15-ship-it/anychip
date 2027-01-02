@@ -6,7 +6,8 @@
   "stack": "torch 2.11+rocm7.2",
   "layout": "NN",
   "fail_below_fraction": 0.9,
-  "note": "Hand-measured census on the owner rig. The pinned regression fails when the engine lands more than 10% below these numbers.",
+  "tolerance": "A gated cell fails when the engine metric is below 90% of the hand number (more than 10% under). The floor is hand_metric * 0.9.",
+  "note": "Hand-measured census on the owner rig. The pinned regression fails when a gated cell lands more than 10% below these numbers.",
   "cells": [
     {
       "id": "fp16/4096^3/NN",
@@ -85,6 +86,62 @@
       "metric": 118.9,
       "metric_unit": "TFLOP/s",
       "gate": false
+    },
+    {
+      "id": "fp16/2048^3/NN",
+      "format": "fp16",
+      "m": 2048,
+      "n": 2048,
+      "k": 2048,
+      "layout": "NN",
+      "metric": 110.6,
+      "metric_unit": "TFLOP/s",
+      "sclk_mhz": 2523,
+      "measured": "2027-01-01",
+      "lane": "hand torch",
+      "gate": true
+    },
+    {
+      "id": "fp16/2048^3/NT",
+      "format": "fp16",
+      "m": 2048,
+      "n": 2048,
+      "k": 2048,
+      "layout": "NT",
+      "metric": 111.7,
+      "metric_unit": "TFLOP/s",
+      "sclk_mhz": 2523,
+      "measured": "2027-01-01",
+      "lane": "hand torch",
+      "gate": true
+    },
+    {
+      "id": "fp16/2048^3/TN",
+      "format": "fp16",
+      "m": 2048,
+      "n": 2048,
+      "k": 2048,
+      "layout": "TN",
+      "metric": 108.5,
+      "metric_unit": "TFLOP/s",
+      "sclk_mhz": 2523,
+      "measured": "2027-01-01",
+      "lane": "hand torch",
+      "gate": true
+    },
+    {
+      "id": "fp16/2048^3/TT",
+      "format": "fp16",
+      "m": 2048,
+      "n": 2048,
+      "k": 2048,
+      "layout": "TT",
+      "metric": 38.25,
+      "metric_unit": "TFLOP/s",
+      "sclk_mhz": 2523,
+      "measured": "2027-01-01",
+      "lane": "hand torch",
+      "gate": true
     }
   ]
 }

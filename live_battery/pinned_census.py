@@ -1,7 +1,8 @@
 """Pinned GEMM census against the owner-rig hand numbers.
 
-`anychip census --pinned` reruns the four 4096^3 cells and fails when a
-measured rate is more than 10% below the committed hand-run reference.
+`anychip census --pinned` reruns the gated hand cells and fails when a
+measured rate is below 90% of the committed hand-run reference
+(more than 10% under). The tolerance is printed with the result.
 """
 from __future__ import annotations
 
@@ -55,7 +56,15 @@ def compare_pinned(reference, measurements):
             "blas_backend": measured.get("blas_backend"),
             "hipblaslt_workspace_kib": measured.get("hipblaslt_workspace_kib"),
         })
-    return {"ok": not failed, "cells": rows, "provenance": reference.get("provenance")}
+    return {
+        "ok": not failed,
+        "cells": rows,
+        "provenance": reference.get("provenance"),
+        "fail_below_fraction": fraction,
+        "tolerance": reference.get("tolerance") or (
+            "A gated cell fails when the engine metric is below "
+            f"{fraction:.0%} of the hand number."),
+    }
 
 
 def measure_pinned(runner, reference):
@@ -105,6 +114,8 @@ def main(argv=None):
         print(json.dumps(report, indent=2, sort_keys=True))
     else:
         print(f"pinned census ({report['provenance']})")
+        print(f"tolerance: {report['tolerance']}")
+        print(f"fail_below_fraction: {report['fail_below_fraction']}")
         for row in report["cells"]:
             mark = "ok" if row["ok"] else "FAIL"
             print(
