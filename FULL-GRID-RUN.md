@@ -128,3 +128,7 @@ A WONT does not close a cell. Every WONT is attempted on the emulation path:
 - Emulation also fails -> only then does the cell close, tagged **NO PATH**, with both failures (native error + emulation error) recorded.
 
 The ladder for every processor x format cell: attempt native/built -> if WONT, attempt emulation -> if that fails, NO PATH. Nothing ends at WONT. Tonight's standing WONTs (5700 XT and iGPU torch segfaults; FNUZ HIPBLAS_STATUS_NOT_SUPPORTED on the 9070 XT) are owed emulation attempts under this rule.
+
+## Sizes run massive (Cory, Jan 2, 2027)
+
+Toy shapes flatter everything. Every format's size ladder runs from small up to MASSIVE - as large as the processor's memory honestly holds (9070 XT 16 GB, 5700 XT 8 GB, iGPU shared RAM, CPU system RAM), shapes scaled by the format's element width. Small sizes stay as bottom rungs, but no grade rests on small shapes alone: cache cliffs, bandwidth walls, throttling, and allocator behavior only exist at scale. Where a format/processor stops being able to go bigger, the size it died at is recorded as part of the result.
