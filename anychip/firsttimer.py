@@ -56,6 +56,11 @@ def build_parser():
         help="skip the RUNBOOK live GPU sequence",
     )
     parser.add_argument(
+        "--quick",
+        action="store_true",
+        help="stage-0 live pass only; default is the full measured battery",
+    )
+    parser.add_argument(
         "--out",
         default=None,
         help="results directory (default: results/first-timer/<UTC timestamp>)",
@@ -167,6 +172,15 @@ def render_summary_md(summary):
         f"Started: {summary.get('started')}",
         f"Finished: {summary.get('finished')}",
         f"Result: {'pass' if summary.get('ok') else 'fail'}",
+        f"Stage: {summary.get('stage')}",
+        (
+            "Cells: measured {measured}, emulated {emulated}, "
+            "skipped {skipped}, wall {wall}".format(
+                **(summary.get("counts") or {
+                    "measured": 0, "emulated": 0, "skipped": 0, "wall": 0}))
+        ),
+        f"Duration_s: {summary.get('duration_s')}",
+        f"Power samples: {summary.get('power_samples')}",
         "",
         "Steps:",
     ]
@@ -330,6 +344,27 @@ class FirstTimerRun:
         )
         summary["device_class"] = self.device_class
         summary["device_note"] = self.device_note
+        live_summary = {}
+        if self.out is not None:
+            live_path = Path(self.out) / "run-live" / "summary.json"
+            if live_path.is_file():
+                try:
+                    live_summary = json.loads(
+                        live_path.read_text(encoding="utf-8"))
+                except json.JSONDecodeError:
+                    live_summary = {}
+        counts = live_summary.get("counts") or {}
+        summary["stage"] = live_summary.get("stage") or (
+            "stage-0" if getattr(self.args, "quick", False) else (
+                "skipped" if self.args.no_live else "full"))
+        summary["counts"] = {
+            "measured": counts.get("measured", 0),
+            "emulated": counts.get("emulated", 0),
+            "skipped": counts.get("skipped", 0),
+            "wall": counts.get("wall", 0),
+        }
+        summary["duration_s"] = live_summary.get("duration_s")
+        summary["power_samples"] = live_summary.get("power_samples") or 0
         if self.out is not None:
             write_summary(self.out, summary)
             self.log("")
@@ -533,14 +568,15 @@ class FirstTimerRun:
                     "--device", self.device, "--out", str(self.out / "plan"),
                 ],
             )
-            # anychip run --live is a real CLI flag. Dry-run is the default.
-            self.run_step(
-                "runbook-run-live",
-                [
-                    anychip, "run", "--live", "--catalog", "planned",
-                    "--device", self.device, "--out", str(self.out / "run-live"),
-                ],
-            )
+            # Default live path is the full measured battery. --quick
+            # keeps the stage-0 validity and census pass.
+            live_cmd = [
+                anychip, "run", "--live", "--catalog", "planned",
+                "--device", self.device, "--out", str(self.out / "run-live"),
+            ]
+            if self.args.quick:
+                live_cmd.append("--quick")
+            self.run_step("runbook-run-live", live_cmd)
         else:
             note = "no device id was available"
             self.skip("runbook-inventory", "anychip inventory --device <id>", note)

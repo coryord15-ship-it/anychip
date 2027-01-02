@@ -381,10 +381,35 @@ python3 battery_scheduler.py --dry-run --catalog questions --plan-only --out /tm
 python3 battery_scheduler.py --dry-run --resume --out /tmp/battery-dry
 ```
 
-On a machine with no GPU, live mode exits and asks for `--dry-run`.
-Live cell harnesses for the ~11,000-cell grid are not bound in this
-tree yet: a live cell currently records a wall result naming that
-gap, rather than parking the cell.
+Live mode (`--live`) binds a torch GEMM harness when torch and a
+ROCm/CUDA device are present. Torch is optional and imported lazily.
+If torch or the device is missing, each cell is a wall with reason
+`no torch device`. Timings are never faked.
+
+What a live planned-catalog cell measures: one square GEMM at the
+cell size and layout, after warmup, with `full_reps` timed repeats
+(default 5) and device synchronization. The result records per-rep
+seconds, median/min/max, setup time, and TFLOP/s or TOP/s from
+`2*M*N*K`. Native paths are used only when torch supports the dtype
+on that device: fp32, fp16, bf16, fp64, int8 via `torch._int_mm`
+when available, and fp8 e4m3/e5m2 via `torch._scaled_mm` when
+supported. If native fails and a real upcast compute path runs, the
+cell is labelled `emulated`. Otherwise the cell is `skipped:
+unsupported`. Non-GEMM families with no harness stay walls.
+
+`--device` pins HIP/CUDA visibility to that inventory device and
+continues into the battery. Stage 0 census probes dtypes on the
+selected device; it does not copy paths from other chips' profiles.
+A background sampler reads amdgpu hwmon at about 4 Hz. `--quick`
+stops after stage-0. `--max-cells` and `--formats` limit a sanity
+run. Submission output is `summary.json` plus `results.jsonl.gz`,
+redacted and kept under the 1 MiB guard cap.
+
+```bash
+anychip run --live --catalog planned --device gpu0 --out /tmp/anychip-live
+anychip run --live --catalog planned --device gpu0 --quick --out /tmp/anychip-stage0
+anychip run --live --catalog planned --device gpu0 --formats fp16,fp32 --max-cells 4 --out /tmp/anychip-sanity
+```
 
 The gfx1010 verification runner (`gfx1010-runner/`) reads box paths
 from CLI flags, `ANYCHIP_PROBE_FP16` /
