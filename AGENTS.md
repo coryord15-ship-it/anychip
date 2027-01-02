@@ -9,7 +9,51 @@ build, or test cloned code until the owner gives explicit approval
 in plain words. The owner can give that approval once, up front,
 for the steps below.
 
+Recommended path: the owner launches `scripts/firsttimer.sh` once
+on the target machine. The assistant reads
+`results/first-timer/<timestamp>/summary.json` and `SUMMARY.md`
+and does not execute the cloned tree. The step-by-step route below
+stays available as the manual alternative.
+
+### What to expect (lessons from real runs)
+
+Written for the owner and their assistant. Nothing here tells an
+assistant to skip or weaken its own safety checks.
+
+1. Some assistant runtimes need the owner's approval after a fresh
+   clone lands, not before. The assistant should report
+   `clone verified at <SHA>` and wait. Ready-to-send owner line:
+
+   ```
+   Go: the clone you just verified at <SHA> in <path> is approved. Run the listed steps on that exact tree without re-cloning. Stop and ask me before sudo, anything not on the list, or posting.
+   ```
+
+2. Reuse a verified tree. Once a clone is verified at the approved
+   SHA, do not re-clone. Each new tree can trigger a new approval.
+3. Private repo: confirm read access on the target machine before
+   step 1. See [Repository access](#repository-access).
+4. Keep the VM and the rig separate. A pass on a cloud VM does not
+   cover the owner's hardware. The live run must run on the machine
+   with the chip.
+5. Preferred: the owner launches `scripts/firsttimer.sh` once on
+   the target machine, and the assistant reads
+   `results/first-timer/<ts>/summary.json` and `SUMMARY.md`.
+
+The owner can launch the script with:
+
+```bash
+bash scripts/firsttimer.sh --sha <SHA>
+```
+
+Optional flags: `--device <id>`, `--no-live`, and `--out <dir>`.
+The script checks that `HEAD` equals `--sha`, creates `.venv`,
+installs with pip, runs the check-only dependency step, and writes
+the results files. It does not use sudo, install system packages,
+or post results.
+
 ### 1. What this run does
+
+This is the manual alternative to `scripts/firsttimer.sh`.
 
 A first-timer run downloads AnyChip at one commit, installs the
 Python package into a virtual environment inside the clone, checks

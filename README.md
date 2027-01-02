@@ -21,8 +21,11 @@ and aren't promises about yours. On your hardware the tools start from
 If an AI assistant will run these steps, the owner and the assistant
 should read
 [Running AnyChip with an AI assistant](AGENTS.md#running-anychip-with-an-ai-assistant)
-first. The owner can approve the listed steps for one pinned commit
-before install or tests.
+first. The preferred path is for the owner to launch
+`bash scripts/firsttimer.sh --sha <SHA>` once on the target machine;
+the assistant then reads `results/first-timer/<timestamp>/summary.json`
+and `SUMMARY.md`. The owner can also approve the listed manual steps
+for one pinned commit before install or tests.
 
 Repository access: this repository may be private, and cloning
 needs read access. The owner can use `gh auth login`, a read-only
