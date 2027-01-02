@@ -9,7 +9,7 @@ running from stalled. A lane reports its result count by printing a final
 line of the form:  CELLS <n>
 Re-running the driver resumes: lanes already done are skipped.
 """
-import json, os, subprocess, sys, threading, time
+import json, os, subprocess, sys, threading, time  # noqa: F401  (threading used by save())
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FG = os.path.join(ROOT, "full_grid")
@@ -31,11 +31,15 @@ def load(path, default):
         return default
 
 
+_save_lock = threading.Lock()
+
+
 def save(state):
-    tmp = STATE + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(state, f, indent=1)
-    os.replace(tmp, STATE)
+    with _save_lock:
+        tmp = f"{STATE}.{os.getpid()}.{threading.get_ident()}.tmp"
+        with open(tmp, "w") as f:
+            json.dump(state, f, indent=1)
+        os.replace(tmp, STATE)
 
 
 def main():
