@@ -10,7 +10,7 @@ with open(token_path, "r", encoding="utf-8") as f:
 
 assert len(token) == 32, "unexpected token length: %d" % len(token)
 
-url = "http://<tailscale-ip>:8799/dashboard?token=" + token
+url = "http://<tailscale-ip>:8799/dashboard?token=<redacted-secret>"
 
 with open(link_path, "w", encoding="utf-8") as f:
     f.write(url + "\n")

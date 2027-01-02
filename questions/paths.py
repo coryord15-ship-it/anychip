@@ -29,13 +29,8 @@ SEARCH_DIRS = (
 
 
 def repo_root():
-    env = os.environ.get("ANYCHIP_ROOT")
-    if env:
-        return Path(env)
-    for cand in ROOT_CANDIDATES:
-        if (cand / "dtype_registry.json").is_file():
-            return cand
-    return HERE.parent
+    from data_files import repo_root as locate_root
+    return locate_root()
 
 
 def fixture_dir(root=None):

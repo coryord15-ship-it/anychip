@@ -29,8 +29,8 @@ before the package is installed). The assistant then reads
 The owner can also approve the listed manual steps for one pinned
 commit before install or tests.
 
-Repository access: this repository may be private, and cloning
-needs read access. The owner can use `gh auth login`, a read-only
+Repository access: this repository is public. Cloning does not
+need a token. The owner can use `gh auth login`, a read-only
 deploy key for that one machine (`ssh-keygen -t ed25519`, add it
 as a deploy key with write access unchecked, then clone over SSH),
 or a fine-grained personal access token limited to this repository

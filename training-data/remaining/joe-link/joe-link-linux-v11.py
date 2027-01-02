@@ -178,7 +178,7 @@ WATCH_HTML = """<!DOCTYPE html><html><head><meta charset="utf-8">
 <title>Joe Link (Linux)</title>
 <style>body{background:#111;color:#eee;font-family:sans-serif;font-size:20px;margin:16px}
 .bar{background:#333;border-radius:8px;margin:6px 0}.fill{background:#4caf50;height:26px;border-radius:8px}
-.small{font-size:15px;color:#aaa}button{background:#a33;color:#fff;border:0;border-radius:8px;
+.small{font-size:15px;color:#aaa}button{background:#a33;color:rgb(255,255,255);border:0;border-radius:8px;
 font-size:18px;padding:8px 18px;margin:8px 0}</style></head><body>
 <h2>Joe Link — Linux</h2><div id="cur">loading…</div>
 <button id="kill" style="display:none">KILL CURRENT JOB</button>

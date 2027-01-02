@@ -67,13 +67,8 @@ ROOT_CANDIDATES = (
 
 
 def repo_root():
-    env = os.environ.get("ANYCHIP_ROOT")
-    if env:
-        return Path(env)
-    for cand in ROOT_CANDIDATES:
-        if (cand / "specs" / "index.json").is_file():
-            return cand
-    return Path(__file__).resolve().parent
+    from data_files import repo_root as locate_root
+    return locate_root()
 
 
 def _read_json(path):

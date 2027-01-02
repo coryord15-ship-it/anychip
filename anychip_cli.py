@@ -266,10 +266,12 @@ def main(argv=None):
     gaps.add_argument("device", help="gfx1201, gfx1010, 9900x3d, or SKU slug")
     gaps.add_argument("--json", action="store_true",
                       help="print the gaps object as JSON")
-    gaps.add_argument("--out", default="reports",
-                      help="directory for the JSON record (default reports)")
+    gaps.add_argument("--out", default="results",
+                      help="directory for the JSON record (default results)")
     gaps.add_argument("--no-write", action="store_true",
                       help="print only; do not write the JSON record")
+    gaps.add_argument("--update-committed", action="store_true",
+                      help="maintainer: write the tracked reports/gaps file")
 
     fix = sub.add_parser(
         "fixpack",
@@ -451,7 +453,7 @@ def main(argv=None):
         return 0
     if raw and raw[0] in ("plan", "run", "submit", "confirm", "mcp",
                           "chip", "coverage", "validate", "post", "findings",
-                          "compare", "deps", "firsttimer", "soak"):
+                          "compare", "deps", "firsttimer", "soak", "suggest"):
         cmd, rest = raw[0], raw[1:]
         if rest and rest[0] == "--":
             rest = rest[1:]
@@ -476,6 +478,9 @@ def main(argv=None):
         if cmd == "soak":
             from live_battery import soak as soak_cli
             return soak_cli.main(rest)
+        if cmd == "suggest":
+            from live_battery import suggest as suggest_cli
+            return suggest_cli.main(rest)
         if cmd == "plan":
             return driver_cli.cmd_plan(rest)
         if cmd == "run":
@@ -547,6 +552,7 @@ def main(argv=None):
             "--out", args.out,
             *(["--json"] if args.json else []),
             *(["--no-write"] if args.no_write else []),
+            *(["--update-committed"] if args.update_committed else []),
         ])
     if args.command == "fixpack":
         argv_fix = []

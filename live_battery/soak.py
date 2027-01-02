@@ -149,59 +149,9 @@ def run_cell(cell, *, runner=None):
         outcome = run_question(question, runner=runner)
         outcome["cell_id"] = cell["id"]
         return outcome
-    if cell.get("processor") == "cpu-9900x3d" and cell.get("backend") in (
-            "torch-cpu", "numpy-openblas", "onednn"):
-        from live_battery.cpu_lane import run_cpu_gemm
-        outcome = run_cpu_gemm(
-            cell.get("format") or "fp32",
-            backend=cell.get("backend"),
-            pin=bool(cell.get("pin_ccd")) or os.environ.get("ANYCHIP_PIN_CCD") == "1",
-        )
-        outcome["cell_id"] = cell["id"]
-        return outcome
-    if cell.get("processor") == "gfx1036" and cell.get("backend") == "torch":
-        from live_battery.igpu_lane import run_igpu_gemm
-        from live_battery.runner import import_torch
-        outcome = run_igpu_gemm(import_torch(), fmt=cell.get("format") or "fp32")
-        outcome["cell_id"] = cell["id"]
-        return outcome
+    if cell.get("kind") == "grid":
+        return _run_grid_cell(cell, runner=runner)
     planned = cell.get("planned_status")
-    if planned == "not-applicable" or cell.get("run_path") == "not-applicable":
-        return {
-            "cell_id": cell["id"],
-            "status": "not-applicable",
-            "coverage_status": "not-applicable",
-            "run_path": "not-applicable",
-            "wall_reason": cell.get("reason"),
-            "metric": None,
-        }
-    if (
-        runner is not None
-        and cell.get("backend") == "torch"
-        and cell.get("processor") == "gfx1201"
-        and cell.get("format") in (
-            "fp16", "fp32", "bf16", "fp64", "int8", "fp8_e4m3", "fp8_e5m2")
-        and cell.get("input_set") == "normal"
-    ):
-        spec = {
-            "id": cell["id"],
-            "format": cell["format"],
-            "family": "pick_atlas",
-            "layout": "NN",
-        }
-        outcome = dict(runner.run(spec, size=32, reps=5, stage=2))
-        outcome["cell_id"] = cell["id"]
-        if outcome.get("status") == "ok" and outcome.get("run_path") == "emulated" and outcome.get("verified"):
-            outcome["coverage_status"] = "emulated"
-        elif outcome.get("status") == "ok":
-            outcome["coverage_status"] = "measured"
-            outcome["device_run"] = True
-            outcome["device_cell_id"] = cell["id"]
-        elif outcome.get("status") in ("needs-emulation", "not-applicable"):
-            outcome["coverage_status"] = outcome.get("status")
-        else:
-            outcome["coverage_status"] = "wall"
-        return outcome
     status = planned if planned in (
         "needs-executor", "needs-emulation", "not-applicable") else "needs-executor"
     return {
@@ -212,6 +162,81 @@ def run_cell(cell, *, runner=None):
         "wall_reason": cell.get("reason") or "no executor for this combination yet",
         "metric": None,
     }
+
+
+def _logged(cell, status, reason):
+    return {
+        "cell_id": cell["id"],
+        "status": status,
+        "coverage_status": status,
+        "run_path": cell.get("run_path"),
+        "wall_reason": reason,
+        "metric": None,
+        "processor": cell.get("processor"),
+        "format": cell.get("format"),
+        "input_set": cell.get("input_set"),
+        "backend": cell.get("backend"),
+        "lane": cell.get("backend"),
+    }
+
+
+def _run_grid_cell(cell, *, runner=None):
+    processor = cell.get("processor")
+    fmt = cell.get("format")
+    inputs = cell.get("input_set")
+    backend = cell.get("backend")
+    planned = cell.get("planned_status")
+    if planned == "not-applicable" or cell.get("run_path") == "not-applicable":
+        return _logged(cell, "not-applicable", cell.get("reason"))
+    if inputs not in (None, "normal"):
+        return _logged(
+            cell, "needs-executor",
+            f"input set {inputs} is planned for {processor}/{fmt}/{backend} and has no generator yet")
+    if processor == "cpu-9900x3d" and backend in ("torch-cpu", "numpy-openblas", "onednn"):
+        from live_battery.cpu_lane import run_cpu_gemm
+        outcome = run_cpu_gemm(
+            fmt,
+            backend=backend,
+            pin=bool(cell.get("pin_ccd")) or os.environ.get("ANYCHIP_PIN_CCD") in ("1", "cache", "frequency"),
+            ccd=os.environ.get("ANYCHIP_PIN_CCD") if os.environ.get("ANYCHIP_PIN_CCD") in ("cache", "frequency") else "cache",
+        )
+        outcome["cell_id"] = cell["id"]
+        outcome["lane"] = backend
+        outcome.setdefault("wall_reason", cell.get("reason"))
+        return outcome
+    if processor == "gfx1036" and backend == "torch":
+        from live_battery.igpu_lane import run_igpu_gemm
+        from live_battery.runner import import_torch
+        outcome = run_igpu_gemm(import_torch(), fmt=fmt, processor=processor)
+        outcome["cell_id"] = cell["id"]
+        outcome["lane"] = backend
+        return outcome
+    if processor in ("gfx1201", "gfx1010") and backend == "torch" and runner is not None:
+        spec = {
+            "id": cell["id"],
+            "format": fmt,
+            "family": "pick_atlas",
+            "layout": "NN",
+        }
+        outcome = dict(runner.run(spec, size=32, reps=5, stage=2))
+        outcome["cell_id"] = cell["id"]
+        outcome["lane"] = backend
+        if outcome.get("status") == "emulated" and (outcome.get("emulation") or {}).get("verified"):
+            outcome["coverage_status"] = "emulated"
+            outcome["device_run"] = False
+        elif outcome.get("status") == "ok":
+            outcome["coverage_status"] = "measured"
+            outcome["device_run"] = True
+            outcome["device_cell_id"] = cell["id"]
+        elif outcome.get("status") in ("needs-emulation", "not-applicable"):
+            outcome["coverage_status"] = outcome.get("status")
+        else:
+            outcome["coverage_status"] = "wall"
+            outcome["wall_reason"] = outcome.get("wall_reason") or cell.get("reason")
+        return outcome
+    status = planned if planned in (
+        "needs-executor", "needs-emulation", "not-applicable") else "needs-executor"
+    return _logged(cell, status, cell.get("reason") or "no executor for this combination yet")
 
 
 def thermal_pause(hwmon, edge_c, junction_c, power_w):
@@ -299,14 +324,21 @@ def soak_cycle(out_dir, queue, *, runner=None, max_cells=None, hwmon=None,
         f"# Soak cycle {cycle}",
         "",
         f"Coverage: {report['covered']} / {report['planned']} ({report['percent']:.2f}%)",
-        "Coverage counts only measured cells and verified emulated cells.",
+        "Coverage counts only measured native cells. Emulated cells are reported separately and are not native coverage.",
         f"computed: {report['status_counts'].get('computed', 0)}",
         f"needs-executor: {report['status_counts'].get('needs-executor', 0)}",
         f"needs-emulation: {report['status_counts'].get('needs-emulation', 0)}",
         f"Status counts: {json.dumps(report['status_counts'], sort_keys=True)}",
+        "Counts per lane: " + json.dumps(
+            {
+                lane: bucket.get("planned", 0)
+                for lane, bucket in (report.get("by_axis") or {}).get("lane", {}).items()
+            },
+            sort_keys=True,
+        ),
         f"Executor todo: {todo['n_questions']}",
         "",
-        "Coverage is the share of the planned grid that was measured or verified emulated.",
+        "Coverage is the share of the planned grid that was measured on the native path.",
         "Computed, needs-executor, and needs-emulation are reported separately.",
         "Uncovered combinations run first.",
         "This run does not post.",
@@ -359,12 +391,15 @@ def main(argv=None):
     parser.add_argument("--power-w", type=float, default=400.0)
     parser.add_argument(
         "--pin-ccd",
-        action="store_true",
-        help="pin the CPU lane to the X3D cache CCD and record the CPU list",
+        nargs="?",
+        const="cache",
+        choices=("cache", "frequency"),
+        default=None,
+        help="pin each CPU cell to the X3D cache CCD or the frequency CCD, then restore affinity",
     )
     args = parser.parse_args(argv)
     if args.pin_ccd:
-        os.environ["ANYCHIP_PIN_CCD"] = "1"
+        os.environ["ANYCHIP_PIN_CCD"] = args.pin_ccd
     formats = None
     if args.formats:
         formats = [part.strip() for part in args.formats.split(",") if part.strip()]

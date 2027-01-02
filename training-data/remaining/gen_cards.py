@@ -222,7 +222,7 @@ CARDS.append(dict(
  "glow is an emissive mask (§3e, §4), not geometry, so it survives every animation."),
  parts=[
   ("Head", [
-   "base color: soot-black fur `#2E2A26`, muzzle nearly bare, skin dark grey under the soot",
+   "base colour: soot-black fur `#2E2A26`, muzzle nearly bare, skin dark grey under the soot",
    "eyes: amber-orange `#D88A1E`, small, set high on the skull, catchlight only",
    "ears: rounded, thin, nearly bare; the rim carries the dull ember glow",
    "teeth: incisors pale, edges soot-stained from charcoal *(derived)*",
@@ -231,14 +231,14 @@ CARDS.append(dict(
    "function: a scent-and-heat instrument — the nose reads warm ash for buried coal, the glowing ear rims are the heat the animal cannot hide",
   ]),
   ("Body", [
-   "base color: fur anchor `#2E2A26` (full ramp §3b)",
+   "base colour: fur anchor `#2E2A26` (full ramp §3b)",
    "markings: ash dust greying the lower flanks and belly where it beds in warm ash *(derived)*",
    "proportions: long and low, and PLUMP — rounder through the ribs and belly than any sibling rat; shoulders hunched higher than the hips",
    "asymmetry: a pale ash handprint-shaped dust patch on the LEFT flank *(derived)*",
    "function: a coal-store body — the plumpness is fuel and insulation, an animal that carries its winter in its belly",
   ]),
   ("Legs", [
-   "base color: fur shortest here, soot-black darkening to bare dark skin at the feet",
+   "base colour: fur shortest here, soot-black darkening to bare dark skin at the feet",
    "proportions: short; forelegs shorter than the folded hind legs",
    "function: low stance for flues, ash pits, and the gaps under forge stone",
   ]),
@@ -248,14 +248,14 @@ CARDS.append(dict(
    "function: grip on hot stone and digging through ash and clinker for coal",
   ]),
   ("Tail", [
-   "base color: dark naked skin, deep `#241F1C` *(derived)* → anchor soot-grey *(derived from the fur anchor)* → paler toward the tip *(derived)*",
+   "base colour: dark naked skin, deep `#241F1C` *(derived)* → anchor soot-grey *(derived from the fur anchor)* → paler toward the tip *(derived)*",
    "surface: ringed in fine segments, fully naked, never furred",
    "proportions: near body length again behind the rump, trailing straight back on the ground",
    "asymmetry: one healed nick on the RIGHT side, mid-tail *(derived)*",
    "function: counterweight for the low scramble and a ground-feeler dragging through ash *(derived)*",
   ]),
   ("Ears", [
-   "base color: nearly bare dark skin over the rodent detail set",
+   "base colour: nearly bare dark skin over the rodent detail set",
    "glow: dull ember `#C74A1E` at the rim only — banked, breathing with the animal *(derived behavior of the locked glow)*",
    "function: the forge's tell — a smith reads a glowing ear rim in a dark flue the way a sailor reads a lamp",
   ]),
@@ -367,7 +367,7 @@ CARDS.append(dict(
  "multi-segment chain that drags; trap scars are a scar mask on the tail (§3a)."),
  parts=[
   ("Head", [
-   "base color: grey-brown fur `#6A625A`, muzzle short-furred, nose leather dark pink-grey *(derived)*",
+   "base colour: grey-brown fur `#6A625A`, muzzle short-furred, nose leather dark pink-grey *(derived)*",
    "eyes: dark `#2A2320`, small, set high on the skull, wary catchlight only",
    "ears: rounded, thin, furred outside, rims translucent when backlit",
    "teeth: clean incisors, honestly yellowed *(derived)* — never fangs",
@@ -376,14 +376,14 @@ CARDS.append(dict(
    "function: a scent instrument tuned to grain, seed, and the smell of a cat arriving",
   ]),
   ("Body", [
-   "base color: fur anchor `#6A625A`, belly anchor `#8A8078` (full ramp §3b)",
+   "base colour: fur anchor `#6A625A`, belly anchor `#8A8078` (full ramp §3b)",
    "markings: grain-dust pale dusting heaviest over the shoulders and back; belly paler, fur finer",
    "proportions: long and low, back at shin height, well-fed but not plump — leaner than the ashrat",
    "asymmetry: grain dust sits heavier on the RIGHT shoulder, the side it pushes through sacks *(derived)*",
    "function: a storage body — the granary is its larder and its fortress in one",
   ]),
   ("Legs", [
-   "base color: fur shortest here, grey-brown darkening toward the feet",
+   "base colour: fur shortest here, grey-brown darkening toward the feet",
    "proportions: short; forelegs shorter than the folded hind legs",
    "function: low stance for bins, sacks, and the gap under the granary door",
   ]),
@@ -393,7 +393,7 @@ CARDS.append(dict(
    "function: grip on floorboards and climbing the sack pile",
   ]),
   ("Tail", [
-   "base color: pink-grey anchor `#9A8A80`, darker at the base, paler toward the tip",
+   "base colour: pink-grey anchor `#9A8A80`, darker at the base, paler toward the tip",
    "surface: ringed in fine segments, fully naked, never furred",
    "proportions: near body length again behind the rump, trailing straight back",
    "markings: trap scars — pale rings and nicks along its length (locked)",
@@ -502,7 +502,7 @@ CARDS.append(dict(
  "the missing toe is geometry, fixed; ear nicks are scar masks; tail a multi-segment chain."),
  parts=[
   ("Head", [
-   "base color: sleek black fur `#2A2A2E`, muzzle short-furred, skin dark grey beneath",
+   "base colour: sleek black fur `#2A2A2E`, muzzle short-furred, skin dark grey beneath",
    "eyes: red `#A02020`, small, dry, set high on the skull — catchlight, no glow",
    "ears: rounded, thin, NICKED (locked) — multiple healed nicks along the rims",
    "teeth: incisors worn short and even *(derived)*",
@@ -511,14 +511,14 @@ CARDS.append(dict(
    "function: a scent instrument for stone dust, old bone, and the draft that means a way out",
   ]),
   ("Body", [
-   "base color: fur anchor `#2A2A2E` (full ramp §3b), sleek with a cold sheen",
+   "base colour: fur anchor `#2A2A2E` (full ramp §3b), sleek with a cold sheen",
    "markings: none sanctioned — the coat's cleanliness is the marking; tomb dust greys the feet only *(derived)*",
    "proportions: long and low, the leanest of the rat cards, shoulders hunched higher than the hips",
    "asymmetry: a single pale healed scratch across the RIGHT flank, fur parted *(derived)*",
    "function: a professional's frame — nothing carried that slows the run between bolt-holes",
   ]),
   ("Legs", [
-   "base color: fur shortest here, black darkening to bare dark skin at the feet",
+   "base colour: fur shortest here, black darkening to bare dark skin at the feet",
    "proportions: short; forelegs shorter than the folded hind legs",
    "function: low stance for crypt gaps, sarcophagus lids, and ossuary shelves",
   ]),
@@ -529,7 +529,7 @@ CARDS.append(dict(
    "function: grip on wet stone and bone; the missing toe is the receipt for a trap or a deadfall survived",
   ]),
   ("Tail", [
-   "base color: dark naked skin, anchor `#7A6A62` (full ramp §3b)",
+   "base colour: dark naked skin, anchor `#7A6A62` (full ramp §3b)",
    "surface: ringed in fine segments, fully naked, never furred",
    "proportions: near body length again behind the rump, trailing straight back",
    "asymmetry: two pale healed rings, LEFT of midline, from old traps *(derived)*",
@@ -637,7 +637,7 @@ CARDS.append(dict(
  "at the head and forequarters *(derived rig requirements from the locked phase-bite)*."),
  parts=[
   ("Head", [
-   "base color: grey vapor `#8A97A5`, thinning at the muzzle, never a solid coat color",
+   "base colour: grey vapor `#8A97A5`, thinning at the muzzle, never a solid coat color",
    "eyes: pale `#C8D8E8`, two steady points, the steadiest read in the head",
    "teeth: `#EDEAE2`, FULLY SOLID — the only solid thing in the head; canines honest, no exaggeration",
    "ears: vapor triangles, edges dissolving, held upright *(derived)*",
@@ -645,13 +645,13 @@ CARDS.append(dict(
    "function: a warmth-sense instrument — the head turns toward heat the way a compass needle turns",
   ]),
   ("Body", [
-   "base color: vapor anchor `#8A97A5` (full ramp §3b), darker along the back, paler under the belly — wolf zoning remembered, not painted",
+   "base colour: vapor anchor `#8A97A5` (full ramp §3b), darker along the back, paler under the belly — wolf zoning remembered, not painted",
    "proportions: long rangy wolf body, deep chest, tucked waist — the timber wolf's frame in weather",
    "asymmetry: the vapor tears and re-forms slowest over the RIGHT flank *(derived)*",
    "function: a hunting outline — the mist holds the shape because the shape is what hunts",
   ]),
   ("Legs", [
-   "base color: vapor thinning down the leg, dissolving into ground fog at the paws",
+   "base colour: vapor thinning down the leg, dissolving into ground fog at the paws",
    "proportions: long, digitigrade — the family's endurance legs",
    "function: silent movement; these legs make no pad-sound, which is half the dread",
   ]),
@@ -660,7 +660,7 @@ CARDS.append(dict(
    "function: they leave no tracks in mud — only a cold spot and flattened mist *(derived)*",
   ]),
   ("Tail", [
-   "base color: vapor, trailing and thinning to nothing at the tip *(derived)*",
+   "base colour: vapor, trailing and thinning to nothing at the tip *(derived)*",
    "carriage: low and level, the timber wolf's carriage in weather",
    "function: a rudder of mist — and a tell: the tail is the last part to go solid, so a solid tail means the bite is already over",
   ]),
@@ -769,7 +769,7 @@ CARDS.append(dict(
  "the exhale cycle; ice footing changes the gait, not the rig *(derived)*."),
  parts=[
   ("Head", [
-   "base color: pale coat `#CBD2D8`, muzzle fur short, nose black and wet, rime frosting the whisker bases *(derived)*",
+   "base colour: pale coat `#CBD2D8`, muzzle fur short, nose black and wet, rime frosting the whisker bases *(derived)*",
    "eyes: pale blue-grey `#8FB4C8`, forward-set under a slight brow shelf, catchlight — no glow",
    "teeth: canines long but honest, carnassial shear behind *(derived)*, no exaggeration",
    "ears: upright, thick-furred, WHOLE — no notch, ever",
@@ -778,14 +778,14 @@ CARDS.append(dict(
    "function: a scent-and-measure instrument that also breathes the terrain's cold as a short-range weapon",
   ]),
   ("Body", [
-   "base color: coat anchor `#CBD2D8`, mane anchor `#EDEEF0` at the neck (full ramp §3b)",
+   "base colour: coat anchor `#CBD2D8`, mane anchor `#EDEEF0` at the neck (full ramp §3b)",
    "markings: no saddle — the coat pales evenly; snow loads the back and mane until shaken off *(derived state)*",
    "proportions: long rangy body, deep narrow chest, waist tucked — the endurance frame, winter-built",
    "asymmetry: snow and rime load heavier on the LEFT flank after a storm crossing *(derived)*",
    "function: an endurance frame insulated for ground that hates everything on it",
   ]),
   ("Legs", [
-   "base color: coat paling down the leg toward the mane's white",
+   "base colour: coat paling down the leg toward the mane's white",
    "proportions: long, digitigrade, the family's running legs",
    "function: snow travel — the pack crosses in single file, each wolf spending the leader's broken trail *(derived)*",
   ]),
@@ -795,12 +795,12 @@ CARDS.append(dict(
    "function: spread and grip on ice and crusted snow — the terrain is half the fight and these feet are its answer",
   ]),
   ("Tail", [
-   "base color: full-length pale fur, top coat-toned, underside mane-white *(derived)*",
+   "base colour: full-length pale fur, top coat-toned, underside mane-white *(derived)*",
    "carriage: low and level — the family carriage; never up, never wagging",
    "function: a rudder at the gallop and a kept-blank signal flag, as the timber wolf's",
   ]),
   ("Mane", [
-   "base color: anchor `#EDEEF0`, the whitest zone on the animal",
+   "base colour: anchor `#EDEEF0`, the whitest zone on the animal",
    "surface: long ruff fur with rime crystals grown into it (locked) — crystals in the fur, never a crystal structure replacing fur",
    "proportions: full around the neck and cheeks, falling away at the shoulders",
    "asymmetry: crystal load heavier on the LEFT side *(derived)*",
@@ -915,7 +915,7 @@ CARDS.append(dict(
  "are masks over the bear detail set (§3a)."),
  parts=[
   ("Head", [
-   "base color: black fur `#2E2A26`, muzzle fur shorter and browner, `#6A5A48` at the muzzle",
+   "base colour: black fur `#2E2A26`, muzzle fur shorter and browner, `#6A5A48` at the muzzle",
    "eyes: small, dark brown *(derived tone within the locked palette)*, deep-set, honest and unhurried",
    "teeth: canines honest, molars flat — a berry-and-grub mouth with a swipe behind it *(derived)*",
    "ears: rounded, furred, set wide on the skull",
@@ -924,14 +924,14 @@ CARDS.append(dict(
    "function: a forager's instrument — nose first, everything else negotiable",
   ]),
   ("Body", [
-   "base color: fur anchor `#2E2A26`, shoulders gone brown toward the muzzle tone (locked transition)",
+   "base colour: fur anchor `#2E2A26`, shoulders gone brown toward the muzzle tone (locked transition)",
    "markings: the brown shoulder zone feathers into the black, never a hard edge *(derived)*",
    "proportions: bulky barrel, mass forward, fat over muscle — the good-autumn build (locked)",
    "asymmetry: the brown reaches slightly further down the LEFT shoulder *(derived)*",
    "function: a storage body — fat is winter carried on the frame, and armor over everything vital",
   ]),
   ("Legs", [
-   "base color: black fur, shortest at the lower leg",
+   "base colour: black fur, shortest at the lower leg",
    "proportions: sturdy, shorter-looking under the barrel's mass",
    "function: slope legs — berry slopes and stream banks, power at a walk, one fast swipe at the end of the front pair",
   ]),
@@ -941,7 +941,7 @@ CARDS.append(dict(
    "function: digging grubs, turning logs, and the fishing swipe at the stream",
   ]),
   ("Tail", [
-   "base color: black fur, a short stub — the bear family's tail, barely a sentence *(derived)*",
+   "base colour: black fur, a short stub — the bear family's tail, barely a sentence *(derived)*",
    "function: nearly none, and the card says so: the black bear's signals are posture and voice, not tail",
   ]),
  ],
@@ -1051,7 +1051,7 @@ CARDS.append(dict(
  "plate defense)*."),
  parts=[
   ("Head", [
-   "base color: grey-brown fur `#5A4C3E`, muzzle shorter-furred and paler under the dust",
+   "base colour: grey-brown fur `#5A4C3E`, muzzle shorter-furred and paler under the dust",
    "markings: muzzle DUSTED WHITE with licked minerals, anchor `#C8BBA8` — the dust caps the nose and lips",
    "eyes: small, dark, patient *(derived tone)*",
    "teeth: omnivore honest, grit-worn *(derived)*",
@@ -1060,14 +1060,14 @@ CARDS.append(dict(
    "function: a mineral instrument — the muzzle reads rock faces for salts the body turns to armor",
   ]),
   ("Body", [
-   "base color: fur anchor `#5A4C3E` (full ramp §3b)",
+   "base colour: fur anchor `#5A4C3E` (full ramp §3b)",
    "markings: STONE PLATES along the spine (locked) — layered, overlapping plates `#7A746C`, moss `#5A7A3A`-toned *(derived hex from the mossback lock, same moss)* in the seams",
    "proportions: massive barrel, shoulders highest, plate line raising the back silhouette further",
    "asymmetry: the largest single plate sits LEFT of the spine at the shoulders *(derived)*",
    "function: a walking geology sample — the back is quarry, armor, and age record in one",
   ]),
   ("Legs", [
-   "base color: grey-brown fur, shortest and dust-pale at the lower leg *(derived)*",
+   "base colour: grey-brown fur, shortest and dust-pale at the lower leg *(derived)*",
    "proportions: sturdy columns under the plate load",
    "function: quarry legs — rock faces, scree, and the weight of a stone roof, carried at a bear's patience",
   ]),
@@ -1077,11 +1077,11 @@ CARDS.append(dict(
    "function: grip on rock and digging at lick faces",
   ]),
   ("Tail", [
-   "base color: grey-brown fur, a short stub under the plate line's end *(derived)*",
+   "base colour: grey-brown fur, a short stub under the plate line's end *(derived)*",
    "function: negligible, as the family's tails are — posture and voice carry this bear's signals",
   ]),
   ("Stone Plates", [
-   "base color: stone anchor `#7A746C` (full ramp §3b) — grey, layered, sedimentary in read",
+   "base colour: stone anchor `#7A746C` (full ramp §3b) — grey, layered, sedimentary in read",
    "surface: crusted, cracked at the edges, moss in the seams between plates (art-locked)",
    "proportions: plates grow with age — yearlings show nubs, elders a full overlapping roof (locked growth fact)",
    "asymmetry: no two plates match; the set is a grown thing, densest and largest over the shoulders, LEFT-heaviest *(derived)*",
@@ -1202,7 +1202,7 @@ CARDS.append(dict(
  "over the bear set, and must not intersect the rear-up's arm swing *(derived rig note)*."),
  parts=[
   ("Head", [
-   "base color: dark brown fur `#3E332A`, muzzle shorter-furred, moss-flecked at the crown *(derived)*",
+   "base colour: dark brown fur `#3E332A`, muzzle shorter-furred, moss-flecked at the crown *(derived)*",
    "eyes: small, dark, deep-set, old — patience as a facial feature *(derived expression of the locked character)*",
    "teeth: massive, worn, ivory darkened with age *(derived)*",
    "maw: interior red `#8A2A20`, wet, cavernous when roaring (locked)",
@@ -1212,14 +1212,14 @@ CARDS.append(dict(
    "function: the landlord's face — built to roar a telegraph the whole clearing hears",
   ]),
   ("Body", [
-   "base color: fur anchor `#3E332A` (full ramp §3b)",
+   "base colour: fur anchor `#3E332A` (full ramp §3b)",
    "markings: moss `#5A7A3A` MATTED through the fur of the back and flanks — the forest growing on the animal (locked); the moss map is a coverage mask, densest where it sleeps *(derived expression)*",
    "proportions: enormous barrel, shoulders the widest line, mass carried like terrain",
    "asymmetry: moss coverage runs heavier on the RIGHT flank, its favored sleeping side *(derived)*",
    "function: terrain that breathes — the body's job is to make the forest itself feel owned",
   ]),
   ("Legs", [
-   "base color: dark brown fur, moss flecks fading down the leg *(derived)*",
+   "base colour: dark brown fur, moss flecks fading down the leg *(derived)*",
    "proportions: massive columns, front pair heaviest",
    "function: the charge and the swipe — and the rear-up, which puts the whole mass on the hind pair for the telegraph",
   ]),
@@ -1229,11 +1229,11 @@ CARDS.append(dict(
    "function: digging dens, turning boulders, and the swipe that ends arguments",
   ]),
   ("Tail", [
-   "base color: dark fur, a short stub lost in the moss matting *(derived)*",
+   "base colour: dark fur, a short stub lost in the moss matting *(derived)*",
    "function: negligible — this bear's signals are the roar and the skyline",
   ]),
   ("Stone Shards", [
-   "base color: stone anchor `#6B6F75` (full ramp §3b) — grey, sharp-edged",
+   "base colour: stone anchor `#6B6F75` (full ramp §3b) — grey, sharp-edged",
    "placement: the SHOULDERS only (locked signature) — natural pauldrons, never a spine row",
    "proportions: jutting, asymmetric, unique per bear (locked) — parameter scatter, never two bears alike",
    "asymmetry: the largest shard stands on the LEFT shoulder *(derived)*",
@@ -1351,7 +1351,7 @@ CARDS.append(dict(
  "*(derived from the locked telegraph)*."),
  parts=[
   ("Head", [
-   "base color: hide `#5C5348`, skin showing grey-brown at the snout, fur short and scarred across the face",
+   "base colour: hide `#5C5348`, skin showing grey-brown at the snout, fur short and scarred across the face",
    "eyes: amber `#C77B1E`, small, deep-set under a scarred brow",
    "teeth: lower tusks ivory `#D8CFB8`, FULL CRESCENTS, curved up past the snout line; uppers short whetters *(derived)*",
    "ears: small, pointed, scar-nicked *(derived)*",
@@ -1360,14 +1360,14 @@ CARDS.append(dict(
    "function: a battering ram with a plow on the front — rooting disk, crescent arguments, and the head that lowers before the charge",
   ]),
   ("Body", [
-   "base color: hide anchor `#5C5348` (full ramp §3b)",
+   "base colour: hide anchor `#5C5348` (full ramp §3b)",
    "markings: coarse dark bristle MANE along the spine, `#3A332C`; old claw-mark scars across the flank (locked) — parallel pale rakes in the hide",
    "proportions: massive wedge, shoulders the high and heavy end, rear narrower and lighter",
    "asymmetry: the flank claw-rakes run deepest on the RIGHT flank *(derived)*",
    "function: a charging frame — everything about the mass distribution exists to arrive",
   ]),
   ("Legs", [
-   "base color: hide darkening down the leg, bristle sparse",
+   "base colour: hide darkening down the leg, bristle sparse",
    "proportions: sturdy, front pair heaviest — the launch and the landing",
    "markings: forequarter scarring continues onto the front legs' tops (art-locked concentration)",
    "function: pistons for one honest straight charge, and the planted stance of an animal that has never been pushed backward",
@@ -1378,12 +1378,12 @@ CARDS.append(dict(
    "function: grip for the charge line — the pawing telegraph digs the start of it",
   ]),
   ("Tail", [
-   "base color: hide-toned, thin, dark tuft at the end *(derived)*",
+   "base colour: hide-toned, thin, dark tuft at the end *(derived)*",
    "carriage: hangs straight, switches when the pawing starts *(derived)*",
    "function: the second dial of the telegraph — tail, paw, lowered head: the three-part warning new players learn here",
   ]),
   ("Tusks", [
-   "base color: ivory anchor `#D8CFB8`, shaded at the base, worn bright at the tips *(derived ramp)*",
+   "base colour: ivory anchor `#D8CFB8`, shaded at the base, worn bright at the tips *(derived ramp)*",
    "proportions: FULL CRESCENTS (locked) — the largest tusks in the boar family, honestly grown",
    "asymmetry: the LEFT tusk carries a chip near the tip, old and worn smooth *(derived)*",
    "function: the argument at the end of the charge line, and the trophy the drops are made of",
@@ -1500,7 +1500,7 @@ CARDS.append(dict(
  "along the ridge and at the pawing hoof (§3e) *(derived rig requirements)*."),
  parts=[
   ("Head", [
-   "base color: hide `#3E332A`, the family's darkest; snout disk bare, dark, dry-rimmed *(derived)*",
+   "base colour: hide `#3E332A`, the family's darkest; snout disk bare, dark, dry-rimmed *(derived)*",
    "eyes: ember-red `#C74A1E`, small, deep-set, fixing — catchlight, no emissive",
    "teeth: tusks ivory *(derived from the family anchor `#D8CFB8`)*, mid-curve — past the brush boar's start, short of crescents *(derived)*",
    "ears: small, pointed, fringed *(derived, family pattern)*",
@@ -1508,14 +1508,14 @@ CARDS.append(dict(
    "function: a plow and a warning face — the red eyes are the last thing read before the ridge sparks",
   ]),
   ("Body", [
-   "base color: hide anchor `#3E332A` (full ramp §3b)",
+   "base colour: hide anchor `#3E332A` (full ramp §3b)",
    "markings: the ridge — metallic copper-black bristles `#8A5A34` along the spine; belly paler and sparser *(derived)*",
    "proportions: squat family wedge, heavy front, shoulder the high point",
    "asymmetry: the ridge's copper reads strongest LEFT of the spine at the shoulders *(derived)*",
    "function: a battering frame carrying a fire hazard on its back — the body is the boar, the ridge is the weather warning",
   ]),
   ("Legs", [
-   "base color: hide darkening down the leg; dust-pale in dry season *(derived state)*",
+   "base colour: hide darkening down the leg; dust-pale in dry season *(derived state)*",
    "proportions: short and sturdy, front pair heavier",
    "function: pistons for the charge — and the pawing that strikes the sparks before it",
   ]),
@@ -1524,12 +1524,12 @@ CARDS.append(dict(
    "function: grip in dry brush — and flint-work: the pawing hoof on stone is where half the sparks are born *(derived)*",
   ]),
   ("Tail", [
-   "base color: hide-toned, thin, dark tuft *(derived, family pattern)*",
+   "base colour: hide-toned, thin, dark tuft *(derived, family pattern)*",
    "carriage: switches as patience thins — the calculator's dial, as the brush boar's *(derived)*",
    "function: a mood gauge paired with the ridge: tail and sparks are the two readable dials",
   ]),
   ("Bristle Ridge", [
-   "base color: copper-black metallic, anchor `#8A5A34` over a dark base *(derived layering of the locked colors)*",
+   "base colour: copper-black metallic, anchor `#8A5A34` over a dark base *(derived layering of the locked colors)*",
    "surface: metallic sheen (metalness in the ridge zone only, §3e), bristles coarse and iron-rich",
    "sparks: `#E87A1E` (locked) — winking along the ridge as it paws; emission is VFX keyed to pawing/charge-in-dry-brush, never idle",
    "asymmetry: spark density runs highest over the LEFT shoulder *(derived)*",
@@ -1639,7 +1639,7 @@ CARDS.append(dict(
  "coverage parameter (§3d), not sculpted starvation."),
  parts=[
   ("Head", [
-   "base color: coat `#7A6A52`, muzzle shorter-furred and greying early *(derived)*",
+   "base colour: coat `#7A6A52`, muzzle shorter-furred and greying early *(derived)*",
    "eyes: brown `#5A4632`, intelligent, direct — a dog that knows what you are",
    "ears: one upright, ONE TORN (locked) — the torn ear's rim healed and ragged",
    "teeth: a dog's teeth, worn; one canine chipped *(derived)*",
@@ -1648,14 +1648,14 @@ CARDS.append(dict(
    "function: a con artist's face — the bark and the stare hold the front of a fight it never intends to have there",
   ]),
   ("Body", [
-   "base color: coat anchor `#7A6A52`, patches anchor `#4A423A` breaking the flanks and back (full ramp §3b)",
+   "base colour: coat anchor `#7A6A52`, patches anchor `#4A423A` breaking the flanks and back (full ramp §3b)",
    "markings: dark patches, asymmetric by design — no two dogs in a pack patched alike *(derived)*",
    "proportions: lean to the ribs (locked), belly tucked hard, frame a farm dog's gone rangy",
    "asymmetry: the largest dark patch sits on the RIGHT flank *(derived)*",
    "function: a hunger frame — everything spent on running the road edges and circling",
   ]),
   ("Legs", [
-   "base color: coat paling down the leg, patches ending above the knee *(derived)*",
+   "base colour: coat paling down the leg, patches ending above the knee *(derived)*",
    "proportions: dog-length, lean, digitigrade in motion read",
    "function: road legs — distance at a trot, and the circle that arrives behind you",
   ]),
@@ -1665,7 +1665,7 @@ CARDS.append(dict(
    "function: quiet on the circle, loud only when the barker wants them heard",
   ]),
   ("Tail", [
-   "base color: coat-toned, patches ending at the base *(derived)*",
+   "base colour: coat-toned, patches ending at the base *(derived)*",
    "carriage: mid-height and stiff in the encounter — never the friendly wag; a feral dog's tail is a signal to its pack, not to you *(derived)*",
    "function: pack semaphore — the circling dogs read each other by it",
   ]),
@@ -1771,7 +1771,7 @@ CARDS.append(dict(
  "in the idle — the rig's most important animation is none *(derived)*."),
  parts=[
   ("Head", [
-   "base color: black coat `#1E1E22`, muzzle fur short, nose black and cold-wet *(derived)*",
+   "base colour: black coat `#1E1E22`, muzzle fur short, nose black and cold-wet *(derived)*",
    "eyes: banked coals `#C74A1E` — low red-orange, faint emissive permitted (locked read: the eyes ARE banked coals; §3e)",
    "ears: dark, close-carried, whole — no tears, no notches *(derived)*",
    "teeth: white, even, shown only in the fight *(derived)*",
@@ -1780,13 +1780,13 @@ CARDS.append(dict(
    "function: a watchman's instrument — the head turns rarely, and the whole graveyard notices when it does",
   ]),
   ("Body", [
-   "base color: coat anchor `#1E1E22` (full ramp §3b) — unbroken black, no patches, no zoning",
+   "base colour: coat anchor `#1E1E22` (full ramp §3b) — unbroken black, no patches, no zoning",
    "proportions: long, lean, tall — the narrowest deep build in the canid cards",
    "asymmetry: a single grey hairline scar along the RIGHT shoulder, old as the stones *(derived)*",
    "function: a boundary made flesh — the body's job is to be the mound's edge, standing",
   ]),
   ("Legs", [
-   "base color: black, unbroken down the leg",
+   "base colour: black, unbroken down the leg",
    "proportions: long — the legs are most of the hound's extra height over the farm dog",
    "function: silent travel over grave turf; these legs have never been heard arriving",
   ]),
@@ -1796,11 +1796,11 @@ CARDS.append(dict(
    "function: no print left on frost, no sound on stone — the card's silence is built here *(derived)*",
   ]),
   ("Tail", [
-   "base color: black, long, carried low and still *(derived)*",
+   "base colour: black, long, carried low and still *(derived)*",
    "function: no semaphore, no wag — a guardian's tail says nothing, which is itself the message",
   ]),
   ("Collar", [
-   "base color: black iron `#3A3A40` — plain heavy band, matte, worn smooth at the throat *(derived finish)*",
+   "base colour: black iron `#3A3A40` — plain heavy band, matte, worn smooth at the throat *(derived finish)*",
    "proportions: fits close, no slack, no hang — nothing about it dangles or rings",
    "asymmetry: the band's seam sits LEFT of the throat *(derived)*",
    "function: a key worn as a collar — it opens one specific door (locked); who put it there is a quest question, not an art question",
@@ -1908,7 +1908,7 @@ CARDS.append(dict(
  "rig requirements from the locked behavior)*."),
  parts=[
   ("Head", [
-   "base color: brown fur `#7A6248`, muzzle finer and paler toward the belly tone *(derived)*",
+   "base colour: brown fur `#7A6248`, muzzle finer and paler toward the belly tone *(derived)*",
    "eyes: dark `#2A2018`, wide-set on the skull sides — prey placement, near-panoramic *(derived placement)*",
    "ears: long, upright, turning independently — always auditing the sky (locked)",
    "teeth: small honest incisors *(derived)*",
@@ -1916,14 +1916,14 @@ CARDS.append(dict(
    "function: a surveillance instrument — ears for the sky, eyes for everything, nose always sampling",
   ]),
   ("Body", [
-   "base color: fur anchor `#7A6248`, belly anchor `#C8BBA8` (full ramp §3b)",
+   "base colour: fur anchor `#7A6248`, belly anchor `#C8BBA8` (full ramp §3b)",
    "markings: belly pale, never climbing the flank; summer dust in the back fur *(derived state)*",
    "proportions: compact crouch, hindquarters the mass, shoulders light",
    "asymmetry: a faint darker saddle patch offset RIGHT of the spine *(derived)*",
    "function: a launch platform wrapped in a camouflage coat — the body's job is to be grass-colored and then gone",
   ]),
   ("Legs", [
-   "base color: fur paling toward the belly tone on the inner leg *(derived)*",
+   "base colour: fur paling toward the belly tone on the inner leg *(derived)*",
    "proportions: forelegs short and fine; hind legs long, folded, the engine of the animal",
    "function: the zigzag — hind legs built for direction changes that break a stoop's mathematics",
   ]),
@@ -1932,13 +1932,13 @@ CARDS.append(dict(
    "function: grip in grass and garden soil; silent at the freeze, loud only in the bolt's first stride",
   ]),
   ("Tail", [
-   "base color: WHITE `#EDEAE2` (locked) — the flag",
+   "base colour:rgb(255,255,255) `#EDEAE2` (locked) — the flag",
    "proportions: a small round flag, folded down at rest, flashed up on the bolt",
    "asymmetry: none — the flag is a signal, and signals are standardized *(design statement)*",
    "function: the alarm — a white flash that tells every rabbit in the field to run, and draws the eye that was meant for the body",
   ]),
   ("Ears", [
-   "base color: brown outside, pale pink-grey skin inside *(derived)*, rims thin",
+   "base colour: brown outside, pale pink-grey skin inside *(derived)*, rims thin",
    "proportions: long — the tallest part of the silhouette at rest",
    "function: radar for wings — the ears audit the sky so the eyes can work the ground",
   ]),
@@ -2046,7 +2046,7 @@ CARDS.append(dict(
  "never a magical blink — that effect belongs to the duskhare *(cross-card discipline)*."),
  parts=[
   ("Head", [
-   "base color: fur `#6A5138`, muzzle scarred and greying *(derived)*",
+   "base colour: fur `#6A5138`, muzzle scarred and greying *(derived)*",
    "eyes: one CLOUDY (locked) — milked opaque over the dark; the other clear, anchor `#5A4632`",
    "ears: long, both rims NICKED TO RIBBON (locked)",
    "teeth: incisors heavier than the meadow rabbit's, honest *(derived)*",
@@ -2055,14 +2055,14 @@ CARDS.append(dict(
    "function: a doorman's face — one eye for the world as it is, one for the world as it was, ears archiving every argument",
   ]),
   ("Body", [
-   "base color: fur anchor `#6A5138` (full ramp §3b), darker and heavier than the meadow rabbit's",
+   "base colour: fur anchor `#6A5138` (full ramp §3b), darker and heavier than the meadow rabbit's",
    "markings: scar tissue `#A89278` across the shoulders — the doorway archive; belly paler toward the family tone *(derived)*",
    "proportions: heavy through shoulders and hindquarters — bouncer-built (locked in substance)",
    "asymmetry: shoulder scars run deepest on the RIGHT *(derived)*",
    "function: a toll booth with a heartbeat — the body blocks the warren mouth by simply being most of it",
   ]),
   ("Legs", [
-   "base color: fur darkening down the leg",
+   "base colour: fur darkening down the leg",
    "proportions: forelegs stout; hind legs MASSIVE for the family — the knockback is built here",
    "function: the hind feet are the fight: boxing kicks with real knockback for its size (locked)",
   ]),
@@ -2072,11 +2072,11 @@ CARDS.append(dict(
    "function: kicking, thumping the warning, and digging the network the fight escapes through",
   ]),
   ("Tail", [
-   "base color: white flag, as the family's — greyed and dirtier than the meadow rabbit's *(derived state of the family lock `#EDEAE2`)*",
+   "base colour:rgb(255,255,255) flag, as the family's — greyed and dirtier than the meadow rabbit's *(derived state of the family lock `#EDEAE2`)*",
    "function: still the alarm flag — a doorman's flag, flown at trespassers",
   ]),
   ("Ears", [
-   "base color: fur-toned outside, scar-pale along the rims",
+   "base colour: fur-toned outside, scar-pale along the rims",
    "surface: nicked to ribbon (locked) — the rim line is a lace of healed tears",
    "function: radar that has been shot at — they still audit the sky, and the warren besides",
   ]),
@@ -2184,7 +2184,7 @@ CARDS.append(dict(
  "shadow-clean gallop *(derived)*."),
  parts=[
   ("Head", [
-   "base color: white fur `#EDEAE2`, muzzle fine white",
+   "base colour:rgb(255,255,255) fur `#EDEAE2`, muzzle fine white",
    "eyes: dark amber-brown `#5A3428`, wide-set, scanning — eyes that have seen owls (locked in substance)",
    "ears: long, white, BLACK TIPS `#2A2A2E` at the tips only (locked)",
    "teeth: honest incisors, small *(derived)*",
@@ -2192,14 +2192,14 @@ CARDS.append(dict(
    "function: a white-ground surveillance instrument — on snow, hearing arrives before seeing, and the ears know it",
   ]),
   ("Body", [
-   "base color: fur anchor `#EDEAE2` (full ramp §3b) — white over the whole body, belly the same white *(derived: the belly does not break the camouflage)*",
+   "base colour: fur anchor `#EDEAE2` (full ramp §3b) — white over the whole body, belly the same white *(derived: the belly does not break the camouflage)*",
    "markings: none — the absence of marking IS the design; a marked snow hare is a dead one *(derived ruling)*",
    "proportions: big, deep-chested, hindquarters the engine; the athlete of the family",
    "asymmetry: a single faint grey guard-hair cluster on the RIGHT flank, visible only at arm's length *(derived)*",
    "function: a white arc waiting to happen — the body is camouflage folded around a sprint",
   ]),
   ("Legs", [
-   "base color: white, unbroken down the leg",
+   "base colour:rgb(255,255,255), unbroken down the leg",
    "proportions: hind legs longest in the family; forelegs fine",
    "function: the burst — first stride is the whole top speed, on top of the snow",
   ]),
@@ -2209,11 +2209,11 @@ CARDS.append(dict(
    "function: surface area as survival — it runs on the crust that swallows its predators' paws",
   ]),
   ("Tail", [
-   "base color: white, as the body *(derived from the locked fur)*",
+   "base colour:rgb(255,255,255), as the body *(derived from the locked fur)*",
    "function: no flag contrast exists on white — the snow hare's alarm is the burst itself *(derived ruling)*",
   ]),
   ("Ears", [
-   "base color: white outside and in, black at the tips only",
+   "base colour:rgb(255,255,255) outside and in, black at the tips only",
    "proportions: long, held up and turning in the idle — auditing, as the family's ears do",
    "function: owl radar — the ears are why the eyes have only *seen* owls, never met one",
   ]),
@@ -2315,7 +2315,7 @@ CARDS.append(dict(
  "requirements)*. The light-drinking is a shader absorption parameter (§3e), not a black texture."),
  parts=[
   ("Head", [
-   "base color: deep blue-black fur `#23232E`, muzzle finer and darker still *(derived)*",
+   "base colour: deep blue-black fur `#23232E`, muzzle finer and darker still *(derived)*",
    "eyes: pale star-points `#E8E4DA` — two held stars (locked); faint emissive permitted (the eyes ARE the read; §3e)",
    "ears: LONG — the family's longest (locked in substance), edges rim-lit silver",
    "teeth: honest incisors *(derived)*",
@@ -2323,14 +2323,14 @@ CARDS.append(dict(
    "function: a dusk instrument — star-eyes for the gloaming, ears for everything the eyes give up on",
   ]),
   ("Body", [
-   "base color: fur anchor `#23232E` (full ramp §3b) — blue-black, light-drinking",
+   "base colour: fur anchor `#23232E` (full ramp §3b) — blue-black, light-drinking",
    "markings: the silver rim `#A8B8D8` lives at the silhouette edge only (locked) — in a flat modeling light it reads as a faint edge thread, never a stripe",
    "proportions: hare crouch, hindquarters the mass, shoulders light",
    "asymmetry: rim strength varies — strongest at the LEFT shoulder and ear, the side that catches the last light *(derived)*",
    "function: a shadow folded around a sprint — the body's job is to be the darkest patch in any field it crosses",
   ]),
   ("Legs", [
-   "base color: blue-black, rim-lit at the rear edges when it moves *(derived)*",
+   "base colour: blue-black, rim-lit at the rear edges when it moves *(derived)*",
    "proportions: hind legs long and folded — the blink's launch and landing gear",
    "function: door-to-door travel: shadow, shadow, shadow, gone",
   ]),
@@ -2339,11 +2339,11 @@ CARDS.append(dict(
    "function: silence built in — hunting this animal is an ear skill (locked lesson)",
   ]),
   ("Tail", [
-   "base color: dark, the flag drowned — a duskhare's tail does NOT flash white *(derived ruling, cross-card discipline: the white flag belongs to the meadow line)*",
+   "base colour: dark, the flag drowned — a duskhare's tail does NOT flash white *(derived ruling, cross-card discipline: the white flag belongs to the meadow line)*",
    "function: the alarm is silent here — a thump and a blink, no flag; the warren reads the absence *(derived)*",
   ]),
   ("Ears", [
-   "base color: blue-black outside, dark inside — no pink show-through at dusk *(derived)*",
+   "base colour: blue-black outside, dark inside — no pink show-through at dusk *(derived)*",
    "edges: silver rim-light at the ear edges (locked zone)",
    "function: the primary sense — this hare tracks and is tracked by sound (locked: hunting one teaches tracking by sound)",
   ]),
@@ -2451,7 +2451,7 @@ CARDS.append(dict(
  "like the hill is a negotiation it is winning *(derived rig requirements)*."),
  parts=[
   ("Head", [
-   "base color: shaggy coat `#9A958C`, face shorter-haired, beard pale `#D8D4CC`",
+   "base colour: shaggy coat `#9A958C`, face shorter-haired, beard pale `#D8D4CC`",
    "eyes: amber `#D8B020`, horizontal pupils *(derived)*, tollkeeper-calm",
    "horns: keratin `#6A625A`, TIGHT CURLS close to the skull (locked in substance), ridged, tips worn",
    "beard: pale anchor `#D8D4CC`, long, hill-dust in the lower strands *(derived)*",
@@ -2460,14 +2460,14 @@ CARDS.append(dict(
    "function: a forehead with opinions — the head is the path's toll booth, argument, and gate in one",
   ]),
   ("Body", [
-   "base color: coat anchor `#9A958C` (full ramp §3b), shaggy, weather-combed",
+   "base colour: coat anchor `#9A958C` (full ramp §3b), shaggy, weather-combed",
    "markings: a darker underlayer shows at the belly and legs where the shag parts *(derived)*",
    "proportions: compact, deep-chested, the mass centered — built to plant and not be moved",
    "asymmetry: the shag parts heavier over the RIGHT shoulder, the windward side on its paths *(derived)*",
    "function: a planted mass — the body's job is to be the path's current owner, visibly",
   ]),
   ("Legs", [
-   "base color: coat shortening down the leg, darker toward the hoof",
+   "base colour: coat shortening down the leg, darker toward the hoof",
    "proportions: cliff legs — longer and finer than the shag suggests, tendon-strong",
    "function: impossible footing made ordinary; these legs are why the fall is YOUR weapon-problem, not its",
   ]),
@@ -2476,11 +2476,11 @@ CARDS.append(dict(
    "function: grip on cliff paths — the hoof's edge bites stone the way a crampon wishes it could *(derived)*",
   ]),
   ("Tail", [
-   "base color: coat-toned, short, carried up-flagged as goats carry *(derived)*",
+   "base colour: coat-toned, short, carried up-flagged as goats carry *(derived)*",
    "function: a small flag of indifference — the goat's tail agrees with the goat: the path is mine",
   ]),
   ("Horns", [
-   "base color: keratin anchor `#6A625A` (full ramp §3b) — grey-brown horn, HONEST, never metal",
+   "base colour: keratin anchor `#6A625A` (full ramp §3b) — grey-brown horn, HONEST, never metal",
    "proportions: tight curls hugging the skull, mass at the base",
    "surface: growth ridges ring the curl; tips worn pale from tree diplomacy *(derived)*",
    "asymmetry: left curl tighter (see Head) — the asymmetry is in the part itself, listed here as its home",
@@ -2589,7 +2589,7 @@ CARDS.append(dict(
  "points (§3e) *(derived rig requirements)*."),
  parts=[
   ("Head", [
-   "base color: iron-grey coat `#6A6A66`, face shorter-haired, beard grey with filings",
+   "base colour: iron-grey coat `#6A6A66`, face shorter-haired, beard grey with filings",
    "eyes: amber `#D8B020`, horizontal pupils *(derived)*, tollkeeper-calm",
    "horns: DARK SWIRLED METAL `#4A4A52` (locked) — heavy curls, grown grain, nearly unbreakable (locked) and it knows it",
    "beard: grey *(derived tone between the sibling's beard and this coat)*, FULL OF IRON FILINGS (locked) — dull glitter in the strands",
@@ -2598,14 +2598,14 @@ CARDS.append(dict(
    "function: a bell that butts — the head is a warning system, an argument, and the mine's clock in one",
   ]),
   ("Body", [
-   "base color: coat anchor `#6A6A66` (full ramp §3b) — iron-grey shag, darker than the crag goat's at every point",
+   "base colour: coat anchor `#6A6A66` (full ramp §3b) — iron-grey shag, darker than the crag goat's at every point",
    "markings: ore-dust darkening the lower body; a paler saddle of worn shag *(derived)*",
    "proportions: compact, planted, neck thickened for the horn load *(derived)*",
    "asymmetry: ore dust sits heavier on the LEFT flank, its favored rub-wall side *(derived)*",
    "function: a planted mass with a metal crown — the hill's ownership, mineralized",
   ]),
   ("Legs", [
-   "base color: coat darkening down the leg toward the striking hooves",
+   "base colour: coat darkening down the leg toward the striking hooves",
    "proportions: cliff legs, heavier-tendoned than the sibling's *(derived)*",
    "function: ore-hill footing — and the downward strike that strikes the sparks",
   ]),
@@ -2614,11 +2614,11 @@ CARDS.append(dict(
    "function: grip, and percussion: every hard step on bare stone is a small bright punctuation",
   ]),
   ("Tail", [
-   "base color: coat-toned, short, flagged *(derived, family pattern)*",
+   "base colour: coat-toned, short, flagged *(derived, family pattern)*",
    "function: the small flag of an animal that has never needed a bigger one",
   ]),
   ("Horns", [
-   "base color: dark swirled metal anchor `#4A4A52` (full ramp §3b)",
+   "base colour: dark swirled metal anchor `#4A4A52` (full ramp §3b)",
    "surface: GROWN metal — swirled grain, growth rings, matte-dark with metallic light response; never polished, never forged-smooth",
    "proportions: heavy curls, mass at the base, thicker than the crag goat's keratin",
    "asymmetry: right horn one swirl-band darker (see Head)",
@@ -2732,7 +2732,7 @@ CARDS.append(dict(
  "behavior)*."),
  parts=[
   ("Head", [
-   "base color: red-brown fur `#6E4A30`, face finer and darker toward the muzzle *(derived)*",
+   "base colour: red-brown fur `#6E4A30`, face finer and darker toward the muzzle *(derived)*",
    "eyes: dark `#2A2018`, wide-set, calm — sections of the clearing taken in turn *(derived)*",
    "ears: long, mobile, working independently",
    "teeth: herbivore teeth, hidden by the graze *(derived)*",
@@ -2740,14 +2740,14 @@ CARDS.append(dict(
    "function: a watchtower that grazes — the head's two jobs are eating and ending arguments, in that order of preference",
   ]),
   ("Body", [
-   "base color: coat anchor `#6E4A30`, belly anchor `#A88A68` (full ramp §3b)",
+   "base colour: coat anchor `#6E4A30`, belly anchor `#A88A68` (full ramp §3b)",
    "markings: neck scars of past ruts (locked) — pale furrows through the neck fur; belly pale, never climbing the flank",
    "proportions: deep body on long legs, neck strong, the whole animal taller than it is long in first read",
    "asymmetry: rut scars run deepest on the RIGHT side of the neck *(derived)*",
    "function: a neutral power's frame — built to end one argument decisively and then go back to grass",
   ]),
   ("Legs", [
-   "base color: coat darkening slightly down the leg *(derived)*",
+   "base colour: coat darkening slightly down the leg *(derived)*",
    "proportions: long and fine — clearing legs, faster than the body's calm suggests",
    "function: the charge's delivery and the disengage's dignity: one pass, then a trot that does not look back",
   ]),
@@ -2756,11 +2756,11 @@ CARDS.append(dict(
    "function: quiet on clearing turf; the charge is the only loud thing these feet ever do",
   ]),
   ("Tail", [
-   "base color: coat-toned above, pale flag below *(derived)* — short, deer-short",
+   "base colour: coat-toned above, pale flag below *(derived)* — short, deer-short",
    "function: a small signal flag for the herd's edge — the stag's company reads it, you weren't meant to",
   ]),
   ("Antlers", [
-   "base color: bone anchor `#C9BBA3` (full ramp §3b)",
+   "base colour: bone anchor `#C9BBA3` (full ramp §3b)",
    "surface: clean bone over the crown, VELVET AT THE EDGES (locked) — soft, dark, blood-rich tissue on the growing tips/edges",
    "proportions: a full crown, honestly sized — no fantasy exaggeration *(derived under the honest law)*",
    "asymmetry: the LEFT antler carries one more point's worth of velvet than the right — growth is never even *(derived)*",
@@ -2875,7 +2875,7 @@ CARDS.append(dict(
  "a trot, never a teleport effect *(derived ruling from the locked fight fact)*."),
  parts=[
   ("Head", [
-   "base color: pale silver-grey fur `#B8BEC4`, face finer, muzzle palest *(derived)*",
+   "base colour: pale silver-grey fur `#B8BEC4`, face finer, muzzle palest *(derived)*",
    "eyes: blue-grey `#4A6A8A`, wide-set, dusk-calm — being watched back, politely",
    "ears: long, mobile, silver inside *(derived)*",
    "teeth: herbivore teeth behind the graze *(derived)*",
@@ -2883,14 +2883,14 @@ CARDS.append(dict(
    "function: a watchtower lit by its own crown — the head carries the clearing's second moon",
   ]),
   ("Body", [
-   "base color: coat anchor `#B8BEC4` (full ramp §3b)",
+   "base colour: coat anchor `#B8BEC4` (full ramp §3b)",
    "markings: no rut-scar archive sanctioned — the moonhart's neck is clean silver; its fights are not formal, they are final or absent *(derived ruling, cross-card discipline)*",
    "proportions: the stag frame — deep body, long legs, strong neck",
    "asymmetry: a faint darker silver shadow along the RIGHT flank, visible only in the velvet's own light *(derived)*",
    "function: the dusk's held shape — a body for the crown to walk the clearings on",
   ]),
   ("Legs", [
-   "base color: silver-grey, paling down the leg *(derived)*",
+   "base colour: silver-grey, paling down the leg *(derived)*",
    "proportions: long and fine, the family's clearing legs",
    "function: the departure — these legs, plus a change in the light, are how it is simply gone",
   ]),
@@ -2899,11 +2899,11 @@ CARDS.append(dict(
    "function: silent on clearing turf at dusk — the watchers hear nothing arrive",
   ]),
   ("Tail", [
-   "base color: silver above, paler below *(derived)*, deer-short",
+   "base colour: silver above, paler below *(derived)*, deer-short",
    "function: a small pale flag for company that may not exist — moonharts are met alone *(derived)*",
   ]),
   ("Antlers", [
-   "base color: bone anchor `#D8DCE2` at the base, VELVET `#E8F0FF` over the crown (locked)",
+   "base colour: bone anchor `#D8DCE2` at the base, VELVET `#E8F0FF` over the crown (locked)",
    "surface: the whole crown in glowing moon-white velvet (locked) — soft, thick, living, faintly luminous",
    "proportions: a full crown, honestly sized as the sibling's *(derived)*",
    "asymmetry: velvet sheds in patches — one patch gone bare on the RIGHT antler in the canonical render, bone showing pale *(derived)*",
@@ -3018,7 +3018,7 @@ CARDS.append(dict(
  "dust lines (locked telegraph) *(derived rig requirements)*."),
  parts=[
   ("Head", [
-   "base color: velvet fur `#3A3A40` over the whole head — the face is fur and nose, nothing else",
+   "base colour: velvet fur `#3A3A40` over the whole head — the face is fur and nose, nothing else",
    "eyes: vestigial, pin-small, fur-covered (blind — locked in substance)",
    "ears: no external ears *(derived)* — hearing goes through stone and skull, not pinnae",
    "teeth: incisors stone-worn, for roots and grubs and the occasional boot's argument *(derived)*",
@@ -3027,14 +3027,14 @@ CARDS.append(dict(
    "function: the whole head is a sensor — the star reads the world the way your hand reads a table in the dark",
   ]),
   ("Body", [
-   "base color: fur anchor `#3A3A40` (full ramp §3b) — velvet, black-grey, dirt-shedding *(derived property)*",
+   "base colour: fur anchor `#3A3A40` (full ramp §3b) — velvet, black-grey, dirt-shedding *(derived property)*",
    "markings: none — velvet mole fur takes no markings and keeps no dirt; the tunnel polishes it *(derived)*",
    "proportions: a BARREL (locked in substance) — chest widest, no neck, rear narrowing to the dig's exit",
    "asymmetry: the velvet's nap runs swirled over the RIGHT shoulder from its turning habit *(derived)*",
    "function: a digging engine's hull — everything behind the spades is power and spoil-handling",
   ]),
   ("Legs", [
-   "base color: fur shortest on the forelegs, bare digging skin at the forefeet *(derived)*",
+   "base colour: fur shortest on the forelegs, bare digging skin at the forefeet *(derived)*",
    "proportions: forelegs short, massively muscled, rotated for the spade stroke; hind legs smaller, spoil-kickers",
    "function: the forelegs are the mine; the hind legs are the mine's conveyor",
   ]),
@@ -3045,11 +3045,11 @@ CARDS.append(dict(
    "function: digging, raking, and the burst-up — one toolset for all three, which is the mole's whole economy",
   ]),
   ("Tail", [
-   "base color: short, nearly bare, skin dark under sparse fur *(derived)*",
+   "base colour: short, nearly bare, skin dark under sparse fur *(derived)*",
    "function: a rear feeler — the mole reads behind itself with it in the tunnel dark *(derived)*",
   ]),
   ("Star-Nose", [
-   "base color: pink anchor `#C88A8A` (full ramp §3b) — bare sensing flesh",
+   "base colour: pink anchor `#C88A8A` (full ramp §3b) — bare sensing flesh",
    "surface: fleshy feelers radiating in a ring, moist, constantly palpating the air and ground",
    "proportions: the star is wider than the muzzle that carries it — the face's whole budget spent here",
    "asymmetry: left feeler shorter (see Head)",
@@ -3161,7 +3161,7 @@ CARDS.append(dict(
  "flickers before it erupts."),
  parts=[
   ("Head", [
-   "base color: soft violet-grey fur `#5A5468` over the whole head",
+   "base colour: soft violet-grey fur `#5A5468` over the whole head",
    "eyes: none readable — blind even by mole standards (locked); the fur closes over the vestige entirely *(derived expression)*",
    "ears: no external ears *(derived, family anatomy)*",
    "teeth: incisors current-stained faintly violet at the edges *(derived)*",
@@ -3170,14 +3170,14 @@ CARDS.append(dict(
    "function: a current-sense instrument — the star reads magic the way its sibling's reads stone-borne sound",
   ]),
   ("Body", [
-   "base color: fur anchor `#5A5468` (full ramp §3b) — soft violet-grey velvet",
+   "base colour: fur anchor `#5A5468` (full ramp §3b) — soft violet-grey velvet",
    "markings: GLYPH-SHIMMER along the flanks (locked) — faint glyphs `#8A7AE8` shimmering like heat-haze made of writing, drifting, never fixed, never legible",
    "proportions: the family barrel — chest widest, no neck",
    "asymmetry: the shimmer runs denser on the LEFT flank, the side that dug the charged seam *(derived)*",
    "function: a hull that displays its navigation — the shimmer is the current, read through the animal",
   ]),
   ("Legs", [
-   "base color: velvet shortest on the forelegs",
+   "base colour: velvet shortest on the forelegs",
    "proportions: forelegs spade-carriers, hind legs spoil-kickers, as the family's",
    "function: digging along the current — the forelegs follow the line the star reads",
   ]),
@@ -3188,11 +3188,11 @@ CARDS.append(dict(
    "function: digging, raking, and divining — the claws are tools that became instruments",
   ]),
   ("Tail", [
-   "base color: short, sparse-furred, violet-grey skin *(derived)*",
+   "base colour: short, sparse-furred, violet-grey skin *(derived)*",
    "function: a rear feeler, as the family's — reading the tunnel behind for current and collapse *(derived)*",
   ]),
   ("Star-Nose", [
-   "base color: flesh violet-pink at the base *(derived blend of the lock)* → luminous tips anchor `#C88AD8`",
+   "base colour: flesh violet-pink at the base *(derived blend of the lock)* → luminous tips anchor `#C88AD8`",
    "surface: fleshy feelers, moist, the last joint of each feeler a small lamp",
    "proportions: wider than the muzzle, as the family's star is",
    "asymmetry: right side one tip brighter (see Head)",
@@ -3308,7 +3308,7 @@ CARDS.append(dict(
  "multi-segment chain with real mass *(derived rig requirements)*."),
  parts=[
   ("Head", [
-   "base color: hide `#4A5A3A`, skull-top moss-flecked at the waterline *(derived)*",
+   "base colour: hide `#4A5A3A`, skull-top moss-flecked at the waterline *(derived)*",
    "eyes: golden `#D8A020`, raised on bumps above the waterline (locked in substance) — the periscopes of the log",
    "nostrils: raised beside the eyes, above the waterline, valved *(derived)*",
    "teeth: conical, ivory `#D8CFB8`, honest crocodilian set — the points showing along the closed seam *(derived)*",
@@ -3317,14 +3317,14 @@ CARDS.append(dict(
    "function: a trap that breathes — eyes and nose above, everything else below, all of it waiting",
   ]),
   ("Body", [
-   "base color: hide anchor `#4A5A3A`, belly anchor `#8A9A6A` (full ramp §3b)",
+   "base colour: hide anchor `#4A5A3A`, belly anchor `#8A9A6A` (full ramp §3b)",
    "markings: MOSS along the back line (locked) — a living back, green in the seams of the hide; belly pale and never mossed",
    "proportions: LONG — the tail is half the animal; the trunk low and flat, a log's proportions",
    "asymmetry: the moss runs thickest LEFT of the spine, the side that takes the bog road's sun *(derived)*",
    "function: geography with a heartbeat — the body's job is to be mistaken for the swamp's own furniture",
   ]),
   ("Legs", [
-   "base color: hide darkening into the water stain *(derived state)*",
+   "base colour: hide darkening into the water stain *(derived state)*",
    "proportions: short, splayed, built to hold the body at the waterline and launch the lunge",
    "function: moorings at rest, pistons for exactly one lunge — after that, honest scrambling",
   ]),
@@ -3333,7 +3333,7 @@ CARDS.append(dict(
    "function: mud grip and the lunge's push-off",
   ]),
   ("Tail", [
-   "base color: hide-toned, moss flecks along the top ridge *(derived)*",
+   "base colour: hide-toned, moss flecks along the top ridge *(derived)*",
    "proportions: half the animal's length, muscular, laterally strong",
    "asymmetry: an old bite notch in the RIGHT side of the tail, healed — something once tested the log *(derived)*",
    "function: the lunge's engine and the swim's rudder — the fair fight's sweeps live here too",
@@ -3448,7 +3448,7 @@ CARDS.append(dict(
  "geometry, densest at the shoulders (art-locked distribution)."),
  parts=[
   ("Head", [
-   "base color: moss-green warty hide `#5A7A3A`, wart crowns paler *(derived)*",
+   "base colour: moss-green warty hide `#5A7A3A`, wart crowns paler *(derived)*",
    "eyes: HUGE, golden `#D8A020` (locked) — domed on top of the head, wet, unblinking longer than comfort allows *(derived)*",
    "mouth: CAVERNOUS, purple `#6A3A6A` inside (locked) — the seam at rest, the cavern at strike",
    "tongue: purple (locked palette family) — prehensile, longer than the toad looks, unrolls like a whip, curls at the tip (art-locked); a separate articulated appendage (locked rig)",
@@ -3457,14 +3457,14 @@ CARDS.append(dict(
    "function: a rangefinder over a cavern — the eyes judge the range, the throat announces the shot, the tongue takes it",
   ]),
   ("Body", [
-   "base color: hide anchor `#5A7A3A`, belly anchor `#8A9A6A` (locked palette)",
+   "base colour: hide anchor `#5A7A3A`, belly anchor `#8A9A6A` (locked palette)",
    "markings: WARTS across the whole back and flanks (locked texture); blue MUSHROOMS along the spine `#4AA8C8` (locked), densest at the shoulders, thinning toward the hips (art-locked)",
    "proportions: a squat dome — the rock read; width rivals length",
    "asymmetry: the mushroom cluster's largest cap stands LEFT of the spine at the shoulders *(derived)*",
    "function: a rock that is actually a toad (locked read) — the body's job is geology, until the throat moves",
   ]),
   ("Legs", [
-   "base color: hide-toned, warty above, smoother in the folds *(derived)*",
+   "base colour: hide-toned, warty above, smoother in the folds *(derived)*",
    "proportions: hind legs folded mountains at the dome's sides; forelegs short props",
    "function: mostly anchors — this animal's range is its tongue; the legs reposition the rock between meals",
   ]),
@@ -3473,11 +3473,11 @@ CARDS.append(dict(
    "function: shallows grip — the rock does not drift",
   ]),
   ("Tail", [
-   "base color: none — a toad's tail is absent by anatomy *(design statement)*",
+   "base colour: none — a toad's tail is absent by anatomy *(design statement)*",
    "function: the card states it plainly: no tail; the silhouette's rear is the dome and the folded hind legs",
   ]),
   ("Spine Mushrooms", [
-   "base color: blue anchor `#4AA8C8` (locked) — caps blue, stems pale *(derived)*",
+   "base colour: blue anchor `#4AA8C8` (locked) — caps blue, stems pale *(derived)*",
    "surface: caps smooth, faintly GLOWING in the swamp dark (locked VFX) — a faint blue, diegetic, never a lantern",
    "placement: along the spine (locked), densest at the shoulders, thinning toward the hips (art-locked)",
    "asymmetry: largest cap left of the spine (see Body)",

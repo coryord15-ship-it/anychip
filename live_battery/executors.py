@@ -216,9 +216,10 @@ def run_question(question, runner=None):
     outcome["device_cell_id"] = spec["cell_id"]
     outcome["device_run"] = outcome.get("status") == "ok"
     status = outcome.get("status")
-    if status == "ok" and outcome.get("run_path") == "emulated" and outcome.get("verified"):
+    if status == "emulated" and (outcome.get("emulation") or {}).get("verified"):
         outcome["coverage_status"] = "emulated"
-    elif status == "ok" and outcome.get("device_run"):
+        outcome["device_run"] = False
+    elif status == "ok" and outcome.get("device_run") and outcome.get("run_path") != "emulated":
         outcome["coverage_status"] = "measured"
     elif status in ("needs-emulation", "not-applicable"):
         outcome["coverage_status"] = status

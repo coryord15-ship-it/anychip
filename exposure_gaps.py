@@ -149,13 +149,8 @@ DUPLICATE_QUERIES = {
 
 
 def repo_root():
-    env = os.environ.get("ANYCHIP_ROOT")
-    if env:
-        return Path(env)
-    for cand in ROOT_CANDIDATES:
-        if (cand / "specs" / "index.json").is_file():
-            return cand
-    return Path(__file__).resolve().parent
+    from data_files import repo_root as locate_root
+    return locate_root()
 
 
 def _read_json(path):
@@ -1189,11 +1184,15 @@ def main(argv=None):
     ap.add_argument("device", help="gfx1201, gfx1010, 9900x3d, or SKU slug")
     ap.add_argument("--json", action="store_true",
                     help="print the gaps object as JSON")
-    ap.add_argument("--out", default="reports",
-                    help="directory for the JSON record (default reports)")
+    ap.add_argument("--out", default="results",
+                    help="directory for the JSON record (default results, gitignored)")
     ap.add_argument("--no-write", action="store_true",
                     help="print only; do not write the JSON record")
+    ap.add_argument("--update-committed", action="store_true",
+                    help="maintainer: write reports/gaps-<sku>.json")
     args = ap.parse_args(argv)
+    if args.update_committed:
+        args.out = "reports"
     try:
         report = build_gaps(args.device)
     except KeyError as exc:

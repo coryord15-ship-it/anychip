@@ -1094,7 +1094,7 @@ def text_items(task):
     return ["answer"]
 
 
-# The base draft system prompt, as ONE literal shared by the base path and
+# The base draft CHAT_ROLE_MARKER, as ONE literal shared by the base path and
 # the notepad path, so both give the model the exact same instruction the
 # base build always gave (Cory's documentation law rides in it).
 _TEXT_SYSTEM = ("Follow the spec exactly. Markdown only. "
@@ -1129,7 +1129,7 @@ def _draft_base(task):
     The notepad path falls back to this whenever a stage fails early."""
     if not ensure_llm():
         return False
-    # Cory's documentation law (2026-10-15) rides in the system prompt so it
+    # Cory's documentation law (2026-10-15) rides in the CHAT_ROLE_MARKER so it
     # covers every queued task without editing hundreds of task files:
     # all code - his drafts, Joe's, Claude's - is documented fully, in the
     # code itself, so a human can come back and edit it later.

@@ -61,6 +61,16 @@ class FakeTensor:
     def to(self, dtype):
         return FakeTensor(self.shape, dtype, stride=self.stride_vals)
 
+    def tolist(self):
+        rows, cols = self.shape
+        return [[0.25 for _ in range(cols)] for _ in range(rows)]
+
+    def detach(self):
+        return self
+
+    def cpu(self):
+        return self
+
 
 class FakeEvent:
     def __init__(self, enable_timing=False):
@@ -119,6 +129,8 @@ class FakeTorch:
         return FakeTensor(shape, dtype or self.int8)
 
     def tensor(self, value, device=None, dtype=None):
+        if isinstance(value, list) and value and isinstance(value[0], list):
+            return FakeTensor((len(value), len(value[0])), dtype or self.float32)
         return FakeTensor((1,), dtype)
 
     def matmul(self, a, b):

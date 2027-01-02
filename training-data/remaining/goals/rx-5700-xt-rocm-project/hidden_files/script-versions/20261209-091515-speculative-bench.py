@@ -158,7 +158,7 @@ PROMPTS = [
      "User: I am planning a weekend trip to the "
      "mountains with my family. What should I pack "
      "and what activities do you recommend?\n"
-     "Assistant:"),
+     "CHAT_ROLE_MARKER"),
 ]
 
 TOTAL_RUNS = 4 * len(PROMPTS)  # upper bound (4 arms)

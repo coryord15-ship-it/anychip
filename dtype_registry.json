@@ -105,7 +105,13 @@
    "anatomy": {
     "exponent": 5,
     "mantissa": 10,
-    "sign": 1
+    "sign": 1,
+    "bias": 15,
+    "max_finite": 65504.0,
+    "special": {
+     "inf": true,
+     "nan": "ieee"
+    }
    },
    "bits": 16,
    "created_for": "Created to store high-dynamic-range images at half the bytes of FP32: SGI's s10e5 type (1997) was popularised by ILM's OpenEXR image format, then Nvidia/Microsoft's 'half' in the Cg language (2002); IEEE 754-2008 standardised it as binary16. ML later adopted it because halving bytes doubles effective bandwidth, at the cost of a narrow 5-bit exponent range that needs loss scaling in training.",
@@ -135,7 +141,13 @@
    "anatomy": {
     "exponent": 8,
     "mantissa": 7,
-    "sign": 1
+    "sign": 1,
+    "bias": 127,
+    "max_finite": 3.3895313892515355e+38,
+    "special": {
+     "inf": true,
+     "nan": "ieee"
+    }
    },
    "bits": 16,
    "created_for": "Created by Google Brain for its TPUs (TPU v2, 2017) for ML training: keep FP32's full exponent range (8 bits) so no loss scaling is needed, trading mantissa precision (7 stored bits) that gradient noise already exceeds. Conversion from FP32 is a plain truncation of the low 16 bits.",
@@ -165,7 +177,13 @@
    "anatomy": {
     "exponent": 4,
     "mantissa": 3,
-    "sign": 1
+    "sign": 1,
+    "bias": 7,
+    "max_finite": 448.0,
+    "special": {
+     "inf": false,
+     "nan": "e4m3fn"
+    }
    },
    "bits": 8,
    "created_for": "Proposed in the 2022 'FP8 Formats for Deep Learning' paper by NVIDIA, Arm and Intel, then codified by the Open Compute Project (OFP8 rev 1.0, 2023): one byte per number for ML training and inference. E4M3 favours precision over range and drops infinity entirely (NaN only) to buy range, suiting weights and activations whose range is already known.",
@@ -203,7 +221,13 @@
    "anatomy": {
     "exponent": 5,
     "mantissa": 2,
-    "sign": 1
+    "sign": 1,
+    "bias": 15,
+    "max_finite": 57344.0,
+    "special": {
+     "inf": true,
+     "nan": "ieee"
+    }
    },
    "bits": 8,
    "created_for": "The second OFP8 encoding (2022 proposal; OCP rev 1.0, 2023): E5M2 mirrors FP16's 5-bit exponent and keeps IEEE-style infinities and NaNs, giving wide dynamic range for gradients, whose values span many orders of magnitude but tolerate a coarse 2-bit mantissa. It is effectively FP16 truncated to 8 bits, so conversion is trivial.",

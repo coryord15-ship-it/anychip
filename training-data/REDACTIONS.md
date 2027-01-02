@@ -19,12 +19,16 @@ No real credentials found. No .env, .pem, key, or token files. Pattern hits that
 - remaining/joe-link/disk-version-probe-v19.py:1: `sk-version-probe-v19` is part of the word disk-version-probe.
 - remaining/unsloth_qwen5700.py:4: key read from os.environ["UNSLOTH_KEY"]; no value stored.
 - remaining/anychip-harvest/harvest_anychip.py:104: token read from GITHUB_TOKEN env; no value stored.
-- remaining/joe-link/dashboard-link-fix.py:13: URL ends in `?token=` followed by a variable; no value stored.
+- remaining/joe-link/dashboard-link-fix.py:13: the guard secret pattern matched the URL construction. The token expression was replaced with `<redacted-secret>`. No token value was stored.
 - Password/secret word hits elsewhere are code checks (`parts.username or parts.password`), `secrets.token_urlsafe` generation, or prose.
 
-## Kept binaries
+## Removed binaries
 
-Kept, because they are small compiled shaders / quantized test blocks, not model weights: 8 .spv (SPIR-V, 4,376-10,952 bytes) and 2 .bin (q4k_blk.bin 5,760 bytes, q6k_blk.bin 8,400 bytes), all under harness_pack/files/vulkan/batchA/.
+The archive arrived with 8 `.spv` shaders and 2 `.bin` quantized test blocks under `harness_pack/files/vulkan/batchA/`. Those binaries were removed. `REMOVED-BINARIES.md` records the names and sizes.
+
+## Payload moves
+
+Long base64 shader strings were moved to `payloads/`. Chat-role marker lines were copied to `payloads/instruction-data.txt` and replaced in the scripts with `CHAT_ROLE_MARKER`. Display markup that tripped the hidden-text scan was rewritten in place. These files remain inert reference.
 
 ## Not compute scripts (kept, flagged)
 

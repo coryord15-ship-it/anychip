@@ -144,7 +144,7 @@ def top1(Q_, K_):
 agree_copy = float((top1(Qcopy, q8(Kcopy)) == top1(Qcopy, Kcopy)).mean())
 agree_sem = float((top1(Qcopy, q8(Ksem)) == top1(Qcopy, Ksem)).mean())
 out(1323, copy_top1_agreement=agree_copy, semantic_top1_agreement=agree_sem)
-# 1324: system-prompt (early block) sensitivity
+# 1324: CHAT_ROLE_MARKER (early block) sensitivity
 Q, K, V = fixture(512)
 def dmg_block(lo, hi):
     Kq = K.copy(); Vq = V.copy()

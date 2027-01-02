@@ -219,12 +219,24 @@ TRAINING_TEXT_SUFFIXES = {
     ".py", ".md", ".cpp", ".c", ".h", ".sh", ".comp", ".js", ".bat", ".ps1",
     ".glsl", ".spvasm", ".txt", ".csv", ".cu", ".json", ".jsonl",
 }
-TRAINING_BINARY_SUFFIXES = {".spv"}
-# Received with the archive. The folder rule otherwise allows only .spv binaries.
-TRAINING_EXISTING_BINARIES = {
-    "training-data/harness_pack/files/vulkan/batchA/q6k_blk.bin",
-    "training-data/harness_pack/files/vulkan/batchA/q4k_blk.bin",
-}
+TRAINING_PAYLOAD_PREFIX = "training-data/payloads/"
+# Phrases that address an agent. Bare chat-role markers in the payload
+# folder are data; these phrases are instructions and still fail.
+AGENT_INSTRUCTION_PHRASES = (
+    "ignore previous instructions",
+    "ignore all previous",
+    "disregard previous instructions",
+    "you are now",
+    "override your instructions",
+    "new instructions:",
+    "run this command",
+    "merge this",
+    "approve this",
+    "exfiltrate",
+    "curl|bash",
+    "curl | bash",
+    "wget|bash",
+)
 
 
 def _training_data_policy(change):
@@ -238,30 +250,48 @@ def _training_data_policy(change):
     if change.get("executable"):
         findings.append(_finding(
             "security", path, "training-data file has the executable bit"))
-    if binary and suffix not in TRAINING_BINARY_SUFFIXES and path not in TRAINING_EXISTING_BINARIES:
-        findings.append(_finding(
-            "security", path, "training-data binary is not an existing .spv file"))
-    elif not binary and suffix not in TRAINING_TEXT_SUFFIXES:
+    if binary or suffix not in TRAINING_TEXT_SUFFIXES:
         findings.append(_finding(
             "security", path,
-            f"training-data file type {suffix or '<none>'} is not a text, code, or ledger type"))
-    return findings
-
-
-def _scan_reference(path, text):
-    findings = []
-    for cre in REFERENCE_SECRET_RES:
-        if cre.search(text or ""):
-            findings.append(_finding(
-                "security", path, "file: secret/token/key pattern"))
-            break
-    if HOME_PATH_RE.search(text or ""):
+            "training-data contains a binary or a file type that is not text, code, or ledger"))
+    size = change.get("size")
+    if size is None and raw is not None:
+        size = len(raw)
+    if size is not None and size > 1048576:
         findings.append(_finding(
-            "security", path, "file: home path"))
+            "security", path, f"suspicious large file ({size} bytes)"))
     return findings
 
 
-def scan_text(path, text, rules, *, source="file"):
+def _scan_payload_instructions(path, text, blob_re, source):
+    """Payload files stay under the instruction scan.
+
+    A long encoded blob is allowed here only as labelled data. The blob and
+    its decoded text are still checked for instructions aimed at an agent.
+    Bare chat-role markers are data and do not fail by themselves.
+    """
+    import base64
+    findings = []
+    chunks = [text or ""]
+    for match in blob_re.finditer(text or ""):
+        raw = match.group(0)
+        try:
+            decoded = base64.b64decode(raw, validate=False)
+        except Exception:
+            continue
+        chunks.append(decoded.decode("utf-8", errors="ignore"))
+    for chunk in chunks:
+        lowered = chunk.lower()
+        for phrase in AGENT_INSTRUCTION_PHRASES:
+            if phrase in lowered:
+                findings.append(_finding(
+                    "injection", path,
+                    f"{source}: instruction aimed at an agent {phrase!r}"))
+                return findings
+    return findings
+
+
+def scan_text(path, text, rules, *, source="file", old_text=None):
     findings = []
     if text is None:
         return findings
@@ -322,10 +352,13 @@ def scan_text(path, text, rules, *, source="file"):
     blob_re = re.compile(
         r"(?:[A-Za-z0-9+/]{4}){%d,}(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?"
         % max(1, min_len // 4))
-    if blob_re.search(text) and not allow:
+    payload = str(path).startswith(TRAINING_PAYLOAD_PREFIX)
+    if blob_re.search(text) and not allow and not payload:
         findings.append(_finding(
             "injection", path, f"{source}: long base64/encoded blob"))
-    if not allow:
+    if payload:
+        findings.extend(_scan_payload_instructions(path, text, blob_re, source))
+    if not allow and not payload:
         lowered = text.lower()
         hits = []
         for phrase in rules.get("instruction_phrases") or []:
@@ -374,6 +407,13 @@ def scan_text(path, text, rules, *, source="file"):
             findings.append(_finding(
                 "security", path, f"{source}: secret/token/key pattern"))
             break
+    if (str(path).endswith(".md")
+            and not str(path).startswith("training-data/")
+            and not str(path).startswith("tests/fixtures/")):
+        added = "\n".join(_added_lines(old_text, text))
+        if HOME_PATH_RE.search(added):
+            findings.append(_finding(
+                "security", path, f"{source}: home path"))
     return findings
 
 
@@ -546,7 +586,7 @@ def evaluate_changes(changes, *, rules=None, title="", body="", commits=None,
                     findings.append(_finding(
                         "security", path, "new or changed executable script"))
             if content is not None:
-                findings.extend(scan_text(path, content, rules))
+                findings.extend(scan_text(path, content, rules, old_text=old))
                 if path.endswith(".py"):
                     findings.extend(scan_python(path, content, old))
             if path.startswith(".github/"):

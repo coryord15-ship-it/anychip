@@ -14,7 +14,9 @@ Under `training-data/`, the guard still runs:
 
 The guard skips only the code-pattern checks (`eval`/`exec`, `shell=True`, pickle load, and network imports). The archived scripts legitimately use those patterns.
 
-The folder is also limited to text, code, and ledger file types. The binaries allowed are the `.spv` files and the two `.bin` blobs that were already in the archive. A file with the executable bit fails the guard.
+The folder is limited to text, code, and ledger file types. Binaries are rejected, including `.bin` and `.spv`. A file with the executable bit fails the guard.
+
+`training-data/payloads/` holds encoded shader data and chat-role marker lines moved out of the scripts. In that folder the guard skips only the long-base64 check. It still scans the payload text, and the decoded blob, for instructions aimed at an agent. Secret and home-path scans stay on.
 
 A pull request that changes `training-data/` and any path outside it is flagged for owner review.
 

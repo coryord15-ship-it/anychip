@@ -78,7 +78,7 @@ def compact_run_summary(summary, rows=None):
             counts["needs_emulation"] += 1
         elif status == "wall":
             counts["wall"] += 1
-        elif status == "ok" and path == "emulated":
+        elif status == "emulated" or (status == "ok" and path == "emulated"):
             counts["emulated"] += 1
         elif status == "ok":
             counts["measured"] += 1

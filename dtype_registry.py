@@ -27,7 +27,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_PATH = os.path.join(HERE, "dtype_registry.json")
 
 
-def load_registry(path=DEFAULT_PATH):
+def _default_registry_path():
+    if os.path.isfile(DEFAULT_PATH):
+        return DEFAULT_PATH
+    from data_files import data_path
+    return str(data_path("dtype_registry.json"))
+
+
+def load_registry(path=None):
+    path = path or _default_registry_path()
     with open(path, "r", encoding="utf-8") as fh:
         data = json.load(fh)
     errors = validate(data)

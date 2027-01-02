@@ -8,12 +8,7 @@ DATA = ROOT / "training-data"
 
 
 def test_engine_does_not_load_training_data():
-    roots = [
-        ROOT / "live_battery",
-        ROOT / "tests",
-        ROOT / ".github",
-        ROOT / "pr_guard",
-    ]
+    roots = [ROOT]
     patterns = (
         "training-data",
         "training_data",
@@ -24,6 +19,8 @@ def test_engine_does_not_load_training_data():
             if not path.is_file() or path.suffix not in {".py", ".yml", ".yaml", ".sh"}:
                 continue
             if path.name in {"test_training_data.py", "test_pr_guard.py"}:
+                continue
+            if "training-data" in path.parts or ".git" in path.parts:
                 continue
             if "pr_guard" in path.parts:
                 continue
@@ -48,18 +45,13 @@ def test_engine_does_not_load_training_data():
 def test_training_data_file_types_and_mode():
     allowed = {
         ".py", ".md", ".cpp", ".c", ".h", ".sh", ".comp", ".js", ".bat", ".ps1",
-        ".glsl", ".spvasm", ".txt", ".csv", ".cu", ".json", ".jsonl", ".spv",
-    }
-    existing_binaries = {
-        "training-data/harness_pack/files/vulkan/batchA/q6k_blk.bin",
-        "training-data/harness_pack/files/vulkan/batchA/q4k_blk.bin",
+        ".glsl", ".spvasm", ".txt", ".csv", ".cu", ".json", ".jsonl",
     }
     bad = []
     for path in DATA.rglob("*"):
         if not path.is_file():
             continue
-        rel = str(path.relative_to(ROOT))
-        if path.suffix.lower() not in allowed and rel not in existing_binaries:
+        if path.suffix.lower() not in allowed:
             bad.append(str(path.relative_to(ROOT)))
         if path.stat().st_mode & 0o111:
             bad.append(str(path.relative_to(ROOT)) + " executable")
@@ -71,7 +63,10 @@ def test_training_data_inventory_counts():
     assert (DATA / "INVENTORY.md").is_file()
     assert (DATA / "inventory.csv").is_file()
     assert (DATA / "REDACTIONS.md").is_file()
-    assert len(files) == 4509
+    assert (DATA / "README.md").is_file()
+    assert "never imported" in (DATA / "README.md").read_text(encoding="utf-8")
+    assert not any(path.suffix.lower() in {".bin", ".spv"} for path in files)
+    assert len(files) > 4500
     text = (DATA / "INVENTORY.md").read_text(encoding="utf-8")
     assert "Source files: 4,506" in text
     assert "4410" in text

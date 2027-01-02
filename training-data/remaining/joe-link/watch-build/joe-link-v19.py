@@ -1064,7 +1064,7 @@ WATCH_HTML = r"""<!DOCTYPE html>
     .conn-pill.nosignal {
       background: var(--status-failed);
       border-color: var(--status-failed);
-      color: #ffffff;
+      color:rgb(255,255,255);
     }
 
     .conn-pill.nosignal .pulse-dot {
@@ -1364,7 +1364,7 @@ WATCH_HTML = r"""<!DOCTYPE html>
   </header>
 
   <main>
-    <!-- 1. HERO VERDICT SECTION -->
+     1. HERO VERDICT SECTION 
     <section id="heroCard" class="hero-card" data-verdict="RUNNING" aria-live="polite">
       <div class="verdict-row">
         <div id="heroVerdict" class="verdict-badge">LOADING</div>
@@ -1377,7 +1377,7 @@ WATCH_HTML = r"""<!DOCTYPE html>
       <div id="progressContainer" class="progress-list"></div>
     </section>
 
-    <!-- 2. QUEUE & FINISHED SECTIONS -->
+     2. QUEUE & FINISHED SECTIONS 
     <div class="lower-grid">
       <section class="panel">
         <div class="section-heading">
@@ -1931,10 +1931,10 @@ WATCH_V0_HTML = r"""<!doctype html>
       <div class="summary">
         <h2>What the output says</h2>
         <ul id="summary"></ul>
-        <details>
+        <div class="details">
           <summary>Show raw output (cleaned)</summary>
           <pre id="raw"></pre>
-        </details>
+        </div>
       </div>
     </section>
 
@@ -2426,7 +2426,7 @@ WATCH_LOVABLE_HTML = r"""<!DOCTYPE html>
     </div>
   </header>
 
-  <!-- NOW -->
+   NOW 
   <section class="card" aria-live="polite">
     <div class="now-kicker">Now</div>
     <div id="verdictBadge" class="verdict-badge">Loading</div>
@@ -2436,13 +2436,13 @@ WATCH_LOVABLE_HTML = r"""<!DOCTYPE html>
     <div id="outputBox" class="output-lines" style="display:none"></div>
   </section>
 
-  <!-- UP NEXT -->
+   UP NEXT 
   <section class="card">
     <h2 class="section-title" id="queueTitle">Up Next</h2>
     <div id="queueList" class="stack"></div>
   </section>
 
-  <!-- JUST FINISHED -->
+   JUST FINISHED 
   <section class="card">
     <h2 class="section-title">Just Finished</h2>
     <div id="finishedList" class="stack"></div>

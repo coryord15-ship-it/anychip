@@ -26,6 +26,17 @@ jobs:
           sudo mv /tmp/actionlint /usr/local/bin/actionlint
       - name: Validate matrix-repo-template workflows
         run: actionlint matrix-repo-template/.github/workflows/*.yml
+      - name: Wheel install works from /
+        run: |
+          python -m pip wheel . -w /tmp/anychip-wheel
+          python3 -m venv /tmp/anychip-wheel-venv
+          /tmp/anychip-wheel-venv/bin/pip install /tmp/anychip-wheel/anychip-*.whl
+          cd /
+          /tmp/anychip-wheel-venv/bin/anychip --help
+          /tmp/anychip-wheel-venv/bin/anychip report gfx1201
+          /tmp/anychip-wheel-venv/bin/anychip gaps gfx1201 --no-write
+          /tmp/anychip-wheel-venv/bin/anychip dtype-matrix stats
+          /tmp/anychip-wheel-venv/bin/anychip questions stats
       - name: Build matrix from fixture submissions
         run: |
           python matrix-repo-template/build_matrix.py --fixtures --out /tmp/matrix-site
