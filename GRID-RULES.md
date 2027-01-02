@@ -27,3 +27,8 @@ WONT / EMULATED / NO PATH per the ladder) is the record. Every format's
 total is 2,000 ideas — on the board, in the matrix, everywhere. Any
 earlier "applicable totals" figures (1,913 / 1,831 / 1,762 / 1,512 and
 the like) are void.
+
+## S14 FORMAT BY FORMAT (Cory, Jan 2, 2027): the grid is worked ONE FORMAT AT A TIME. A format's lanes - every question, to depth, on ALL FOUR processors - are grouped and drained before the next format takes the front of the queue. Order: BF16 first, then the roster in GRID-RULES order.
+## S15 EVERY ONE (Cory, Jan 2, 2027): scope is the FULL CROSS PRODUCT - every idea on the 2,000-question list runs on every format, no applicability trimming; every format's total is 2,000. Earlier applicable-totals figures are void.
+
+## S16 NO SINGLE-CORE HOSTAGE (Cory, Jan 2, 2027): chunk massive cells to <=~10 min sub-cells; build a multi-core CPU path; every CPU lane records thread behavior; unproven-multicore CPU timing cells are redone in full on the multi-core build; CPU lanes get a pre-check probe verdict before they queue.

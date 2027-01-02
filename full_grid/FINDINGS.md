@@ -58,3 +58,6 @@ loop that never reaches the BLAS engine.
 3. **Thread accounting.** Every CPU lane records its thread behavior
    (threads spawned vs threads actually working) as part of its
    result, so a single-core cell can never hide inside a lane again.
+
+## BF16 skinny-rect effect (S18 check-up #2, CONFIRMED 2027-01-02)
+9070 XT bf16 1024x16384x1024 runs ~55.8 TFLOP/s across 5 interleaved reps vs ~123.9 for 2048x16384x2048 and ~91.3 for its transpose 16384x1024x16384 (lane AP0, batch 23). The K=16384 M=N=1024 skinny shape is ~2.2x slower than its 2048-wide sibling - a real shape effect, not a single-rep artifact. AI-assisted (Muse).

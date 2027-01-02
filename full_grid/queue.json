@@ -629,6 +629,41 @@
    "id": "lane-ap6-cpu-bf16rect",
    "title": "BF16 focus: CPU bf16 rectangular timed + grade, threads recorded",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ap6-cpu-bf16rect.py"
+  },
+  {
+   "id": "lane-aq0-9070-bf16death-recheck",
+   "title": "BF16 focus S18 CHECK-UP #3: AP1 death-ladder anomalies (24576 NT/TN, 32768 NN/NT, 40960 NN, 28672 NN) interleaved 5 reps",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aq0-9070-bf16death-recheck.py"
+  },
+  {
+   "id": "lane-aq1-9070-bf16death3",
+   "title": "BF16 focus: 9070 XT bf16 death ladder r3 NN/NT 49152, NN 57344 attempt, death size recorded",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aq1-9070-bf16death3.py"
+  },
+  {
+   "id": "lane-aq2-cpu-bf16bmm",
+   "title": "BF16 focus: CPU bf16 pre-check probe + bmm timed/graded + 24576 NN 2048-row slice timed, threads recorded",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aq2-cpu-bf16bmm.py"
+  },
+  {
+   "id": "lane-aq3-isolated-bf16rect",
+   "title": "BF16 focus: 5700 XT + iGPU isolated bf16 rect/addmm attempts (segfault contained) + emu rect grade",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aq3-isolated-bf16rect.py"
+  },
+  {
+   "id": "lane-aq4-emu-bf16depth2",
+   "title": "BF16 focus: emulation-track bf16 depth r2 long-K 4096x65536 grade, odd 4097 grade, bmm 64x1024 grade",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aq4-emu-bf16depth2.py"
+  },
+  {
+   "id": "lane-aq5-9070-bf16vehicles",
+   "title": "BF16 focus: 9070 XT bf16 vehicle variants addmm/baddbmm/linear at 8192 + _scaled_mm bf16 attempt",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aq5-9070-bf16vehicles.py"
+  },
+  {
+   "id": "lane-aq6-9070-bf16ladderfill",
+   "title": "BF16 focus: 9070 XT bf16 NN ladder fill 12288/20480/24576 timed + 8192 graded",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aq6-9070-bf16ladderfill.py"
   }
  ]
 }

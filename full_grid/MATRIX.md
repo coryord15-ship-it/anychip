@@ -20,7 +20,7 @@ are VOID.
 | Format | Total | Done (counted) | State |
 |---|---|---|---|
 | FP8 (E4M3/E5M2) | 2000 | 1852 | campaign complete (hand-run); ~148 carry into grid |
-| BF16 | 2000 | 146 | FOCUS FORMAT (S14) — lanes grouped, draining first |
+| BF16 | 2000 | 174 | FOCUS FORMAT (S14) — lanes grouped, draining first |
 | FP16 | 2000 | 90 | pending its turn |
 | GGUF block-scaled | 2000 | 51 | pending its turn |
 | All other formats (roster in FULL-GRID-RUN.md, GRID-RULES order) | 2000 each | counted in family tables / lane logs below | pending their turns |
@@ -223,3 +223,27 @@ Batch 23 lanes (all BF16 focus, pending):
 - AP5 9070 bf16 odd sizes 4097/8191/10000 timed + graded — pending
 - AP6 CPU bf16 rectangular timed + grade, threads recorded — pending
 - Queue reordered per S14: unrun BF16 lanes (AP0-AP6) lead the unrun tail; AM5 running and AM6 (fp32, non-focus) follow undisturbed.
+
+## Batch 24 (lanes AQ0-AQ6, queued 2027-01-02 ~12:12 ET) — BF16 FOCUS BATCH (GRID-RULES S14)
+
+Results recorded from batch 23 lanes AP0-AP6 + AM5/AM6 completions (logs on PC):
+- AP0 S18 CHECK-UP #2 VERDICT: CONFIRMED. AO2's skinny-rect effect persists through 5 interleaved reps: 1024x16384x1024 = 57.189/55.820/54.965/55.801/54.996 (mean ~55.8) TFLOP/s vs 16384x1024x16384 = 95.159/90.875/90.151/90.666/89.735 (mean ~91.3), 2048x16384x2048 = 122.936/124.129/124.223/123.339/124.001 (mean ~123.9), 1024x8192x1024 = 62.518/63.611/64.126/62.541/62.907 (mean ~63.1). The K=16384, M=N=1024 skinny shape is genuinely ~2.2x slower than its 2048-wide sibling and ~1.6x slower than its transpose — a real shape effect, promoted to FINDINGS.md. 4 cells.
+- AP1 9070 bf16 death ladder r2 (5 cells, NO death yet — 40960 runs): NT 24576 65.449, TN 24576 123.715, NN 32768 47.926, NT 32768 47.114, NN 40960 123.308 TFLOP/s (3 reps each). FLAGGED per S18(a): the 32768 pair (~47) deviates >2x from both neighbors (24576 TN 123.715 and 40960 NN 123.308), and NT 24576 (65.449) deviates ~1.9x from TN 24576 — check-up staged as AQ0 (leads this batch, interleaved 5 reps + 28672 neighbor); the 32768 cells and 24576 NT do not count as finished grades until AQ0 resolves.
+- AP2 CPU bf16 16384 orientations chunked: NT 4.5828, TN 5.2551, TT 5.2764 TFLOP/s (4 row-block chunks each); NT grade 4096 err 0.028260. Thread line logged (torch_threads=12 interop=24). S16 audit: MULTICORE. 4 cells.
+- AP3 isolated bf16 bmm: 5700 XT WONT rc=-11, iGPU WONT rc=-11 (segfault contained, native WONT on record beside the emu grades); emu rect grades 2048x512x2048 err 0.023556, 512x2048x512 err 0.022643. 4 cells.
+- AP4 emu bf16: longK 2048x32768x2048 err 0.022926, bmm slice0 1024 err 0.030262, grade 8192 err 0.026247. 3 cells.
+- AP5 9070 bf16 odd sizes: NN 4097 85.992, 8191 123.875, 10000 135.163 TFLOP/s (3 reps); grade 4097 err 0.023129. No odd-size penalty beyond the small-size ramp. 4 cells.
+- AP6 CPU bf16 rect: 8192x2048x8192 5.0295, 2048x8192x2048 4.1473, 16384x1024x16384 3.7840 TFLOP/s (1 rep); grade 2048x512x2048 err 0.024505. Thread line logged (12/24). S16 audit: MULTICORE. 4 cells.
+- BF16 counted total: 146 -> 174.
+- AM5 CPU int64 massive COMPLETE (972.8 s, 3 cells): grade 4096 exact=True; int64 NN 16384 0.0493 TFLOP/s (178.6 s); int32 NN 16384 0.0112 TFLOP/s (787.5 s). S16 audit: NO thread line logged — UNKNOWN; both timing cells stay on the multi-core owed list (int32's 0.0112 TFLOP/s at 787.5 s is consistent with a single core; unproven counts as did-not-run-multicore per the REDO RULE — owed, not dropped).
+- AM6 9070 fp32 massive-orient COMPLETE (34.8 s, 4 cells): grade 4096 err 0.000008; NT 16384 0.816, TN 0.832, TT 0.722 TFLOP/s (1 rep each). FLAGGED per S18(a/c): ~0.8 TFLOP/s fp32 at 16384 is far below this card's plain-float comparables on record — single-rep, no config record in the lane; check-up owed in the FP32 block when its turn comes (not staged here — S14 keeps this batch BF16-only). The cells are recorded, not promoted as a finding.
+
+Batch 24 lanes (all BF16 focus, pending):
+- AQ0 S18 check-up #3: AP1 death-ladder anomalies interleaved A/B 5 reps + 28672 neighbor — pending (leads the batch)
+- AQ1 9070 bf16 death ladder r3 (49152 NN/NT, 57344 NN attempt; death size recorded) — pending
+- AQ2 CPU bf16 pre-check probe + bmm timed/graded + 24576 NN row-slice timed, threads recorded — pending
+- AQ3 isolated bf16 rect/addmm attempts 5700/iGPU (contained) + emu rect grade — pending
+- AQ4 emu bf16 depth r2 (long-K 4096x65536, odd 4097, bmm 64x1024 grades) — pending
+- AQ5 9070 bf16 vehicle variants (addmm/baddbmm/linear 8192, _scaled_mm attempt) — pending
+- AQ6 9070 bf16 NN ladder fill (12288/20480/24576 timed, 8192 graded) — pending
+- Queue reordered per S14: unrun BF16 lanes (AQ0-AQ6) are the whole unrun tail; driver was idle-polling on a drained queue at staging time and picks them up within ~60 s on its own.
