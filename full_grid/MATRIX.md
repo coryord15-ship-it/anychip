@@ -79,3 +79,14 @@ Batch 12 (lanes AE1-AE6) queued 2027-01-02 ~07:15 ET: AE1 9070 fp64 orientations
 - AG5 GGUF massive round 2 (q4_1/q6_k 8192, q5_0/q3_k 4096) — pending
 - AG6 CPU integer orientations depth (int32/int64 NT/TN/TT 4096) — pending
 - Batch 13 complete 2027-01-02T12:46Z: AF1 9, AF2 8, AF3 0, AF4 4, AF5 2, AF6 3 cells. Cells done (state.json): 607 at 2027-01-02T12:46Z.
+
+
+## Batch 15 (lanes AH1-AH6, queued 2027-01-02 ~08:25 ET)
+
+- AH1 CPU massive orientations 16384 (fp32 NT/TN/TT, fp64 NN) — pending
+- AH2 CPU GGUF top rung q4_0/q8_0 graded 16384 — pending
+- AH3 9070 massive fp16/bf16 12288/16384 — pending
+- AH4 CPU long-float top rung float128 timed 4096 + grade — pending
+- AH5 CPU odd-split emu 8192 (4 splits graded) — pending
+- AH6 integer massive 8192 (9070 _int_mm, CPU int64/int32) — pending
+- Batch 14 staged 2027-01-02T13:14Z (commit d1f8e5d); AG1 0, AG2 3, AG3 6, AG4 2, AG5 4 cells by 13:15:48Z, AG6 running. AG1 note: isolated fp16 GEMM on 5700 XT and iGPU returned 0 RUNS (contained per card), consistent with the stock-torch GEMM segfault record on those cards. Cells done (state.json): 622 at 2027-01-02T13:15Z.

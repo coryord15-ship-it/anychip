@@ -354,6 +354,36 @@
    "id": "lane-ag6-cpu-int-orient",
    "title": "CPU integer orientations depth: int32/int64 NT/TN/TT at 4096 with exactness grades",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ag6-cpu-int-orient.py"
+  },
+  {
+   "id": "lane-ah1-cpu-massive16384",
+   "title": "CPU massive orientations at 16384: fp32 NT/TN/TT + fp64 NN, 1 rep each",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ah1-cpu-massive16384.py"
+  },
+  {
+   "id": "lane-ah2-cpu-gguf16384",
+   "title": "CPU GGUF emulation top rung: q4_0/q8_0 graded vs fp64 at 16384",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ah2-cpu-gguf16384.py"
+  },
+  {
+   "id": "lane-ah3-9070-massive",
+   "title": "9070 XT massive rung: fp16/bf16 timed at 12288 (3 reps) and 16384 (1 rep)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ah3-9070-massive.py"
+  },
+  {
+   "id": "lane-ah4-cpu-longfloat4096",
+   "title": "CPU long-float top rung: float128 GEMM timed at 4096 + grade at 1024",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ah4-cpu-longfloat4096.py"
+  },
+  {
+   "id": "lane-ah5-cpu-oddsplit8192",
+   "title": "CPU odd-split emulation at 8192: 4 mantissa splits graded vs fp64",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ah5-cpu-oddsplit8192.py"
+  },
+  {
+   "id": "lane-ah6-int-massive8192",
+   "title": "Integer massive at 8192: 9070 _int_mm timed + CPU int64/int32 timed",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ah6-int-massive8192.py"
   }
  ]
 }
