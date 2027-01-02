@@ -38,6 +38,7 @@ Usage:
   anychip platform-probes smoke --out /tmp/platform-smoke
   anychip samples list
   anychip census --device gfx1201
+  anychip census --pinned
   anychip export --sign --out bundle.json
   anychip verify bundle.json
   anychip import bundle.json
@@ -333,6 +334,13 @@ def main(argv=None):
     cen.add_argument("--device", default="gfx1201")
     cen.add_argument("--fixture", default=None)
     cen.add_argument("--json", action="store_true")
+    cen.add_argument(
+        "--pinned",
+        action="store_true",
+        help="rerun the owner-rig hand census and fail if more than 10%% below",
+    )
+    cen.add_argument("--measurements", default=None, help=argparse.SUPPRESS)
+    cen.add_argument("--reference", default=None, help=argparse.SUPPRESS)
 
     kg = sub.add_parser("keygen", help="generate an Ed25519 submitter key")
     kg.add_argument("--out", default=None)
@@ -586,6 +594,16 @@ def main(argv=None):
         if rest and rest[0] == "--":
             rest = rest[1:]
         return unit_variation_cli.main(rest or ["list"])
+    if args.command == "census" and args.pinned:
+        from live_battery import pinned_census
+        pinned_argv = ["--pinned"]
+        if args.json:
+            pinned_argv.append("--json")
+        if args.measurements:
+            pinned_argv.extend(["--measurements", args.measurements])
+        if args.reference:
+            pinned_argv.extend(["--reference", args.reference])
+        return pinned_census.main(pinned_argv)
     if args.command == "census":
         argv_ce = ["census", "--device", args.device]
         if args.fixture:

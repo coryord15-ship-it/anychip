@@ -23,11 +23,15 @@ def summarize_reps(times):
     }
 
 
-def throughput(size, elapsed_s, *, integer=False, inner_iters=1):
-    """TFLOP/s or TOP/s from 2*M*N*K ops on a cube of edge `size`."""
+def throughput(size, elapsed_s, *, integer=False, inner_iters=1, shape=None):
+    """TFLOP/s or TOP/s from 2*M*N*K ops. `shape` is (m, n, k) when set."""
     if not elapsed_s or elapsed_s <= 0:
         return None
-    ops = 2.0 * float(size) * float(size) * float(size) * float(inner_iters or 1)
+    if shape is None:
+        m = n = k = float(size)
+    else:
+        m, n, k = (float(shape[0]), float(shape[1]), float(shape[2]))
+    ops = 2.0 * m * n * k * float(inner_iters or 1)
     rate = ops / float(elapsed_s) / 1e12
     return {"value": rate, "unit": "TOP/s" if integer else "TFLOP/s"}
 
@@ -65,10 +69,21 @@ def torch_device_ready(torch, index=0):
     return True, None
 
 
+def gfx_key(gfx_id):
+    return str(gfx_id or "").split(":")[0].lower()
+
+
+def gfx12_forbids_fnuz(gfx_id):
+    """gfx12 faults the HIP FNUZ convert path. Use OCP fp8 only."""
+    return gfx_key(gfx_id).startswith("gfx12")
+
+
 def _dtype_for(torch, fmt, gfx_id=None):
-    gfx = str(gfx_id or "").split(":")[0].lower()
-    # gfx94x (MI300) uses FNUZ fp8. gfx11/gfx12, including gfx1201, use OCP fp8.
+    gfx = gfx_key(gfx_id)
+    # gfx94x (MI300) uses FNUZ fp8. gfx12 uses OCP fp8 only, never FNUZ.
     fnuz = gfx.startswith("gfx94")
+    if gfx12_forbids_fnuz(gfx) and "fnuz" in str(fmt or ""):
+        return None
     mapping = {
         "fp32": getattr(torch, "float32", None),
         "fp16": getattr(torch, "float16", None),
@@ -79,10 +94,15 @@ def _dtype_for(torch, fmt, gfx_id=None):
             torch, "float8_e4m3fnuz" if fnuz else "float8_e4m3fn", None),
         "fp8_e5m2": getattr(
             torch, "float8_e5m2fnuz" if fnuz else "float8_e5m2", None),
-        "fp8_e4m3_fnuz": getattr(torch, "float8_e4m3fnuz", None),
-        "fp8_e5m2_fnuz": getattr(torch, "float8_e5m2fnuz", None),
+        "fp8_e4m3_fnuz": None if gfx12_forbids_fnuz(gfx) else getattr(
+            torch, "float8_e4m3fnuz", None),
+        "fp8_e5m2_fnuz": None if gfx12_forbids_fnuz(gfx) else getattr(
+            torch, "float8_e5m2fnuz", None),
     }
-    return mapping.get(fmt)
+    dtype = mapping.get(fmt)
+    if gfx12_forbids_fnuz(gfx) and dtype is not None and "fnuz" in dtype_label(dtype):
+        return None
+    return dtype
 
 
 def dtype_label(value):
@@ -98,6 +118,11 @@ EXPECTED_DTYPES = {
     "int8": ("int8",),
     "fp8_e4m3": ("float8_e4m3fn", "float8_e4m3fnuz", "fp8_e4m3"),
     "fp8_e5m2": ("float8_e5m2", "float8_e5m2fnuz", "fp8_e5m2"),
+}
+
+OCP_FP8_DTYPES = {
+    "fp8_e4m3": ("float8_e4m3fn", "fp8_e4m3"),
+    "fp8_e5m2": ("float8_e5m2", "fp8_e5m2"),
 }
 
 
@@ -171,6 +196,8 @@ class TorchLiveRunner:
 
     def __init__(self, *, torch_mod=None, device_index=0, device_info=None,
                  sampler=None, census=None):
+        from live_battery.blas import ensure_hipblaslt_workspace
+        ensure_hipblaslt_workspace()
         self.torch = torch_mod if torch_mod is not None else import_torch()
         self.device_index = int(device_index or 0)
         self.device_info = dict(device_info or {})
@@ -220,20 +247,28 @@ class TorchLiveRunner:
             "gfx_id": self.gfx_id,
         }
 
-    def _make_inputs(self, fmt, size, layout, *, compute_fmt=None):
+    def _make_inputs(self, fmt, size, layout, *, compute_fmt=None, shape=None):
         torch = self.torch
         use = compute_fmt or fmt
         dtype = _dtype_for(torch, use, self.gfx_id)
+        if (fmt in NATIVE_FP8 or "fnuz" in str(fmt)) and dtype is None:
+            raise RuntimeError(
+                f"no allowed fp8 dtype for {fmt} on {self.gfx_id or 'this device'}")
+        if shape is None:
+            m = n = k = int(size)
+        else:
+            m, n, k = (int(shape[0]), int(shape[1]), int(shape[2]))
         device = f"cuda:{self.device_index}"
         if fmt in NATIVE_INT8 and compute_fmt is None:
-            a = torch.randint(-8, 8, (size, size), dtype=dtype, device=device)
-            b = torch.randint(-8, 8, (size, size), dtype=dtype, device=device)
+            a = torch.randint(-8, 8, (m, k), dtype=dtype, device=device)
+            b = torch.randint(-8, 8, (k, n), dtype=dtype, device=device)
         elif fmt in NATIVE_FP8 and compute_fmt is None:
-            a = torch.randn(size, size, device=device, dtype=torch.float16).to(dtype)
-            b = torch.randn(size, size, device=device, dtype=torch.float16).to(dtype)
+            a = torch.randn(m, k, device=device, dtype=torch.float16).to(dtype)
+            b = torch.randn(k, n, device=device, dtype=torch.float16).to(dtype)
         else:
-            a = torch.randn(size, size, device=device, dtype=dtype or torch.float32)
-            b = torch.randn(size, size, device=device, dtype=dtype or torch.float32)
+            fill = dtype or torch.float32
+            a = torch.randn(m, k, device=device, dtype=fill)
+            b = torch.randn(k, n, device=device, dtype=fill)
         return _apply_layout(a, b, layout)
 
     def _matmul(self, fmt, a, b):
@@ -335,8 +370,13 @@ class TorchLiveRunner:
         torch = self.torch
         setup_t0 = time.perf_counter()
         compute_fmt = "fp32" if path == "emulated" else fmt
-        a, b = self._make_inputs(fmt, int(size), cell.get("layout"),
-                                 compute_fmt=compute_fmt if path == "emulated" else None)
+        shape = None
+        if cell.get("m") and cell.get("n") and cell.get("k"):
+            shape = (int(cell["m"]), int(cell["n"]), int(cell["k"]))
+        a, b = self._make_inputs(
+            fmt, int(size), cell.get("layout"),
+            compute_fmt=compute_fmt if path == "emulated" else None,
+            shape=shape)
         if path == "emulated":
             a = a.to(torch.float32)
             b = b.to(torch.float32)
@@ -354,7 +394,8 @@ class TorchLiveRunner:
                 return torch.matmul(a, b)
             return self._matmul(fmt, a, b)
 
-        inner = inner_iters_for(size)
+        edge = max(shape) if shape else int(size)
+        inner = inner_iters_for(edge)
 
         def op():
             result = None
@@ -372,7 +413,7 @@ class TorchLiveRunner:
         if self.sampler and self.sampler.started is not None:
             sampler_t0 = cell_t0 - self.sampler.started
         timed_reps = max(5, int(reps))
-        deep_size = int(size) >= 4096
+        deep_size = edge >= 4096
         if deep_size:
             timed_reps = max(11, timed_reps)
         for _ in range(timed_reps):
@@ -400,7 +441,8 @@ class TorchLiveRunner:
                 "torch._int_mm" if fmt in NATIVE_INT8 else "torch._scaled_mm")
             return failed
         integer = integer_format(fmt) and path == "native"
-        rate = throughput(int(size), elapsed, integer=integer, inner_iters=inner)
+        rate = throughput(
+            int(size), elapsed, integer=integer, inner_iters=inner, shape=shape)
         power = None
         power_note = None
         if self.sampler and sampler_t0 is not None:
@@ -443,12 +485,18 @@ class TorchLiveRunner:
                 else "torch._scaled_mm" if fmt in NATIVE_FP8 and path == "native"
                 else "torch.matmul"
             ),
+            "shape": list(shape) if shape else [int(size), int(size), int(size)],
+            "nan_check": "native-lane-only",
+            **__import__("live_battery.blas", fromlist=["blas_stamp"]).blas_stamp(
+                self.torch),
         }
 
     def _dtype_mismatch(self, fmt, a, b, path, out=None):
         if path != "native":
             return None
         expected = EXPECTED_DTYPES.get(fmt)
+        if gfx12_forbids_fnuz(self.gfx_id) and fmt in OCP_FP8_DTYPES:
+            expected = OCP_FP8_DTYPES[fmt]
         if not expected:
             return None
         for label, tensor in (("a", a), ("b", b)):
@@ -458,6 +506,10 @@ class TorchLiveRunner:
                     f"{fmt} cell used {label}_dtype {got}, expected one of "
                     + ", ".join(expected)
                 )
+        if out is not None and fmt in NATIVE_FP8 and gfx12_forbids_fnuz(self.gfx_id):
+            got = dtype_label(getattr(out, "dtype", None))
+            if got and "fnuz" in got:
+                return f"{fmt} cell used FNUZ dtype {got} on {self.gfx_id}"
         if out is not None and fmt in NATIVE_FLOAT:
             got = dtype_label(getattr(out, "dtype", None))
             if got and got not in expected:

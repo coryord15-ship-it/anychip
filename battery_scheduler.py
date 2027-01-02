@@ -169,14 +169,21 @@ def value_score(cell):
 
 def make_cell(fmt, family, size, layout, *, format_status=None,
               accumulator="fp32", checkpoint=None, kernel=None,
-              anomaly=False):
+              anomaly=False, m=None, n=None, k=None):
     deep = is_deep(family, size)
-    return {
-        "id": cell_id(fmt, family, size, layout),
+    shape_label = f"{size}^3"
+    cell_key = cell_id(fmt, family, size, layout)
+    if m and n and k and not (int(m) == int(n) == int(k) == int(size)):
+        shape_label = f"{int(m)}x{int(n)}x{int(k)}"
+        cell_key = f"{fmt}/{family}/{shape_label}/{layout}"
+        size = max(int(m), int(n), int(k))
+        deep = is_deep(family, size)
+    cell = {
+        "id": cell_key,
         "format": fmt,
         "family": family,
         "size": int(size),
-        "shape": f"{size}^3",
+        "shape": shape_label,
         "layout": layout,
         "accumulator": accumulator,
         "pilot_size": PILOT_SIZE,
@@ -189,6 +196,11 @@ def make_cell(fmt, family, size, layout, *, format_status=None,
         "value_tags": value_tags_for(fmt, anomaly=anomaly),
         "anomaly": bool(anomaly),
     }
+    if m and n and k:
+        cell["m"] = int(m)
+        cell["n"] = int(n)
+        cell["k"] = int(k)
+    return cell
 
 
 def gemm_type_allowed(entry):
@@ -286,6 +298,13 @@ def planned_catalog(registry=None, anomalies=None, deep=False, free_bytes=None):
                     cells.append(make_cell(
                         fmt, family, size, layout,
                         format_status=status, anomaly=anomaly))
+        if deep and fmt in NATIVE_DEEP_FORMATS:
+            for family in PROBE_FAMILIES:
+                for layout in DEFAULT_LAYOUTS:
+                    cells.append(make_cell(
+                        fmt, family, 4096, layout,
+                        format_status=status, anomaly=anomaly,
+                        m=2048, n=2048, k=4096))
     return cells
 
 
@@ -1122,6 +1141,12 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
             "b_dtype": outcome.get("b_dtype"),
             "out_dtype": outcome.get("out_dtype"),
             "compute_path": outcome.get("compute_path"),
+            "shape": outcome.get("shape") or cell.get("shape"),
+            "blas_backend": outcome.get("blas_backend"),
+            "allow_tf32": outcome.get("allow_tf32"),
+            "hipblaslt_workspace_kib": outcome.get("hipblaslt_workspace_kib"),
+            "workspace": outcome.get("workspace"),
+            "nan_check": outcome.get("nan_check"),
             "run_path": cell.get("run_path"),
             "status": outcome["status"],
             "elapsed_s": outcome["elapsed_s"],
@@ -1466,7 +1491,7 @@ def main(argv=None):
     ap.add_argument("--formats", default=None,
                     help="comma-separated format names to keep")
     ap.add_argument("--deep", action="store_true",
-                    help="add 4096/8192/16384 GEMM sizes for native formats")
+                    help="add 4096/8192/16384 and 2048x2048x4096 GEMM shapes")
     ap.add_argument("--job-id", default=None)
     ap.add_argument("--cpu-probes", action="store_true",
                     help="order and run Phase 7 CPU probe families")

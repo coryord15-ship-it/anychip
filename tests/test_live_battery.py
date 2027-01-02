@@ -470,8 +470,8 @@ def test_fp16_cell_fails_when_tensors_are_fp32():
     runner = TorchLiveRunner(torch_mod=FakeTorch(), device_index=0)
     real = runner._make_inputs
 
-    def as_fp32(fmt, size, layout, compute_fmt=None):
-        a, b = real("fp32", size, layout)
+    def as_fp32(fmt, size, layout, compute_fmt=None, shape=None):
+        a, b = real("fp32", size, layout, shape=shape)
         return a, b
 
     runner._make_inputs = as_fp32
@@ -546,3 +546,72 @@ def test_battery_record_has_top_level_layout(tmp_path):
     cells = [r for r in rows if r.get("kind") == "cell"]
     assert cells
     assert cells[0]["layout"] in ("NN", "TN", "NT", "TT")
+
+
+def test_hipblaslt_workspace_defaults_to_32_mib(monkeypatch):
+    from live_battery.blas import ensure_hipblaslt_workspace
+
+    monkeypatch.delenv("HIPBLASLT_WORKSPACE_SIZE", raising=False)
+    assert ensure_hipblaslt_workspace() == 32768
+    monkeypatch.setenv("HIPBLASLT_WORKSPACE_SIZE", "1024")
+    assert ensure_hipblaslt_workspace() == 32768
+    monkeypatch.setenv("HIPBLASLT_WORKSPACE_SIZE", "81920")
+    assert ensure_hipblaslt_workspace() == 81920
+
+
+def test_native_cell_records_blas_backend_and_workspace(monkeypatch):
+    monkeypatch.delenv("HIPBLASLT_WORKSPACE_SIZE", raising=False)
+    runner = TorchLiveRunner(torch_mod=FakeTorch(), device_index=0)
+    cell = bs.make_cell("fp16", "pick_atlas", 32, "NN")
+    out = runner.run(cell, size=32, reps=5, stage=1)
+    assert out["status"] == "ok"
+    assert out["hipblaslt_workspace_kib"] >= 4096
+    assert "blas_backend" in out
+    assert out["workspace"]["HIPBLASLT_WORKSPACE_SIZE"]
+
+
+def test_gfx12_never_selects_fnuz_fp8():
+    from live_battery.runner import _dtype_for
+
+    class Both(FakeTorch):
+        float8_e4m3fnuz = "fp8_e4m3_fnuz"
+        float8_e5m2fnuz = "fp8_e5m2_fnuz"
+
+    torch = Both()
+    assert _dtype_for(torch, "fp8_e4m3", "gfx1201") == "fp8_e4m3"
+    assert _dtype_for(torch, "fp8_e4m3_fnuz", "gfx1201") is None
+    assert _dtype_for(torch, "fp8_e5m2_fnuz", "gfx1201") is None
+    assert _dtype_for(torch, "fp8_e4m3", "gfx942") == "fp8_e4m3_fnuz"
+
+
+def test_deep_catalog_includes_nonsquare_hand_shape():
+    cells = bs.planned_catalog(deep=True, free_bytes=1024)
+    shapes = {c["shape"] for c in cells if c["format"] == "fp16"}
+    assert "2048x2048x4096" in shapes
+    assert "4096^3" in shapes
+    assert "8192^3" in shapes
+    nonsquare = [c for c in cells if c["shape"] == "2048x2048x4096" and c["format"] == "fp16"]
+    assert nonsquare
+    assert nonsquare[0]["m"] == 2048 and nonsquare[0]["k"] == 4096
+
+
+def test_pinned_census_fails_more_than_ten_percent_below(tmp_path):
+    from live_battery.pinned_census import compare_pinned, load_reference, main
+
+    reference = load_reference()
+    assert reference["provenance"] == "hand-run, owner rig"
+    good = [
+        {"id": cell["id"], "metric": cell["metric"], "status": "ok"}
+        for cell in reference["cells"]
+    ]
+    assert compare_pinned(reference, good)["ok"] is True
+    low = [dict(row) for row in good]
+    low[0]["metric"] = reference["cells"][0]["metric"] * 0.89
+    report = compare_pinned(reference, low)
+    assert report["ok"] is False
+    path = tmp_path / "low.json"
+    path.write_text(json.dumps(low), encoding="utf-8")
+    assert main(["--pinned", "--measurements", str(path)]) == 1
+    good_path = tmp_path / "good.json"
+    good_path.write_text(json.dumps(good), encoding="utf-8")
+    assert main(["--pinned", "--measurements", str(good_path), "--json"]) == 0

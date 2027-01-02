@@ -7,10 +7,13 @@ from __future__ import annotations
 import json
 import sys
 
+from live_battery.blas import ensure_hipblaslt_workspace
 from live_battery.preflight import format_preflight, probe_torch
 
 
 def main(argv=None):
+    # Set before torch import. PyTorch reads this env var in KiB.
+    ensure_hipblaslt_workspace()
     argv = list(sys.argv[1:] if argv is None else argv)
     if "--preflight" in argv:
         report = probe_torch()
