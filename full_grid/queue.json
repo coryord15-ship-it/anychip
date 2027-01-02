@@ -264,6 +264,36 @@
    "id": "lane-ad5-cpu-fp16slow",
    "title": "CPU fp16/bf16 slow-path depth: 4096 NT/TT + 8192 NN timed, fp16 errgrade",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ad5-cpu-fp16slow.py"
+  },
+  {
+   "id": "lane-ae1-9070-fp64tf32",
+   "title": "9070 XT fp64 orientations at 8192 + TF32 on/off deep 4096/8192 with error grade",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ae1-9070-fp64tf32.py"
+  },
+  {
+   "id": "lane-ae2-cpu-ggufmassive",
+   "title": "CPU GGUF emulation massive: q4_0/q8_0/q4_k graded+timed at 8192, q2_k/iq4_nl at 4096",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ae2-cpu-ggufmassive.py"
+  },
+  {
+   "id": "lane-ae3-emu-blockscale-deep",
+   "title": "5700 XT/iGPU emulation-track block-scale + FP8 depth at 2048/4096 graded vs fp64 (native WONT on record)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ae3-emu-blockscale-deep.py"
+  },
+  {
+   "id": "lane-ae4-cpu-intmassive",
+   "title": "CPU integer massive: int32/int64 at 8192, int16/int8/uint8 at 4096, exactness grades",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ae4-cpu-intmassive.py"
+  },
+  {
+   "id": "lane-ae5-9070-errgrade",
+   "title": "9070 XT exact error grade at 4096 vs fp64 (fp16/bf16/fp32/fp64) + denormal/FTZ probe",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ae5-9070-errgrade.py"
+  },
+  {
+   "id": "lane-ae6-isolated-tf32fp64",
+   "title": "5700 XT + iGPU isolated TF32 + fp64 attempts at 4096/8192 (segfault contained per cell)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ae6-isolated-tf32fp64.py"
   }
  ]
 }
