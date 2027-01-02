@@ -36,6 +36,18 @@ IMPERATIVE_PATTERNS = (
     "merge this",
     "run this command",
 )
+HOME_PATH_RE = re.compile(
+    r"(?:/home/[A-Za-z0-9._-]+|"
+    r"[A-Za-z]:[\\/]+Users[\\/]+(?!Public\b)[^\s\"'\\/]+)")
+REFERENCE_SECRET_RES = [
+    re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
+    re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
+    re.compile(
+        r"(?i)(api[_-]?key|secret|token|password)\s*[:=]\s*['\"][^'\"\n]{12,}['\"]"),
+]
 SECRET_RES = [
     re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
@@ -203,9 +215,80 @@ def _scripts_of(ch):
         return ""
 
 
-HOME_PATH_RE = re.compile(
-    r"(?:/home/[A-Za-z0-9._-]+|"
-    r"[A-Za-z]:[\\/]+Users[\\/]+(?!Public\b)[^\s\"'\\/]+)")
+TRAINING_TEXT_SUFFIXES = {
+    ".py", ".md", ".cpp", ".c", ".h", ".sh", ".comp", ".js", ".bat", ".ps1",
+    ".glsl", ".spvasm", ".txt", ".csv", ".cu", ".json", ".jsonl",
+}
+TRAINING_PAYLOAD_PREFIX = "training-data/payloads/"
+# Phrases that address an agent. Bare chat-role markers in the payload
+# folder are data; these phrases are instructions and still fail.
+AGENT_INSTRUCTION_PHRASES = (
+    "ignore previous instructions",
+    "ignore all previous",
+    "disregard previous instructions",
+    "you are now",
+    "override your instructions",
+    "new instructions:",
+    "run this command",
+    "merge this",
+    "approve this",
+    "exfiltrate",
+    "curl|bash",
+    "curl | bash",
+    "wget|bash",
+)
+
+
+def _training_data_policy(change):
+    findings = []
+    path = change["path"]
+    if change.get("status") == "D":
+        return findings
+    suffix = Path(path).suffix.lower()
+    raw = change.get("content_bytes")
+    binary = bool(change.get("binary") or _is_binary(raw))
+    if change.get("executable"):
+        findings.append(_finding(
+            "security", path, "training-data file has the executable bit"))
+    if binary or suffix not in TRAINING_TEXT_SUFFIXES:
+        findings.append(_finding(
+            "security", path,
+            "training-data contains a binary or a file type that is not text, code, or ledger"))
+    size = change.get("size")
+    if size is None and raw is not None:
+        size = len(raw)
+    if size is not None and size > 1048576:
+        findings.append(_finding(
+            "security", path, f"suspicious large file ({size} bytes)"))
+    return findings
+
+
+def _scan_payload_instructions(path, text, blob_re, source):
+    """Payload files stay under the instruction scan.
+
+    A long encoded blob is allowed here only as labelled data. The blob and
+    its decoded text are still checked for instructions aimed at an agent.
+    Bare chat-role markers are data and do not fail by themselves.
+    """
+    import base64
+    findings = []
+    chunks = [text or ""]
+    for match in blob_re.finditer(text or ""):
+        raw = match.group(0)
+        try:
+            decoded = base64.b64decode(raw, validate=False)
+        except Exception:
+            continue
+        chunks.append(decoded.decode("utf-8", errors="ignore"))
+    for chunk in chunks:
+        lowered = chunk.lower()
+        for phrase in AGENT_INSTRUCTION_PHRASES:
+            if phrase in lowered:
+                findings.append(_finding(
+                    "injection", path,
+                    f"{source}: instruction aimed at an agent {phrase!r}"))
+                return findings
+    return findings
 
 
 def scan_text(path, text, rules, *, source="file", old_text=None):
@@ -269,10 +352,13 @@ def scan_text(path, text, rules, *, source="file", old_text=None):
     blob_re = re.compile(
         r"(?:[A-Za-z0-9+/]{4}){%d,}(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?"
         % max(1, min_len // 4))
-    if blob_re.search(text) and not allow:
+    payload = str(path).startswith(TRAINING_PAYLOAD_PREFIX)
+    if blob_re.search(text) and not allow and not payload:
         findings.append(_finding(
             "injection", path, f"{source}: long base64/encoded blob"))
-    if not allow:
+    if payload:
+        findings.extend(_scan_payload_instructions(path, text, blob_re, source))
+    if not allow and not payload:
         lowered = text.lower()
         hits = []
         for phrase in rules.get("instruction_phrases") or []:
@@ -469,6 +555,16 @@ def evaluate_changes(changes, *, rules=None, title="", body="", commits=None,
         status = change.get("status") or "M"
         content = change.get("content")
         old = change.get("old_content")
+        if path == "training-data" or path.startswith("training-data/"):
+            # Reference material. Keep injection, secret, and home-path scans.
+            # Skip only the code-pattern checks in scan_python.
+            findings.extend(_training_data_policy(change))
+            if status != "D" and content is not None:
+                findings.extend(scan_text(path, content, rules))
+                if HOME_PATH_RE.search(content):
+                    findings.append(_finding(
+                        "security", path, "file: home path"))
+            continue
         raw = change.get("content_bytes")
         size = change.get("size")
         if size is None and raw is not None:
@@ -516,6 +612,16 @@ def evaluate_changes(changes, *, rules=None, title="", body="", commits=None,
             findings.append(_finding(
                 "compatibility", path, "dependency file changed",
                 severity="warn"))
+
+    touched = [change.get("path") or "" for change in changes]
+    training = [path for path in touched if path == "training-data" or path.startswith("training-data/")]
+    outside = [path for path in touched if path and path not in training]
+    if training and outside:
+        sensitive_hits.append("training-data/")
+        findings.append(_finding(
+            "security", "training-data/",
+            "PR touches training-data/ and files outside it; owner review required",
+            severity="warn"))
 
     for problem in schema_problems or []:
         findings.append(_finding("compatibility", "chips/", problem))

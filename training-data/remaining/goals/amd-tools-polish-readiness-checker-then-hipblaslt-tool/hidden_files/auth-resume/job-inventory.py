@@ -1,0 +1,25 @@
+import subprocess, os, glob
+
+def sh(cmd):
+    r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    return (r.stdout + r.stderr).strip()
+
+print("=== power state 5700 ===")
+print(sh("cat /sys/bus/pci/devices/0000:07:00.0/power/control /sys/bus/pci/devices/0000:07:00.0/power/runtime_status /sys/bus/pci/devices/0000:07:00.1/power/control /sys/bus/pci/devices/0000:07:00.1/power/runtime_status 2>&1"))
+print("=== rocm-smi ===")
+print(sh("rocm-smi --showmeminfo vram 2>&1 | head -30"))
+print("=== auth-work ===")
+print(sh("ls -la /mnt/nvme-stage/auth-work/ 2>&1"))
+print("=== auth-models ===")
+print(sh("ls /mnt/nvme-stage/auth-models/ 2>&1"))
+print("=== damaged ===")
+print(sh("ls /mnt/nvme-stage/auth-work/damaged/ 2>&1; ls /mnt/nvme-stage/auth-work/damaged/small-fp16/ 2>&1"))
+print("=== results ===")
+print(sh("ls -la /mnt/nvme-stage/auth-work/results/ 2>&1 | head -60"))
+print("=== campaign files on box ===")
+print(sh("ls ~/amd-tools/ 2>&1 | head; find ~ -maxdepth 3 -name 'authkit.py' -o -maxdepth 3 -name '*auth*runner*' -o -maxdepth 3 -name '*auth*driver*' 2>/dev/null | head"))
+print("=== activity ===")
+print(sh("cat ~/joe-link/activity.json 2>&1"))
+print("=== free mem ===")
+print(sh("free -g | head -3"))
+print("=== done ===")

@@ -1,0 +1,92 @@
+#version 450
+// AnyChip batch A throughput probe: batched dot (GEMV shape).
+// Each workgroup owns a slice of rows; per rep it dots every owned row
+// (length K) against the shared packed vector B. Scalar unpack path -
+// this measures unpack+MAC cost per element, the quantity a real
+// packed-format kernel pays. fmt codes as in probe.comp; 5 = fp32.
+layout(local_size_x = 256) in;
+
+layout(set = 0, binding = 0) readonly buffer BufA { uint data[]; } packedA;
+layout(set = 0, binding = 1) readonly buffer BufB { uint data[]; } packedB;
+layout(set = 0, binding = 2) buffer BufO { float data[]; } outF;
+
+layout(push_constant) uniform PC {
+    uint fmt;
+    uint rows;
+    uint k;
+    uint reps;
+} pc;
+
+float dec(uint code, uint fmt) {
+    uint eb, mb;
+    int bias;
+    uint top;
+    if (fmt == 0u)      { eb = 2u; mb = 1u; bias = 1;  top = 2u; }
+    else if (fmt == 1u) { eb = 1u; mb = 2u; bias = 0;  top = 2u; }
+    else if (fmt == 2u) { eb = 4u; mb = 3u; bias = 7;  top = 1u; }
+    else if (fmt == 3u) { eb = 5u; mb = 2u; bias = 15; top = 0u; }
+    else                { eb = 3u; mb = 4u; bias = 3;  top = 0u; }
+    uint total = 1u + eb + mb;
+    float sgn = (((code >> (total - 1u)) & 1u) == 1u) ? -1.0 : 1.0;
+    uint E = (code >> mb) & ((1u << eb) - 1u);
+    uint M = code & ((1u << mb) - 1u);
+    uint topF = (1u << eb) - 1u;
+    if (top == 0u && E == topF) {
+        return (M == 0u) ? sgn * uintBitsToFloat(0x7F800000u)
+                         : uintBitsToFloat(0x7FC00000u);
+    }
+    if (top == 1u && E == topF && M == ((1u << mb) - 1u)) {
+        return uintBitsToFloat(0x7FC00000u);
+    }
+    if (E == 0u) {
+        return sgn * ldexp(float(M), (1 - bias) - int(mb));
+    }
+    return sgn * ldexp(1.0 + float(M) / float(1u << mb), int(E) - bias);
+}
+
+float elemA(uint i) {
+    if (pc.fmt == 5u) return uintBitsToFloat(packedA.data[i]);
+    if (pc.fmt <= 1u) {
+        uint w = packedA.data[i >> 3];
+        return dec((w >> ((i & 7u) * 4u)) & 0xFu, pc.fmt);
+    }
+    uint w = packedA.data[i >> 2];
+    return dec((w >> ((i & 3u) * 8u)) & 0xFFu, pc.fmt);
+}
+
+float elemB(uint i) {
+    if (pc.fmt == 5u) return uintBitsToFloat(packedB.data[i]);
+    if (pc.fmt <= 1u) {
+        uint w = packedB.data[i >> 3];
+        return dec((w >> ((i & 7u) * 4u)) & 0xFu, pc.fmt);
+    }
+    uint w = packedB.data[i >> 2];
+    return dec((w >> ((i & 3u) * 8u)) & 0xFFu, pc.fmt);
+}
+
+shared float red[256];
+
+void main() {
+    uint tid = gl_LocalInvocationID.x;
+    uint gid = gl_WorkGroupID.x;
+    uint groups = gl_NumWorkGroups.x;
+    float sink = 0.0;
+    for (uint rep = 0u; rep < pc.reps; rep++) {
+        for (uint row = gid; row < pc.rows; row += groups) {
+            float acc = 0.0;
+            uint base = row * pc.k;
+            for (uint j = tid; j < pc.k; j += 256u) {
+                acc += elemA(base + j) * elemB(j);
+            }
+            red[tid] = acc;
+            barrier();
+            for (uint s = 128u; s > 0u; s >>= 1) {
+                if (tid < s) red[tid] += red[tid + s];
+                barrier();
+            }
+            if (tid == 0u) sink += red[0];
+            barrier();
+        }
+    }
+    if (tid == 0u) outF.data[gid] = sink;
+}

@@ -1,0 +1,118 @@
+#version 450
+// AnyChip card 6: split-fp32 (3xBF16) GEMV + accumulation-precision probe.
+// mode 0: split3 batched dot (throughput shape, gemv-style sink)
+// mode 1: accumulation, fp32 accumulator, one sequential dot per workgroup
+// mode 2: accumulation, fp16-rounded accumulator (bit-exact roundF16)
+// mode 3: split3 single dot, per-group partials for the three components
+// Bindings 0..2 are W0/A, W1/B, out for accum modes; split modes use
+// 0=W0, 1=W1, 2=W2, 3=A, 4=out. All values are fp32 bit patterns in
+// uint buffers (components are bf16-rounded values stored as fp32).
+layout(local_size_x = 256) in;
+
+layout(set = 0, binding = 0) readonly buffer Buf0 { uint data[]; } b0;
+layout(set = 0, binding = 1) readonly buffer Buf1 { uint data[]; } b1;
+layout(set = 0, binding = 2) readonly buffer Buf2 { uint data[]; } b2;
+layout(set = 0, binding = 3) readonly buffer Buf3 { uint data[]; } b3;
+layout(set = 0, binding = 4) buffer BufO { float data[]; } outF;
+
+layout(push_constant) uniform PC {
+    uint mode;
+    uint rows;
+    uint k;
+    uint reps;
+} pc;
+
+// Round an fp32 value to fp16 precision (RN-even) by explicit bit
+// manipulation. packHalf2x16/unpackHalf2x16 was measured to be a
+// no-op on llvmpipe (300.012 came back unrounded), so the rounding is
+// done in integer ops no compiler can fold away. Normal-range exact;
+// the subnormal-boundary precision taper is not modelled (the
+// accumulator in this probe never enters the fp16 subnormal zone).
+float roundF16(float x) {
+    uint u = floatBitsToUint(x);
+    uint sign = u & 0x80000000u;
+    uint mag = u & 0x7FFFFFFFu;
+    if (mag >= 0x47800000u) return uintBitsToFloat(sign | 0x7F800000u);
+    uint add = 0x00000FFFu + ((mag >> 13u) & 1u);
+    uint r = (mag + add) & 0xFFFFE000u;
+    return uintBitsToFloat(sign | r);
+}
+
+float w0(uint i) { return uintBitsToFloat(b0.data[i]); }
+float w1(uint i) { return uintBitsToFloat(b1.data[i]); }
+float w2(uint i) { return uintBitsToFloat(b2.data[i]); }
+float act(uint i) { return uintBitsToFloat(b3.data[i]); }
+
+shared float red[256];
+
+float treeReduce(float v) {
+    red[gl_LocalInvocationID.x] = v;
+    barrier();
+    for (uint s = 128u; s > 0u; s >>= 1) {
+        if (gl_LocalInvocationID.x < s)
+            red[gl_LocalInvocationID.x] += red[gl_LocalInvocationID.x + s];
+        barrier();
+    }
+    return red[0];
+}
+
+void main() {
+    uint tid = gl_LocalInvocationID.x;
+    uint gid = gl_WorkGroupID.x;
+    uint groups = gl_NumWorkGroups.x;
+    if (pc.mode == 0u) {
+        float sink = 0.0;
+        for (uint rep = 0u; rep < pc.reps; rep++) {
+            for (uint row = gid; row < pc.rows; row += groups) {
+                uint base = row * pc.k;
+                float s0 = 0.0, s1 = 0.0, s2 = 0.0;
+                for (uint j = tid; j < pc.k; j += 256u) {
+                    float a = act(j);
+                    s0 += a * w0(base + j);
+                    s1 += a * w1(base + j);
+                    s2 += a * w2(base + j);
+                }
+                float t0 = treeReduce(s0);
+                float t1 = treeReduce(s1);
+                float t2 = treeReduce(s2);
+                if (tid == 0u) sink += t0 + t1 + t2;
+                barrier();
+            }
+        }
+        if (tid == 0u) outF.data[gid] = sink;
+    } else if (pc.mode == 3u) {
+        float s0 = 0.0, s1 = 0.0, s2 = 0.0;
+        uint stride = groups * 256u;
+        for (uint i = gid * 256u + tid; i < pc.k; i += stride) {
+            float a = act(i);
+            s0 += a * w0(i);
+            s1 += a * w1(i);
+            s2 += a * w2(i);
+        }
+        float t0 = treeReduce(s0);
+        float t1 = treeReduce(s1);
+        float t2 = treeReduce(s2);
+        if (tid == 0u) {
+            outF.data[3u * gid] = t0;
+            outF.data[3u * gid + 1u] = t1;
+            outF.data[3u * gid + 2u] = t2;
+        }
+    } else {
+        // modes 1/2: sequential accumulation; thread 0 of each workgroup
+        // runs one full dot of length k over buffers b0 (A) and b1 (B).
+        if (tid == 0u) {
+            uint base = gid * pc.k;
+            float acc = 0.0;
+            for (uint i = 0u; i < pc.k; i++) {
+                float prod = uintBitsToFloat(b0.data[base + i]) *
+                             uintBitsToFloat(b1.data[base + i]);
+                if (pc.mode == 1u) {
+                    acc += prod;
+                } else {
+                    acc = roundF16(acc + prod);
+                }
+            }
+            outF.data[gid] = acc;
+        }
+    }
+}

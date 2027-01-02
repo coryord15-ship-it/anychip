@@ -1,0 +1,45 @@
+import subprocess, os, time, glob
+def run(c, t=60):
+    try:
+        r = subprocess.run(c, shell=True, capture_output=True, text=True, timeout=t)
+        return (r.stdout + r.stderr).strip()
+    except Exception as e:
+        return "ERR " + str(e)
+
+GEN = "~/scene-pilot/robin-hood-generator"
+print("=== scene-pilot dirs (newest last) ===")
+print(run("ls -lat ~/scene-pilot/ | head -12"))
+RUNS = sorted(glob.glob("~/scene-pilot/run-pilot*"), key=os.path.getmtime)
+RUN = RUNS[-1] if RUNS else ""
+print("NEWEST_RUN_DIR", RUN)
+print("=== its listing ===")
+print(run(f"ls -la {RUN}"))
+print("=== runner.log tail (what the GUI terminal saw) ===")
+print(run(f"tail -40 {RUN}/runner.log 2>/dev/null"))
+print("=== generate logs ===")
+print(run(f"ls -lat {GEN}/logs | head -6; echo ---; tail -25 {GEN}/logs/pilot_render.log 2>/dev/null"))
+print("=== timing-pilot.json ===")
+print(run(f"cat {GEN}/timing-pilot.json 2>/dev/null"))
+print("=== frames: count + newest/oldest mtimes ===")
+print(run(f"ls -la --time-style=full-iso {GEN}/renders/pilot-run/pilot 2>/dev/null | head -5; ls {GEN}/renders/pilot-run/pilot 2>/dev/null | wc -l; ls -lat --time-style=full-iso {GEN}/renders/pilot-run/pilot 2>/dev/null | head -4; ls -la {GEN}/pilot.mp4 2>/dev/null"))
+print("=== blender process: exe, state, cpu over 5s ===")
+pid = run("pgrep -x blender | head -1")
+print("BLENDER_PID", pid)
+if pid.isdigit():
+    print("EXE", run(f"readlink /proc/{pid}/exe"))
+    print("CMDLINE", run(f"tr '\\0' ' ' < /proc/{pid}/cmdline"))
+    a = run(f"awk '{{print $14+$15}}' /proc/{pid}/stat")
+    st1 = run(f"cat /proc/{pid}/status | grep -E 'State|Threads'")
+    w1 = run(f"cat /proc/{pid}/wchan 2>/dev/null")
+    time.sleep(5)
+    b = run(f"awk '{{print $14+$15}}' /proc/{pid}/stat")
+    print("UTIME+STIME ticks t0,t1:", a, b, "(100 ticks = 1s CPU)")
+    print("STATUS", st1, "WCHAN", w1)
+    print("TOP_THREADS", run(f"ps -L -o tid,stat,pcpu,comm -p {pid} | head -12"))
+print("=== whole desktop process tree (relevant) ===")
+print(run("pgrep -af 'blender|gnome-terminal|desktop_runner|pilot_runner|generate' | grep -v pgrep"))
+print("=== GPU use right now ===")
+print(run("rocm-smi --showuse --showmeminfo vram 2>/dev/null | head -20"))
+print("=== is a modal/file dialog holding blender? last lines of its terminal ===")
+print(run(f"ls -la {RUN}/*.log; tail -5 {RUN}/screencast-start.log 2>/dev/null"))
+print("[done] scene-diag2 (read-only)")

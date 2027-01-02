@@ -1,0 +1,38 @@
+#version 450
+// Placeholder twin of gemv_i8.comp: identical structure, inner op is a
+// signed int multiply of the raw packed words. patch_spv.py replaces
+// that OpIMul with OpSDotKHR (packed 4x8) in the disassembly, because
+// this glslang build cannot emit sdot from GLSL source.
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer BufA { uint data[]; } intA;
+layout(set = 0, binding = 1) readonly buffer BufB { uint data[]; } intB;
+layout(set = 0, binding = 2) buffer BufO { float data[]; } outF;
+layout(push_constant) uniform PC { uint rows; uint k; uint reps; } pc;
+shared int redI[256];
+void main() {
+    uint tid = gl_LocalInvocationID.x;
+    uint gid = gl_WorkGroupID.x;
+    uint groups = gl_NumWorkGroups.x;
+    uint wordsPerRow = pc.k / 4u;
+    float sink = 0.0;
+    for (uint rep = 0u; rep < pc.reps; rep++) {
+        for (uint row = gid; row < pc.rows; row += groups) {
+            uint base = row * wordsPerRow;
+            int acc = 0;
+            for (uint jw = tid; jw < wordsPerRow; jw += 256u) {
+                int wa = int(intA.data[base + jw]);
+                int wb = int(intB.data[jw]);
+                acc += wa * wb;
+            }
+            redI[tid] = acc;
+            barrier();
+            for (uint s = 128u; s > 0u; s >>= 1) {
+                if (tid < s) redI[tid] += redI[tid + s];
+                barrier();
+            }
+            if (tid == 0u) sink += float(redI[0]);
+            barrier();
+        }
+    }
+    if (tid == 0u) outF.data[gid] = sink;
+}

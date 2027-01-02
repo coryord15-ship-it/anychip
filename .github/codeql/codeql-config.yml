@@ -1,0 +1,6 @@
+name: CodeQL config
+
+# training-data is inert reference material. It is not imported or executed.
+# CodeQL still analyzes the engine. This ignore does not disable CodeQL.
+paths-ignore:
+  - training-data

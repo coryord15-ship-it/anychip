@@ -1,0 +1,25 @@
+import subprocess, os
+for pat in ['[l]lama-server','[g]gml-rpc-server','[l]lama-bench','[l]lama-cli']:
+    subprocess.run(['pkill','-f',pat], capture_output=True)
+def run(cmd, timeout=1200):
+    r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+    return (r.stdout + r.stderr)
+LOG = os.path.expanduser('~/stage3/jobd3_probe.txt')
+def emit(s):
+    with open(LOG,'a') as fh: fh.write(s + "\n")
+    print(s, flush=True)
+emit("=== compute enum check ===")
+emit(run("grep -rn 'HIPBLAS_COMPUTE_32F\\b\\|HIPBLAS_COMPUTE_64F\\b' /opt/rocm-7.2.4/include/ 2>/dev/null | head -n 5"))
+emit("=== fix probe types ===")
+emit(run("cd ~/stage3/probe && sed -i 's/hipblasDatatype_t dtype/hipDataType dtype/; s/HIPBLAS_R_32F/HIP_R_32F/g; s/HIPBLAS_R_64F/HIP_R_64F/g' probe.cpp && grep -n 'HIP_R_32F\\|HIP_R_64F' probe.cpp | head"))
+emit("=== compile probe ===")
+emit(run("cd ~/stage3/probe && /opt/rocm-7.2.4/bin/hipcc -O2 -I$HOME/hipblaslt-gfx1010-install/include probe.cpp -o probe -L$HOME/hipblaslt-gfx1010-install/lib -lhipblaslt -Wl,-rpath,$HOME/hipblaslt-gfx1010-install/lib:/opt/rocm-7.2.4/lib 2>&1 | tail -n 8; ls -la probe 2>/dev/null", timeout=900))
+emit("=== enum devices ===")
+emit(run("cd ~/stage3/probe && LD_LIBRARY_PATH=$HOME/hipblaslt-gfx1010-install/lib:/opt/rocm-7.2.4/lib ./probe enum", timeout=300))
+emit("=== VRAM before ===")
+emit(run("/opt/rocm-7.2.4/bin/rocm-smi --showmeminfo vram 2>/dev/null | grep -E 'GPU\\[[0-9]\\].*Used'"))
+emit("=== run probe cases ===")
+emit(run("cd ~/stage3/probe && LD_LIBRARY_PATH=$HOME/hipblaslt-gfx1010-install/lib:/opt/rocm-7.2.4/lib ./probe 2>&1", timeout=1500))
+emit("=== VRAM after ===")
+emit(run("/opt/rocm-7.2.4/bin/rocm-smi --showmeminfo vram 2>/dev/null | grep -E 'GPU\\[[0-9]\\].*Used'"))
+print("DONE_STAGE3_JOBD3", flush=True)

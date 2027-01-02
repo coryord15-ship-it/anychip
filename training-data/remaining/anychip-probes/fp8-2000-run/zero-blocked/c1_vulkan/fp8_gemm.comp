@@ -1,0 +1,28 @@
+#version 450
+#extension GL_GOOGLE_include_directive : enable
+// C1 fp8_gemm: C = A @ B with A (MxK) and B (KxN) as E4M3FN codes packed
+// 4-per-uint, decoded through the LUT, accumulated in FP32.
+// Binding 0: A codes (uint[])   1: B codes (uint[])   2: LUT (float[256])
+// Binding 3: C out (float[])    4: params {M,N,K,scaleA,scaleB}
+layout(local_size_x = 16, local_size_y = 16) in;
+layout(std430, binding = 0) readonly buffer A { uint a[]; };
+layout(std430, binding = 1) readonly buffer B { uint b[]; };
+layout(std430, binding = 2) readonly buffer L { float lut[256]; };
+layout(std430, binding = 3) writeonly buffer C { float c[]; };
+layout(std430, binding = 4) readonly buffer P { uint M, N, K; float sA, sB; };
+
+#include "fp8_common.glsl"
+
+void main() {
+    uint col = gl_GlobalInvocationID.x;  // N dimension
+    uint row = gl_GlobalInvocationID.y;  // M dimension
+    if (row >= M || col >= N) return;
+    float acc = 0.0;
+    uint wordsA = (K + 3u) / 4u, wordsB = (N + 3u) / 4u;
+    for (uint k = 0u; k < K; k++) {
+        uint ca = unpack_code(a[row * wordsA + k / 4u], k % 4u);
+        uint cb = unpack_code(b[k * wordsB + col / 4u], col % 4u);
+        acc += fp8_decode(ca, lut) * fp8_decode(cb, lut);
+    }
+    c[row * N + col] = acc * sA * sB;
+}

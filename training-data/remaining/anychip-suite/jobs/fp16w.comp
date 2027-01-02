@@ -1,0 +1,33 @@
+#version 450
+// #1791 arm B: weights (B) stored as FP16 halves (2 B/elt),
+// read directly (unpackHalf2x16). A stays FP8 codes + LUT,
+// identical to fp8w. FP32 arithmetic. Scalar kernel, identical
+// structure to fp8w -- only the B storage format differs.
+layout(local_size_x = 16, local_size_y = 16) in;
+layout(set = 0, binding = 0) readonly buffer Ab { uint a[]; };
+layout(set = 0, binding = 1) readonly buffer Bb { uint b[]; };
+layout(set = 0, binding = 2) readonly buffer Lb { float lut[]; };
+layout(set = 0, binding = 3) buffer Cb { float c[]; };
+layout(push_constant) uniform P { uint M; uint N; uint K; float sA; float sB; };
+float a_at(uint idx) {
+    uint w = a[idx >> 2];
+    uint code = (w >> ((idx & 3) * 8)) & 0xFFu;
+    return lut[code];
+}
+float b_at(uint idx) {
+    uint w = b[idx >> 1];
+    vec2 h = unpackHalf2x16(w);
+    return ((idx & 1) == 0) ? h.x : h.y;
+}
+void main() {
+    uint n = gl_GlobalInvocationID.x;
+    uint m = gl_GlobalInvocationID.y;
+    if (m >= M || n >= N) return;
+    float acc = 0.0;
+    for (uint k = 0; k < K; k++) {
+        float av = a_at(m * K + k) * sA;
+        float bv = b_at(k * N + n) * sB;
+        acc += av * bv;
+    }
+    c[m * N + n] = acc;
+}

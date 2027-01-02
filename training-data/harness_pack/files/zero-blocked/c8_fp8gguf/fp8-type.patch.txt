@@ -1,0 +1,29 @@
+PATCH SKELETON — NOT APPLIED. Shape only; line numbers are placeholders
+against the house tree (~/wave4-llama). See DESIGN.md for the full plan.
+
+--- a/ggml/include/ggml.h
++++ b/ggml/include/ggml.h
+@@ enum ggml_type @@
++    GGML_TYPE_F8E4M3 = <next free>,
++    GGML_TYPE_F8E5M2 = <next free + 1>,
++// block_f8: 256 codes + ggml_half scale (see fp8_dequant_ref.c)
+
+--- a/ggml/src/ggml.c
++++ b/ggml/src/ggml.c
+@@ type traits table @@
++    [GGML_TYPE_F8E4M3] = { .type_name = "f8e4m3", .block_size = 256,
++        .type_size = sizeof(block_f8), .is_quantized = true },
++    [GGML_TYPE_F8E5M2] = { same shape }
+
+--- a/ggml/src/ggml-quants.c
++++ b/ggml/src/ggml-quants.c
+@@ quantize/dequantize @@
++    void quantize_row_f8e4m3(const float * y, void * x, int64_t k);
++    void quantize_row_f8e5m2(const float * y, void * x, int64_t k);
++    void dequantize_row_f8e4m3(const void * x, float * y, int64_t k);
++    void dequantize_row_f8e5m2(const void * x, float * y, int64_t k);
++    (bodies: fp8_dequant_ref.c, clamp-before-cast encode, LUT decode)
+
+--- a/gguf-py + convert_hf_to_gguf.py + llama-quantize
+@@ type tables @@
++    register F8E4M3 / F8E5M2 names so a checkpoint can be written/read.

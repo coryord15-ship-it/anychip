@@ -1,0 +1,33 @@
+#version 450
+// #1791 arm A: weights (B) stored as FP8 E4M3FN codes (1 B/elt),
+// decoded in-shader via the 256-entry LUT. A also FP8 codes.
+// FP32 arithmetic throughout (emulated lane). Scalar kernel:
+// one output element per thread, identical structure to fp16w.
+layout(local_size_x = 16, local_size_y = 16) in;
+layout(set = 0, binding = 0) readonly buffer Ab { uint a[]; };
+layout(set = 0, binding = 1) readonly buffer Bb { uint b[]; };
+layout(set = 0, binding = 2) readonly buffer Lb { float lut[]; };
+layout(set = 0, binding = 3) buffer Cb { float c[]; };
+layout(push_constant) uniform P { uint M; uint N; uint K; float sA; float sB; };
+float a_at(uint idx) {
+    uint w = a[idx >> 2];
+    uint code = (w >> ((idx & 3) * 8)) & 0xFFu;
+    return lut[code];
+}
+float b_at(uint idx) {
+    uint w = b[idx >> 2];
+    uint code = (w >> ((idx & 3) * 8)) & 0xFFu;
+    return lut[code];
+}
+void main() {
+    uint n = gl_GlobalInvocationID.x;
+    uint m = gl_GlobalInvocationID.y;
+    if (m >= M || n >= N) return;
+    float acc = 0.0;
+    for (uint k = 0; k < K; k++) {
+        float av = a_at(m * K + k) * sA;
+        float bv = b_at(k * N + n) * sB;
+        acc += av * bv;
+    }
+    c[m * N + n] = acc;
+}

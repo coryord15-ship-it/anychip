@@ -1,0 +1,21 @@
+import subprocess, os
+def run(cmd, timeout=900):
+    r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+    return (r.stdout + r.stderr).strip()
+out=[]
+print("HB start", flush=True)
+out.append("=== 'No files found' source ===")
+out.append(run("grep -rn 'No files found' ~/src/rocm-libraries-1010lt/projects/hipblaslt/ 2>/dev/null | head -n 10"))
+out.append("=== navi10 logic dirs anywhere in ~/src ===")
+out.append(run("find ~/src -type d -name 'navi10' 2>/dev/null | head -n 20; find ~ -maxdepth 2 -type d -iname '*rocblas*' 2>/dev/null | head -n 20"))
+print("HB search1 done", flush=True)
+out.append("=== rocblas-gfx1010-install gfx1010 contents ===")
+out.append(run("ls ~/rocblas-gfx1010-install/lib/rocblas/library/gfx1010/ | head -n 30; ls ~/rocblas-gfx1010-install/lib/rocblas/library/gfx1010/ | wc -l"))
+out.append("=== 1010lt rocblas asm_full ===")
+out.append(run("ls ~/src/rocm-libraries-1010lt/projects/rocblas/library/src/blas3/Tensile/Logic/asm_full/ 2>&1 | head -n 40"))
+out.append("=== other rocblas worktrees ===")
+out.append(run("ls ~/src/ ; ls -d ~/rocblas* ~/src/*1010* 2>/dev/null"))
+txt="\n".join(out)
+open(os.path.expanduser('~/stage1-survey/search.txt'),'w').write(txt)
+print(txt[:7000])
+print("DONE_STAGE1_JOB3", flush=True)

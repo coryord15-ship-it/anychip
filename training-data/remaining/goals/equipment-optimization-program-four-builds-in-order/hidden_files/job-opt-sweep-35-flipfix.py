@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+import json, time
+def flip(fname, idx, state, note):
+    p=f"~/joe-link/{fname}"
+    d=json.load(open(p)); d["items"][idx]["state"]=state; d["items"][idx]["note"]=note; d["updated"]=time.strftime("%Y-%m-%dT%H:%M:%S"); json.dump(d, open(p,"w"), indent=1); print(f"FLIP {fname}[{idx}]={state}", flush=True)
+flip("opt-sweep-phases.json",9,"done","RPP: gfx1201 PASS stock (brightness bad=0/192); gfx1010 + gfx1036 stock segfault in rppt_brightness_gpu -> side build (librpp 3.3.0, 522M, renamed rppt_brightness API) re-graded PASS bad=0/192 on BOTH gfx1010 and gfx1036 - built+correct")
+flip("opt-sweep-phases.json",10,"done","Remainder graded: rocFFT PASS x3, rocSOLVER (1201 PASS; 1010/1036 stock segfault), hipFFTw PASS x3, hiprand (1201 PASS; 1010/1036 segfault via stock rocRAND), OpenVX (1010/1201 PASS interior-exact; 1036 segfault at Verify), MIGraphX (1201 PASS; 1010/1036 segfault), rocALUTION (1201 PASS; 1010/1036 stock segfault), hipSPARSELT (clean 'no solutions' error all chips at tested shapes), CK/rocRoller present as internal/template libs (verbatim in record)")
+flip("opt-sweep-phases.json",12,"done","Re-grades: hipSPARSE gfx1010 PASS (5.095e-08); rocSOLVER gfx1010 PASS + gfx1036 PASS (3.219e-07); RPP gfx1010 PASS + gfx1036 PASS (bad=0/192, new API); rocALUTION gfx1010 PASS (dot=130 CPU+HIP agree), gfx1036 still segfaults with side build; hipSPARSE gfx1036 still segfaults (no gfx1036 rocSPARSE exists)")
+flip("opt-plan-phases.json",5,"done","Build 5 COMPLETE Dec 14: full ROCm stack sweep, every remaining library graded on gfx1010/gfx1201/gfx1036. Healthy everywhere: RCCL, rocPRIM, rocThrust, hipCUB, rocFFT, hipFFTw. gfx1201-only stock-healthy: RPP, MIGraphX, rocALUTION. Side builds FIX: hipSPARSE (1010), rocSOLVER (1010+1036), RPP (1010+1036), rocALUTION (1010). Still broken: hipSPARSE+rocALUTION on 1036, MIGraphX+OpenVX+hiprand on 1010/1036, hipTensor broken at load on ALL chips, rocWMMA 1201-only by compile-time arch gate, rocJPEG/rocDecode/rocSHMEM/hipDNN not installed. Record: record-build5-stack-sweep.md")
+print("[done] flipfix")
