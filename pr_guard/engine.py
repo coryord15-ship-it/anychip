@@ -203,7 +203,12 @@ def _scripts_of(ch):
         return ""
 
 
-def scan_text(path, text, rules, *, source="file"):
+HOME_PATH_RE = re.compile(
+    r"(?:/home/[A-Za-z0-9._-]+|"
+    r"[A-Za-z]:[\\/]+Users[\\/]+(?!Public\b)[^\s\"'\\/]+)")
+
+
+def scan_text(path, text, rules, *, source="file", old_text=None):
     findings = []
     if text is None:
         return findings
@@ -316,6 +321,13 @@ def scan_text(path, text, rules, *, source="file"):
             findings.append(_finding(
                 "security", path, f"{source}: secret/token/key pattern"))
             break
+    if (str(path).endswith(".md")
+            and not str(path).startswith("training-data/")
+            and not str(path).startswith("tests/fixtures/")):
+        added = "\n".join(_added_lines(old_text, text))
+        if HOME_PATH_RE.search(added):
+            findings.append(_finding(
+                "security", path, f"{source}: home path"))
     return findings
 
 
@@ -478,7 +490,7 @@ def evaluate_changes(changes, *, rules=None, title="", body="", commits=None,
                     findings.append(_finding(
                         "security", path, "new or changed executable script"))
             if content is not None:
-                findings.extend(scan_text(path, content, rules))
+                findings.extend(scan_text(path, content, rules, old_text=old))
                 if path.endswith(".py"):
                     findings.extend(scan_python(path, content, old))
             if path.startswith(".github/"):

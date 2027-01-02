@@ -266,10 +266,12 @@ def main(argv=None):
     gaps.add_argument("device", help="gfx1201, gfx1010, 9900x3d, or SKU slug")
     gaps.add_argument("--json", action="store_true",
                       help="print the gaps object as JSON")
-    gaps.add_argument("--out", default="reports",
-                      help="directory for the JSON record (default reports)")
+    gaps.add_argument("--out", default="results",
+                      help="directory for the JSON record (default results)")
     gaps.add_argument("--no-write", action="store_true",
                       help="print only; do not write the JSON record")
+    gaps.add_argument("--update-committed", action="store_true",
+                      help="maintainer: write the tracked reports/gaps file")
 
     fix = sub.add_parser(
         "fixpack",
@@ -550,6 +552,7 @@ def main(argv=None):
             "--out", args.out,
             *(["--json"] if args.json else []),
             *(["--no-write"] if args.no_write else []),
+            *(["--update-committed"] if args.update_committed else []),
         ])
     if args.command == "fixpack":
         argv_fix = []
