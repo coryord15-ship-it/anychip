@@ -100,3 +100,13 @@ Tonight's first batch (lanes A-F) is 9070-only; lane G (iGPU) and lane H (CPU) a
 Per processor x per format: **if there is something to probe or test for a data format that the processor supports, build it and test it.** A missing harness is a build task, not a skip. "Supports" includes support through our built/emulated paths (the 5700 XT rule), graded faithfulness-first.
 
 Pipeline for every script in this run, in this order: **build it -> test it (run it for real) -> upload it to the anychip GitHub** (this branch; Grok merges). Nothing counts as part of the run until all three happened.
+
+## Attempt everything (Cory, Jan 2, 2027 — extends the rule above)
+
+Support is not a precondition for an attempt. Every processor gets an attempt at every format's probes, including formats it does not support. The outcome is recorded in Cory's labels:
+
+- **RUNS** — it executed; grade it.
+- **WONT** — it errored or refused; the actual error/refusal is the recorded result. A refusal is a finding, not a skip.
+- **NEEDS EMULATION** — no native or built path ran it; the cell moves to the emulation track, graded faithfulness-first, cost-second.
+
+No cell closes as not-applicable at the processor level without an attempt on record.
