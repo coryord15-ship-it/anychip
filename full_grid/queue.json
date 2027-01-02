@@ -444,6 +444,36 @@
    "id": "lane-aj6-cpu-massive16384b",
    "title": "CPU massive round 3: fp32 NN/NT + fp16 NN at 16384, 1 rep each",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aj6-cpu-massive16384b.py"
+  },
+  {
+   "id": "lane-ak1-9070-fp8orient2",
+   "title": "9070 XT FP8 orientation massive round 2: e4m3/e5m2 TN/TT timed 8192, graded 4096",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ak1-9070-fp8orient2.py"
+  },
+  {
+   "id": "lane-ak2-cpu-gguf16384",
+   "title": "CPU GGUF massive round 2: q4_0/q8_0-style emulation graded 8192, timed 16384",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ak2-cpu-gguf16384.py"
+  },
+  {
+   "id": "lane-ak3-emu-intdepth",
+   "title": "5700 XT/iGPU emulation-track integer depth: int8/int4 NN/NT graded 4096",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ak3-emu-intdepth.py"
+  },
+  {
+   "id": "lane-ak4-blockscale-rotation",
+   "title": "Block-scale rotation axis: e4m3 block32 scales with vs without rotation graded 4096",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ak4-blockscale-rotation.py"
+  },
+  {
+   "id": "lane-ak5-cpu-tf32massive",
+   "title": "CPU TF32 emulation massive: graded 8192, timed 16384, 1 rep (long lane)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ak5-cpu-tf32massive.py"
+  },
+  {
+   "id": "lane-ak6-isolated-bf16",
+   "title": "5700 XT + iGPU isolated bf16 GEMM attempts at 4096 (segfault contained per card)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ak6-isolated-bf16.py"
   }
  ]
 }

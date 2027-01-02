@@ -112,3 +112,14 @@ Batch 12 (lanes AE1-AE6) queued 2027-01-02 ~07:15 ET: AE1 9070 fp64 orientations
 - AJ5 FP8 scale granularity e4m3 per-tensor/per-row/block32 graded 4096 — pending
 - AJ6 CPU massive round 3 fp32 NN/NT + fp16 NN at 16384 (long lane) — pending
 - Batch 16 complete: AI1 3, AI2 3, AI3 6, AI4 2, AI5 3, AI6 2 cells. Cells done (state.json): 666 at 2027-01-02T13:46Z, queue drained, driver idle-poll alive.
+
+
+## Batch 18 (lanes AK1-AK6, queued 2027-01-02 ~09:50 ET)
+
+- AK1 9070 FP8 orientation massive round 2 e4m3/e5m2 TN/TT timed 8192, graded 4096 — pending
+- AK2 CPU GGUF massive round 2 q4_0/q8_0 graded 8192, timed 16384 — pending
+- AK3 5700/iGPU emu int depth int8/int4 NN/NT graded 4096 — pending
+- AK4 Block-scale rotation axis e4m3 block32 rot vs norot graded 4096 — pending
+- AK5 CPU TF32 emulation massive graded 8192, timed 16384 (long lane) — pending
+- AK6 5700/iGPU isolated bf16 GEMM attempts at 4096 — pending
+- Batch 17: AJ1 4, AJ2 3, AJ3 3, AJ4 6, AJ5 3 cells done rc=0; AJ6 CPU massive round 3 still running at batch-18 staging. Cells done (state.json): 685 at 2027-01-02T14:42Z, driver alive, heartbeat fresh.
