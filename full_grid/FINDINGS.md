@@ -1,0 +1,60 @@
+# Full-grid findings
+
+Measured findings from the AnyChip full-grid run, with the fix each one
+produced. Newest first. AI-assisted (Muse); run directed by Cory.
+
+---
+
+## 2027-01-02 — Torch CPU fp16 GEMM is effectively single-threaded
+
+**Status: problem MEASURED. Fix designed and in force as run policy
+(GRID-RULES section 16); the multi-core build is pending — its results
+append here when it runs.**
+
+### Rig
+
+Ryzen 9 9900X3D (24 threads), Ubuntu, torch 2.11.0+rocm7.2
+(~/torch211-venv), stock ROCm 7.2.4 defaults. CPU lanes of the
+full-grid run, Jan 2, 2027.
+
+### The problem
+
+Torch's CPU fp16 GEMM path runs on one thread no matter how many it
+spawns, and is orders of magnitude slower than the same chip's fp32
+path:
+
+- Thread census during a CPU fp16 GEMM (/proc/stat, two-sample):
+  35 threads spawned, exactly 1 at ~100%, the rest at 0%. Board
+  per-thread view showed the same picture (thread 6 = 100%, 23
+  threads = 0%).
+- Lane AD5: fp16 TT 4096^3 took 284.1 s (0.00048 TFLOP/s) against
+  fp16 NT 4096^3 at 0.385 TFLOP/s — a ~800x orientation cliff.
+- Lane AJ6: fp32 NN and NT at 16384^3 each finished in 6.2 s
+  (1.41 TFLOP/s). The fp16 NN cell at the same 16384^3 then ran
+  6,475.5 s (1 h 48 m) on one thread without finishing and was
+  killed on the operator's order. At the measured 4096^3 NT rate
+  the cell projects to ~6.3 h total. Recorded as abandoned-by-order,
+  not a grade.
+- Contrast: CPU fp32 at 16384^3 = 1.41 TFLOP/s is roughly 70-75% of
+  this chip's ~2 TFLOP/s AVX-512 fp32 ceiling. The CPU is not slow.
+  The fp16 path specifically collapses.
+
+Root cause not yet established. A diagnostic lane (8192^3, thread
+count recorded) is queued; candidate is an unthreaded fp16 fallback
+loop that never reaches the BLAS engine.
+
+### The fix (GRID-RULES section 16, in force Jan 2, 2027)
+
+1. **Chunking.** Massive cells are split into sub-cells (row blocks /
+   K splits) of roughly 10 minutes or less. The chunks sum to the
+   whole measurement and the cell grades whole, but no single cell
+   can silently hold the whole queue for hours again, and progress
+   is visible in the lane log.
+2. **Multi-core build.** Build a multi-core CPU path for the
+   fp16-class cells — process-parallel row-block execution and/or an
+   fp16-storage / fp32-accumulate tiled GEMM — and measure how much
+   of the single-thread gap it recovers. AJ6's killed cell is this
+   build's first proof cell: it gets re-measured on the new path.
+3. **Thread accounting.** Every CPU lane records its thread behavior
+   (threads spawned vs threads actually working) as part of its
+   result, so a single-core cell can never hide inside a lane again.
