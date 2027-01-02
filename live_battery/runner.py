@@ -23,13 +23,23 @@ def summarize_reps(times):
     }
 
 
-def throughput(size, elapsed_s, *, integer=False):
+def throughput(size, elapsed_s, *, integer=False, inner_iters=1):
     """TFLOP/s or TOP/s from 2*M*N*K ops on a cube of edge `size`."""
     if not elapsed_s or elapsed_s <= 0:
         return None
-    ops = 2.0 * float(size) * float(size) * float(size)
+    ops = 2.0 * float(size) * float(size) * float(size) * float(inner_iters or 1)
     rate = ops / float(elapsed_s) / 1e12
     return {"value": rate, "unit": "TOP/s" if integer else "TFLOP/s"}
+
+
+def inner_iters_for(size):
+    """Repeat a tiny GEMM inside one timed rep so launch overhead is not the result."""
+    size = int(size)
+    if size <= 64:
+        return 32
+    if size <= 256:
+        return 8
+    return 1
 
 
 def import_torch():
@@ -258,10 +268,18 @@ class TorchLiveRunner:
             b = b.to(torch.float32)
         setup_s = time.perf_counter() - setup_t0
 
-        def op():
+        def one():
             if path == "emulated":
                 return torch.matmul(a, b)
             return self._matmul(fmt, a, b)
+
+        inner = inner_iters_for(size)
+
+        def op():
+            result = None
+            for _ in range(inner):
+                result = one()
+            return result
 
         for _ in range(WARMUP_ITERS):
             op()
@@ -272,16 +290,23 @@ class TorchLiveRunner:
         sampler_t0 = None
         if self.sampler and self.sampler.started is not None:
             sampler_t0 = cell_t0 - self.sampler.started
-        for _ in range(max(1, int(reps))):
+        timed_reps = max(5, int(reps))
+        for _ in range(timed_reps):
             times.append(_time_op(torch, op))
         stats = summarize_reps(times)
         elapsed = stats["median_s"] or 0.0
         integer = fmt in NATIVE_INT8 and path == "native"
-        rate = throughput(int(size), elapsed, integer=integer)
+        rate = throughput(int(size), elapsed, integer=integer, inner_iters=inner)
         power = None
+        power_note = None
         if self.sampler and sampler_t0 is not None:
             power = self.sampler.average_power(
                 sampler_t0, time.time() - self.sampler.started)
+            if power is None:
+                power_note = (
+                    "per-cell power unavailable: no hwmon sample fell in "
+                    "this cell window"
+                )
         metric = None if rate is None else rate["value"]
         return {
             "status": "ok",
@@ -296,10 +321,13 @@ class TorchLiveRunner:
             "run_path": path,
             "emulation": reason if path == "emulated" else None,
             "power_w_avg": power,
+            "power_note": power_note,
             "wall_reason": None,
             "simulated": False,
             "device_name": self.device_name,
             "gfx_id": self.gfx_id,
             "warmup": WARMUP_ITERS,
+            "reps": timed_reps,
+            "inner_iters": inner,
             "stage": stage,
         }

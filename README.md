@@ -387,10 +387,15 @@ If torch or the device is missing, each cell is a wall with reason
 `no torch device`. Timings are never faked.
 
 What a live planned-catalog cell measures: one square GEMM at the
-cell size and layout, after warmup, with `full_reps` timed repeats
-(default 5) and device synchronization. The result records per-rep
-seconds, median/min/max, setup time, and TFLOP/s or TOP/s from
-`2*M*N*K`. Native paths are used only when torch supports the dtype
+cell size and layout. `rank_flip_block_scale` and the other planned
+GEMM families are that same plain GEMM in the torch harness; the
+family name does not add a rank-flip or block-scale kernel. Each
+measured cell does at least 3 warm-ups and 5 timed repeats with
+device events and synchronization. Shapes of 64 and 256 repeat the
+GEMM inside each timed rep so the clock clears launch overhead, and
+the record stores `inner_iters`. The result records every rep,
+median/min/max, setup time, and TFLOP/s or TOP/s from
+`2*M*N*K*inner_iters`. Native paths are used only when torch supports the dtype
 on that device: fp32, fp16, bf16, fp64, int8 via `torch._int_mm`
 when available, and fp8 e4m3/e5m2 via `torch._scaled_mm` when
 supported. If there is no native path and no verified emulation yet,

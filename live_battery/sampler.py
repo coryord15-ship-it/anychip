@@ -138,9 +138,9 @@ class PowerSampler:
             "samples": list(self.samples),
         }
 
-    def average_power(self, start_s, end_s, *, min_duration_s=0.25):
-        """Mean power over a cell window, or None if the cell is short."""
-        if end_s - start_s < min_duration_s:
+    def average_power(self, start_s, end_s, *, min_duration_s=0.0):
+        """Mean power for samples whose timestamps fall in the cell window."""
+        if min_duration_s and end_s - start_s < min_duration_s:
             return None
         vals = [
             s.get("power_w") for s in self.samples
