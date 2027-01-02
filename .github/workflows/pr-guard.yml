@@ -26,10 +26,6 @@ jobs:
         run: |
           if [ ! -f pr_guard/__main__.py ]; then
             git checkout "${{ github.event.pull_request.head.sha }}" -- pr_guard
-          elif ! grep -q "TRAINING_PAYLOAD_PREFIX" pr_guard/engine.py; then
-            # Base guard predates the training-data policy. Use the head
-            # guard for this pull request only. Later pull requests use base.
-            git checkout "${{ github.event.pull_request.head.sha }}" -- pr_guard
           fi
       - name: Install trusted validator
         run: pip install -e .
