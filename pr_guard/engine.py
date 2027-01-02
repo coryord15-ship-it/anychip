@@ -215,6 +215,39 @@ def _scripts_of(ch):
         return ""
 
 
+TRAINING_TEXT_SUFFIXES = {
+    ".py", ".md", ".cpp", ".c", ".h", ".sh", ".comp", ".js", ".bat", ".ps1",
+    ".glsl", ".spvasm", ".txt", ".csv", ".cu", ".json", ".jsonl",
+}
+TRAINING_BINARY_SUFFIXES = {".spv"}
+# Received with the archive. The folder rule otherwise allows only .spv binaries.
+TRAINING_EXISTING_BINARIES = {
+    "training-data/harness_pack/files/vulkan/batchA/q6k_blk.bin",
+    "training-data/harness_pack/files/vulkan/batchA/q4k_blk.bin",
+}
+
+
+def _training_data_policy(change):
+    findings = []
+    path = change["path"]
+    if change.get("status") == "D":
+        return findings
+    suffix = Path(path).suffix.lower()
+    raw = change.get("content_bytes")
+    binary = bool(change.get("binary") or _is_binary(raw))
+    if change.get("executable"):
+        findings.append(_finding(
+            "security", path, "training-data file has the executable bit"))
+    if binary and suffix not in TRAINING_BINARY_SUFFIXES and path not in TRAINING_EXISTING_BINARIES:
+        findings.append(_finding(
+            "security", path, "training-data binary is not an existing .spv file"))
+    elif not binary and suffix not in TRAINING_TEXT_SUFFIXES:
+        findings.append(_finding(
+            "security", path,
+            f"training-data file type {suffix or '<none>'} is not a text, code, or ledger type"))
+    return findings
+
+
 def _scan_reference(path, text):
     findings = []
     for cre in REFERENCE_SECRET_RES:
@@ -483,9 +516,14 @@ def evaluate_changes(changes, *, rules=None, title="", body="", commits=None,
         content = change.get("content")
         old = change.get("old_content")
         if path == "training-data" or path.startswith("training-data/"):
-            # Reference material. Scan secrets and home paths only.
+            # Reference material. Keep injection, secret, and home-path scans.
+            # Skip only the code-pattern checks in scan_python.
+            findings.extend(_training_data_policy(change))
             if status != "D" and content is not None:
-                findings.extend(_scan_reference(path, content))
+                findings.extend(scan_text(path, content, rules))
+                if HOME_PATH_RE.search(content):
+                    findings.append(_finding(
+                        "security", path, "file: home path"))
             continue
         raw = change.get("content_bytes")
         size = change.get("size")
@@ -534,6 +572,16 @@ def evaluate_changes(changes, *, rules=None, title="", body="", commits=None,
             findings.append(_finding(
                 "compatibility", path, "dependency file changed",
                 severity="warn"))
+
+    touched = [change.get("path") or "" for change in changes]
+    training = [path for path in touched if path == "training-data" or path.startswith("training-data/")]
+    outside = [path for path in touched if path and path not in training]
+    if training and outside:
+        sensitive_hits.append("training-data/")
+        findings.append(_finding(
+            "security", "training-data/",
+            "PR touches training-data/ and files outside it; owner review required",
+            severity="warn"))
 
     for problem in schema_problems or []:
         findings.append(_finding("compatibility", "chips/", problem))
