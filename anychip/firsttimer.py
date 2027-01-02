@@ -1,0 +1,535 @@
+"""Human-launched AnyChip first-timer run.
+
+Launch from inside an existing clone:
+
+    python -m anychip.firsttimer --sha <SHA>
+    anychip firsttimer --sha <SHA>
+
+The command verifies HEAD before it creates a virtual environment,
+installs the package, or runs any suite command. It does not clone,
+fetch, or execute code obtained during the same run.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+def utc_now():
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace(
+        "+00:00", "Z")
+
+
+def utc_stamp():
+    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        prog="anychip firsttimer",
+        description=(
+            "Human-launched AnyChip first-timer run. "
+            "Writes summary.json, SUMMARY.md, and log.txt."
+        ),
+    )
+    parser.add_argument(
+        "--sha",
+        default=None,
+        help="commit that HEAD must equal (default: current HEAD)",
+    )
+    parser.add_argument(
+        "--device",
+        default=None,
+        help="device id or alias (default: first device from anychip inventory)",
+    )
+    parser.add_argument(
+        "--no-live",
+        action="store_true",
+        help="skip the RUNBOOK live GPU sequence",
+    )
+    parser.add_argument(
+        "--out",
+        default=None,
+        help="results directory (default: results/first-timer/<UTC timestamp>)",
+    )
+    return parser
+
+
+def parse_args(argv=None):
+    return build_parser().parse_args(argv)
+
+
+def first_device_id(inventory):
+    """Return the first inventory device id, preferring a short alias."""
+    devices = list((inventory or {}).get("devices") or [])
+    if not devices:
+        raise ValueError("inventory listed no devices")
+    device = devices[0]
+    aliases = [str(alias) for alias in (device.get("aliases") or [])]
+    for alias in ("gpu0", "gpu1", "gpu2", "igpu", "npu0", "cpu"):
+        if alias in aliases:
+            return alias
+    stable = device.get("stable_id")
+    if stable:
+        return str(stable)
+    if aliases:
+        return aliases[0]
+    raise ValueError("first inventory device has no id")
+
+
+def chip_fields(init_payload):
+    """Read chip-id and folder path from anychip chip init --json."""
+    if not isinstance(init_payload, dict):
+        raise ValueError("chip init JSON is not an object")
+    chip_id = init_payload.get("chip_id")
+    path = init_payload.get("path")
+    if not chip_id or not path:
+        raise ValueError("chip init JSON missing chip_id or path")
+    return str(chip_id), str(path)
+
+
+def normalize_step(step):
+    status = step.get("status")
+    if status not in ("pass", "fail", "skipped"):
+        raise ValueError(f"bad step status: {status!r}")
+    return {
+        "name": str(step.get("name") or ""),
+        "cmd": str(step.get("cmd") or ""),
+        "exit": step.get("exit"),
+        "seconds": step.get("seconds"),
+        "status": status,
+        "note": str(step.get("note") or ""),
+    }
+
+
+def build_summary(*, sha, device, started, finished, steps):
+    normalized = [normalize_step(step) for step in steps]
+    failed = any(step["status"] == "fail" for step in normalized)
+    return {
+        "sha": sha,
+        "device": device,
+        "started": started,
+        "finished": finished,
+        "steps": normalized,
+        "ok": not failed,
+    }
+
+
+def render_summary_md(summary):
+    lines = [
+        "AnyChip first-timer summary",
+        "",
+        f"SHA: {summary.get('sha')}",
+        f"Device: {summary.get('device')}",
+        f"Started: {summary.get('started')}",
+        f"Finished: {summary.get('finished')}",
+        f"Result: {'pass' if summary.get('ok') else 'fail'}",
+        "",
+        "Steps:",
+    ]
+    for step in summary.get("steps") or []:
+        exit_code = step.get("exit")
+        exit_text = "-" if exit_code is None else str(exit_code)
+        seconds = step.get("seconds")
+        seconds_text = "-" if seconds is None else str(seconds)
+        lines.append(
+            f"- {step.get('name')}: {step.get('status')} "
+            f"(exit {exit_text}, {seconds_text} s)"
+        )
+        if step.get("cmd"):
+            lines.append(f"  command: {step.get('cmd')}")
+        if step.get("note"):
+            lines.append(f"  note: {step.get('note')}")
+    lines.extend([
+        "",
+        "Share SUMMARY.md and summary.json with your assistant.",
+        "",
+    ])
+    return "\n".join(lines)
+
+
+def write_summary(out_dir, summary):
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    summary_path = out / "summary.json"
+    md_path = out / "SUMMARY.md"
+    summary_path.write_text(
+        json.dumps(summary, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    md_path.write_text(render_summary_md(summary), encoding="utf-8")
+    return summary_path, md_path
+
+
+def find_clone(start=None):
+    """Return the clone root, or None when start is outside an AnyChip clone."""
+    start = Path(start or Path.cwd()).resolve()
+    for candidate in (start, *start.parents):
+        if (candidate / "anychip_cli.py").is_file() and (candidate / ".git").exists():
+            return candidate
+    return None
+
+
+def outside_clone_message():
+    return "\n".join([
+        "anychip firsttimer must run from inside an existing clone.",
+        "The human runs these commands, then launches the first-timer command:",
+        "  git clone https://github.com/coryord15-ship-it/anychip.git",
+        "  cd anychip",
+        "  git checkout <SHA>",
+        "  git rev-parse HEAD",
+        "  python -m anychip.firsttimer --sha <SHA>",
+    ])
+
+
+class CommandResult:
+    def __init__(self, returncode, stdout="", stderr=""):
+        self.returncode = returncode
+        self.stdout = stdout or ""
+        self.stderr = stderr or ""
+
+
+def run_command(cmd, cwd):
+    proc = subprocess.run(
+        cmd,
+        cwd=str(cwd),
+        capture_output=True,
+        text=True,
+    )
+    return CommandResult(proc.returncode, proc.stdout, proc.stderr)
+
+
+def _tail(text, limit=40):
+    lines = (text or "").splitlines()
+    return "\n".join(lines[-limit:])
+
+
+def _inside(repo, path):
+    repo = Path(repo).resolve()
+    path = Path(path).resolve()
+    return path == repo or repo in path.parents
+
+
+class FirstTimerRun:
+    def __init__(self, repo, args, runner=None):
+        self.repo = Path(repo)
+        self.args = args
+        self.runner = runner or run_command
+        self.steps = []
+        self.failed = False
+        self.device = args.device or ""
+        self.chip_id = ""
+        self.chip_path = ""
+        self.head_sha = ""
+        self.out = None
+        self.log_path = None
+        self.started = utc_now()
+
+    def log(self, text):
+        line = text if text.endswith("\n") else text + "\n"
+        sys.stdout.write(line)
+        if self.log_path is not None:
+            with open(self.log_path, "a", encoding="utf-8") as fh:
+                fh.write(line)
+
+    def record(self, name, cmd, exit_code, seconds, status, note=""):
+        self.steps.append({
+            "name": name,
+            "cmd": cmd,
+            "exit": exit_code,
+            "seconds": seconds,
+            "status": status,
+            "note": note,
+        })
+        if status == "fail":
+            self.failed = True
+
+    def skip(self, name, cmd, note):
+        self.log("")
+        self.log(f"== {name} ==")
+        self.log(f"skipped: {note}")
+        self.record(name, cmd, None, None, "skipped", note)
+
+    def run_step(self, name, cmd):
+        display = " ".join(cmd)
+        self.log("")
+        self.log(f"== {name} ==")
+        self.log(f"command: {display}")
+        start = time.time()
+        result = self.runner(cmd, self.repo)
+        seconds = round(time.time() - start, 3)
+        output = (result.stdout or "") + (result.stderr or "")
+        if self.log_path is not None:
+            with open(self.log_path, "a", encoding="utf-8") as fh:
+                fh.write(output)
+                if output and not output.endswith("\n"):
+                    fh.write("\n")
+        self.log(f"exit: {result.returncode}")
+        self.log(f"seconds: {seconds}")
+        self.log("output tail:")
+        tail = _tail(output)
+        if tail:
+            self.log(tail)
+        status = "pass" if result.returncode == 0 else "fail"
+        note = "" if status == "pass" else f"step exited {result.returncode}"
+        self.record(name, display, result.returncode, seconds, status, note)
+        return result
+
+    def finish(self):
+        summary = build_summary(
+            sha=self.head_sha,
+            device=self.device,
+            started=self.started,
+            finished=utc_now(),
+            steps=self.steps,
+        )
+        if self.out is not None:
+            write_summary(self.out, summary)
+            self.log("")
+            self.log(f"Results: {self.out}")
+        self.log("Share SUMMARY.md/summary.json with your assistant.")
+        return 1 if self.failed else 0
+
+    def verify_sha(self):
+        result = self.runner(["git", "rev-parse", "HEAD"], self.repo)
+        head = (result.stdout or "").strip()
+        self.head_sha = head
+        wanted = self.args.sha or head
+        if self.args.sha:
+            resolved = self.runner(
+                ["git", "rev-parse", "--verify", f"{self.args.sha}^{{commit}}"],
+                self.repo,
+            )
+            if resolved.returncode == 0 and (resolved.stdout or "").strip():
+                wanted = resolved.stdout.strip()
+        if result.returncode != 0 or not head or head != wanted:
+            self.record(
+                "sha-check",
+                "git rev-parse HEAD",
+                1,
+                0,
+                "fail",
+                f"HEAD {head or '(unknown)'} does not equal --sha {wanted}",
+            )
+            return False
+        self.record(
+            "sha-check",
+            "git rev-parse HEAD",
+            0,
+            0,
+            "pass",
+            f"HEAD equals {head}",
+        )
+        self.log(f"clone verified at {head}")
+        return True
+
+    def prepare_out(self):
+        out = self.args.out or f"results/first-timer/{utc_stamp()}"
+        out_path = Path(out)
+        if not out_path.is_absolute():
+            out_path = self.repo / out_path
+        if not _inside(self.repo, out_path):
+            raise ValueError(f"--out must stay inside the clone: {out}")
+        out_path.mkdir(parents=True, exist_ok=True)
+        self.out = out_path
+        self.log_path = out_path / "log.txt"
+        self.log_path.write_text("", encoding="utf-8")
+
+    def execute(self):
+        # HEAD is checked before the results directory, the venv, pip, or
+        # any suite command.
+        if not self.verify_sha():
+            self.prepare_out()
+            return self.finish()
+
+        self.prepare_out()
+        venv_python = self.repo / ".venv" / "bin" / "python"
+        anychip = self.repo / ".venv" / "bin" / "anychip"
+
+        venv = self.run_step("venv", [sys.executable, "-m", "venv", ".venv"])
+        if venv.returncode != 0:
+            self.skip(
+                "pip-install",
+                "python -m pip install -e .[dev]",
+                "virtual environment was not created",
+            )
+            self._skip_suite("package install did not finish")
+            self._live_or_skip(installed=False)
+            return self.finish()
+
+        pip = self.run_step(
+            "pip-install",
+            [str(venv_python), "-m", "pip", "install", "-e", ".[dev]"],
+        )
+        installed = pip.returncode == 0
+        if not installed:
+            self._skip_suite("package install did not finish")
+            self._live_or_skip(installed=False)
+            return self.finish()
+
+        self.run_step("deps-check", [str(anychip), "deps", "check"])
+        self.run_step("version", [str(anychip), "--version"])
+
+        if self.device:
+            inv = self.run_step(
+                "inventory",
+                [str(anychip), "inventory", "--json", "--device", self.device],
+            )
+        else:
+            inv = self.run_step(
+                "inventory",
+                [str(anychip), "inventory", "--json"],
+            )
+            if inv.returncode == 0:
+                try:
+                    self.device = first_device_id(json.loads(inv.stdout))
+                    self.log(f"device: {self.device}")
+                except (ValueError, json.JSONDecodeError):
+                    self.device = ""
+                    self.log("could not read the first inventory device")
+
+        if not self.device:
+            self.skip(
+                "chip-init",
+                "anychip chip init --device <id>",
+                "no device id was available",
+            )
+        else:
+            init = self.run_step(
+                "chip-init",
+                [str(anychip), "chip", "init", "--device", self.device, "--json"],
+            )
+            if init.returncode == 0:
+                try:
+                    self.chip_id, self.chip_path = chip_fields(json.loads(init.stdout))
+                except (ValueError, json.JSONDecodeError):
+                    self.chip_id = ""
+                    self.chip_path = ""
+
+        self.run_step("questions-stats", [str(anychip), "questions", "stats"])
+        self.run_step("pytest", [str(venv_python), "-m", "pytest", "-q"])
+        self._live_or_skip(installed=True)
+        return self.finish()
+
+    def _skip_suite(self, note):
+        self.skip("deps-check", "anychip deps check", note)
+        self.skip("version", "anychip --version", note)
+        self.skip("inventory", "anychip inventory --json", note)
+        self.skip("chip-init", "anychip chip init --device <id>", note)
+        self.skip("questions-stats", "anychip questions stats", note)
+        self.skip("pytest", "pytest -q", note)
+
+    def _live_or_skip(self, installed):
+        anychip = str(self.repo / ".venv" / "bin" / "anychip")
+        if self.args.no_live:
+            note = "--no-live skipped the RUNBOOK live sequence"
+            self.skip("runbook-inventory", "anychip inventory --device <id>", note)
+            self.skip("runbook-plan", "anychip plan --catalog planned --device <id>", note)
+            self.skip(
+                "runbook-run-live",
+                "anychip run --live --catalog planned --device <id>",
+                note,
+            )
+            self.skip("runbook-verify", "anychip validate <chip-path>", note)
+            self.skip("runbook-report", "anychip report <chip-id>", note)
+            self.skip(
+                "runbook-submit",
+                "anychip submit",
+                "submit is optional and this command never posts, signs, or opens a pull request",
+            )
+            return
+        if not installed:
+            note = "package install did not finish"
+            self.skip("runbook-inventory", "anychip inventory --device <id>", note)
+            self.skip("runbook-plan", "anychip plan --catalog planned --device <id>", note)
+            self.skip(
+                "runbook-run-live",
+                "anychip run --live --catalog planned --device <id>",
+                note,
+            )
+            self.skip("runbook-verify", "anychip validate <chip-path>", note)
+            self.skip("runbook-report", "anychip report <chip-id>", note)
+            self.skip(
+                "runbook-submit",
+                "anychip submit",
+                "submit is optional and this command never posts, signs, or opens a pull request",
+            )
+            return
+
+        if self.device:
+            self.run_step(
+                "runbook-inventory",
+                [anychip, "inventory", "--json", "--device", self.device],
+            )
+            self.run_step(
+                "runbook-plan",
+                [
+                    anychip, "plan", "--catalog", "planned", "--json",
+                    "--device", self.device, "--out", str(self.out / "plan"),
+                ],
+            )
+            # anychip run --live is a real CLI flag. Dry-run is the default.
+            self.run_step(
+                "runbook-run-live",
+                [
+                    anychip, "run", "--live", "--catalog", "planned",
+                    "--device", self.device, "--out", str(self.out / "run-live"),
+                ],
+            )
+        else:
+            note = "no device id was available"
+            self.skip("runbook-inventory", "anychip inventory --device <id>", note)
+            self.skip("runbook-plan", "anychip plan --catalog planned --device <id>", note)
+            self.skip(
+                "runbook-run-live",
+                "anychip run --live --catalog planned --device <id>",
+                note,
+            )
+
+        # CLI anychip verify needs a submission bundle. This run does not
+        # create one. anychip validate is the real command that checks
+        # attribution and counting_basis on the chip folder.
+        if self.chip_path:
+            self.run_step("runbook-verify", [anychip, "validate", self.chip_path])
+        else:
+            self.skip(
+                "runbook-verify",
+                "anychip validate <chip-path>",
+                "chip init did not return a chip folder; CLI anychip verify needs a bundle path",
+            )
+        if self.chip_id:
+            self.run_step("runbook-report", [anychip, "report", self.chip_id])
+        else:
+            self.skip(
+                "runbook-report",
+                "anychip report <chip-id>",
+                "chip init did not return a chip-id",
+            )
+        self.skip(
+            "runbook-submit",
+            "anychip submit",
+            "submit is optional and this command never posts, signs, or opens a pull request",
+        )
+
+
+def main(argv=None, *, runner=None, cwd=None):
+    args = parse_args(argv)
+    repo = find_clone(cwd)
+    if repo is None:
+        print(outside_clone_message(), file=sys.stderr)
+        return 2
+    run = FirstTimerRun(repo, args, runner=runner)
+    try:
+        return run.execute()
+    except ValueError as exc:
+        print(f"anychip firsttimer: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

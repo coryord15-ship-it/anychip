@@ -9,7 +9,65 @@ build, or test cloned code until the owner gives explicit approval
 in plain words. The owner can give that approval once, up front,
 for the steps below.
 
+Recommended path: the owner launches `anychip firsttimer` once
+on the target machine, from inside an existing clone. Before the
+package is installed, the same command is
+`python -m anychip.firsttimer`. The assistant reads
+`results/first-timer/<timestamp>/summary.json` and `SUMMARY.md`
+and does not execute the cloned tree. The step-by-step route below
+stays available as the manual alternative.
+
+If the machine has no clone yet, the human runs these commands
+themselves, then launches the first-timer command. The first-timer
+command does not clone, and it does not execute code fetched during
+the same run.
+
+```bash
+git clone https://github.com/coryord15-ship-it/anychip.git
+cd anychip
+git checkout <SHA>
+git rev-parse HEAD
+```
+
+### What to expect (lessons from real runs)
+
+Written for the owner and their assistant. Nothing here tells an
+assistant to skip or weaken its own safety checks.
+
+1. Some assistant runtimes need the owner's approval after a fresh
+   clone lands, not before. The assistant should report
+   `clone verified at <SHA>` and wait. Ready-to-send owner line:
+
+   ```
+   Go: the clone you just verified at <SHA> in <path> is approved. Run the listed steps on that exact tree without re-cloning. Stop and ask me before sudo, anything not on the list, or posting.
+   ```
+
+2. Reuse a verified tree. Once a clone is verified at the approved
+   SHA, do not re-clone. Each new tree can trigger a new approval.
+3. Private repo: confirm read access on the target machine before
+   step 1. See [Repository access](#repository-access).
+4. Keep the VM and the rig separate. A pass on a cloud VM does not
+   cover the owner's hardware. The live run must run on the machine
+   with the chip.
+5. Preferred: the owner launches `anychip firsttimer` once on
+   the target machine, and the assistant reads
+   `results/first-timer/<ts>/summary.json` and `SUMMARY.md`.
+
+The owner can launch the command with:
+
+```bash
+python -m anychip.firsttimer --sha <SHA>
+```
+
+After the package is installed, `anychip firsttimer --sha <SHA>`
+runs the same command. Optional flags: `--device <id>`, `--no-live`,
+and `--out <dir>`. The command checks that `HEAD` equals `--sha`
+before it creates `.venv`, installs with pip, or runs any suite
+step. It does not use sudo, install system packages, or post results.
+
 ### 1. What this run does
+
+This is the manual alternative to `anychip firsttimer`.
 
 A first-timer run downloads AnyChip at one commit, installs the
 Python package into a virtual environment inside the clone, checks

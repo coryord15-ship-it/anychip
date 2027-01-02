@@ -1,0 +1,212 @@
+"""First-timer entry point: flag parsing, summary files, and SHA gate. No GPU."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+import anychip_cli
+from anychip import firsttimer
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _remove_tree(path):
+    path = Path(path)
+    if not path.exists():
+        return
+    for child in sorted(path.rglob("*"), reverse=True):
+        if child.is_file() or child.is_symlink():
+            child.unlink()
+        elif child.is_dir():
+            child.rmdir()
+    path.rmdir()
+
+
+def test_flag_defaults():
+    args = firsttimer.parse_args([])
+    assert args.sha is None
+    assert args.device is None
+    assert args.no_live is False
+    assert args.out is None
+
+
+def test_flag_parsing_reads_every_option():
+    args = firsttimer.parse_args([
+        "--sha", "abc123",
+        "--device", "gpu0",
+        "--no-live",
+        "--out", "results/first-timer/demo",
+    ])
+    assert args.sha == "abc123"
+    assert args.device == "gpu0"
+    assert args.no_live is True
+    assert args.out == "results/first-timer/demo"
+
+
+def test_unknown_flag_exits(capsys):
+    with pytest.raises(SystemExit) as exc:
+        firsttimer.parse_args(["--install-aiter"])
+    assert exc.value.code == 2
+    err = capsys.readouterr().err
+    assert "unrecognized arguments" in err
+
+
+def test_first_device_prefers_short_alias():
+    inventory = {
+        "devices": [
+            {"stable_id": "pci-a", "aliases": ["gpu0", "gfx1201"]},
+            {"stable_id": "pci-b", "aliases": ["gpu1"]},
+        ]
+    }
+    assert firsttimer.first_device_id(inventory) == "gpu0"
+
+
+def test_summary_writer_records_pass_fail_and_skipped(tmp_path):
+    steps = [
+        {
+            "name": "version",
+            "cmd": "anychip --version",
+            "exit": 0,
+            "seconds": 0.2,
+            "status": "pass",
+            "note": "",
+        },
+        {
+            "name": "pytest",
+            "cmd": "pytest -q",
+            "exit": 1,
+            "seconds": 1.5,
+            "status": "fail",
+            "note": "step exited 1",
+        },
+        {
+            "name": "runbook-run-live",
+            "cmd": "anychip run --live --catalog planned --device gpu0",
+            "exit": None,
+            "seconds": None,
+            "status": "skipped",
+            "note": "--no-live skipped the RUNBOOK live sequence",
+        },
+    ]
+    summary = firsttimer.build_summary(
+        sha="deadbeef",
+        device="gpu0",
+        started="2027-01-02T00:00:00Z",
+        finished="2027-01-02T00:01:00Z",
+        steps=steps,
+    )
+    assert summary["ok"] is False
+    assert summary["sha"] == "deadbeef"
+    assert summary["device"] == "gpu0"
+    assert [step["status"] for step in summary["steps"]] == [
+        "pass", "fail", "skipped",
+    ]
+    firsttimer.write_summary(tmp_path, summary)
+    written = json.loads((tmp_path / "summary.json").read_text(encoding="utf-8"))
+    assert written["steps"][1]["exit"] == 1
+    assert written["steps"][2]["status"] == "skipped"
+    text = (tmp_path / "SUMMARY.md").read_text(encoding="utf-8")
+    assert "SHA: deadbeef" in text
+    assert "Device: gpu0" in text
+    assert "pytest: fail" in text
+    assert "Share SUMMARY.md and summary.json with your assistant." in text
+
+
+def test_sha_mismatch_stops_before_venv():
+    calls = []
+
+    def runner(cmd, cwd):
+        calls.append(list(cmd))
+        if cmd[:2] == ["git", "rev-parse"] and cmd[-1] == "HEAD":
+            return firsttimer.CommandResult(0, "aaa\n")
+        if cmd[:3] == ["git", "rev-parse", "--verify"]:
+            return firsttimer.CommandResult(0, "bbb\n")
+        raise AssertionError(f"unexpected command after SHA mismatch: {cmd}")
+
+    out = ROOT / "results" / "first-timer" / "test-sha-mismatch"
+    rc = firsttimer.main(
+        ["--sha", "bbb", "--no-live", "--out", str(out)],
+        runner=runner,
+        cwd=ROOT,
+    )
+    assert rc == 1
+    assert calls[0] == ["git", "rev-parse", "HEAD"]
+    assert not any("venv" in cmd for cmd in calls)
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    assert summary["steps"][0]["name"] == "sha-check"
+    assert summary["steps"][0]["status"] == "fail"
+    assert summary["ok"] is False
+    _remove_tree(out)
+
+
+def test_mocked_no_live_run_records_suite_steps():
+    calls = []
+
+    def runner(cmd, cwd):
+        calls.append(list(cmd))
+        if cmd[:2] == ["git", "rev-parse"]:
+            return firsttimer.CommandResult(0, "abc123\n")
+        if cmd[-2:] == ["inventory", "--json"] or (
+                len(cmd) >= 2 and cmd[1] == "inventory"):
+            payload = {"devices": [{"stable_id": "pci-a", "aliases": ["gpu0"]}]}
+            return firsttimer.CommandResult(0, json.dumps(payload))
+        if "init" in cmd:
+            payload = {"chip_id": "gfx1201", "path": "chips/amd/gfx1201"}
+            return firsttimer.CommandResult(0, json.dumps(payload))
+        return firsttimer.CommandResult(0, "ok\n")
+
+    out = ROOT / "results" / "first-timer" / "test-mocked-run"
+    rc = firsttimer.main(
+        ["--sha", "abc123", "--no-live", "--out", str(out)],
+        runner=runner,
+        cwd=ROOT,
+    )
+    assert rc == 0
+    joined = [" ".join(cmd) for cmd in calls]
+    assert joined[0] == "git rev-parse HEAD"
+    assert any(item.endswith("-m venv .venv") for item in joined)
+    assert any("deps check" in item for item in joined)
+    assert any(item.endswith("--version") for item in joined)
+    assert any("chip init --device gpu0 --json" in item for item in joined)
+    assert any("questions stats" in item for item in joined)
+    assert any(item.endswith("-m pytest -q") for item in joined)
+    assert not any("run --live" in item for item in joined)
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    assert summary["device"] == "gpu0"
+    assert summary["ok"] is True
+    statuses = {step["name"]: step["status"] for step in summary["steps"]}
+    assert statuses["runbook-run-live"] == "skipped"
+    text = (out / "SUMMARY.md").read_text(encoding="utf-8")
+    assert "Share SUMMARY.md and summary.json with your assistant." in text
+    _remove_tree(out)
+
+
+def test_outside_clone_prints_human_commands(tmp_path, capsys):
+    rc = firsttimer.main(["--no-live"], cwd=tmp_path)
+    assert rc == 2
+    err = capsys.readouterr().err
+    assert "git clone https://github.com/coryord15-ship-it/anychip.git" in err
+    assert "git checkout <SHA>" in err
+    assert "git rev-parse HEAD" in err
+    assert "python -m anychip.firsttimer --sha <SHA>" in err
+
+
+def test_cli_dispatches_firsttimer(monkeypatch):
+    seen = {}
+
+    def fake_main(argv=None, **kwargs):
+        seen["argv"] = list(argv or [])
+        return 0
+
+    monkeypatch.setattr(firsttimer, "main", fake_main)
+    rc = anychip_cli.main(["firsttimer", "--no-live", "--device", "gpu0"])
+    assert rc == 0
+    assert seen["argv"] == ["--no-live", "--device", "gpu0"]
+
+
+def test_no_shell_entry_remains():
+    assert not (ROOT / "scripts" / "firsttimer").exists()
+    assert not (ROOT / "scripts" / "firsttimer.sh").exists()
+    assert not (ROOT / "scripts" / "firsttimer_lib.py").exists()
