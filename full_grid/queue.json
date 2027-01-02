@@ -474,6 +474,36 @@
    "id": "lane-ak6-isolated-bf16",
    "title": "5700 XT + iGPU isolated bf16 GEMM attempts at 4096 (segfault contained per card)",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ak6-isolated-bf16.py"
+  },
+  {
+   "id": "lane-al1-9070-intmassive",
+   "title": "9070 XT integer massive orientations: _int_mm int8 timed 8192/16384, int32 NN/TN attempts at 8192",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-al1-9070-intmassive.py"
+  },
+  {
+   "id": "lane-al2-cpu-oddsplit16384",
+   "title": "CPU odd-split emulation top rung: E1M6/E2M5/E3M4/E6M1 graded 8192, timed 16384",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-al2-cpu-oddsplit16384.py"
+  },
+  {
+   "id": "lane-al3-emu-sub4rot8192",
+   "title": "5700 XT/iGPU emulation-track sub-4 rotation at 8192: int2/int3/e2m1 rot vs norot graded",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-al3-emu-sub4rot8192.py"
+  },
+  {
+   "id": "lane-al4-9070-fnuz2",
+   "title": "9070 XT FP8 FNUZ attempts round 2: e4m3fnuz/e5m2fnuz NN/NT graded 4096, timed 8192, _scaled_mm attempts",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-al4-9070-fnuz2.py"
+  },
+  {
+   "id": "lane-al5-isolated-fp32",
+   "title": "5700 XT + iGPU isolated fp32 GEMM attempts at 4096 (segfault contained per card)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-al5-isolated-fp32.py"
+  },
+  {
+   "id": "lane-al6-cpu-fp16diag",
+   "title": "CPU fp16 diagnostic rung: threads, grade 2048, timed 8192 (AJ6 long-pole probe)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-al6-cpu-fp16diag.py"
   }
  ]
 }
