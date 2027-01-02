@@ -20,7 +20,7 @@ are VOID.
 | Format | Total | Done (counted) | State |
 |---|---|---|---|
 | FP8 (E4M3/E5M2) | 2000 | 1852 | campaign complete (hand-run); ~148 carry into grid |
-| BF16 | 2000 | 174 | FOCUS FORMAT (S14) — lanes grouped, draining first |
+| BF16 | 2000 | 199 | FOCUS FORMAT (S14) — lanes grouped, draining first |
 | FP16 | 2000 | 90 | pending its turn |
 | GGUF block-scaled | 2000 | 51 | pending its turn |
 | All other formats (roster in FULL-GRID-RUN.md, GRID-RULES order) | 2000 each | counted in family tables / lane logs below | pending their turns |
@@ -247,3 +247,26 @@ Batch 24 lanes (all BF16 focus, pending):
 - AQ5 9070 bf16 vehicle variants (addmm/baddbmm/linear 8192, _scaled_mm attempt) — pending
 - AQ6 9070 bf16 NN ladder fill (12288/20480/24576 timed, 8192 graded) — pending
 - Queue reordered per S14: unrun BF16 lanes (AQ0-AQ6) are the whole unrun tail; driver was idle-polling on a drained queue at staging time and picks them up within ~60 s on its own.
+
+## Batch 25 (lanes AR0-AR6, queued 2027-01-02 ~12:20 ET) — BF16 FOCUS BATCH (GRID-RULES S14)
+
+Results recorded from batch 24 lanes AQ0-AQ6 (logs on PC):
+- AQ0 S18 CHECK-UP #3 VERDICT — SPLIT: (1) 32768 NN collapse CONFIRMED: 47.413/46.926/46.642/46.587/46.678 TFLOP/s across all 5 interleaved reps vs 28672 NN ~130 and 40960 NN ~103 in the same lane and AP1's blocked 47.926 — the ~2.2-2.8x collapse at exactly 32768 persists through reps and both measurement patterns; promoted to FINDINGS.md. (2) 24576 NT/TN and 32768 NT UNRESOLVED: rep0 (fresh state) NT 24576 = 134.458, TN = 106.019, NT 32768 = 47.252; reps 1-4 collapsed to NT 24576 = 24.734-24.812, TN 24576 = 24.750-24.793, NT 32768 = 8.702-9.797 — stable within reps 1-4 but wildly different from rep0 AND from AP1's blocked-rep values (65.449 / 123.715 / 47.114). The rate depends on measurement pattern/history, not just shape. Per S18 the UNRESOLVED cells stay flagged and are re-queued once more as AR0 (leads this batch) with blocked and interleaved phases separated cleanly in one lane plus config/peak-memory records. 6 cells.
+- AQ1 9070 bf16 death ladder r3: DEATH SIZE FOUND for square bf16 GEMM on the 16 GB card — 49152 NN and NT both WONT OutOfMemoryError (a+b+c = 13.53 GiB allocated, tried +4.50 GiB), 57344 NN WONT OOM (+6.12 GiB). Largest running square rung stays 40960 (AP1/AQ0). AR1 bisects 43008/45056/47104 for the exact rung. 0 cells (death attempts recorded as WONTs).
+- AQ2 CPU bf16: PRECHECK NN 2048 2.1946 TFLOP/s, threads=12 logged — S16 audit: MULTICORE (thread line on record; rate in family with AP2/AP6). bmm 32x2048 4.8886 TFLOP/s; 24576 NN row-slice 3.4803 TFLOP/s (slice only; whole cell still owed). bmm grade slice0 err 0.057700 FLAGGED per S18(a): ~2x the emu bmm grades on record (AP4 0.030262, AQ4 0.020134) — mini check-up staged as AR6 (native vs emu, 5 slices x 2 seeds). 4 cells.
+- AQ3 isolated bf16 rect/addmm: 5700 XT WONT rc=-11 (both shapes), iGPU WONT rc=-11 (both shapes) — native WONTs on record; emu rect grade 2048x512x2048 err 0.024302. 5 cells.
+- AQ4 emu bf16 depth r2: longK 4096x65536x4096 err 0.023517, odd 4097 err 0.022958, bmm 64x1024 slice0 err 0.020134. 3 cells.
+- AQ5 9070 bf16 vehicles: addmm 8192 120.150 TFLOP/s (3 reps); linear 8192 76.261 TFLOP/s (3 reps — notably below addmm/plain at this size, noted, single-lane so not flagged yet); baddbmm WONT was a HARNESS BUG (bias [8,8192] not broadcastable to [8,8192,8192]) — fixed lane staged as AR2; _scaled_mm bf16 WONT RuntimeError "Invalid scaling configuration — a and b should be float8": _scaled_mm does not accept bf16 inputs on this stack, recorded as a finding-grade WONT. 3 cells.
+- AQ6 9070 bf16 NN ladder fill: 12288 144.527, 20480 136.545, 24576 134.159 TFLOP/s (3 blocked reps each — 24576 NN is healthy; the AQ0 anomaly is confined to NT/TN orientations and the interleaved pattern); grade 8192 err 0.027313. 4 cells.
+- BF16 counted total: 174 -> 199. Batch 24 total: 25 cells, all lanes rc=0.
+
+Batch 25 lanes (all BF16 focus, pending):
+- AR0 S18 check-up #3b: blocked vs interleaved pattern separation (24576 NT/TN, 32768 NN/NT) — pending (leads the batch)
+- AR1 9070 bf16 death ladder r4 bisect (43008/45056/47104 NN) — pending
+- AR2 9070 bf16 baddbmm fixed + addmm grade 8192 — pending
+- AR3 CPU bf16 pre-check + long-K chunked timed/graded, threads recorded — pending
+- AR4 isolated bf16 skinny/long-K attempts 5700/iGPU (contained) + emu grades — pending
+- AR5 emu bf16 rotation axis + tiny-scale specials — pending
+- AR6 S18 mini check-up: CPU bf16 bmm grade native vs emu (AQ2 flag) — pending
+- Queue reordered per S14: unrun BF16 lanes (AR0-AR6) are the whole unrun tail; driver was idle-polling on a drained queue at staging time and picks them up within ~60 s on its own.
+- S16 audit marks so far: AP2 MULTICORE, AP6 MULTICORE, AQ2 MULTICORE, AM5 UNKNOWN (int64/int32 timing cells owed a multi-core rerun). Multi-core build + AJ6 16384 / AL6 8192 owed cells still wait for the FP16 block per S14.

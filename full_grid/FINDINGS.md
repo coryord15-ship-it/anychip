@@ -61,3 +61,6 @@ loop that never reaches the BLAS engine.
 
 ## BF16 skinny-rect effect (S18 check-up #2, CONFIRMED 2027-01-02)
 9070 XT bf16 1024x16384x1024 runs ~55.8 TFLOP/s across 5 interleaved reps vs ~123.9 for 2048x16384x2048 and ~91.3 for its transpose 16384x1024x16384 (lane AP0, batch 23). The K=16384 M=N=1024 skinny shape is ~2.2x slower than its 2048-wide sibling - a real shape effect, not a single-rep artifact. AI-assisted (Muse).
+
+## BF16 32768 NN collapse (S18 check-up #3, CONFIRMED 2027-01-02)
+9070 XT bf16 NN 32768^3 runs 46.6-47.9 TFLOP/s across blocked (AP1) and interleaved (AQ0) reps vs ~130 at 28672 and ~103-123 at 40960 in the same lanes - a persistent ~2.2-2.8x collapse at exactly n=32768. Neighbor orientations/sizes at 24576 are pattern-dependent (UNRESOLVED, re-queued as AR0). AI-assisted (Muse).
