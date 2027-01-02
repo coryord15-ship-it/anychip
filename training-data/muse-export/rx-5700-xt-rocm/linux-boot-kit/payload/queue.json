@@ -1,0 +1,100 @@
+{
+ "items": [
+  {
+   "name": "Draft model fetch",
+   "note": "No compatible draft published",
+   "status": "done"
+  },
+  {
+   "name": "Vocab sweep + MTP probe",
+   "note": "4B draft found on disk; 27B kept its MTP head",
+   "status": "done"
+  },
+  {
+   "name": "Speculative bench",
+   "note": "Baseline set: 27B alone at 38.1 tok/s",
+   "status": "done"
+  },
+  {
+   "name": "Vulkan quant A/B (5700 XT)",
+   "note": "Vulkan 86.8 tok/s; ROCm arm crashed",
+   "status": "done"
+  },
+  {
+   "name": "MTP sidecar bench",
+   "note": "llama-speculative crashes initializing the draft",
+   "status": "blocked"
+  },
+  {
+   "name": "MTP fit-off retry",
+   "note": "Crash persists with fit off \u2014 binary's draft path is dead",
+   "status": "blocked"
+  },
+  {
+   "name": "INT8 GEMM probe",
+   "note": "INT8 works: exact, 5.33 TOPS via rocBLAS",
+   "status": "done"
+  },
+  {
+   "name": "FSR on RDNA1 \u2014 feasibility",
+   "note": "Gate 1c installed into 3DMark, ini force-enable set; launch not-run (no non-interactive route)",
+   "status": "done"
+  },
+  {
+   "name": "INT8 weight path \u2014 library file #1",
+   "note": "Library file #1 shipped + cataloged: INT8 beats FP16 at every shape",
+   "status": "done"
+  },
+  {
+   "name": "Records retest (fully documented)",
+   "note": "All 4 numbers reproduce: FP16 4.16-4.32 TF, INT8 5.17-5.30 TOPS, 27B 38.07 tok/s, Vulkan 614/86.7",
+   "status": "done"
+  },
+  {
+   "name": "INT4 GEMM probe",
+   "status": "done",
+   "note": "INT4 works EMULATED, exact: 5.18-5.33 TOPS (host unpack 48-80 ms/shape)"
+  },
+  {
+   "name": "FP8 emulation probe",
+   "status": "done",
+   "note": "FP8 works EMULATED: GEMM error = FP16's, format error 3.75%, 4.07-4.20 TF"
+  },
+  {
+   "name": "Second-seat serving smoke",
+   "note": "Second seat proven: 5700 XT alone serves the 4B at 80.1 tok/s, stopped cleanly",
+   "status": "done"
+  },
+  {
+   "name": "Canary re-score",
+   "note": "Re-scored: FAIL on the old ruler, PASS on the calibrated one \u2014 the card was sound",
+   "status": "done"
+  },
+  {
+   "name": "BF16 shim",
+   "note": "Library file #2 shipped: BF16 works via the shim, worst error 0.17% vs the 1% bar",
+   "status": "done"
+  },
+  {
+   "name": "Fused attention kernel (hand-written)",
+   "note": "Library file #3 shipped: kernel correct (error 0.02%), v1 slow by design (16-50x) \u2014 speed is future work",
+   "status": "done"
+  },
+  {
+   "name": "Our own gfx1010 kernel library",
+   "note": "Library file #4 shipped: fused INT4 kernel exact, but slower than the emulated route (0.10 TOPS) \u2014 honest negative",
+   "status": "done"
+  },
+  {
+   "name": "llama.cpp from-source build",
+   "status": "building",
+   "note": "Toolchain: ROCm READY, Vulkan NOT READY (no SDK) \u2014 ROCm build script in build"
+  },
+  {
+   "name": "WSL probe for Tensile tooling",
+   "status": "building",
+   "note": "Probe script in build: can WSL generate what Windows can't?"
+  }
+ ],
+ "updated": "Dec 9, 12:56 PM"
+}
