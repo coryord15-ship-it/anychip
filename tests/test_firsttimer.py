@@ -104,7 +104,7 @@ def test_summary_writer_records_pass_fail_and_skipped(tmp_path):
 
 
 def test_shell_entry_uses_strict_bash():
-    text = (ROOT / "scripts" / "firsttimer.sh").read_text(encoding="utf-8")
+    text = (ROOT / "scripts" / "firsttimer").read_text(encoding="utf-8")
     assert text.startswith("#!/usr/bin/env bash\n")
     assert "set -euo pipefail" in text
     assert "sudo" not in text

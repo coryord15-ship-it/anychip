@@ -1,4 +1,4 @@
-"""Flag parsing and summary writing for scripts/firsttimer.sh.
+"""Flag parsing and summary writing for scripts/firsttimer.
 
 The shell script is the human entry point. This module keeps argument
 parsing and the results files testable without a GPU.
@@ -22,7 +22,7 @@ def utc_stamp():
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        prog="scripts/firsttimer.sh",
+        prog="scripts/firsttimer",
         description=(
             "Human-launched AnyChip first-timer run. "
             "Writes summary.json, SUMMARY.md, and log.txt."

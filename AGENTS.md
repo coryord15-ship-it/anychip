@@ -9,7 +9,7 @@ build, or test cloned code until the owner gives explicit approval
 in plain words. The owner can give that approval once, up front,
 for the steps below.
 
-Recommended path: the owner launches `scripts/firsttimer.sh` once
+Recommended path: the owner launches `scripts/firsttimer` once
 on the target machine. The assistant reads
 `results/first-timer/<timestamp>/summary.json` and `SUMMARY.md`
 and does not execute the cloned tree. The step-by-step route below
@@ -35,14 +35,14 @@ assistant to skip or weaken its own safety checks.
 4. Keep the VM and the rig separate. A pass on a cloud VM does not
    cover the owner's hardware. The live run must run on the machine
    with the chip.
-5. Preferred: the owner launches `scripts/firsttimer.sh` once on
+5. Preferred: the owner launches `scripts/firsttimer` once on
    the target machine, and the assistant reads
    `results/first-timer/<ts>/summary.json` and `SUMMARY.md`.
 
 The owner can launch the script with:
 
 ```bash
-bash scripts/firsttimer.sh --sha <SHA>
+bash scripts/firsttimer --sha <SHA>
 ```
 
 Optional flags: `--device <id>`, `--no-live`, and `--out <dir>`.
@@ -53,7 +53,7 @@ or post results.
 
 ### 1. What this run does
 
-This is the manual alternative to `scripts/firsttimer.sh`.
+This is the manual alternative to `scripts/firsttimer`.
 
 A first-timer run downloads AnyChip at one commit, installs the
 Python package into a virtual environment inside the clone, checks
