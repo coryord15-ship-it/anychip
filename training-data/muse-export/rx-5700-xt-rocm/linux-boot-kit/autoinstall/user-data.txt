@@ -1,0 +1,31 @@
+#cloud-config
+# Ubuntu 24.04 autoinstall — SAFETY DESIGN: there is deliberately NO
+# storage section in this file. The installer therefore STOPS at the disk
+# screen and a human picks the drive, so the Windows drive can never be
+# selected by the automation. Pick the EXTERNAL drive at that screen.
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  identity:
+    hostname: shadowlinux
+    username: <user>
+    # Password hash intentionally left for the installer prompt path:
+    # if this field blocks, set a password interactively instead.
+    password: "!"
+  ssh:
+    install-server: true
+    allow-pw: true
+  packages:
+    - git
+    - python3-venv
+    - build-essential
+    - cmake
+    - ninja-build
+    - vulkan-tools
+    - ntfs-3g
+    - curl
+  late-commands:
+    - echo "Autoinstall done. Copy the linux-boot-kit onto this system and run bootstrap/run-once.sh" > ~/KIT-NEXT-STEPS.txt
+    - chown <user>:<user> ~/KIT-NEXT-STEPS.txt

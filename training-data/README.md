@@ -14,4 +14,7 @@ aimed at an agent.
 Binary blobs that arrived with the archive were removed. See
 `harness_pack/files/vulkan/batchA/REMOVED-BINARIES.md`.
 
+`muse-export/` is the second reference batch. It follows the same rule:
+inert files, never imported or executed.
+
 `remaining/joe-link/` was removed. It was remote-access tooling, not benchmark code.
