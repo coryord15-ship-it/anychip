@@ -38,9 +38,15 @@ def compare_pinned(reference, measurements):
         hand = float(cell["metric"])
         floor = hand * fraction
         gate = bool(cell.get("gate"))
-        ok = metric is not None and float(metric) >= floor
+        suspect_high = (
+            metric is not None and float(metric) > hand * 1.15
+        )
+        ok = metric is not None and float(metric) >= floor and not suspect_high
         if gate and not ok:
             failed = True
+        reason = measured.get("wall_reason")
+        if metric is None and not reason:
+            reason = "no metric and no skip reason was recorded"
         rows.append({
             "id": cell["id"],
             "format": cell["format"],
@@ -50,11 +56,20 @@ def compare_pinned(reference, measurements):
             "floor": floor,
             "gate": gate,
             "ok": ok,
-            "status": measured.get("status"),
-            "wall_reason": measured.get("wall_reason"),
+            "suspect_high": suspect_high,
+            "status": "suspect-high" if suspect_high else measured.get("status"),
+            "wall_reason": reason,
             "a_dtype": measured.get("a_dtype"),
             "blas_backend": measured.get("blas_backend"),
+            "compute_path": measured.get("compute_path"),
             "hipblaslt_workspace_kib": measured.get("hipblaslt_workspace_kib"),
+            "a_stride": measured.get("a_stride"),
+            "b_stride": measured.get("b_stride"),
+            "a_view": measured.get("a_view"),
+            "b_view": measured.get("b_view"),
+            "timing_sync": measured.get("timing_sync"),
+            "flop_count": measured.get("flop_count"),
+            "sclk_mhz": measured.get("sclk_mhz"),
         })
     return {
         "ok": not failed,
@@ -64,6 +79,7 @@ def compare_pinned(reference, measurements):
         "tolerance": reference.get("tolerance") or (
             "A gated cell fails when the engine metric is below "
             f"{fraction:.0%} of the hand number."),
+        "suspect_high": "A cell more than 15% above the hand reference is suspect-high and does not pass.",
     }
 
 
@@ -116,10 +132,21 @@ def main(argv=None):
         print(f"pinned census ({report['provenance']})")
         print(f"tolerance: {report['tolerance']}")
         print(f"fail_below_fraction: {report['fail_below_fraction']}")
+        print(f"suspect_high: {report['suspect_high']}")
         for row in report["cells"]:
-            mark = "ok" if row["ok"] else "FAIL"
+            if row.get("suspect_high"):
+                mark = "SUSPECT-HIGH"
+            elif row["ok"]:
+                mark = "ok"
+            else:
+                mark = "FAIL"
+            reason = row.get("wall_reason") or ""
+            extra = f" reason {reason}" if reason else ""
+            path = row.get("compute_path") or ""
+            if path:
+                extra += f" op {path}"
             print(
                 f"{mark} {row['id']}: hand {row['hand_metric']} "
-                f"{row['metric_unit']} engine {row['metric']}"
+                f"{row['metric_unit']} engine {row['metric']}{extra}"
             )
     return 0 if report["ok"] else 1
