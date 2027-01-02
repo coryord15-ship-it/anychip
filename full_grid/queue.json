@@ -114,6 +114,36 @@
    "id": "lane-t-blockscale-emu",
    "title": "Block-scaled formats emulation (MXFP8/6/4, MXINT8, NVFP4) graded vs fp64",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-t-blockscale-emu.py"
+  },
+  {
+   "id": "lane-u-cpu-deep2",
+   "title": "CPU deep census 2: fp16/bf16/fp32/fp64 at 2048/4096 NN+NT",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-u-cpu-deep2.py"
+  },
+  {
+   "id": "lane-v-oddsplit-emu",
+   "title": "Odd-split floats emulation (E1M6/E2M5/E3M4/E6M1/E2M3) graded vs fp64",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-v-oddsplit-emu.py"
+  },
+  {
+   "id": "lane-w-9070-intdeep",
+   "title": "9070 XT integer deep attempts at 1024/2048 + int_mm 2048",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-w-9070-intdeep.py"
+  },
+  {
+   "id": "lane-x1-5700-wide",
+   "title": "5700 XT wide isolated attempts (6 dtypes x 256/2048, segfault contained)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-x-isolated-wide.py 5700 5700xt"
+  },
+  {
+   "id": "lane-x2-igpu-wide",
+   "title": "iGPU wide isolated attempts (6 dtypes x 256/2048, segfault contained)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-x-isolated-wide.py 9900X3D igpu"
+  },
+  {
+   "id": "lane-y-9070-4096-orient",
+   "title": "9070 XT orientation census at 4096^3 (4 formats x 4 orientations)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-y-9070-4096-orient.py"
   }
  ]
 }
