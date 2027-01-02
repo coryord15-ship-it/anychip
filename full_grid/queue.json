@@ -79,6 +79,26 @@
    "id": "lane-m-intmm",
    "title": "9070 XT integer GEMM via _int_mm + fixed uint8 attempt",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-m-intmm.py"
+  },
+  {
+   "id": "lane-n-9070-orient",
+   "title": "9070 XT orientation x format census (NN/NT/TN/TT, incl FP8 orientations)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-n-9070-orient.py"
+  },
+  {
+   "id": "lane-o-cpu-census",
+   "title": "CPU (9900X3D) extended census: formats x sizes x orientations + int attempts",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-o-cpu-census.py"
+  },
+  {
+   "id": "lane-p-emu-wont",
+   "title": "Emulation track for 5700/iGPU WONT cells (CPU emu graded vs fp64) + layer-0 specials",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-p-emu-wont.py"
+  },
+  {
+   "id": "lane-q-9070-specials",
+   "title": "9070 XT float-specials propagation + 64..4096 size sweep",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-q-9070-specials.py"
   }
  ]
 }
