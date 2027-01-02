@@ -1,0 +1,9 @@
+include dtype_registry.json
+include findings-ledger.json
+include upstream.lock.json
+include power_state_hold_grades.json
+graft specs
+graft chips
+graft campaigns/fp8-2000
+graft campaigns/picker-waves
+include setup.py

@@ -203,6 +203,11 @@ def _scripts_of(ch):
         return ""
 
 
+HOME_PATH_RE = re.compile(
+    r"(?:/home/[A-Za-z0-9._-]+|"
+    r"[A-Za-z]:[\\/]+Users[\\/]+(?!Public\b)[^\s\"'\\/]+)")
+
+
 def scan_text(path, text, rules, *, source="file"):
     findings = []
     if text is None:
@@ -316,6 +321,12 @@ def scan_text(path, text, rules, *, source="file"):
             findings.append(_finding(
                 "security", path, f"{source}: secret/token/key pattern"))
             break
+    if (str(path).endswith(".md")
+            and not str(path).startswith("training-data/")
+            and not str(path).startswith("tests/fixtures/")):
+        if HOME_PATH_RE.search(text):
+            findings.append(_finding(
+                "security", path, f"{source}: home path"))
     return findings
 
 

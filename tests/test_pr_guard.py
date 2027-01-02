@@ -358,6 +358,20 @@ def test_unicode_tag_character_fails_everywhere():
     assert any("tag character" in f["message"] for f in allowlisted["findings"])
 
 
+def test_markdown_home_path_fails_outside_training_data():
+    verdict = evaluate_changes(
+        [_change("docs/note.md", "log at /home/cory/src/file.cpp\n")],
+        rules=RULES,
+    )
+    assert verdict["pass"] is False
+    assert any("home path" in f["message"] for f in verdict["findings"])
+    fixture = evaluate_changes(
+        [_change("tests/fixtures/note.md", "log at /home/cory/src/file.cpp\n")],
+        rules=RULES,
+    )
+    assert fixture["pass"] is True
+
+
 def test_summary_includes_verdict_fields():
     verdict = evaluate_changes(
         [_change("docs/note.md", "ok\n")], rules=RULES)
