@@ -625,3 +625,68 @@ def test_pinned_census_fails_more_than_ten_percent_below(tmp_path):
     good_path = tmp_path / "good.json"
     good_path.write_text(json.dumps(good), encoding="utf-8")
     assert main(["--pinned", "--measurements", str(good_path), "--json"]) == 0
+
+
+def test_fp8_and_int8_use_column_major_b_views():
+    runner = TorchLiveRunner(torch_mod=FakeTorch(), device_index=0)
+    for fmt in ("fp8_e4m3", "fp8_e5m2", "int8"):
+        cell = bs.make_cell(fmt, "pick_atlas", 32, "NN", m=32, n=32, k=32)
+        out = runner.run(cell, size=32, reps=5, stage=1)
+        assert out["status"] == "ok", out.get("wall_reason")
+        assert out["b_stride"][0] == 1
+        assert out["b_view"] is True
+        if fmt == "int8":
+            assert out["compute_path"] == "torch._int_mm"
+        else:
+            assert out["compute_path"] == "torch._scaled_mm"
+            assert "fnuz" not in (out["a_dtype"] or "")
+
+
+def test_scaled_mm_missing_is_an_explicit_reason():
+    class NoScaled(FakeTorch):
+        _scaled_mm = None
+
+    torch = NoScaled()
+    runner = TorchLiveRunner(torch_mod=torch, device_index=0)
+    path, reason = runner.path_for("fp8_e4m3")
+    assert path == "needs-emulation"
+    assert "torch._scaled_mm is not available" in reason
+
+
+def test_layout_nt_keeps_transpose_views_and_records_strides():
+    runner = TorchLiveRunner(torch_mod=FakeTorch(), device_index=0)
+    cell = bs.make_cell("fp16", "pick_atlas", 32, "NT")
+    out = runner.run(cell, size=32, reps=5, stage=1)
+    assert out["status"] == "ok"
+    assert out["layout"] == "NT"
+    assert out["a_view"] is False
+    assert out["b_view"] is True
+    assert out["b_stride"][0] == 1
+    assert out["timing_sync"]
+    assert out["flop_count"] == 2 * 32 * 32 * 32 * out["inner_iters"]
+
+
+def test_census_prints_skip_reason_and_flags_suspect_high(tmp_path, capsys):
+    from live_battery.pinned_census import compare_pinned, load_reference, main
+
+    reference = load_reference()
+    rows = [
+        {"id": cell["id"], "metric": cell["metric"], "status": "ok"}
+        for cell in reference["cells"]
+    ]
+    rows[2]["metric"] = None
+    rows[2]["wall_reason"] = "RuntimeError: torch._scaled_mm is not available in this torch build"
+    rows[0]["metric"] = reference["cells"][0]["metric"] * 1.16
+    report = compare_pinned(reference, rows)
+    assert report["ok"] is False
+    high = next(row for row in report["cells"] if row["id"] == reference["cells"][0]["id"])
+    assert high["suspect_high"] is True
+    assert high["status"] == "suspect-high"
+    missing = next(row for row in report["cells"] if row["metric"] is None)
+    assert "torch._scaled_mm is not available" in missing["wall_reason"]
+    path = tmp_path / "mixed.json"
+    path.write_text(json.dumps(rows), encoding="utf-8")
+    assert main(["--pinned", "--measurements", str(path)]) == 1
+    printed = capsys.readouterr().out
+    assert "SUSPECT-HIGH" in printed
+    assert "torch._scaled_mm is not available" in printed

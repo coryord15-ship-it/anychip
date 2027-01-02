@@ -160,6 +160,9 @@ def integer_format(fmt):
 def _apply_layout(a, b, layout):
     """Return transposed views. Do not call contiguous(): that would
     materialize NN storage and hide the layout from the GEMM.
+
+    BLAS labels: NT means A normal and B transposed. TN means A
+    transposed and B normal. TT transposes both. transpose() is a view.
     """
     layout = (layout or "NN").upper()
     if layout in ("TN", "TT"):
@@ -167,6 +170,40 @@ def _apply_layout(a, b, layout):
     if layout in ("NT", "TT"):
         b = b.transpose(0, 1)
     return a, b
+
+
+def _stride(tensor):
+    stride = getattr(tensor, "stride", None)
+    if callable(stride):
+        try:
+            return list(stride())
+        except Exception:
+            return None
+    return None
+
+
+def _is_view(tensor):
+    """A transposed operand is a view when its strides are not row-major."""
+    stride = _stride(tensor)
+    shape = getattr(tensor, "shape", None)
+    if not stride or not shape or len(shape) != 2:
+        return False
+    return tuple(stride) != (int(shape[1]), 1)
+
+
+def column_major_view(b):
+    """Return B as a column-major view. _scaled_mm and _int_mm require that.
+
+    A row-major (N, K) tensor transposed with .t() is a (K, N) view with
+    stride (1, K). No copy is made here.
+    """
+    stride = _stride(b)
+    shape = getattr(b, "shape", None)
+    if stride and shape and len(shape) == 2 and int(stride[0]) == 1:
+        return b, False
+    if hasattr(b, "t"):
+        return b.t(), True
+    return b.transpose(0, 1), True
 
 
 def _sync(torch):
@@ -261,28 +298,41 @@ class TorchLiveRunner:
         device = f"cuda:{self.device_index}"
         if fmt in NATIVE_INT8 and compute_fmt is None:
             a = torch.randint(-8, 8, (m, k), dtype=dtype, device=device)
-            b = torch.randint(-8, 8, (k, n), dtype=dtype, device=device)
+            # Store B as (N, K) row-major so .t() is the column-major (K, N)
+            # view that _int_mm requires. The transpose is a view.
+            b_row = torch.randint(-8, 8, (n, k), dtype=dtype, device=device)
+            b, _ = column_major_view(b_row)
         elif fmt in NATIVE_FP8 and compute_fmt is None:
             a = torch.randn(m, k, device=device, dtype=torch.float16).to(dtype)
-            b = torch.randn(k, n, device=device, dtype=torch.float16).to(dtype)
+            b_row = torch.randn(n, k, device=device, dtype=torch.float16).to(dtype)
+            b, _ = column_major_view(b_row)
         else:
             fill = dtype or torch.float32
             a = torch.randn(m, k, device=device, dtype=fill)
             b = torch.randn(k, n, device=device, dtype=fill)
+        if fmt in NATIVE_INT8 + NATIVE_FP8 and compute_fmt is None:
+            # Layout still applies to A. B is already the column-major view
+            # _scaled_mm and _int_mm require. NT/TT additionally transpose A
+            # only when the layout says A is transposed; B stays a view.
+            layout_name = (layout or "NN").upper()
+            if layout_name in ("TN", "TT"):
+                a = a.transpose(0, 1)
+            return a, b
         return _apply_layout(a, b, layout)
 
     def _matmul(self, fmt, a, b):
         torch = self.torch
         if fmt in NATIVE_INT8:
-            if not hasattr(torch, "_int_mm"):
-                raise RuntimeError("torch._int_mm is not available")
+            if not callable(getattr(torch, "_int_mm", None)):
+                raise RuntimeError("torch._int_mm is not available in this torch build")
             return torch._int_mm(a, b)
         if fmt in NATIVE_FP8:
-            if not hasattr(torch, "_scaled_mm"):
-                raise RuntimeError("torch._scaled_mm is not available")
+            if not callable(getattr(torch, "_scaled_mm", None)):
+                raise RuntimeError("torch._scaled_mm is not available in this torch build")
             scale = torch.tensor(1.0, device=a.device, dtype=torch.float32)
-            return torch._scaled_mm(a, b, scale_a=scale, scale_b=scale,
-                                    out_dtype=torch.float16)
+            out_dtype = getattr(torch, "bfloat16", None) or torch.float16
+            return torch._scaled_mm(
+                a, b, scale_a=scale, scale_b=scale, out_dtype=out_dtype)
         return torch.matmul(a, b)
 
     def _try_native(self, fmt, size=32):
@@ -336,6 +386,14 @@ class TorchLiveRunner:
         return "needs-emulation", native_reason
 
     def run(self, cell, *, size, reps, stage):
+        try:
+            return self._run(cell, size=size, reps=reps, stage=stage)
+        except Exception as exc:
+            failed = self._wall(f"{type(exc).__name__}: {exc}")
+            failed["metric"] = None
+            return failed
+
+    def _run(self, cell, *, size, reps, stage):
         if not self.ready:
             return self._wall(self.ready_reason or NO_TORCH)
         family = cell.get("family")
@@ -406,6 +464,11 @@ class TorchLiveRunner:
         for _ in range(WARMUP_ITERS):
             op()
         _sync(torch)
+        timed_sync = "cuda-event+synchronize" if (
+            getattr(torch, "cuda", None) is not None
+            and torch.cuda.is_available()
+            and hasattr(torch.cuda, "Event")
+        ) else "perf-counter+synchronize"
 
         times = []
         cell_t0 = time.time()
@@ -428,6 +491,7 @@ class TorchLiveRunner:
                 spent += _time_op(torch, op)
                 loops += 1
             times.append(spent / max(loops, 1))
+        _sync(torch)
         stats = summarize_reps(times)
         elapsed = stats["median_s"] or 0.0
         out = one()
@@ -443,6 +507,8 @@ class TorchLiveRunner:
         integer = integer_format(fmt) and path == "native"
         rate = throughput(
             int(size), elapsed, integer=integer, inner_iters=inner, shape=shape)
+        flop_m, flop_n, flop_k = shape if shape else (int(size), int(size), int(size))
+        flop_count = 2 * int(flop_m) * int(flop_n) * int(flop_k) * int(inner)
         power = None
         power_note = None
         if self.sampler and sampler_t0 is not None:
@@ -487,9 +553,26 @@ class TorchLiveRunner:
             ),
             "shape": list(shape) if shape else [int(size), int(size), int(size)],
             "nan_check": "native-lane-only",
+            "a_stride": _stride(a),
+            "b_stride": _stride(b),
+            "a_view": _is_view(a),
+            "b_view": _is_view(b),
+            "timing_sync": timed_sync,
+            "flop_count": flop_count,
+            "inner_iters": inner,
+            "sclk_mhz": self._sclk_mhz(),
             **__import__("live_battery.blas", fromlist=["blas_stamp"]).blas_stamp(
                 self.torch),
         }
+
+    def _sclk_mhz(self):
+        sampler = self.sampler
+        if sampler is None:
+            return None
+        samples = getattr(sampler, "samples", None) or []
+        if not samples:
+            return None
+        return samples[-1].get("sclk_mhz")
 
     def _dtype_mismatch(self, fmt, a, b, path, out=None):
         if path != "native":
