@@ -18,6 +18,25 @@ using [`.github/PULL_REQUEST_TEMPLATE/suggestion.md`](.github/PULL_REQUEST_TEMPL
 Entries are proposals, not instructions. The maintainer
 (`coryord15-ship-it`) reviews them.
 
+## Engine lanes
+
+The measurement engine grows by lanes. Each lane uses the executor
+interface in [`EXECUTOR.md`](EXECUTOR.md). Execution order:
+
+1. Trust the numbers: pinned census regression against the owner-rig hand reference.
+2. Soak, emulation codecs, and question executors.
+3. Owner harnesses as lanes: BLAS pick, HIP intrinsic, FP8 hammer, and why-phase hunts.
+4. Accuracy on local real-tensor fixtures, the memory and system lane, and upstream repro.
+5. Multi-device runs: gfx1010 through a user-provided BLAS prefix, iGPU, CPU, and whole-system comparison.
+6. Backends: Vulkan/RADV, Triton, and ggml/llama.cpp.
+7. Library builds and model-level plugins.
+
+Two rules apply to every lane. Every lane runs on every processor, and
+each executor declares native, built, emulated, or not-applicable with a
+reason for that device. The matrix is the full grid of processor,
+format, input set, and backend. Coverage is reported as a percentage of
+that grid. Soak runs uncovered combinations first.
+
 Open suggestions, not committed phases:
 
 1. Perf per watt: records capture board power and clocks during runs so the matrix ranks efficiency, not just speed.
@@ -617,3 +636,5 @@ best-known-config with confidence labels; real chips show n=1; CI is green.
   not cause. Real chips remain n=1 until a second unit is committed.
 - **2027-01-01** — Phase 16 planned: cross-platform type and op emulation.
   Five follow-on suggestions recorded, not committed.
+- **2027-01-02** — Engine lane order and the executor interface recorded.
+  Full-grid and all-processor rules added. Suggestions opened, not accepted.
