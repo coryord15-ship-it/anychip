@@ -61,7 +61,9 @@ python -m anychip.firsttimer --sha <SHA>
 
 After the package is installed, `anychip firsttimer --sha <SHA>`
 runs the same command. Optional flags: `--device <id>`, `--no-live`,
-and `--out <dir>`. `--sha` is required. The command checks that `HEAD` equals `--sha`
+and `--out <dir>`. `--sha` is required. When `--device` is omitted,
+the command picks a discrete GPU if inventory lists one. The command
+checks that `HEAD` equals `--sha`
 before it creates `.venv`, installs with pip, or runs any suite
 step. It does not use sudo, install system packages, or post results.
 

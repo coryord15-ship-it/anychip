@@ -45,7 +45,10 @@ def build_parser():
     parser.add_argument(
         "--device",
         default=None,
-        help="device id or alias (default: first device from anychip inventory)",
+        help=(
+            "device id or alias (default: first discrete GPU from "
+            "anychip inventory, otherwise the first listed device)"
+        ),
     )
     parser.add_argument(
         "--no-live",
@@ -93,12 +96,7 @@ def device_pick_warning(inventory, device_id):
     return ""
 
 
-def first_device_id(inventory):
-    """Return the first inventory device id, preferring a short alias."""
-    devices = list((inventory or {}).get("devices") or [])
-    if not devices:
-        raise ValueError("inventory listed no devices")
-    device = devices[0]
+def _device_alias(device):
     aliases = [str(alias) for alias in (device.get("aliases") or [])]
     for alias in ("gpu0", "gpu1", "gpu2", "igpu", "npu0", "cpu"):
         if alias in aliases:
@@ -108,7 +106,18 @@ def first_device_id(inventory):
         return str(stable)
     if aliases:
         return aliases[0]
-    raise ValueError("first inventory device has no id")
+    raise ValueError("inventory device has no id")
+
+
+def first_device_id(inventory):
+    """Return a default device id, preferring a discrete GPU when present."""
+    devices = list((inventory or {}).get("devices") or [])
+    if not devices:
+        raise ValueError("inventory listed no devices")
+    for device in devices:
+        if device.get("class") == "dgpu":
+            return _device_alias(device)
+    return _device_alias(devices[0])
 
 
 def chip_fields(init_payload):

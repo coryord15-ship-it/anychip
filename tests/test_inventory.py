@@ -274,6 +274,120 @@ def test_sysfs_discrete_card_is_dgpu_not_igpu(tmp_path):
     assert devices[0]["family"] in ("rdna4", "unknown family")
 
 
+def _sysfs_gpu(root, pci, *, device, boot_vga, vram, gtt, vendor="0x1002"):
+    path = root / pci
+    _write(path / "vendor", f"{vendor}\n")
+    _write(path / "device", f"{device}\n")
+    _write(path / "class", "0x030000\n")
+    _write(path / "boot_vga", f"{boot_vga}\n")
+    if vram is not None:
+        _write(path / "mem_info_vram_total", f"{vram}\n")
+    if gtt is not None:
+        _write(path / "mem_info_gtt_total", f"{gtt}\n")
+    _write(path / "enable", "1\n")
+    return path
+
+
+def test_sysfs_rx9070xt_is_dgpu(tmp_path):
+    """FIXTURE DATA: RX 9070 XT, gfx1201, 16 GB VRAM stays discrete."""
+    from inventory.collect import live_pci_sightings, merge_sightings
+
+    pci_root = tmp_path / "pci"
+    _sysfs_gpu(
+        pci_root, "0000:03:00.0",
+        device="0x744c", boot_vga="0",
+        vram=17163091968, gtt=68719476736,
+    )
+    sightings = live_pci_sightings(pci_root)
+    sightings.append({
+        "source": "kfd",
+        "adapter": "kfd",
+        "kind": "gpu",
+        "arch": "gfx1201",
+        "pci": "0000:03:00.0",
+        "vendor_id": "0x1002",
+        "device_id": "0x744c",
+        "class_signals": {"kind": "gpu", "arch": "gfx1201"},
+    })
+    devices = merge_sightings(sightings)
+    assert len(devices) == 1
+    assert devices[0]["class"] == "dgpu"
+    assert devices[0]["arch"] == "gfx1201"
+    assert devices[0]["memory"]["kind"] == "dedicated"
+
+
+def test_sysfs_raphael_igpu_small_carveout_is_igpu(tmp_path):
+    """FIXTURE DATA: Raphael gfx1036 reserved VRAM plus large GTT is igpu."""
+    from inventory.collect import live_pci_sightings, merge_sightings
+
+    pci_root = tmp_path / "pci"
+    _sysfs_gpu(
+        pci_root, "0000:0c:00.0",
+        device="0x164e", boot_vga="0",
+        vram=536870912, gtt=33285996544,
+    )
+    sightings = live_pci_sightings(pci_root)
+    assert sightings[0]["class_signals"]["memory_kind"] == "shared"
+    assert sightings[0]["class_signals"].get("pci_discrete") in (None, False)
+    sightings.append({
+        "source": "kfd",
+        "adapter": "kfd",
+        "kind": "gpu",
+        "arch": "gfx1036",
+        "pci": "0000:0c:00.0",
+        "vendor_id": "0x1002",
+        "device_id": "0x164e",
+        "class_signals": {
+            "kind": "gpu",
+            "arch": "gfx1036",
+            "kfd_apu": True,
+        },
+    })
+    devices = merge_sightings(sightings)
+    assert devices[0]["class"] == "igpu"
+    assert devices[0]["class"] != "dgpu"
+    assert devices[0]["arch"] == "gfx1036"
+
+
+def test_sysfs_strix_halo_large_carveout_is_not_dgpu(tmp_path):
+    """FIXTURE DATA: Strix Halo gfx1151 large carve-out is igpu/apu."""
+    from inventory.collect import (
+        live_kfd_sightings,
+        live_pci_sightings,
+        merge_sightings,
+    )
+
+    pci_root = tmp_path / "pci"
+    _sysfs_gpu(
+        pci_root, "0000:c5:00.0",
+        device="0x1586", boot_vga="1",
+        vram=68719476736, gtt=34359738368,
+    )
+    kfd_root = tmp_path / "kfd"
+    node = kfd_root / "1"
+    _write(node / "name", "gfx1151\n")
+    _write(
+        node / "properties",
+        "\n".join([
+            "simd_count 256",
+            "cpu_cores_count 0",
+            "gfx_target_version 110501",
+            "vendor_id 4098",
+            "device_id 5510",
+            "location_id 50432",
+            "domain 0",
+            "hive_id 0",
+            "local_mem_size 68719476736",
+        ]) + "\n",
+    )
+    sightings = live_pci_sightings(pci_root) + live_kfd_sightings(kfd_root)
+    devices = merge_sightings(sightings)
+    gpu = [d for d in devices if d.get("pci") == "0000:c5:00.0"][0]
+    assert gpu["class"] in ("igpu", "soc-unified")
+    assert gpu["class"] != "dgpu"
+    assert gpu["arch"] == "gfx1151"
+
+
 def test_sysfs_missing_vram_is_not_treated_as_shared(tmp_path):
     from inventory.collect import live_pci_sightings, merge_sightings
 

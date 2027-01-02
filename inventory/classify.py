@@ -5,6 +5,8 @@ flags, and Vulkan device type. Marketing name strings are ignored.
 """
 from __future__ import annotations
 
+from inventory.silicon import is_apu_silicon, is_unified_apu_silicon
+
 CLASSES = ("cpu", "igpu", "dgpu", "npu", "soc-unified", "other")
 STATUSES = (
     "available",
@@ -75,6 +77,14 @@ def classify_device(signals):
     dedicated = memory in ("dedicated", "vram", "discrete")
     shared = memory in ("shared", "gtt", "system")
     pci_discrete = _truthy(signals.get("pci_discrete"))
+    if is_apu_silicon({"arch": signals.get("arch"),
+                       "vendor_id": signals.get("vendor_id"),
+                       "device_id": signals.get("device_id")}):
+        apu = True
+    if is_unified_apu_silicon({"arch": signals.get("arch"),
+                               "vendor_id": signals.get("vendor_id"),
+                               "device_id": signals.get("device_id")}):
+        unified = True
 
     if kind == "cpu" or signals.get("cpu_package") is not None:
         evidence.append("cpu package/CCD identity")
@@ -106,8 +116,11 @@ def classify_device(signals):
         igpu_votes.append("memory kind shared/GTT")
     if dedicated:
         dgpu_votes.append("memory kind dedicated VRAM")
-    if pci_discrete:
-        dgpu_votes.append("PCI boot_vga=0 with dedicated VRAM")
+    # boot_vga is recorded, but it does not vote. boot_vga=0 only means
+    # this function is not the firmware console; boot_vga=1 can still be
+    # a discrete card. Dedicated memory and topology decide the class.
+    if pci_discrete and dedicated and not apu and not integrated:
+        dgpu_votes.append("PCI topology marks the function discrete")
     kfd_local = signals.get("kfd_local_mem_size")
     kfd_system = signals.get("uses_system_memory")
     if _truthy(kfd_system) and not dedicated:
@@ -125,7 +138,7 @@ def classify_device(signals):
         # Dedicated VRAM on a discrete PCI function wins over a shared
         # marketing name; conflicting topology is recorded, class follows
         # the stronger discrete signal when dedicated memory is present.
-        if dedicated and not apu and not integrated:
+        if dedicated and not apu and not integrated and not shared:
             evidence.extend(dgpu_votes)
             evidence.append("conflict: " + "; ".join(igpu_votes))
             return "dgpu", evidence

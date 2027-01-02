@@ -14,7 +14,13 @@ from pathlib import Path
 from adapters.base import read_text, utc_now
 from inventory.classify import classify_device, classify_status
 from inventory.ids import merge_key, stable_id_for
-from inventory.silicon import pending_status, silicon_family
+from inventory.silicon import (
+    gfx_from_kfd_target,
+    is_apu_silicon,
+    is_unified_apu_silicon,
+    pending_status,
+    silicon_family,
+)
 from inventory.stamp import stamp_record
 from inventory.topology import attach_topology, parse_kfd_topology
 from trust.attribution import (
@@ -82,8 +88,9 @@ def _sighting_signals(raw):
     for key in (
         "kind", "driver", "driver_name", "npu_driver", "vulkan_device_type",
         "memory_kind", "memory_type", "unified_memory", "kfd_apu", "apu",
-        "pci_integrated", "integrated", "kfd_local_mem_size",
+        "pci_integrated", "integrated", "pci_discrete", "kfd_local_mem_size",
         "uses_system_memory", "soc_unified", "npu", "cpu_package",
+        "arch", "vendor_id", "device_id",
         "passthrough", "disabled", "enabled", "hardware_present",
         "driver_missing", "unsupported", "unsupported_reason",
     ):
@@ -246,10 +253,25 @@ def merge_sightings(sightings):
         _merge_unique(dev["ccds"], sighting.get("ccds") or (
             [sighting["ccd"]] if sighting.get("ccd") is not None else []))
         mem = sighting.get("memory") or {}
-        if not (dev.get("memory") or {}).get("kind") and mem.get("kind"):
+        incoming_kind = mem.get("kind")
+        current_kind = (dev.get("memory") or {}).get("kind")
+        incoming_signals = sighting.get("class_signals") or {}
+        apu_override = (
+            incoming_kind in ("shared", "unified", "gtt", "system")
+            and (
+                incoming_signals.get("kfd_apu")
+                or incoming_signals.get("apu")
+                or incoming_signals.get("unified_memory")
+                or incoming_signals.get("soc_unified")
+                or incoming_kind == "unified"
+            )
+        )
+        if (not current_kind and incoming_kind) or (
+                apu_override and current_kind == "dedicated"):
+            kind_out = "shared" if incoming_kind in ("gtt", "system") else incoming_kind
             dev["memory"] = {
-                "kind": mem.get("kind"),
-                "bytes": mem.get("bytes"),
+                "kind": kind_out,
+                "bytes": mem.get("bytes") or (dev.get("memory") or {}).get("bytes"),
             }
         signals = dict(dev.get("_signals") or {})
         incoming = sighting.get("class_signals") or {}
@@ -258,6 +280,9 @@ def merge_sightings(sightings):
                 signals[key_s] = value
             elif key_s not in signals:
                 signals[key_s] = value
+        if apu_override and signals.get("memory_kind") == "dedicated":
+            signals["memory_kind"] = (
+                "unified" if incoming_kind == "unified" else "shared")
         # Prefer explicit disabled/passthrough/driver-missing from any sighting.
         status_in = sighting.get("status_signals") or {}
         for flag in ("passthrough", "disabled", "driver_missing", "unsupported"):
@@ -275,6 +300,32 @@ def merge_sightings(sightings):
     for key in order:
         dev = groups[key]
         signals = dev.pop("_signals", {})
+        if dev.get("arch") and not signals.get("arch"):
+            signals["arch"] = dev.get("arch")
+        if dev.get("vendor_id") and not signals.get("vendor_id"):
+            signals["vendor_id"] = dev.get("vendor_id")
+        if dev.get("device_id") and not signals.get("device_id"):
+            signals["device_id"] = dev.get("device_id")
+        if is_apu_silicon(dev) or is_apu_silicon(signals):
+            signals["apu"] = True
+            signals["kfd_apu"] = True
+            if (dev.get("memory") or {}).get("kind") == "dedicated":
+                shared_kind = (
+                    "unified" if is_unified_apu_silicon(dev)
+                    or is_unified_apu_silicon(signals) else "shared")
+                dev["memory"] = {
+                    "kind": shared_kind,
+                    "bytes": (dev.get("memory") or {}).get("bytes"),
+                }
+                signals["memory_kind"] = shared_kind
+        if is_unified_apu_silicon(dev) or is_unified_apu_silicon(signals):
+            signals["unified_memory"] = True
+            signals["soc_unified"] = True
+            signals["memory_kind"] = "unified"
+            dev["memory"] = {
+                "kind": "unified",
+                "bytes": (dev.get("memory") or {}).get("bytes"),
+            }
         klass, evidence = classify_device(signals)
         status, reason = classify_status(signals)
         if klass == "npu" and status == "available":
@@ -479,6 +530,38 @@ def _pci_enable(path):
     return None
 
 
+# Raphael-class iGPUs reserve a small VRAM carve-out. 4 GiB covers the
+# usual firmware options without treating an 8 GiB+ discrete card as
+# integrated. GTT > 2x VRAM is applied only inside that carve-out so a
+# 16 GiB dGPU on a large-RAM host stays discrete.
+IGPU_CARVEOUT_MAX_BYTES = 4 * 1024 ** 3
+
+
+def sysfs_memory_kind(vram_bytes, gtt_bytes, *, apu=False, unified=False):
+    """Classify sysfs VRAM/GTT. A missing VRAM file is not shared memory."""
+    if unified:
+        return "unified"
+    if apu:
+        return "shared"
+    if vram_bytes == 0 and gtt_bytes:
+        return "shared"
+    small_carveout = (
+        vram_bytes is not None
+        and 0 < vram_bytes <= IGPU_CARVEOUT_MAX_BYTES
+        and gtt_bytes
+        and (
+            gtt_bytes > vram_bytes
+            or gtt_bytes > vram_bytes * 2
+        )
+    )
+    if small_carveout:
+        return "shared"
+    if vram_bytes and vram_bytes > 0:
+        return "dedicated"
+    # Missing VRAM is not evidence of shared memory, even if GTT exists.
+    return None
+
+
 def live_pci_sightings(pci_root="/sys/bus/pci/devices"):
     root = Path(pci_root)
     sightings = []
@@ -520,27 +603,23 @@ def live_pci_sightings(pci_root="/sys/bus/pci/devices"):
             hwmon = nodes[0] if nodes else None
         vram = read_text(path / "mem_info_vram_total")
         gtt = read_text(path / "mem_info_gtt_total")
-        memory_kind = None
         vram_bytes = int(vram.strip()) if vram and vram.strip().isdigit() else None
         gtt_bytes = int(gtt.strip()) if gtt and gtt.strip().isdigit() else None
-        # Dedicated VRAM is a discrete-card signal. A missing VRAM file is
-        # not evidence of shared memory.
-        if vram_bytes and vram_bytes > 0:
-            memory_kind = "dedicated"
-        elif vram_bytes == 0 and gtt_bytes:
-            memory_kind = "shared"
+        silicon = {"vendor_id": vendor, "device_id": device}
+        apu = is_apu_silicon(silicon)
+        unified = is_unified_apu_silicon(silicon)
+        memory_kind = sysfs_memory_kind(
+            vram_bytes, gtt_bytes, apu=apu, unified=unified)
         boot_vga = (read_text(path / "boot_vga") or "").strip()
-        integrated = None
-        discrete = None
-        # boot_vga=1 only means this function drives the firmware console.
-        # A discrete card can be the boot VGA device, so boot_vga=1 is not
-        # an integrated vote. boot_vga=0 plus dedicated VRAM is discrete.
-        if boot_vga == "0" and memory_kind == "dedicated":
-            discrete = True
+        integrated = True if apu else None
+        # boot_vga is recorded only. It does not decide discrete vs
+        # integrated: boot_vga=1 can be a dGPU, and boot_vga=0 can be
+        # an iGPU that is not the firmware console.
         # Integrated functions often sit on the CPU root complex; a missing
         # PCIe link plus shared memory is recorded as a signal, not a name.
         link = (read_text(path / "current_link_speed") or "").strip()
-        if memory_kind == "shared" and (not link or "unknown" in link.lower()):
+        if memory_kind in ("shared", "unified") and (
+                not link or "unknown" in link.lower()):
             integrated = True
         product = (read_text(path / "product_name") or "").strip() or None
         if product and product.lower() in ("ip discovery", "ip_discovery"):
@@ -560,12 +639,21 @@ def live_pci_sightings(pci_root="/sys/bus/pci/devices"):
             "hwmon": hwmon,
             "driver": driver,
             "memory_kind": memory_kind,
+            "memory_bytes": vram_bytes if memory_kind == "dedicated" else (
+                gtt_bytes or vram_bytes),
             "class_signals": {
                 "kind": kind,
                 "memory_kind": memory_kind,
                 "pci_integrated": integrated,
-                "pci_discrete": discrete,
                 "boot_vga": boot_vga or None,
+                "apu": True if apu else None,
+                "kfd_apu": True if apu else None,
+                "unified_memory": True if unified else None,
+                "soc_unified": True if unified else None,
+                "vendor_id": vendor,
+                "device_id": device,
+                "vram_bytes": vram_bytes,
+                "gtt_bytes": gtt_bytes,
                 "npu_driver": driver if npu else None,
                 "driver": driver,
             },
@@ -610,14 +698,26 @@ def live_kfd_sightings(kfd_root="/sys/class/kfd/kfd/topology/nodes"):
             fn = loc & 0x7
             pci = f"{int(domain):04x}:{bus:02x}:{dev:02x}.{fn:x}"
         local_mem = props.get("local_mem_size")
+        kfd_name = (read_text(path / "name") or "").strip()
+        arch = None
+        if kfd_name.lower().startswith("gfx"):
+            arch = kfd_name.split()[0].lower()
+        if not arch:
+            arch = gfx_from_kfd_target(props.get("gfx_target_version"))
+        silicon = {
+            "arch": arch,
+            "vendor_id": props.get("vendor_id"),
+            "device_id": props.get("device_id"),
+        }
+        apu = is_apu_silicon(silicon) or local_mem == "0"
+        unified = is_unified_apu_silicon(silicon)
         topo = parse_kfd_topology(props) or {}
         sightings.append(sighting_from_raw({
             "source": "kfd",
             "adapter": "kfd",
-            "kind": "gpu",
-            "name": None if _placeholder_name(
-                (read_text(path / "name") or "").strip() or None
-            ) else (read_text(path / "name") or "").strip(),
+            "kind": "soc-unified" if unified else "gpu",
+            "name": None if _placeholder_name(kfd_name or None) else kfd_name,
+            "arch": arch,
             "pci": pci,
             "vendor_id": props.get("vendor_id"),
             "device_id": props.get("device_id"),
@@ -627,12 +727,21 @@ def live_kfd_sightings(kfd_root="/sys/class/kfd/kfd/topology/nodes"):
                 "compute_units_per_shader_array"),
             "enabled_cus": topo.get("enabled_cus"),
             "topology_source": "kfd" if topo else None,
+            "memory_kind": "unified" if unified else (
+                "shared" if apu else None),
             "class_signals": {
-                "kind": "gpu",
+                "kind": "soc-unified" if unified else "gpu",
+                "arch": arch,
                 "kfd_local_mem_size": int(local_mem) if local_mem and local_mem.isdigit() else None,
                 "uses_system_memory": (
-                    local_mem == "0" if local_mem is not None else None),
-                "kfd_apu": props.get("hive_id") in (None, "0") and local_mem == "0",
+                    True if apu or local_mem == "0" else (
+                        False if local_mem is not None else None)),
+                "kfd_apu": True if apu else None,
+                "apu": True if apu else None,
+                "unified_memory": True if unified else None,
+                "soc_unified": True if unified else None,
+                "memory_kind": "unified" if unified else (
+                    "shared" if apu else None),
             },
         }))
     return sightings
@@ -713,10 +822,15 @@ def live_adapter_sightings(*, fixtures=None):
             "unified_memory": dev.get("unified_memory"),
             "class_signals": {
                 "kind": kind,
-                "vulkan_device_type": dev.get("device_type"),
+                "arch": dev.get("arch"),
+                "vulkan_device_type": (
+                    None if str(dev.get("device_type") or "").upper() == "APU"
+                    else dev.get("device_type")),
                 "memory_kind": dev.get("memory_kind"),
                 "unified_memory": dev.get("unified_memory"),
                 "soc_unified": dev.get("soc_unified"),
+                "apu": dev.get("apu"),
+                "kfd_apu": dev.get("kfd_apu") or dev.get("apu"),
             },
         }))
     return sightings, report
