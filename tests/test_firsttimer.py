@@ -38,6 +38,7 @@ def test_flag_defaults_with_required_sha():
     assert args.sha == "abc123"
     assert args.device is None
     assert args.no_live is False
+    assert args.quick is False
     assert args.out is None
 
 

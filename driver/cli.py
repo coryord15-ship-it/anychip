@@ -74,6 +74,10 @@ def cmd_run(argv=None):
     ap.add_argument("--fixtures", default=None)
     ap.add_argument("--device", default=None)
     ap.add_argument("--family", default=None)
+    ap.add_argument("--quick", action="store_true",
+                    help="stage-0 live pass: census and validity only")
+    ap.add_argument("--max-cells", type=int, default=None)
+    ap.add_argument("--formats", default=None)
     args = ap.parse_args(argv)
     payload = call_tool("run", {
         "catalog": args.catalog,
@@ -88,6 +92,9 @@ def cmd_run(argv=None):
         "fixtures": args.fixtures,
         "device": args.device,
         "family": args.family,
+        "quick": bool(args.quick),
+        "max_cells": args.max_cells,
+        "formats": args.formats,
         "agent_name": args.agent_name,
         "agent_version": args.agent_version,
     })
