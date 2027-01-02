@@ -133,3 +133,13 @@ Batch 12 (lanes AE1-AE6) queued 2027-01-02 ~07:15 ET: AE1 9070 fp64 orientations
 - AL5 5700/iGPU isolated fp32 GEMM attempts at 4096 — pending
 - AL6 CPU fp16 diagnostic rung: grade 2048, timed 8192, thread count (AJ6 long-pole probe) — pending
 - Batch 18 AK1-AK6 pending behind AJ6 at staging. AJ6 status: fp32 NN/NT at 16384 done (1.41 TFLOP/s each, 6.2s); fp16 NN 16384 still running ~58 min at staging — /proc shows state R, ~1 core busy (load 1.01, 35 threads): torch CPU fp16 GEMM is effectively single-threaded, that is the long pole. Cells done (state.json): 685 at 2027-01-02T15:13Z, driver alive, heartbeat fresh.
+
+## Batch 20 (lanes AM1-AM6, queued 2027-01-02 ~10:50 ET)
+
+- AM1 9070 bf16 massive orientations round 2 NT/TN/TT timed 16384, NN graded 4096 — pending
+- AM2 CPU GGUF rotation at 8192 q4_0/q8_0/q4_1-style rot vs norot graded — pending
+- AM3 emu block-scale specials/granularity block32/block16/per-tensor graded 4096 + NaN/Inf propagation — pending
+- AM4 5700/iGPU isolated fp16 GEMM attempts at 8192 — pending
+- AM5 CPU int64 massive 16384 int64/int32 NN timed, int64 grade 4096 — pending
+- AM6 9070 fp32 massive orientations NT/TN/TT timed 16384, NN graded 4096 — pending
+- Batches 18-19 (AK1-AK6, AL1-AL6) pending behind AJ6 at staging. AJ6 status: CPU massive round 3, fp32 NN/NT at 16384 done earlier (1.41 TFLOP/s each); fp16 NN 16384 still running ~88 min at staging — torch CPU fp16 GEMM effectively single-threaded (102% CPU, load 1.00), alive and computing, not hung. Cells done (state.json): 685 at 2027-01-02T15:42Z, driver alive, heartbeat fresh.

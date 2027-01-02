@@ -504,6 +504,36 @@
    "id": "lane-al6-cpu-fp16diag",
    "title": "CPU fp16 diagnostic rung: threads, grade 2048, timed 8192 (AJ6 long-pole probe)",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-al6-cpu-fp16diag.py"
+  },
+  {
+   "id": "lane-am1-9070-bf16massive-orient",
+   "title": "9070 XT bf16 massive orientations round 2: NT/TN/TT timed 16384, NN graded 4096",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-am1-9070-bf16massive-orient.py"
+  },
+  {
+   "id": "lane-am2-cpu-ggufrot8192",
+   "title": "CPU GGUF rotation at 8192: q4_0/q8_0/q4_1-style rot vs norot graded",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-am2-cpu-ggufrot8192.py"
+  },
+  {
+   "id": "lane-am3-emu-blockscale-specials",
+   "title": "Emulation-track block-scale specials/granularity at 4096: block32/block16/per-tensor graded + NaN/Inf propagation",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-am3-emu-blockscale-specials.py"
+  },
+  {
+   "id": "lane-am4-isolated-fp16-8192",
+   "title": "5700 XT + iGPU isolated fp16 GEMM attempts at 8192 (segfault contained per card)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-am4-isolated-fp16-8192.py"
+  },
+  {
+   "id": "lane-am5-cpu-int64massive",
+   "title": "CPU int64 massive 16384: int64/int32 NN timed, int64 grade 4096",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-am5-cpu-int64massive.py"
+  },
+  {
+   "id": "lane-am6-9070-fp32massive-orient",
+   "title": "9070 XT fp32 massive orientations at 16384: NT/TN/TT timed, NN graded 4096",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-am6-9070-fp32massive-orient.py"
   }
  ]
 }
