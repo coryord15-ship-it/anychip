@@ -67,9 +67,12 @@ def test_training_data_inventory_counts():
     assert "never imported" in (DATA / "README.md").read_text(encoding="utf-8")
     assert not any(path.suffix.lower() in {".bin", ".spv"} for path in files)
     assert not (DATA / "remaining" / "joe-link").exists()
-    assert len(files) == 3999
+    muse = [path for path in (DATA / "muse-export").rglob("*") if path.is_file()]
+    assert len(muse) == 96
+    assert len(files) == 4095
     text = (DATA / "INVENTORY.md").read_text(encoding="utf-8")
-    assert "Stored files now: 3999" in text
+    assert "Stored files now: 4095" in text
+    assert "including 96 files under muse-export/" in text
     assert "Scripts still listed in inventory.csv and inventory-2.csv: 3804" in text
     programs = [
         line for line in text.splitlines()

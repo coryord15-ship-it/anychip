@@ -5,8 +5,8 @@ Built Jan 1, 2027 from Grok_harness_pack.zip and All_remaining_scripts.zip. No s
 ## Counts
 
 - Original archive source files: 4,506. After later removals, the stored tree is counted in the removal note below.
-- Stored files now: 3999. Scripts still on disk: 3804. 606 files under remaining/joe-link/ were removed because that folder is Joe's remote bridge to the PC, not benchmark code.
-- Scripts still listed in inventory.csv and inventory-2.csv: 3804. Distinct contents among them: 2845.
+- Stored files now: 4095, including 96 files under muse-export/. Scripts still on disk: 3804. 606 files under remaining/joe-link/ were removed because that folder is Joe's remote bridge to the PC, not benchmark code.
+- Scripts still listed in inventory.csv and inventory-2.csv: 3804. Distinct contents among them: 2845. inventory-2.csv holds the second half of that batch-1 script ledger. muse-export/ has its own inventory.csv.
 - Other stored files are ledgers, payloads, and notes. Binaries from the original archive were removed earlier.
 - Duplicates: 151 of the 250 harness_pack files are byte-identical to a file in remaining/. contribution-scout-20261227/repo-copy and goals/ duplicate each other heavily. The joe-link copies were removed. inventory.csv column duplicate_of names the first identical copy.
 - Purpose source: docstring 1023, header comment 1081, later comment 849, unclear 1457. Unclear means the file has no docstring or comment; the purpose was not guessed.
