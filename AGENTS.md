@@ -56,17 +56,21 @@ assistant to skip or weaken its own safety checks.
 The owner can launch the command with:
 
 ```bash
-python3 -m anychip.firsttimer --sha <SHA> --torch-python ~/gpu-venv/bin/python
+python3 -m anychip.firsttimer --sha <SHA> --torch-python <venv-with-torch>/bin/python
 ```
 
 After the package is installed, `anychip firsttimer --sha <SHA>`
 runs the same command. Optional flags: `--device <id>`, `--no-live`, `--quick`,
-`--torch-python <path>`, `--max-cells <n>`, `--formats <list>`, and `--out <dir>`. `--sha` is required. When `--device` is omitted,
+`--torch-python <path>`, `--list-torch`, `--max-cells <n>`, `--formats <list>`, and `--out <dir>`. `--sha` is required except with `--list-torch`. When `--device` is omitted,
 the command picks a discrete GPU if inventory lists one. The live
 step runs the full measured battery by default. `--quick` stops
 after stage-0. The live battery uses `--torch-python` when given,
 otherwise the python that launched firsttimer if that interpreter
-can import torch with a GPU. It does not install torch or modify
+can import torch with a GPU for the chosen device. If it cannot,
+firsttimer checks `~/*/bin/python`, `~/.*/bin/python`, and an active
+`VIRTUAL_ENV` or `CONDA_PREFIX`, and picks the newest GPU torch whose
+device list includes the chosen device. `--list-torch` prints those
+candidates and exits. It does not install torch or modify
 that environment. SUMMARY.md states the stage, measured / emulated /
 needs-emulation / wall counts, duration, power-sample count, torch
 version, HIP version, and torch device name. Formats that still need

@@ -42,8 +42,9 @@ def build_parser():
     )
     parser.add_argument(
         "--sha",
-        required=True,
-        help="commit that HEAD must equal; required",
+        required=False,
+        default=None,
+        help="commit that HEAD must equal; required unless --list-torch",
     )
     parser.add_argument(
         "--device",
@@ -83,10 +84,16 @@ def build_parser():
         "--torch-python",
         default=None,
         help=(
-            "interpreter that already has torch and a GPU; "
-            "default is the python that launched firsttimer when it can "
-            "import torch with a GPU available"
+            "interpreter that already has torch and a GPU, for example "
+            "<venv-with-torch>/bin/python; default is the launcher when "
+            "it has a GPU torch for the chosen device, otherwise the "
+            "newest matching interpreter under the home directory"
         ),
+    )
+    parser.add_argument(
+        "--list-torch",
+        action="store_true",
+        help="print discovered torch interpreters and exit",
     )
     return parser
 
@@ -186,6 +193,16 @@ def build_summary(*, sha, device, started, finished, steps):
     }
 
 
+def _power_label(summary):
+    reason = summary.get("power_unavailable")
+    if reason:
+        return f"unavailable: {reason}"
+    samples = summary.get("power_samples") or 0
+    if samples:
+        return "sampled"
+    return "not sampled (live run skipped)"
+
+
 def render_summary_md(summary):
     lines = [
         "AnyChip first-timer summary",
@@ -209,15 +226,20 @@ def render_summary_md(summary):
                 })
         ),
         "Needs emulation: formats with no native path and no verified emulation yet are listed in emulation-todo.json.",
-        f"Duration_s: {summary.get('duration_s')}",
-        f"Power samples: {summary.get('power_samples')}",
-        f"Power: {summary.get('power_unavailable') or 'sampled'}",
         f"Torch: {summary.get('torch_version')}",
         f"HIP: {summary.get('hip_version')}",
         f"Torch device: {summary.get('torch_device_name')}",
+    ]
+    if summary.get("duration_s") is not None:
+        lines.append(f"Duration_s: {summary.get('duration_s')}")
+    lines.append(f"Power samples: {summary.get('power_samples')}")
+    lines.append(f"Power: {_power_label(summary)}")
+    if summary.get("torch_pick"):
+        lines.append(f"Torch pick: {summary.get('torch_pick')}")
+    lines.extend([
         "",
         "Steps:",
-    ]
+    ])
     for step in summary.get("steps") or []:
         exit_code = step.get("exit")
         exit_text = "-" if exit_code is None else str(exit_code)
@@ -281,14 +303,27 @@ class CommandResult:
         self.stderr = stderr or ""
 
 
-def run_command(cmd, cwd, env=None):
-    proc = subprocess.run(
-        cmd,
-        cwd=str(cwd),
-        capture_output=True,
-        text=True,
-        env=env,
-    )
+PREFLIGHT_TIMEOUT_S = 30
+
+
+def run_command(cmd, cwd, env=None, timeout=None):
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(cwd),
+            capture_output=True,
+            text=True,
+            env=env,
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired as exc:
+        stdout = exc.stdout or ""
+        stderr = exc.stderr or ""
+        if isinstance(stdout, bytes):
+            stdout = stdout.decode("utf-8", "replace")
+        if isinstance(stderr, bytes):
+            stderr = stderr.decode("utf-8", "replace")
+        return CommandResult(124, stdout, stderr + "\npreflight timed out\n")
     return CommandResult(proc.returncode, proc.stdout, proc.stderr)
 
 
@@ -297,6 +332,109 @@ def torch_python_candidates(explicit=None, launcher=None):
     if explicit:
         return [str(explicit)]
     return [str(launcher or sys.executable)]
+
+
+def discover_torch_pythons(*, home=None, env=None):
+    """Home venv interpreters plus an active virtualenv or conda prefix."""
+    home = Path(home or Path.home())
+    env = os.environ if env is None else env
+    found = []
+    seen = set()
+
+    def add(path):
+        path = Path(path)
+        try:
+            if not path.is_file():
+                return
+            key = str(path.resolve())
+        except OSError:
+            return
+        if key in seen:
+            return
+        seen.add(key)
+        found.append(path)
+
+    if home.is_dir():
+        for pattern in ("*/bin/python", ".*/bin/python"):
+            for path in sorted(home.glob(pattern)):
+                add(path)
+    for key in ("VIRTUAL_ENV", "CONDA_PREFIX"):
+        prefix = env.get(key)
+        if prefix:
+            add(Path(prefix) / "bin" / "python")
+            add(Path(prefix) / "python")
+    return found
+
+
+def torch_version_key(version):
+    """Sort key for a torch version such as 2.14.1+rocm7.2."""
+    text = str(version or "").split("+", 1)[0]
+    parts = []
+    for piece in text.split("."):
+        digits = ""
+        for char in piece:
+            if char.isdigit():
+                digits += char
+            else:
+                break
+        parts.append(int(digits) if digits else 0)
+    while len(parts) < 3:
+        parts.append(0)
+    return tuple(parts[:4])
+
+
+def device_list_includes(report, device):
+    """True when the preflight device list covers the chosen inventory device."""
+    names = [str(name) for name in (report.get("device_names") or []) if name]
+    if not report.get("cuda_available") or not names:
+        return False
+    if not device:
+        return True
+    blob = " ".join(names).lower()
+    needles = []
+    for key in ("name", "arch", "stable_id"):
+        value = device.get(key)
+        if value:
+            needles.append(str(value).lower())
+    aliases = [str(alias) for alias in (device.get("aliases") or [])]
+    named = [item for item in needles if item and not item.startswith("gpu")]
+    if named:
+        return any(needle in blob for needle in named)
+    hip = device.get("hip_index")
+    if hip is not None:
+        try:
+            return 0 <= int(hip) < len(names)
+        except (TypeError, ValueError):
+            return False
+    for alias in aliases:
+        lowered = alias.lower()
+        if lowered.startswith("gpu") and lowered[3:].isdigit():
+            return int(lowered[3:]) < len(names)
+        if lowered and lowered in blob:
+            return True
+    return False
+
+
+def format_torch_candidates(rows, picked=None, reason=""):
+    lines = ["torch candidates:"]
+    if not rows:
+        lines.append("- none")
+    for row in rows:
+        lines.append(
+            "- {path} torch={torch} hip={hip} cuda={cuda} devices={devices} {why}".format(
+                path=row.get("path"),
+                torch=row.get("torch_version"),
+                hip=row.get("hip_version"),
+                cuda=row.get("cuda_available"),
+                devices=", ".join(str(n) for n in (row.get("device_names") or [])) or "-",
+                why=row.get("why") or "",
+            )
+        )
+    if picked:
+        lines.append(f"picked {picked}: {reason}")
+    elif reason:
+        lines.append(reason)
+    return "\n".join(lines) + "\n"
 
 
 def live_battery_argv(torch_python, *, device, out, quick=False,
@@ -365,6 +503,10 @@ class FirstTimerRun:
         self.chip_id = ""
         self.chip_path = ""
         self.torch_report = {}
+        self.torch_candidates = []
+        self.torch_pick = ""
+        self.device_record = None
+        self.inventory = {}
         self.head_sha = ""
         self.out = None
         self.log_path = None
@@ -424,24 +566,105 @@ class FirstTimerRun:
         self.record(name, display, result.returncode, seconds, status, note)
         return result
 
-    def resolve_torch_python(self):
-        """Pick --torch-python, or the launcher if it already has a GPU torch."""
-        explicit = getattr(self.args, "torch_python", None)
-        for candidate in torch_python_candidates(explicit, sys.executable):
-            env = live_battery_env(self.repo)
+    def probe_interpreter(self, candidate):
+        """Import-only torch preflight with a timeout. Does not run a GEMM."""
+        env = live_battery_env(self.repo)
+        cmd = preflight_argv(candidate)
+        try:
+            result = self.runner(
+                cmd, self.repo, env=env, timeout=PREFLIGHT_TIMEOUT_S)
+        except TypeError:
             try:
-                result = self.runner(preflight_argv(candidate), self.repo, env=env)
+                result = self.runner(cmd, self.repo, env=env)
             except TypeError:
-                result = self.runner(preflight_argv(candidate), self.repo)
-            report = parse_preflight_report(
-                (result.stdout or "") + "\n" + (result.stderr or ""))
-            if result.returncode == 0 and report.get("ok"):
-                self.torch_report = report
-                return candidate
-            if explicit:
-                self.torch_report = report
-                return candidate
-        return None
+                result = self.runner(cmd, self.repo)
+        report = parse_preflight_report(
+            (result.stdout or "") + "\n" + (result.stderr or ""))
+        if result.returncode == 124:
+            report = dict(report)
+            report["ok"] = False
+            report["reason"] = "preflight timed out"
+        return result, report
+
+    def _candidate_row(self, path, report, result):
+        eligible = bool(
+            result.returncode == 0
+            and report.get("ok")
+            and report.get("cuda_available")
+            and device_list_includes(report, self.device_record)
+        )
+        if result.returncode == 124:
+            why = "preflight timed out"
+        elif not report.get("torch_version"):
+            why = report.get("reason") or "torch import failed"
+        elif not report.get("cuda_available"):
+            why = "cuda.is_available() is false"
+        elif not device_list_includes(report, self.device_record):
+            why = "device list does not include the chosen device"
+        elif eligible:
+            why = "GPU torch includes the chosen device"
+        else:
+            why = report.get("reason") or "preflight failed"
+        return {
+            "path": str(path),
+            "torch_version": report.get("torch_version"),
+            "hip_version": report.get("hip_version"),
+            "cuda_available": bool(report.get("cuda_available")),
+            "device_names": list(report.get("device_names") or []),
+            "eligible": eligible,
+            "why": why,
+            "report": report,
+        }
+
+    def resolve_torch_python(self):
+        """Pick --torch-python, the launcher, or the newest discovered GPU torch."""
+        explicit = getattr(self.args, "torch_python", None)
+        if explicit:
+            result, report = self.probe_interpreter(explicit)
+            self.torch_report = report
+            self.torch_candidates = [self._candidate_row(explicit, report, result)]
+            self.torch_pick = f"explicit --torch-python {explicit}"
+            return explicit
+
+        launcher = sys.executable
+        result, report = self.probe_interpreter(launcher)
+        launcher_row = self._candidate_row(launcher, report, result)
+        if launcher_row["eligible"]:
+            self.torch_report = report
+            self.torch_candidates = [launcher_row]
+            self.torch_pick = (
+                f"launcher {launcher} already has GPU torch "
+                f"{report.get('torch_version')}"
+            )
+            self.log(format_torch_candidates(
+                self.torch_candidates, launcher, self.torch_pick))
+            return launcher
+
+        rows = [launcher_row]
+        seen = {str(Path(launcher).resolve())} if Path(launcher).exists() else {launcher}
+        for path in discover_torch_pythons():
+            key = str(path.resolve())
+            if key in seen:
+                continue
+            seen.add(key)
+            probed, probed_report = self.probe_interpreter(path)
+            rows.append(self._candidate_row(path, probed_report, probed))
+        self.torch_candidates = rows
+        eligible = [row for row in rows if row["eligible"]]
+        if not eligible:
+            self.torch_pick = "no discovered interpreter has a GPU torch for the chosen device"
+            self.log(format_torch_candidates(rows, None, self.torch_pick))
+            self.torch_report = report
+            return None
+        eligible.sort(key=lambda row: torch_version_key(row.get("torch_version")), reverse=True)
+        chosen = eligible[0]
+        self.torch_report = chosen.get("report") or {}
+        self.torch_pick = (
+            f"newest GPU torch {chosen.get('torch_version')} whose device list "
+            f"includes {self.device or 'the chosen device'}"
+        )
+        self.log(format_torch_candidates(rows, chosen.get("path"), self.torch_pick))
+        return chosen.get("path")
 
     def finish(self):
         summary = build_summary(
@@ -485,6 +708,11 @@ class FirstTimerRun:
         summary["torch_device_name"] = (
             live_summary.get("device_name")
             or ((self.torch_report or {}).get("device_names") or [None])[0])
+        summary["torch_candidates"] = [
+            {k: v for k, v in row.items() if k != "report"}
+            for row in self.torch_candidates
+        ]
+        summary["torch_pick"] = self.torch_pick
         if self.out is not None:
             write_summary(self.out, summary)
             self.log("")
@@ -581,6 +809,7 @@ class FirstTimerRun:
                 inventory = json.loads(inv.stdout)
             except json.JSONDecodeError:
                 inventory = {}
+        self.inventory = inventory
         if not self.device and inventory:
             try:
                 self.device = first_device_id(inventory)
@@ -588,6 +817,13 @@ class FirstTimerRun:
                 self.device = ""
                 self.log("could not read the first inventory device")
         if self.device:
+            self.device_record = None
+            for device in inventory.get("devices") or []:
+                aliases = [str(alias) for alias in (device.get("aliases") or [])]
+                ids = {str(device.get("stable_id") or ""), *aliases}
+                if str(self.device) in ids:
+                    self.device_record = device
+                    break
             self.device_class = device_class_of(inventory, self.device) or ""
             self.device_note = device_pick_warning(inventory, self.device)
             self.log(
@@ -788,8 +1024,44 @@ class FirstTimerRun:
         )
 
 
+def list_torch_main(args, *, runner=None, cwd=None, home=None):
+    repo = find_clone(cwd) or Path(cwd or Path.cwd())
+    run = FirstTimerRun(repo, args, runner=runner)
+    if args.device:
+        run.device = args.device
+        run.device_record = {"aliases": [args.device], "stable_id": args.device, "name": args.device}
+    rows = []
+    paths = [Path(sys.executable), *discover_torch_pythons(home=home)]
+    seen = set()
+    for path in paths:
+        key = str(path)
+        if key in seen:
+            continue
+        seen.add(key)
+        result, report = run.probe_interpreter(path)
+        rows.append(run._candidate_row(path, report, result))
+    eligible = [row for row in rows if row["eligible"]]
+    picked = None
+    reason = "no discovered interpreter has a GPU torch for the chosen device"
+    if eligible:
+        eligible.sort(key=lambda row: torch_version_key(row.get("torch_version")), reverse=True)
+        picked = eligible[0]["path"]
+        reason = (
+            f"newest GPU torch {eligible[0].get('torch_version')} whose device "
+            "list includes the chosen device"
+        )
+    text = format_torch_candidates(rows, picked, reason)
+    sys.stdout.write(redact_text(text))
+    return 0
+
+
 def main(argv=None, *, runner=None, cwd=None):
     args = parse_args(argv)
+    if getattr(args, "list_torch", False):
+        return list_torch_main(args, runner=runner, cwd=cwd)
+    if not args.sha:
+        print("anychip firsttimer: --sha is required", file=sys.stderr)
+        return 2
     repo = find_clone(cwd)
     if repo is None:
         print(outside_clone_message(), file=sys.stderr)

@@ -26,9 +26,8 @@ def _remove_tree(path):
 
 
 def test_sha_is_required(capsys):
-    with pytest.raises(SystemExit) as exc:
-        firsttimer.parse_args([])
-    assert exc.value.code == 2
+    rc = firsttimer.main([], cwd=ROOT)
+    assert rc == 2
     err = capsys.readouterr().err
     assert "--sha" in err
     assert "required" in err
@@ -44,6 +43,7 @@ def test_flag_defaults_with_required_sha():
     assert args.out is None
     assert args.max_cells is None
     assert args.formats is None
+    assert args.list_torch is False
 
 
 def test_flag_parsing_reads_every_option():
@@ -217,6 +217,9 @@ def test_mocked_no_live_run_records_suite_steps():
     assert statuses["runbook-run-live"] == "skipped"
     text = (out / "SUMMARY.md").read_text(encoding="utf-8")
     assert "Share SUMMARY.md and summary.json with your assistant." in text
+    assert "Power: not sampled (live run skipped)" in text
+    assert "Power: sampled" not in text
+    assert "Duration_s:" not in text
     _remove_tree(out)
 
 
@@ -597,6 +600,144 @@ def test_quick_preflight_failure_does_not_fail_the_run():
     summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
     assert summary["ok"] is True
     _remove_tree(out)
+
+
+def _write_fake_python(path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("#!/usr/bin/env python3\n", encoding="utf-8")
+    path.chmod(0o755)
+
+
+def test_discover_picks_newest_gpu_torch_for_chosen_device(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    older = home / "torch211-venv" / "bin" / "python"
+    newer = home / "torch1201-venv" / "bin" / "python"
+    empty = home / "gpu-venv" / "bin" / "python"
+    hidden = home / ".venv-torch57" / "bin" / "python"
+    device_name = "AMD Radeon RX 9070 XT"
+    for path in (older, newer, empty, hidden):
+        _write_fake_python(path)
+    reports = {
+        str(older): {
+            "ok": True, "torch_version": "2.11.0+rocm7.2", "hip_version": "7.2",
+            "cuda_available": True, "device_count": 1, "device_names": [device_name],
+        },
+        str(newer): {
+            "ok": True, "torch_version": "2.14.1+rocm7.2", "hip_version": "7.2",
+            "cuda_available": True, "device_count": 1, "device_names": [device_name],
+        },
+        str(empty): {
+            "ok": False, "torch_version": None, "hip_version": None,
+            "cuda_available": False, "device_names": [],
+            "reason": "torch import failed",
+        },
+        str(hidden): {
+            "ok": True, "torch_version": "2.5.1", "hip_version": "6.2",
+            "cuda_available": True, "device_count": 1,
+            "device_names": ["AMD Radeon Graphics"],
+        },
+    }
+    monkeypatch.setattr(firsttimer.Path, "home", classmethod(lambda cls: home))
+
+    def runner(cmd, cwd, env=None, timeout=None):
+        if cmd[:2] == ["git", "rev-parse"]:
+            return firsttimer.CommandResult(0, "abc123\n")
+        if cmd[-2:] == ["inventory", "--json"] or (
+                len(cmd) >= 2 and cmd[1] == "inventory"):
+            payload = {"devices": [{
+                "stable_id": "pci-a",
+                "aliases": ["gpu0"],
+                "class": "dgpu",
+                "name": device_name,
+                "arch": "gfx1201",
+            }]}
+            return firsttimer.CommandResult(0, json.dumps(payload))
+        if "init" in cmd:
+            payload = {"chip_id": "gfx1201", "path": "chips/amd/gfx1201"}
+            return firsttimer.CommandResult(0, json.dumps(payload))
+        if "--preflight" in cmd:
+            report = reports.get(cmd[0]) or {
+                "ok": False, "reason": "torch import failed", "cuda_available": False,
+            }
+            return firsttimer.CommandResult(
+                0 if report.get("ok") else 2, json.dumps(report) + "\n")
+        if "live_battery" in cmd and "--live" in cmd:
+            live_out = Path(cmd[cmd.index("--out") + 1])
+            live_out.mkdir(parents=True, exist_ok=True)
+            (live_out / "summary.json").write_text(json.dumps({
+                "stage": "full",
+                "counts": {"measured": 1, "emulated": 0, "needs_emulation": 0, "wall": 0},
+                "duration_s": 1.25,
+                "power_samples": 3,
+                "torch_version": "2.14.1+rocm7.2",
+                "hip_version": "7.2",
+                "device_name": device_name,
+            }) + "\n", encoding="utf-8")
+            assert cmd[0] == str(newer)
+            return firsttimer.CommandResult(0, "ok\n")
+        return firsttimer.CommandResult(0, "ok\n")
+
+    out = ROOT / "results" / "first-timer" / "test-torch-discover"
+    rc = firsttimer.main(
+        ["--sha", "abc123", "--out", str(out)],
+        runner=runner,
+        cwd=ROOT,
+    )
+    assert rc == 0
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    assert summary["torch_version"] == "2.14.1+rocm7.2"
+    assert "2.14.1" in summary["torch_pick"]
+    versions = {row["torch_version"] for row in summary["torch_candidates"]}
+    assert {"2.14.1+rocm7.2", "2.11.0+rocm7.2", "2.5.1"} <= versions
+    igpu = [
+        row for row in summary["torch_candidates"]
+        if row["torch_version"] == "2.5.1"
+    ][0]
+    assert igpu["eligible"] is False
+    assert "does not include the chosen device" in igpu["why"]
+    text = (out / "SUMMARY.md").read_text(encoding="utf-8")
+    assert "Duration_s: 1.25" in text
+    assert "Power: sampled" in text
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert "torch candidates:" in log
+    assert "2.11.0+rocm7.2" in log
+    assert "torch1201-venv" in summary["torch_pick"] or "2.14.1" in summary["torch_pick"]
+    _remove_tree(out)
+
+
+def test_list_torch_prints_candidates_and_exits(tmp_path, monkeypatch, capsys):
+    home = tmp_path / "home"
+    py = home / "torch211-venv" / "bin" / "python"
+    _write_fake_python(py)
+    monkeypatch.setattr(firsttimer, "discover_torch_pythons", lambda **kwargs: [py])
+
+    def runner(cmd, cwd, env=None, timeout=None):
+        if cmd[0] == str(py):
+            return firsttimer.CommandResult(0, json.dumps({
+                "ok": True, "torch_version": "2.11.0+rocm7.2", "hip_version": "7.2",
+                "cuda_available": True, "device_names": ["AMD Radeon RX 9070 XT"],
+            }) + "\n")
+        return firsttimer.CommandResult(2, json.dumps({
+            "ok": False, "reason": "torch import failed", "cuda_available": False,
+        }) + "\n")
+
+    rc = firsttimer.main(["--list-torch"], runner=runner, cwd=tmp_path)
+    assert rc == 0
+    text = capsys.readouterr().out
+    assert "torch candidates:" in text
+    assert "2.11.0+rocm7.2" in text
+    assert "picked" in text
+
+
+def test_summary_power_unavailable_reason():
+    text = firsttimer.render_summary_md({
+        "ok": True,
+        "power_samples": 0,
+        "power_unavailable": "no hwmon matched PCI 0000:03:00.0",
+        "counts": {},
+    })
+    assert "Power: unavailable: no hwmon matched PCI 0000:03:00.0" in text
+    assert "Duration_s:" not in text
 
 
 def test_cli_dispatches_firsttimer(monkeypatch):

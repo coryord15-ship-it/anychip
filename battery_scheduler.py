@@ -1194,9 +1194,13 @@ def _finish_run(store, job_id, cells, model, eta, dry_run, runner, sampler,
     torch_report = torch_report or {}
     summary["torch_version"] = torch_report.get("torch_version")
     summary["hip_version"] = torch_report.get("hip_version")
-    if not summary.get("device_name"):
+    if torch_report.get("device_name"):
+        summary["device_name"] = torch_report.get("device_name")
+    elif not summary.get("device_name"):
         names = torch_report.get("device_names") or []
         summary["device_name"] = names[0] if names else None
+    if torch_report.get("device_pci"):
+        summary["device_pci"] = torch_report.get("device_pci")
     if sampler is not None:
         series = sampler.stop()
         summary["power_samples"] = series.get("n") or 0
@@ -1568,16 +1572,35 @@ def main(argv=None):
         except ValueError as exc:
             print(f"battery_scheduler: {exc}", file=sys.stderr)
             return 2
-        pin = pin_selected_device(device_record)
+        try:
+            pin = pin_selected_device(device_record)
+        except ValueError as exc:
+            print(f"battery_scheduler: {exc}", file=sys.stderr)
+            return 2
         if not args.plan_only:
             sampler = PowerSampler(pci=(device_record or {}).get("pci")).start()
         from live_battery.preflight import format_preflight, probe_torch
+        from live_battery.device import verify_pinned_device
+        from live_battery.runner import import_torch
         torch_report = probe_torch()
         sys.stdout.write(format_preflight(torch_report))
         if not torch_report.get("ok"):
             if sampler is not None:
                 sampler.stop()
             return 2
+        try:
+            seen = verify_pinned_device(device_record, pin, import_torch())
+        except ValueError as exc:
+            if sampler is not None:
+                sampler.stop()
+            print(f"battery_scheduler: {exc}", file=sys.stderr)
+            return 2
+        torch_report = dict(torch_report)
+        torch_report["device_name"] = seen.get("name")
+        torch_report["device_pci"] = seen.get("pci")
+        if pin is not None:
+            pin["torch_device_name"] = seen.get("name")
+            pin["torch_device_pci"] = seen.get("pci")
     else:
         torch_report = None
 

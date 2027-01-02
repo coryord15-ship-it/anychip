@@ -409,9 +409,10 @@ redacted and kept under the 1 MiB guard cap.
 
 ```bash
 # Use the interpreter that already has torch. Do not install into it.
-~/gpu-venv/bin/python -m live_battery --live --catalog planned --device gpu0 --out /tmp/anychip-live
-python3 -m anychip.firsttimer --sha <SHA> --torch-python ~/gpu-venv/bin/python
-python3 -m anychip.firsttimer --sha <SHA> --torch-python ~/gpu-venv/bin/python --formats fp16 --max-cells 4
+<venv-with-torch>/bin/python -m live_battery --live --catalog planned --device gpu0 --out /tmp/anychip-live
+python3 -m anychip.firsttimer --sha <SHA> --torch-python <venv-with-torch>/bin/python
+python3 -m anychip.firsttimer --sha <SHA> --torch-python <venv-with-torch>/bin/python --formats fp16 --max-cells 4
+python3 -m anychip.firsttimer --list-torch
 anychip run --live --catalog planned --device gpu0 --quick --out /tmp/anychip-stage0
 anychip run --live --catalog planned --device gpu0 --formats fp16,fp32 --max-cells 4 --out /tmp/anychip-sanity
 ```
