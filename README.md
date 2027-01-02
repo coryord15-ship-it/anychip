@@ -408,7 +408,7 @@ stay walls.
 continues into the battery. Stage 0 census probes dtypes on the
 selected device; it does not copy paths from other chips' profiles.
 A background sampler reads the chosen device's amdgpu hwmon at about 4 Hz. If no sensor matches that PCI address, power is recorded as unavailable. `--quick`
-stops after stage-0. `--deep` adds 4096 and 8192, and 16384 when free VRAM allows. `--max-cells` and `--formats` limit a sanity
+stops after stage-0. `--deep` adds 4096, 8192, 2048x2048x4096, and 16384 when free VRAM allows. `anychip census --pinned` reruns the owner-rig hand census and fails a gated cell when the engine is below 90% of the hand number (more than 10% under). The command prints that tolerance. The live child sets `HIPBLASLT_WORKSPACE_SIZE` to at least 32 MiB. `--max-cells` and `--formats` limit a sanity
 run. Submission output is `summary.json` plus `results.jsonl.gz`,
 redacted and kept under the 1 MiB guard cap.
 
