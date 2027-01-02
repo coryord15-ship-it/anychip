@@ -91,6 +91,15 @@ from fixpacks.generate import main as fixpack_main
 from trust.private import enable_private
 
 
+def _detect_device_name(dev):
+    name = dev.get("name")
+    if name not in (None, "", "None"):
+        return name
+    reason = dev.get("name_unknown_reason") or "adapter did not report a device name"
+    ident = dev.get("id") or dev.get("arch") or "device"
+    return f"unknown ({reason}; id {ident})"
+
+
 def format_detect(report):
     lines = ["AnyChip detect"]
     if report.get("fixture"):
@@ -108,7 +117,7 @@ def format_detect(report):
             for dev in devices:
                 bits = [
                     f"[{name}]",
-                    dev.get("name") or dev.get("id"),
+                    _detect_device_name(dev),
                 ]
                 if dev.get("arch"):
                     bits.append(dev["arch"])

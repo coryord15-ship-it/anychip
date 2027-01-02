@@ -74,6 +74,7 @@ def classify_device(signals):
     integrated = _truthy(signals.get("pci_integrated") or signals.get("integrated"))
     dedicated = memory in ("dedicated", "vram", "discrete")
     shared = memory in ("shared", "gtt", "system")
+    pci_discrete = _truthy(signals.get("pci_discrete"))
 
     if kind == "cpu" or signals.get("cpu_package") is not None:
         evidence.append("cpu package/CCD identity")
@@ -105,6 +106,8 @@ def classify_device(signals):
         igpu_votes.append("memory kind shared/GTT")
     if dedicated:
         dgpu_votes.append("memory kind dedicated VRAM")
+    if pci_discrete:
+        dgpu_votes.append("PCI boot_vga=0 with dedicated VRAM")
     kfd_local = signals.get("kfd_local_mem_size")
     kfd_system = signals.get("uses_system_memory")
     if _truthy(kfd_system) and not dedicated:

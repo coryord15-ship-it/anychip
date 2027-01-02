@@ -247,6 +247,49 @@ def test_npu_stubs_are_walls_not_errors():
         assert "BLOCKED" not in json.dumps(probe)
 
 
+def _write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def test_sysfs_discrete_card_is_dgpu_not_igpu(tmp_path):
+    """FIXTURE DATA sysfs tree: dedicated VRAM stays discrete."""
+    from inventory.collect import live_pci_sightings, merge_sightings
+
+    pci = tmp_path / "0000:03:00.0"
+    _write(pci / "vendor", "0x1002\n")
+    _write(pci / "device", "0x744c\n")
+    _write(pci / "class", "0x030000\n")
+    _write(pci / "boot_vga", "1\n")
+    _write(pci / "mem_info_vram_total", "17163091968\n")
+    _write(pci / "mem_info_gtt_total", "1024\n")
+    _write(pci / "enable", "1\n")
+    (pci / "ip_discovery").mkdir()
+    sightings = live_pci_sightings(tmp_path)
+    assert len(sightings) == 1
+    assert sightings[0]["class_signals"]["memory_kind"] == "dedicated"
+    assert sightings[0].get("name") in (None, "")
+    devices = merge_sightings(sightings)
+    assert devices[0]["class"] == "dgpu"
+    assert devices[0]["family"] in ("rdna4", "unknown family")
+
+
+def test_sysfs_missing_vram_is_not_treated_as_shared(tmp_path):
+    from inventory.collect import live_pci_sightings, merge_sightings
+
+    pci = tmp_path / "0000:03:00.0"
+    _write(pci / "vendor", "0x1002\n")
+    _write(pci / "device", "0x744c\n")
+    _write(pci / "class", "0x030000\n")
+    _write(pci / "boot_vga", "0\n")
+    _write(pci / "mem_info_gtt_total", "8589934592\n")
+    _write(pci / "enable", "1\n")
+    sightings = live_pci_sightings(tmp_path)
+    assert sightings[0]["class_signals"].get("memory_kind") in (None, "")
+    devices = merge_sightings(sightings)
+    assert devices[0]["class"] != "igpu"
+
+
 def test_live_inventory_lists_cpu():
     report = collect_inventory()
     assert "BLOCKED" not in json.dumps(report)

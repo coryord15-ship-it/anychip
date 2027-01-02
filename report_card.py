@@ -1245,9 +1245,11 @@ def build_report(device, *, root=None, fixtures=None):
         "fields": spec["fields"],
         "rows": rows,
         "stack": current_stack,
+        "clang_found": _found_clang(),
         "stale": {
             "count": len(stale_ids),
             "ids": stale_ids,
+            "groups": _stale_groups(rows),
             "rule": (
                 "A verdict is STALE when upstream.lock.json differs from "
                 "the stack the verdict was measured on. Compared fields: "
@@ -1304,6 +1306,70 @@ def _evidence_link(path, html_mode=False, prefix=""):
     return f"[`{path}`]({href})"
 
 
+def _found_clang():
+    """Return the clang version string found on this machine, if any."""
+    import shutil
+    import subprocess
+    for cmd in ("clang", "amdclang", "/opt/rocm/llvm/bin/clang"):
+        path = cmd if cmd.startswith("/") else shutil.which(cmd)
+        if not path:
+            continue
+        try:
+            proc = subprocess.run(
+                [path, "--version"], capture_output=True, text=True, timeout=15)
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        text = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
+        if text:
+            return text.splitlines()[0][:120]
+    return None
+
+
+def _stale_groups(rows):
+    """Group stale verdicts by the lockfile fields that changed."""
+    groups = {}
+    for row in rows:
+        if not row.get("stale"):
+            continue
+        diffs = row.get("stale_diffs") or []
+        if not diffs:
+            key = row.get("stale_reason") or "no stack pin"
+            groups.setdefault(key, {"fields": [], "ids": [], "reason": key})
+            groups[key]["ids"].append(row.get("id"))
+            continue
+        key = tuple(
+            (d.get("field"), d.get("measured"), d.get("current"))
+            for d in diffs
+        )
+        slot = groups.setdefault(key, {"fields": [], "ids": []})
+        if not slot["fields"]:
+            slot["fields"] = [
+                {
+                    "field": d.get("field"),
+                    "old": d.get("measured"),
+                    "new": d.get("current"),
+                }
+                for d in diffs
+            ]
+        slot["ids"].append(row.get("id"))
+    return list(groups.values())
+
+
+def _stale_group_lines(report):
+    lines = []
+    for group in (report.get("stale") or {}).get("groups") or []:
+        ids = ", ".join(str(i) for i in group.get("ids") or [])
+        if group.get("fields"):
+            bits = [
+                f"{item['field']} {item['old']} -> {item['new']}"
+                for item in group["fields"]
+            ]
+            lines.append(f"- {'; '.join(bits)} ({ids})")
+        else:
+            lines.append(f"- {group.get('reason')} ({ids})")
+    return lines
+
+
 def render_markdown(report, *, link_prefix=""):
     lines = [
         f"# Silicon report card — {report['sku']}",
@@ -1315,7 +1381,8 @@ def render_markdown(report, *, link_prefix=""):
         f"- Generated: {report.get('generated')}",
         f"- Stack: ROCm {(report.get('stack') or {}).get('rocm')}; "
         f"driver={(report.get('stack') or {}).get('driver')}; "
-        f"clang={(report.get('stack') or {}).get('clang')}",
+        f"clang pin={(report.get('stack') or {}).get('clang')}; "
+        f"clang found={report.get('clang_found') or 'unknown'}",
         f"- Stale verdicts: {(report.get('stale') or {}).get('count', 0)}",
         "",
         "## Tolerance rule",
@@ -1330,13 +1397,24 @@ def render_markdown(report, *, link_prefix=""):
            "stack the verdict was measured on.",
         "",
     ]
+    stale_lines = _stale_group_lines(report)
+    if stale_lines:
+        lines.append("Stale field changes:")
+        lines.append("")
+        lines.extend(stale_lines)
+        lines.append("")
     detect = report.get("detect") or {}
     if detect.get("devices"):
         src = "fixture" if detect.get("fixture") else "live adapters"
         lines.append(f"Adapter listing ({src}):")
         for dev in detect["devices"]:
+            name = dev.get("name")
+            if name in (None, "", "None"):
+                reason = dev.get("name_unknown_reason") or (
+                    "adapter did not report a device name")
+                name = f"unknown ({reason})"
             lines.append(
-                f"- {dev.get('adapter')}: {dev.get('name')} "
+                f"- {dev.get('adapter')}: {name} "
                 f"{dev.get('arch') or ''}".rstrip())
         lines.append("")
 
@@ -1657,7 +1735,8 @@ def render_html(report, *, link_prefix=""):
         f"<li>Generated: {esc(report.get('generated'))}</li>",
         f"<li>Stack: ROCm {esc((report.get('stack') or {}).get('rocm'))}; "
         f"driver={esc((report.get('stack') or {}).get('driver'))}; "
-        f"clang={esc((report.get('stack') or {}).get('clang'))}</li>",
+        f"clang pin={esc((report.get('stack') or {}).get('clang'))}; "
+        f"clang found={esc(report.get('clang_found') or 'unknown')}</li>",
         f"<li>Stale verdicts: {esc((report.get('stale') or {}).get('count', 0))}</li>",
         "</ul>",
         "<h2>Tolerance rule</h2>",

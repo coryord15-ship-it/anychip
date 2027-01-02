@@ -24,9 +24,18 @@ def _remove_tree(path):
     path.rmdir()
 
 
-def test_flag_defaults():
-    args = firsttimer.parse_args([])
-    assert args.sha is None
+def test_sha_is_required(capsys):
+    with pytest.raises(SystemExit) as exc:
+        firsttimer.parse_args([])
+    assert exc.value.code == 2
+    err = capsys.readouterr().err
+    assert "--sha" in err
+    assert "required" in err
+
+
+def test_flag_defaults_with_required_sha():
+    args = firsttimer.parse_args(["--sha", "abc123"])
+    assert args.sha == "abc123"
     assert args.device is None
     assert args.no_live is False
     assert args.out is None
@@ -47,7 +56,7 @@ def test_flag_parsing_reads_every_option():
 
 def test_unknown_flag_exits(capsys):
     with pytest.raises(SystemExit) as exc:
-        firsttimer.parse_args(["--install-aiter"])
+        firsttimer.parse_args(["--sha", "abc123", "--install-aiter"])
     assert exc.value.code == 2
     err = capsys.readouterr().err
     assert "unrecognized arguments" in err
@@ -150,7 +159,10 @@ def test_mocked_no_live_run_records_suite_steps():
             return firsttimer.CommandResult(0, "abc123\n")
         if cmd[-2:] == ["inventory", "--json"] or (
                 len(cmd) >= 2 and cmd[1] == "inventory"):
-            payload = {"devices": [{"stable_id": "pci-a", "aliases": ["gpu0"]}]}
+            payload = {"devices": [
+                {"stable_id": "cpu:0", "aliases": ["cpu"], "class": "cpu"},
+                {"stable_id": "pci-a", "aliases": ["gpu0"], "class": "dgpu"},
+            ]}
             return firsttimer.CommandResult(0, json.dumps(payload))
         if "init" in cmd:
             payload = {"chip_id": "gfx1201", "path": "chips/amd/gfx1201"}
@@ -169,13 +181,21 @@ def test_mocked_no_live_run_records_suite_steps():
     assert any(item.endswith("-m venv .venv") for item in joined)
     assert any("deps check" in item for item in joined)
     assert any(item.endswith("--version") for item in joined)
-    assert any("chip init --device gpu0 --json" in item for item in joined)
+    assert any("chip init --device cpu --json" in item for item in joined)
     assert any("questions stats" in item for item in joined)
     assert any(item.endswith("-m pytest -q") for item in joined)
+    pytest_at = next(i for i, item in enumerate(joined) if item.endswith("-m pytest -q"))
+    init_at = next(i for i, item in enumerate(joined) if "chip init" in item)
+    assert pytest_at < init_at
     assert not any("run --live" in item for item in joined)
     summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
-    assert summary["device"] == "gpu0"
+    assert summary["device"] == "cpu"
+    assert summary["device_class"] == "cpu"
+    assert "discrete GPU" in summary["device_note"]
     assert summary["ok"] is True
+    text_log = (out / "log.txt").read_text(encoding="utf-8")
+    assert "device picked: cpu" in text_log
+    assert "warning:" in text_log
     statuses = {step["name"]: step["status"] for step in summary["steps"]}
     assert statuses["runbook-run-live"] == "skipped"
     text = (out / "SUMMARY.md").read_text(encoding="utf-8")
@@ -184,7 +204,7 @@ def test_mocked_no_live_run_records_suite_steps():
 
 
 def test_outside_clone_prints_human_commands(tmp_path, capsys):
-    rc = firsttimer.main(["--no-live"], cwd=tmp_path)
+    rc = firsttimer.main(["--sha", "abc123", "--no-live"], cwd=tmp_path)
     assert rc == 2
     err = capsys.readouterr().err
     assert "git clone https://github.com/coryord15-ship-it/anychip.git" in err

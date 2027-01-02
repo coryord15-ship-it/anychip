@@ -218,11 +218,17 @@ def parse_rocminfo_agents(text):
         cus_m = re.search(r"Compute Unit:\s+(\d+)", block)
         name_m = re.search(r"Marketing Name:\s+(.+)", block)
         uuid_m = re.search(r"Uuid:\s+(\S+)", block)
+        pci_m = re.search(
+            r"(?:Pci Bus|PCI Bus|BDFID|Domain:Bus:Device\.Function):\s+"
+            r"([0-9a-fA-F:.]+)",
+            block,
+        )
         agents.append({
             "arch": arch,
             "cus": int(cus_m.group(1)) if cus_m else None,
             "name": name_m.group(1).strip() if name_m else None,
             "uuid": uuid_m.group(1).strip() if uuid_m else None,
+            "pci": pci_m.group(1).strip() if pci_m else None,
         })
     return agents
 
@@ -307,7 +313,11 @@ class RocmAdapter(Adapter):
             "sku": agent.get("name"),
             "cus": agent.get("cus"),
             "uuid": agent.get("uuid"),
+            "pci": agent.get("pci"),
         }
+        if not device["name"]:
+            device["name_unknown_reason"] = (
+                "rocminfo agent has no Marketing Name")
         if arch == "gfx1010":
             device["gfx1010_libraries"] = gfx1010_library_status()
         # gfx1151 is the ROCm LLVM target for Ryzen AI Max APUs

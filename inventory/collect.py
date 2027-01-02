@@ -192,6 +192,13 @@ def _empty_device(key):
     }
 
 
+def _placeholder_name(value):
+    if value in (None, ""):
+        return True
+    text = str(value).strip().lower()
+    return text in ("none", "unknown", "ip discovery", "ip_discovery")
+
+
 def merge_sightings(sightings):
     """Merge adapter/sysfs sightings of the same chip into one record."""
     groups = {}
@@ -214,8 +221,21 @@ def merge_sightings(sightings):
             "platform_path", "cpu_package", "drm_card", "drm_render",
             "hwmon", "driver", "driver_version",
         ):
-            if dev.get(field) in (None, "") and sighting.get(field) not in (None, ""):
-                dev[field] = sighting.get(field)
+            incoming = sighting.get(field)
+            if field == "name" and _placeholder_name(incoming):
+                incoming = None
+            current = dev.get(field)
+            if field == "name" and _placeholder_name(current):
+                current = None
+                dev[field] = None
+            # Adapter marketing names replace a missing or placeholder name.
+            if field == "name" and incoming and sighting.get("adapter") not in (
+                    None, "sysfs"):
+                if not current or sighting.get("adapter") in ("rocm", "vulkan"):
+                    dev[field] = incoming
+                    continue
+            if current in (None, "") and incoming not in (None, ""):
+                dev[field] = incoming
         for field in (
             "hip_index", "cuda_index", "level_zero_index", "vulkan_index",
         ):
@@ -285,9 +305,11 @@ def merge_sightings(sightings):
             "cpu_package": dev.get("cpu_package") if klass == "cpu" else None,
         }) or key
         dev["stable_id"] = sid
-        if not dev.get("name"):
+        if not dev.get("name") or _placeholder_name(dev.get("name")):
             # Never invent a marketing name from an unknown PCI ID.
             dev["name"] = None
+            dev["name_unknown_reason"] = (
+                "no adapter or sysfs product name was reported")
         dev["family"] = silicon_family(dev)
         pending = pending_status(dev)
         if pending:
@@ -499,23 +521,36 @@ def live_pci_sightings(pci_root="/sys/bus/pci/devices"):
         vram = read_text(path / "mem_info_vram_total")
         gtt = read_text(path / "mem_info_gtt_total")
         memory_kind = None
-        if vram and vram.strip().isdigit() and int(vram.strip()) > 0 and not (
-                gtt and gtt.strip().isdigit() and int(gtt.strip()) > int(vram.strip()) * 2):
+        vram_bytes = int(vram.strip()) if vram and vram.strip().isdigit() else None
+        gtt_bytes = int(gtt.strip()) if gtt and gtt.strip().isdigit() else None
+        # Dedicated VRAM is a discrete-card signal. A missing VRAM file is
+        # not evidence of shared memory.
+        if vram_bytes and vram_bytes > 0:
             memory_kind = "dedicated"
-        elif gtt and gtt.strip().isdigit():
+        elif vram_bytes == 0 and gtt_bytes:
             memory_kind = "shared"
         boot_vga = (read_text(path / "boot_vga") or "").strip()
         integrated = None
+        discrete = None
+        # boot_vga=1 only means this function drives the firmware console.
+        # A discrete card can be the boot VGA device, so boot_vga=1 is not
+        # an integrated vote. boot_vga=0 plus dedicated VRAM is discrete.
+        if boot_vga == "0" and memory_kind == "dedicated":
+            discrete = True
         # Integrated functions often sit on the CPU root complex; a missing
         # PCIe link plus shared memory is recorded as a signal, not a name.
         link = (read_text(path / "current_link_speed") or "").strip()
         if memory_kind == "shared" and (not link or "unknown" in link.lower()):
             integrated = True
+        product = (read_text(path / "product_name") or "").strip() or None
+        if product and product.lower() in ("ip discovery", "ip_discovery"):
+            product = None
         kind = "npu" if npu or is_accel else "gpu"
         sightings.append(sighting_from_raw({
             "source": "sysfs",
             "adapter": "sysfs",
             "kind": kind,
+            "name": product,
             "vendor": vendor_name,
             "pci": path.name,
             "vendor_id": vendor,
@@ -529,6 +564,8 @@ def live_pci_sightings(pci_root="/sys/bus/pci/devices"):
                 "kind": kind,
                 "memory_kind": memory_kind,
                 "pci_integrated": integrated,
+                "pci_discrete": discrete,
+                "boot_vga": boot_vga or None,
                 "npu_driver": driver if npu else None,
                 "driver": driver,
             },
@@ -578,7 +615,9 @@ def live_kfd_sightings(kfd_root="/sys/class/kfd/kfd/topology/nodes"):
             "source": "kfd",
             "adapter": "kfd",
             "kind": "gpu",
-            "name": (read_text(path / "name") or "").strip() or None,
+            "name": None if _placeholder_name(
+                (read_text(path / "name") or "").strip() or None
+            ) else (read_text(path / "name") or "").strip(),
             "pci": pci,
             "vendor_id": props.get("vendor_id"),
             "device_id": props.get("device_id"),

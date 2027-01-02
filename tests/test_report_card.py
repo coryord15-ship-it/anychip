@@ -12,6 +12,24 @@ import report_card  # noqa: E402
 FIXTURE = ROOT / "tests" / "fixtures" / "adapters" / "owner-roster.json"
 
 
+def test_stale_groups_name_changed_lock_fields():
+    rows = [{
+        "id": "fp16_wmma_dense",
+        "stale": True,
+        "stale_diffs": [{
+            "field": "clang",
+            "measured": "22.0.0git roc-7.2.4",
+            "current": "24",
+        }],
+    }]
+    groups = report_card._stale_groups(rows)
+    assert groups[0]["fields"][0]["field"] == "clang"
+    assert groups[0]["fields"][0]["old"] == "22.0.0git roc-7.2.4"
+    assert groups[0]["fields"][0]["new"] == "24"
+    lines = report_card._stale_group_lines({"stale": {"groups": groups}})
+    assert "clang 22.0.0git roc-7.2.4 -> 24" in lines[0]
+
+
 def test_grade_relative_tolerance_rule():
     assert report_card.grade(100, 100) == "MATCH"
     assert report_card.grade(100, 96) == "MATCH"
