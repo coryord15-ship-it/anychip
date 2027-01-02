@@ -804,6 +804,26 @@
    "id": "lane-au6-9070-bf16ladderfill2",
    "title": "BF16 focus: 9070 XT bf16 NN ladder fill 28672/30720 + TN 32768 blocked timed",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-au6-9070-bf16ladderfill2.py"
+  },
+  {
+   "id": "lane-av0-9070-bf16dip-recheck2",
+   "title": "BF16 focus S18 CHECK-UP retry: AT1 26624 NT dip - AU0 crashed on torch.cuda.clock_rate (amdsmi missing); sclk via rocm-smi, 20 reps + 24576 control",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-av0-9070-bf16dip-recheck2.py"
+  },
+  {
+   "id": "lane-av1-9070-bf16death8",
+   "title": "BF16 focus: 9070 XT bf16 death ladder r8 final NN bisect 45824 (interval 45568 runs / 46080 OOM)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-av1-9070-bf16death8.py"
+  },
+  {
+   "id": "lane-av2-cpu-bf16tn",
+   "title": "BF16 focus: CPU bf16 pre-check + TN 12288 chunked timed + TN grade 4096, threads recorded",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-av2-cpu-bf16tn.py"
+  },
+  {
+   "id": "lane-av3-9070-bf16grade20480",
+   "title": "BF16 focus: 9070 XT bf16 NN grade 20480 vs fp64 tiled reference",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-av3-9070-bf16grade20480.py"
   }
  ]
 }

@@ -20,7 +20,7 @@ are VOID.
 | Format | Total | Done (counted) | State |
 |---|---|---|---|
 | FP8 (E4M3/E5M2) | 2000 | 1852 | campaign complete (hand-run); ~148 carry into grid |
-| BF16 | 2000 | 273 | FOCUS FORMAT (S14) — lanes grouped, draining first |
+| BF16 | 2000 | 277 | FOCUS FORMAT (S14) — lanes grouped, draining first |
 | FP16 | 2000 | 90 | pending its turn |
 | GGUF block-scaled | 2000 | 51 | pending its turn |
 | All other formats (roster in FULL-GRID-RUN.md, GRID-RULES order) | 2000 each | counted in family tables / lane logs below | pending their turns |
@@ -338,3 +338,18 @@ Batch 28 lanes (all BF16 focus, pending):
 - AU5 emu bf16 depth r4 (rot8192, tiny inputs, mixed specials) — pending
 - AU6 9070 bf16 NN ladder fill 28672/30720 + TN 32768 — pending
 - Queue reordered per S14: unrun BF16 lanes (AU0-AU6) are the whole unrun tail; driver idle-polling picks them up within ~60 s.
+
+## Batch 29 (lanes AV0-AV3, queued 2027-01-02 ~13:22 ET) — BF16 FOCUS BATCH (GRID-RULES S14)
+
+Interim results from batch 28 (AU3-AU6 still running at staging time; their results land next tick):
+- AU0 FAILED rc=1 in 0.8 s, 0 cells — HARNESS BUG, no result: torch.cuda.clock_rate() exists as an attribute but raises ModuleNotFoundError (amdsmi not installed) when called, and the call sat in the config print before the try block. The S18 dip check-up is still OWED; fixed retry staged as AV0 (sclk read via rocm-smi, call inside try). The 26624 NT dip stays FLAGGED, unresolved.
+- AU1 death r7: NN 45568 RUNS CLEAN 112.728 TFLOP/s (started 15.86 GiB free) — NN death interval narrows to 45568 (runs) / 46080 (OOM); final bisect 45824 staged as AV1. NT 47104 with transpose VIEWS (no contiguous copies) still WONT OutOfMemoryError (a+b+output alone is 12.4 GiB at this size) — NT death at 47104 confirmed under both memory patterns. 1 cell.
+- AU2 CPU bf16 NT: PRECHECK 2.0636 TFLOP/s threads=12 — S16 audit: MULTICORE. NT 12288 chunked whole cell 4.4284 TFLOP/s (6 chunks); NT grade 4096 err 0.027834. CPU orientation rates at 12288: NT 4.43 > NN 3.71 (AS3). 3 cells.
+- BF16 counted total: 273 -> 277 (AU1+AU2 only; AU3-AU6 pending at staging).
+
+Batch 29 lanes (all BF16 focus, pending):
+- AV0 S18 dip check-up RETRY (rocm-smi sclk) — pending, leads this batch
+- AV1 9070 bf16 death r8 NN 45824 final bisect — pending
+- AV2 CPU bf16 TN 12288 chunked + TN grade (pre-check first) — pending
+- AV3 9070 bf16 NN grade 20480 — pending
+- Queue order per S14: AU3-AU6 (already queued BF16) run first, then AV0-AV3; all unrun lanes are BF16.
