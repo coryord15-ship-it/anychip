@@ -64,6 +64,21 @@
    "id": "lane-i-census-tails",
    "title": "Census tails: CPU anchors (FP128/FP80), HIP int-shader GEMM, mixed WMMA exposure (s2_census_tails)",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/s2_census_tails.py"
+  },
+  {
+   "id": "lane-k-5700-isolated",
+   "title": "RX 5700 XT isolated per-cell attempts (segfault contained per cell)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/isolated_attempt.py 5700 5700xt"
+  },
+  {
+   "id": "lane-l-igpu-isolated",
+   "title": "iGPU isolated per-cell attempts (segfault contained per cell)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/isolated_attempt.py 9900X3D igpu"
+  },
+  {
+   "id": "lane-m-intmm",
+   "title": "9070 XT integer GEMM via _int_mm + fixed uint8 attempt",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-m-intmm.py"
   }
  ]
 }
