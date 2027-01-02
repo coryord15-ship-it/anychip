@@ -27,19 +27,31 @@ FIX = ROOT / "tests" / "fixtures" / "inventory" / "owner-rig.json"
 
 
 class FakeTensor:
-    def __init__(self, shape, dtype="fp32"):
+    def __init__(self, shape, dtype="fp32", stride=None):
         self.shape = shape
         self.dtype = dtype
         self.device = "cuda:0"
+        if stride is None:
+            rows, cols = shape
+            stride = (cols, 1)
+        self.stride_vals = tuple(stride)
+
+    def stride(self):
+        return self.stride_vals
 
     def transpose(self, a, b):
-        return FakeTensor((self.shape[1], self.shape[0]), self.dtype)
+        shape = list(self.shape)
+        stride = list(self.stride_vals)
+        shape[a], shape[b] = shape[b], shape[a]
+        stride[a], stride[b] = stride[b], stride[a]
+        return FakeTensor(tuple(shape), self.dtype, stride=tuple(stride))
 
     def contiguous(self):
-        return self
+        rows, cols = self.shape
+        return FakeTensor(self.shape, self.dtype, stride=(cols, 1))
 
     def to(self, dtype):
-        return FakeTensor(self.shape, dtype)
+        return FakeTensor(self.shape, dtype, stride=self.stride_vals)
 
 
 class FakeEvent:
@@ -141,16 +153,13 @@ def test_fake_torch_native_fp16_records_reps_and_device():
     assert out["warmup"] == 3
 
 
-def test_unsupported_format_is_skipped_or_emulated():
+def test_unsupported_format_is_needs_emulation():
     runner = TorchLiveRunner(torch_mod=FakeTorch(), device_index=0)
     cell = bs.make_cell("posit8", "pick_atlas", 64, "NN")
     out = runner.run(cell, size=64, reps=1, stage=1)
-    assert out["status"] in ("ok", "skipped")
-    if out["status"] == "ok":
-        assert out["run_path"] == "emulated"
-        assert "upcast" in (out.get("emulation") or "")
-    else:
-        assert "skipped: unsupported" in (out.get("wall_reason") or "")
+    assert out["status"] == "needs-emulation"
+    assert out["run_path"] == "needs-emulation"
+    assert out["wall_reason"] == "no native path and no verified emulation yet"
 
 
 def test_non_gemm_family_stays_wall():
@@ -245,6 +254,8 @@ def test_redaction_and_size_cap(tmp_path):
     compact = json.loads((tmp_path / "summary.json").read_text(encoding="utf-8"))
     assert compact["stage"] == "full"
     assert compact["counts"]["measured"] == 1
+    todo = json.loads((tmp_path / "emulation-todo.json").read_text(encoding="utf-8"))
+    assert todo["reason"] == "no native path and no verified emulation yet"
     blob = (tmp_path / "summary.json").read_text(encoding="utf-8")
     assert home not in blob
 
@@ -262,7 +273,24 @@ def test_stage_labels_and_quick_run(tmp_path):
     assert "counts" in compact
 
 
-def test_live_device_continues_into_battery(tmp_path):
+def test_layout_keeps_transposed_strides():
+    from live_battery.runner import _apply_layout
+
+    base_a = FakeTensor((8, 8))
+    base_b = FakeTensor((8, 8))
+    nn_a, nn_b = _apply_layout(base_a, base_b, "NN")
+    tn_a, tn_b = _apply_layout(base_a, base_b, "TN")
+    nt_a, nt_b = _apply_layout(base_a, base_b, "NT")
+    tt_a, tt_b = _apply_layout(base_a, base_b, "TT")
+    assert nn_a.stride() == (8, 1) and nn_b.stride() == (8, 1)
+    assert tn_a.stride() == (1, 8) and tn_b.stride() == (8, 1)
+    assert nt_a.stride() == (8, 1) and nt_b.stride() == (1, 8)
+    assert tt_a.stride() == (1, 8) and tt_b.stride() == (1, 8)
+    # contiguous() would have restored NN strides and hidden the layout.
+    assert tn_a.stride() != tn_a.contiguous().stride()
+
+
+def test_live_without_torch_stops_at_preflight(tmp_path, capsys):
     out = tmp_path / "live-device"
     rc = bs.main([
         "--live", "--catalog", "planned", "--device", "gpu0",
@@ -270,22 +298,21 @@ def test_live_device_continues_into_battery(tmp_path):
         "--formats", "fp16", "--max-cells", "1", "--quick",
         "--job-id", "live-device",
     ])
-    assert rc == 0
-    assert (out / "stage0.json").is_file()
-    assert (out / "summary.json").is_file()
-    # The old path stopped after device-plan.json and wrote no stage0.
-    stage0 = json.loads((out / "stage0.json").read_text(encoding="utf-8"))
-    assert stage0["census"]["profile_sources"] == ["selected-device-probe"]
+    assert rc == 2
+    text = capsys.readouterr().out + capsys.readouterr().err
+    assert "torch" in text.lower()
+    assert not (out / "results.jsonl").exists()
 
 
 def test_compact_summary_counts_emulated_and_skipped():
     rows = [
         {"kind": "cell", "status": "ok", "run_path": "native"},
         {"kind": "cell", "status": "ok", "run_path": "emulated"},
-        {"kind": "cell", "status": "skipped", "run_path": "unsupported"},
+        {"kind": "cell", "status": "needs-emulation", "run_path": "needs-emulation",
+         "format": "posit8"},
         {"kind": "cell", "status": "wall", "run_path": "native"},
     ]
     compact = compact_run_summary({"stage": "full"}, rows)
     assert compact["counts"] == {
-        "measured": 1, "emulated": 1, "skipped": 1, "wall": 1,
+        "measured": 1, "emulated": 1, "needs_emulation": 1, "wall": 1,
     }

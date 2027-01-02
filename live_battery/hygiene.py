@@ -65,14 +65,14 @@ def compact_run_summary(summary, rows=None):
     counts = {
         "measured": 0,
         "emulated": 0,
-        "skipped": 0,
+        "needs_emulation": 0,
         "wall": 0,
     }
     for row in cells:
         status = row.get("status")
         path = row.get("run_path")
-        if status == "skipped":
-            counts["skipped"] += 1
+        if status in ("needs-emulation", "skipped"):
+            counts["needs_emulation"] += 1
         elif status == "wall":
             counts["wall"] += 1
         elif status == "ok" and path == "emulated":
@@ -93,6 +93,8 @@ def compact_run_summary(summary, rows=None):
         "counts": counts,
         "duration_s": summary.get("duration_s"),
         "power_samples": summary.get("power_samples") or 0,
+        "torch_version": summary.get("torch_version"),
+        "hip_version": summary.get("hip_version"),
         "quick": bool(summary.get("quick")),
         "dry_run": bool(summary.get("dry_run")),
         "stopped": bool(summary.get("stopped")),
@@ -122,6 +124,12 @@ def write_submission_artifacts(out_dir, summary, rows=None):
         blob = json.dumps(compact, indent=2, sort_keys=True) + "\n"
     summary_path.write_text(blob, encoding="utf-8")
 
+    todo = emulation_todo(rows)
+    todo_path = out / "emulation-todo.json"
+    todo_path.write_text(
+        json.dumps(redact_obj(todo), indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
     gz_path = out / "results.jsonl.gz"
     raw = "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows)
     compressed = gzip.compress(raw.encode("utf-8"), compresslevel=9)
@@ -153,6 +161,29 @@ def write_submission_artifacts(out_dir, summary, rows=None):
     return {
         "summary": str(summary_path),
         "results_gz": str(gz_path),
+        "emulation_todo": str(todo_path),
         "summary_bytes": summary_path.stat().st_size,
         "results_gz_bytes": gz_path.stat().st_size,
+    }
+
+
+def emulation_todo(rows):
+    """Compact to-do list of formats with no native or verified emulation path."""
+    counts = {}
+    for row in rows or []:
+        if row.get("kind") != "cell":
+            continue
+        if row.get("status") not in ("needs-emulation", "skipped"):
+            continue
+        fmt = row.get("format") or "unknown"
+        counts[fmt] = counts.get(fmt, 0) + 1
+    return {
+        "schema": "anychip.battery.emulation-todo.v1",
+        "reason": "no native path and no verified emulation yet",
+        "formats": [
+            {"format": fmt, "cells": counts[fmt]}
+            for fmt in sorted(counts)
+        ],
+        "n_formats": len(counts),
+        "n_cells": sum(counts.values()),
     }

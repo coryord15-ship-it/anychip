@@ -69,12 +69,15 @@ def _dtype_for(torch, fmt):
 
 
 def _apply_layout(a, b, layout):
+    """Return transposed views. Do not call contiguous(): that would
+    materialize NN storage and hide the layout from the GEMM.
+    """
     layout = (layout or "NN").upper()
     if layout in ("TN", "TT"):
         a = a.transpose(0, 1)
     if layout in ("NT", "TT"):
         b = b.transpose(0, 1)
-    return a.contiguous(), b.contiguous()
+    return a, b
 
 
 def _sync(torch):
@@ -139,14 +142,15 @@ class TorchLiveRunner:
             "gfx_id": self.gfx_id,
         }
 
-    def _skipped(self, reason, run_path="unsupported"):
+    def _needs_emulation(self, reason=None):
         return {
-            "status": "skipped",
+            "status": "needs-emulation",
             "elapsed_s": 0.0,
             "setup_s": 0.0,
             "metric": None,
-            "wall_reason": reason,
-            "run_path": run_path,
+            "wall_reason": reason or (
+                "no native path and no verified emulation yet"),
+            "run_path": "needs-emulation",
             "simulated": False,
             "device_name": self.device_name,
             "gfx_id": self.gfx_id,
@@ -220,15 +224,9 @@ class TorchLiveRunner:
             native_reason = str(exc)
         else:
             native_reason = f"torch has no native GEMM for {fmt}"
-        try:
-            if fmt in NATIVE_FLOAT + NATIVE_INT8 + NATIVE_FP8 or _dtype_for(
-                    self.torch, fmt) is not None:
-                self._try_emulated(fmt)
-                return "emulated", (
-                    f"emulated: upcast compute for {fmt}; {native_reason}")
-        except Exception as exc:
-            return "unsupported", f"skipped: unsupported ({exc})"
-        return "unsupported", f"skipped: unsupported ({fmt} has no torch GEMM path)"
+        # Unverified upcast is not a measured emulation. Those formats
+        # stay on the emulation to-do list until a verified path exists.
+        return "needs-emulation", "no native path and no verified emulation yet"
 
     def run(self, cell, *, size, reps, stage):
         if not self.ready:
@@ -247,8 +245,8 @@ class TorchLiveRunner:
         path, reason = self.path_for(fmt)
         if path == "wall":
             return self._wall(reason or NO_TORCH)
-        if path == "unsupported":
-            return self._skipped(reason or f"skipped: unsupported ({fmt})")
+        if path in ("unsupported", "needs-emulation"):
+            return self._needs_emulation(reason)
 
         torch = self.torch
         setup_t0 = time.perf_counter()
