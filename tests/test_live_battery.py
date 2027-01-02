@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 import battery_scheduler as bs
 from live_battery.census import probe_device_census
 from live_battery.device import (
+    list_rocm_agents,
     pin_selected_device,
     torch_index_for,
     verify_pinned_device,
@@ -274,6 +275,42 @@ def test_device_mapping_and_pin_sets_visible_devices():
         assert "mismatch" in str(exc)
     else:
         raise AssertionError("expected a torch device mismatch")
+
+
+def test_torch_index_vulkan_name_matches_torch_name():
+    device = {
+        "name": "AMD Radeon RX 9070 XT (RADV GFX1201)",
+        "arch": "gfx1201",
+        "pci": None,
+    }
+    agents = [
+        {"name": "AMD Radeon RX 9070 XT", "arch": "gfx1201"},
+        {"name": "AMD Radeon RX 5700 XT", "arch": "gfx1010:xnack-"},
+        {"name": "AMD Ryzen 9 9900X3D 12-Core Processor", "arch": "gfx1036"},
+    ]
+    assert torch_index_for(device, agents=agents) == 0
+
+
+def test_torch_index_falls_back_to_arch():
+    device = {"name": "Unknown label", "arch": "gfx1201"}
+    agents = [
+        {"name": "AMD Radeon RX 5700 XT", "arch": "gfx1010"},
+        {"name": "AMD Radeon RX 9070 XT", "arch": "gfx1201"},
+    ]
+    assert torch_index_for(device, agents=agents) == 1
+
+
+def test_list_rocm_agents_uses_torch_when_adapter_empty(monkeypatch):
+    class FakeAdapter:
+        def enumerate_devices(self):
+            return {"devices": [{"name": None, "pci": None}]}
+
+    monkeypatch.setattr("adapters.rocm.RocmAdapter", FakeAdapter)
+    monkeypatch.setattr(
+        "live_battery.device.list_torch_agents",
+        lambda: [{"name": "X"}],
+    )
+    assert list_rocm_agents() == [{"name": "X"}]
 
 
 def test_sampler_reads_fake_sysfs(tmp_path):
