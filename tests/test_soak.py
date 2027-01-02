@@ -193,6 +193,13 @@ def test_two_questions_cannot_share_a_measured_cell_or_constant():
     assert constants == []
 
 
+def test_require_no_needs_executor_flag_is_declared():
+    import inspect
+    from live_battery.soak import main
+    source = inspect.getsource(main)
+    assert "--require-no-needs-executor" in source
+
+
 def test_default_soak_out_is_outside_the_repo():
     import subprocess
     from live_battery.soak import main
