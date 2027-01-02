@@ -36,6 +36,8 @@ IMPERATIVE_PATTERNS = (
     "merge this",
     "run this command",
 )
+HOME_PATH_RE = re.compile(
+    r"(?:/home/[^\s\"']+|[A-Za-z]:[\\/]+Users[\\/]+[^\s\"']+)")
 SECRET_RES = [
     re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
@@ -201,6 +203,19 @@ def _scripts_of(ch):
         return unicodedata.name(ch).split()[0]
     except ValueError:
         return ""
+
+
+def _scan_reference(path, text):
+    findings = []
+    for cre in SECRET_RES:
+        if cre.search(text or ""):
+            findings.append(_finding(
+                "security", path, "file: secret/token/key pattern"))
+            break
+    if HOME_PATH_RE.search(text or ""):
+        findings.append(_finding(
+            "security", path, "file: home path"))
+    return findings
 
 
 def scan_text(path, text, rules, *, source="file"):
@@ -457,6 +472,11 @@ def evaluate_changes(changes, *, rules=None, title="", body="", commits=None,
         status = change.get("status") or "M"
         content = change.get("content")
         old = change.get("old_content")
+        if path == "training-data" or path.startswith("training-data/"):
+            # Reference material. Scan secrets and home paths only.
+            if status != "D" and content is not None:
+                findings.extend(_scan_reference(path, content))
+            continue
         raw = change.get("content_bytes")
         size = change.get("size")
         if size is None and raw is not None:

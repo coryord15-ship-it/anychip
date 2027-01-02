@@ -1,0 +1,20 @@
+import os, sys
+_VENV = os.path.expanduser("~/torch211-venv/bin/python")
+if "torch211-venv" not in sys.executable and os.path.exists(_VENV):
+    os.execv(_VENV, [_VENV, os.path.abspath(__file__)] + sys.argv[1:])
+import json
+OUT = os.path.expanduser("~/battery-out")
+r = json.load(open(os.path.join(OUT, 's3_c4c5b.json')))
+print("1160 img:", r['i1160']['image_side_profile'], flush=True)
+print("1160 txt:", r['i1160']['text_side_profile'], flush=True)
+print("1341:", json.dumps(r['i1341']), flush=True)
+print("1107:", json.dumps(r['i1107']), flush=True)
+print("1133:", json.dumps(r['i1133']), flush=True)
+c7 = json.load(open(os.path.join(OUT, 's3_c7.json')))
+print("c7 curve:", json.dumps(c7['curve']), flush=True)
+print("c7 1875:", json.dumps(c7['i1875']), flush=True)
+print("c7 hip build tail:", c7['setup']['raw_hip_build_tail'][-200:], flush=True)
+n = json.load(open(os.path.join(OUT, 's3_ntwhy.json')))
+print("ntwhy fp16:", json.dumps(n['fp16']), flush=True)
+print("ntwhy bf16 singles:", n['bf16']['single_nt'], n['bf16']['loop_nt_last5_median'], flush=True)
+print("ntwhy clock:", json.dumps(n['clock_loop_phase']), flush=True)

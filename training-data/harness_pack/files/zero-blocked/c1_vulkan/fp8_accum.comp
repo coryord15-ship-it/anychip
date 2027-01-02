@@ -1,0 +1,37 @@
+#version 450
+#extension GL_GOOGLE_include_directive : enable
+// C1 fp8_accum: the #270 leg — FP8 GEMM accumulation error growth on the
+// Vulkan lane. One dot product (A: 1xK codes, B: Kx1 codes), computed two
+// ways in a single thread so ordering is identical:
+//   out[0] = FP32 accumulation of decoded products
+//   out[1] = FP8 accumulation (accumulator re-encoded to E4M3FN every step,
+//            on a fixed accumulator scale passed in params)
+// The host sweeps K and plots both against its exact reference — the
+// error-growth curve the built libraries gave no entry point to measure.
+// Binding 0: A codes  1: B codes  2: LUT  3: LUT_POS  4: out (float[2])
+// Binding 5: params {K, sA, sB, sAcc}
+layout(local_size_x = 1) in;
+layout(std430, binding = 0) readonly buffer A { uint a[]; };
+layout(std430, binding = 1) readonly buffer B { uint b[]; };
+layout(std430, binding = 2) readonly buffer L { float lut[256]; };
+layout(std430, binding = 3) readonly buffer LP { float lut_pos[128]; };
+layout(std430, binding = 4) writeonly buffer O { float o[2]; };
+layout(std430, binding = 5) readonly buffer P { uint K; float sA, sB, sAcc; };
+
+#include "fp8_common.glsl"
+
+void main() {
+    float lp[128];
+    for (uint j = 0u; j < 128u; j++) lp[j] = lut_pos[j];
+    float acc32 = 0.0;
+    float acc8s = 0.0;  // FP8 accumulator kept in SCALED units (value = acc8s * sAcc)
+    for (uint k = 0u; k < K; k++) {
+        float va = fp8_decode(unpack_code(a[k / 4u], k % 4u), lut) * sA;
+        float vb = fp8_decode(unpack_code(b[k / 4u], k % 4u), lut) * sB;
+        float prod = va * vb;
+        acc32 += prod;
+        acc8s = fp8_decode(fp8_encode(acc8s + prod / sAcc, lp), lut);
+    }
+    o[0] = acc32;
+    o[1] = acc8s * sAcc;
+}

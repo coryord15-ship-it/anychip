@@ -1,0 +1,52 @@
+#version 450
+#extension GL_EXT_shader_integer_dot_product : require
+// AnyChip card 12: int8 fast path via hardware integer dot product
+// (census: VK_KHR_shader_integer_dot_product feature reads TRUE on
+// all three cards). Batched dot, same shape as gemv.comp; A and B are
+// int8 codes packed 4 per uint32 (little-endian byte order), the dot
+// accumulates in int32 exactly, converted to float only at the sink.
+layout(local_size_x = 256) in;
+
+layout(set = 0, binding = 0) readonly buffer BufA { uint data[]; } intA;
+layout(set = 0, binding = 1) readonly buffer BufB { uint data[]; } intB;
+layout(set = 0, binding = 2) buffer BufO { float data[]; } outF;
+
+layout(push_constant) uniform PC {
+    uint rows;
+    uint k;
+    uint reps;
+} pc;
+
+ivec4 unpackS8(uint w) {
+    return ivec4(int(w << 24) >> 24, int(w << 16) >> 24,
+                 int(w << 8) >> 24, int(w) >> 24);
+}
+
+shared int redI[256];
+
+void main() {
+    uint tid = gl_LocalInvocationID.x;
+    uint gid = gl_WorkGroupID.x;
+    uint groups = gl_NumWorkGroups.x;
+    uint wordsPerRow = pc.k / 4u;
+    float sink = 0.0;
+    for (uint rep = 0u; rep < pc.reps; rep++) {
+        for (uint row = gid; row < pc.rows; row += groups) {
+            uint base = row * wordsPerRow;
+            int acc = 0;
+            for (uint jw = tid; jw < wordsPerRow; jw += 256u) {
+                acc += sdot(unpackS8(intA.data[base + jw]),
+                            unpackS8(intB.data[jw]));
+            }
+            redI[tid] = acc;
+            barrier();
+            for (uint s = 128u; s > 0u; s >>= 1) {
+                if (tid < s) redI[tid] += redI[tid + s];
+                barrier();
+            }
+            if (tid == 0u) sink += float(redI[0]);
+            barrier();
+        }
+    }
+    if (tid == 0u) outF.data[gid] = sink;
+}

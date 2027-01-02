@@ -1,0 +1,23 @@
+import subprocess, os
+def run(cmd, timeout=600):
+    r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+    return (r.stdout + r.stderr).strip()
+out=[]
+print("HB start", flush=True)
+out.append("=== ROCBLAS INSTALL LIBRARY ===")
+out.append(run("ls ~/rocblas-gfx1010-install/lib/rocblas/library/ | head -n 30; du -sh ~/rocblas-gfx1010-install/lib/rocblas/library/"))
+out.append("=== ROCBLAS asm_full ARCHS (pristine) ===")
+out.append(run("ls ~/src/rocm-libraries/projects/rocblas/library/src/blas3/Tensile/Logic/asm_full/ 2>&1"))
+out.append("=== navi10 files ===")
+out.append(run("ls ~/src/rocm-libraries/projects/rocblas/library/src/blas3/Tensile/Logic/asm_full/navi10/ 2>&1 | head -n 40; ls ~/src/rocm-libraries/projects/rocblas/library/src/blas3/Tensile/Logic/asm_full/navi10/ 2>/dev/null | wc -l"))
+print("HB rocblas done", flush=True)
+out.append("=== HIPBLASLT LOGIC DIRS ===")
+out.append(run("find ~/src/rocm-libraries-1010lt/projects/hipblaslt/library -maxdepth 5 -type d -name 'asm_full' -o -maxdepth 5 -type d -name 'Logic' | head; ls ~/src/rocm-libraries-1010lt/projects/hipblaslt/library/src/amd_detail/rocblaslt/src/Tensile/Logic/asm_full/ 2>&1"))
+out.append("=== TensileLogic cmake refs ===")
+out.append(run("grep -rn 'TensileLogic\\|No files found' ~/src/rocm-libraries-1010lt/projects/hipblaslt/library/CMakeLists.txt ~/src/rocm-libraries-1010lt/projects/hipblaslt/cmake/ 2>/dev/null | head -n 40"))
+out.append("=== build tree TensileLogic invocation ===")
+out.append(run("grep -rn 'gfx1010' ~/hipblaslt-1010-build/CMakeCache.txt | head -n 20; find ~/hipblaslt-1010-build -name '*.cmake' -path '*ensile*' | head; grep -rln 'TensileCreateLibrary' ~/hipblaslt-1010-build --include='*.cmake' --include='build.make' --include='*.ninja' 2>/dev/null | head"))
+txt="\n".join(out)
+open(os.path.expanduser('~/stage1-survey/rocblas_logic.txt'),'w').write(txt)
+print(txt[:7000])
+print("DONE_STAGE1_JOB2", flush=True)

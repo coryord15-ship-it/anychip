@@ -1,0 +1,32 @@
+import base64, pathlib
+H = pathlib.Path.home() / "workspace/goals/equipment-optimization-program-four-builds-in-order/hidden_files"
+src = (H / "fsr-host.cpp").read_bytes()
+b64 = base64.b64encode(src).decode()
+chunks = [b64[i:i+6000] for i in range(0, len(b64), 6000)]
+lines = []
+lines.append("import subprocess, base64, os")
+lines.append("def run(c,t=300):")
+lines.append("    try:")
+lines.append("        r=subprocess.run(c,shell=True,capture_output=True,text=True,timeout=t)")
+lines.append("        return (r.stdout+r.stderr).strip()")
+lines.append("    except subprocess.TimeoutExpired:")
+lines.append("        return f'TIMEOUT after {t}s: {c[:80]}'")
+lines.append("def sec(t): print(f'\\n===== {t} =====', flush=True)")
+lines.append('W="~/fsr-work"; A="~/src/FidelityFX-SDK/Kits/FidelityFX"')
+lines.append('os.makedirs(W+"/host", exist_ok=True)')
+lines.append('B64 = (')
+for ch in chunks:
+    lines.append(f'    "{ch}" +')
+lines.append('    "")')
+lines.append('open(W+"/host/fsr-host.cpp","wb").write(base64.b64decode(B64))')
+lines.append('print("SRC_BYTES", os.path.getsize(W+"/host/fsr-host.cpp"), flush=True)')
+lines.append('sec("MINGW CHECK/EXTRACT")')
+lines.append('print(run(f"ls {W}/llvm-mingw/bin 2>/dev/null | head -4; [ -x {W}/llvm-mingw/bin/x86_64-w64-mingw32-clang++ ] || (cd {W} && tar -xJf llvm-mingw.tar.xz && mv llvm-mingw-* llvm-mingw 2>/dev/null; ls {W}/llvm-mingw/bin | head -4)"))')
+lines.append('sec("CONSTANT CHECKS")')
+lines.append('print(run(f"grep -n \'OVERRIDE_VERSION\' {A}/api/include/ffx_api.h | head -3; grep -rn \'typedef.*ffxApiMessage\' {A}/api/include/*.h | head -2; grep -n \'FFX_API_RESOURCE_USAGE\' {A}/api/include/vk/ffx_api_vk.h | head -6"))')
+lines.append('sec("COMPILE")')
+lines.append('print(run(f"{W}/llvm-mingw/bin/x86_64-w64-mingw32-clang++ -O1 -static-libgcc -static-libstdc++ -I{W}/Vulkan-Headers/include -I{A}/api/include -I{A}/upscalers/include {W}/host/fsr-host.cpp -o {W}/host/fsrhost.exe 2>&1 | tail -c 5500; ls -la {W}/host/"))')
+lines.append('print("[done] fsr-hostbuild", flush=True)')
+lines.append("import time; time.sleep(10)")
+(H / "job-opt-remain-fsr-15-hostbuild.py").write_text("\n".join(lines) + "\n")
+print("job written", len(lines), "lines; b64 chunks:", len(chunks))

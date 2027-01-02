@@ -1,0 +1,26 @@
+#version 450
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : enable
+#extension GL_EXT_shader_16bit_storage : enable
+// C7 — FP16 GEMM on the Vulkan lane. The iGPU questions (#1875 accuracy of
+// FP8-via-FP16 emulation, #1876 throughput ceiling, #1939 smallest useful
+// tile) were blocked because the torch/HIP job lane hard-crashes on the
+// iGPU's first FP16 GEMM. The Vulkan userspace driver is a different lane
+// to the same silicon. A/B are true float16 storage, accumulation FP32.
+// Binding 0: A (float16[])  1: B (float16[])  2: C out (float[])
+// Binding 3: params {M,N,K}
+layout(local_size_x = 16, local_size_y = 16) in;
+layout(std430, binding = 0) readonly buffer A { float16_t a[]; };
+layout(std430, binding = 1) readonly buffer B { float16_t b[]; };
+layout(std430, binding = 2) writeonly buffer C { float c[]; };
+layout(std430, binding = 3) readonly buffer P { uint M, N, K; };
+
+void main() {
+    uint col = gl_GlobalInvocationID.x;
+    uint row = gl_GlobalInvocationID.y;
+    if (row >= M || col >= N) return;
+    float acc = 0.0;
+    for (uint k = 0u; k < K; k++) {
+        acc += float(a[row * K + k]) * float(b[k * N + col]);
+    }
+    c[row * N + col] = acc;
+}

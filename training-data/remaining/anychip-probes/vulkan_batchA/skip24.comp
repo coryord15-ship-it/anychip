@@ -1,0 +1,52 @@
+#version 450
+// AnyChip card 15: skipping 2:4 sparsity kernel.
+// A is stored compressed: per group of 4 consecutive elements, only
+// the 2 kept fp32 values (bufV, 2 per group) plus their 2-bit
+// positions (bufI, 4 bits per group, 8 groups per uint32). The
+// kernel loads NO dropped element and does NO zero FMA: per group it
+// performs exactly 2 FMAs against gathered B elements. B is dense
+// fp32. Output: per-workgroup partial sums of per-row dots, same
+// reduction shape as the v1/v2 batched-dot kernels.
+layout(local_size_x = 256) in;
+
+layout(std430, binding = 0) readonly buffer BufV { float data[]; } bufV;
+layout(std430, binding = 1) readonly buffer BufI { uint data[]; } bufI;
+layout(std430, binding = 2) readonly buffer BufB { float data[]; } bufB;
+layout(std430, binding = 3) buffer BufO { float data[]; } bufO;
+
+layout(push_constant) uniform Push {
+    uint rows;
+    uint k;     // dense length per row (multiple of 4)
+    uint reps;
+} pc;
+
+shared float tree[256];
+
+void main() {
+    uint tid = gl_LocalInvocationID.x;
+    uint gid = gl_WorkGroupID.x * 256u + tid;
+    uint total = gl_NumWorkGroups.x * 256u;
+    uint groups_per_row = pc.k / 4u;
+    float acc = 0.0;
+    for (uint rep = 0u; rep < pc.reps; rep++) {
+        uint row = gid % pc.rows;
+        for (uint g = gid / pc.rows; g < groups_per_row;
+             g += total / pc.rows) {
+            uint grp = row * groups_per_row + g;
+            uint iw = bufI.data[grp >> 3];
+            uint sh = (grp & 7u) * 4u;
+            uint i0 = (iw >> sh) & 3u;
+            uint i1 = (iw >> (sh + 2u)) & 3u;
+            uint base = g * 4u;
+            acc += bufV.data[grp * 2u] * bufB.data[base + i0]
+                 + bufV.data[grp * 2u + 1u] * bufB.data[base + i1];
+        }
+    }
+    tree[tid] = acc;
+    barrier();
+    for (uint s = 128u; s > 0u; s >>= 1u) {
+        if (tid < s) tree[tid] += tree[tid + s];
+        barrier();
+    }
+    if (tid == 0u) bufO.data[gl_WorkGroupID.x] = tree[0];
+}

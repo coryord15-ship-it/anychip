@@ -91,6 +91,10 @@ pr_guard = ["rules.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+norecursedirs = ["training-data"]
 markers = [
     "gpu: test requires an AMD GPU / ROCm device; skipped when none is present",
 ]
+
+[tool.ruff]
+exclude = ["training-data"]

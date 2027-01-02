@@ -1,0 +1,21 @@
+import subprocess, os
+def run(cmd, timeout=600):
+    r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+    return (r.stdout + r.stderr)
+LOG = os.path.expanduser('~/stage9_recon/job8.txt')
+def emit(s):
+    with open(LOG,'a') as fh: fh.write(s + "\n")
+    print(s, flush=True)
+TL = os.path.expanduser('~/src/rocm-libraries-1010lt/projects/hipblaslt/tensilelite/tensilelite')
+emit("=== GlobalWriteBatch.py 530-575 ===")
+emit(run("sed -n '530,575p' " + TL + "/Components/GlobalWriteBatch.py"))
+emit("=== LraTileAssignment: classes + swap-site owners ===")
+emit(run("grep -n '^class ' " + TL + "/Components/LraTileAssignment.py"))
+emit(run("awk 'NR==247||NR==398||NR==619||NR==718||NR==869{print NR\": \"$0}' " + TL + "/Components/LraTileAssignment.py"))
+emit("=== NotLocalFullTileElements: classes ===")
+emit(run("grep -n '^class ' " + TL + "/Components/NotLocalFullTileElements.py"))
+emit("=== DecouplePGR 218-238 ===")
+emit(run("sed -n '218,238p' " + TL + "/Components/DecouplePGR.py"))
+emit("=== KWA 21395-21415 ===")
+emit(run("sed -n '21395,21415p' " + TL + "/KernelWriterAssembly.py"))
+print("DONE_STAGE9_JOB8", flush=True)

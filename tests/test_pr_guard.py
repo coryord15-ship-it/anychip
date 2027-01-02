@@ -358,6 +358,32 @@ def test_unicode_tag_character_fails_everywhere():
     assert any("tag character" in f["message"] for f in allowlisted["findings"])
 
 
+def test_training_data_keeps_secret_and_home_path_scan_only():
+    script = _change(
+        "training-data/remaining/example.sh",
+        "#!/bin/sh\necho ok\n",
+        executable=True,
+    )
+    verdict = evaluate_changes([script], rules=RULES)
+    assert verdict["pass"] is True
+
+    secret = _change(
+        "training-data/remaining/secret.py",
+        "token = 'ghp_" + ("a" * 24) + "'\n",
+    )
+    secret_verdict = evaluate_changes([secret], rules=RULES)
+    assert secret_verdict["pass"] is False
+    assert any("secret" in f["message"] for f in secret_verdict["findings"])
+
+    home = _change(
+        "training-data/remaining/path.py",
+        "open('/home/someone/weights.bin')\n",
+    )
+    home_verdict = evaluate_changes([home], rules=RULES)
+    assert home_verdict["pass"] is False
+    assert any("home path" in f["message"] for f in home_verdict["findings"])
+
+
 def test_summary_includes_verdict_fields():
     verdict = evaluate_changes(
         [_change("docs/note.md", "ok\n")], rules=RULES)

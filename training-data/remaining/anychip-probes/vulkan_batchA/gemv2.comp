@@ -1,0 +1,111 @@
+#version 450
+// AnyChip card 12: packed-dot v2 - vectorized word-at-a-time unpack.
+// Batch A's path re-loaded the packed word per element and ran a
+// branchy ldexp decode per element. Here each thread loads ONE word,
+// decodes all of its values from registers via a host-built lookup
+// table whose entries are the proven fmtquant decoder's values
+// (bit-exact), and FMAs them. Accumulation stays fp32 scalar +
+// shared-memory tree, identical to v1, so the comparison isolates
+// the unpack path.
+// mode 0: batched dot throughput (gemv shape, sink per workgroup)
+// mode 1: decode A writeback    mode 2: decode B writeback
+// fmt: 0=fp4_e2m1 1=fp4_e1m2 2=fp8_e4m3 3=fp8_e5m2 4=fp8_e3m4
+layout(local_size_x = 256) in;
+
+layout(set = 0, binding = 0) readonly buffer BufA { uint data[]; } packedA;
+layout(set = 0, binding = 1) readonly buffer BufB { uint data[]; } packedB;
+layout(set = 0, binding = 2) buffer BufO { float data[]; } outF;
+layout(set = 0, binding = 3) readonly buffer BufL { float data[]; } lut;
+
+layout(push_constant) uniform PC {
+    uint fmt;
+    uint mode;
+    uint n;    // mode 0: rows; modes 1/2: element count
+    uint k;
+    uint reps;
+} pc;
+
+shared float red[256];
+
+float treeReduce(float v) {
+    red[gl_LocalInvocationID.x] = v;
+    barrier();
+    for (uint s = 128u; s > 0u; s >>= 1) {
+        if (gl_LocalInvocationID.x < s)
+            red[gl_LocalInvocationID.x] += red[gl_LocalInvocationID.x + s];
+        barrier();
+    }
+    return red[0];
+}
+
+void main() {
+    uint tid = gl_LocalInvocationID.x;
+    uint gid = gl_WorkGroupID.x;
+    uint groups = gl_NumWorkGroups.x;
+    uint off = pc.fmt * 256u;
+    if (pc.mode == 0u) {
+        float sink = 0.0;
+        if (pc.fmt <= 1u) {
+            uint wordsPerRow = pc.k / 8u;
+            for (uint rep = 0u; rep < pc.reps; rep++) {
+                for (uint row = gid; row < pc.n; row += groups) {
+                    uint base = row * wordsPerRow;
+                    float acc = 0.0;
+                    for (uint jw = tid; jw < wordsPerRow; jw += 256u) {
+                        uint wa = packedA.data[base + jw];
+                        uint wb = packedB.data[jw];
+                        for (uint t = 0u; t < 8u; t++) {
+                            acc += lut.data[off + ((wa >> (t * 4u)) & 0xFu)] *
+                                   lut.data[off + ((wb >> (t * 4u)) & 0xFu)];
+                        }
+                    }
+                    float tot = treeReduce(acc);
+                    if (tid == 0u) sink += tot;
+                    barrier();
+                }
+            }
+        } else {
+            uint wordsPerRow = pc.k / 4u;
+            for (uint rep = 0u; rep < pc.reps; rep++) {
+                for (uint row = gid; row < pc.n; row += groups) {
+                    uint base = row * wordsPerRow;
+                    float acc = 0.0;
+                    for (uint jw = tid; jw < wordsPerRow; jw += 256u) {
+                        uint wa = packedA.data[base + jw];
+                        uint wb = packedB.data[jw];
+                        for (uint t = 0u; t < 4u; t++) {
+                            acc += lut.data[off + ((wa >> (t * 8u)) & 0xFFu)] *
+                                   lut.data[off + ((wb >> (t * 8u)) & 0xFFu)];
+                        }
+                    }
+                    float tot = treeReduce(acc);
+                    if (tid == 0u) sink += tot;
+                    barrier();
+                }
+            }
+        }
+        if (tid == 0u) outF.data[gid] = sink;
+    } else if (pc.fmt <= 1u) {
+        uint gw = gid * 256u + tid;
+        uint totalWords = (pc.n + 7u) / 8u;
+        if (gw < totalWords) {
+            uint w = (pc.mode == 1u) ? packedA.data[gw] : packedB.data[gw];
+            for (uint t = 0u; t < 8u; t++) {
+                uint idx = gw * 8u + t;
+                if (idx < pc.n)
+                    outF.data[idx] = lut.data[off + ((w >> (t * 4u)) & 0xFu)];
+            }
+        }
+    } else {
+        uint gw = gid * 256u + tid;
+        uint totalWords = (pc.n + 3u) / 4u;
+        if (gw < totalWords) {
+            uint w = (pc.mode == 1u) ? packedA.data[gw] : packedB.data[gw];
+            for (uint t = 0u; t < 4u; t++) {
+                uint idx = gw * 4u + t;
+                if (idx < pc.n)
+                    outF.data[idx] = lut.data[off + ((w >> (t * 8u)) & 0xFFu)];
+            }
+        }
+    }
+}
