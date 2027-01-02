@@ -68,3 +68,14 @@ Batch 12 (lanes AE1-AE6) queued 2027-01-02 ~07:15 ET: AE1 9070 fp64 orientations
 - AF5 9070 integer deep 4096 (_int_mm + int32 attempts) — pending
 - AF6 CPU long-float anchors depth (float128 timed 1024/2048 + grade) — pending
 - Batch 12 complete 2027-01-02T12:42Z: AE1 8, AE2 5, AE3 20, AE4 7, AE5 5, AE6 0 cells. Cells done (state.json): 581 at 2027-01-02T12:42Z.
+
+
+## Batch 14 (lanes AG1-AG6, queued 2027-01-02 ~08:20 ET)
+
+- AG1 5700/iGPU isolated HIP vehicle check fp16 4096 — pending
+- AG2 CPU FP8 emu depth round 2 (graded 4096, e5m2 timed 8192) — pending
+- AG3 9070 FP8 emu track depth (graded 2048, timed 4096/8192) — pending
+- AG4 CPU TF32 emu track depth (graded 4096, timed 8192) — pending
+- AG5 GGUF massive round 2 (q4_1/q6_k 8192, q5_0/q3_k 4096) — pending
+- AG6 CPU integer orientations depth (int32/int64 NT/TN/TT 4096) — pending
+- Batch 13 complete 2027-01-02T12:46Z: AF1 9, AF2 8, AF3 0, AF4 4, AF5 2, AF6 3 cells. Cells done (state.json): 607 at 2027-01-02T12:46Z.

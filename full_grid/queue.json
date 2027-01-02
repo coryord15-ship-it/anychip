@@ -324,6 +324,36 @@
    "id": "lane-af6-cpu-longfloat-deep",
    "title": "CPU long-float anchors depth: float128 (float80) GEMM timed 1024/2048 + grade at 512",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-af6-cpu-longfloat-deep.py"
+  },
+  {
+   "id": "lane-ag1-isolated-hip-vehicle",
+   "title": "5700 XT + iGPU isolated HIP vehicle check: fp16 GEMM timed at 4096 (segfault contained per card)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ag1-isolated-hip-vehicle.py"
+  },
+  {
+   "id": "lane-ag2-cpu-fp8emu-depth",
+   "title": "CPU FP8 emulation depth round 2: e4m3/e5m2 graded 4096, e5m2 timed 8192",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ag2-cpu-fp8emu-depth.py"
+  },
+  {
+   "id": "lane-ag3-9070-fp8emu-grade",
+   "title": "9070 XT FP8 emulation track depth: graded 2048, timed 4096/8192 (fp32 carrier)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ag3-9070-fp8emu-grade.py"
+  },
+  {
+   "id": "lane-ag4-cpu-tf32emu",
+   "title": "CPU TF32 emulation track depth: graded 4096, timed 8192 (10-bit mantissa truncation)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ag4-cpu-tf32emu.py"
+  },
+  {
+   "id": "lane-ag5-gguf-massive2",
+   "title": "GGUF vehicle massive round 2: q4_1/q6_k at 8192, q5_0/q3_k at 4096, graded vs fp64",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ag5-gguf-massive2.py"
+  },
+  {
+   "id": "lane-ag6-cpu-int-orient",
+   "title": "CPU integer orientations depth: int32/int64 NT/TN/TT at 4096 with exactness grades",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ag6-cpu-int-orient.py"
   }
  ]
 }
