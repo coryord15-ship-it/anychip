@@ -191,8 +191,9 @@ def run_cell(cell, *, runner=None):
         }
         outcome = dict(runner.run(spec, size=32, reps=5, stage=2))
         outcome["cell_id"] = cell["id"]
-        if outcome.get("status") == "ok" and outcome.get("run_path") == "emulated" and outcome.get("verified"):
+        if outcome.get("status") == "emulated" and (outcome.get("emulation") or {}).get("verified"):
             outcome["coverage_status"] = "emulated"
+            outcome["device_run"] = False
         elif outcome.get("status") == "ok":
             outcome["coverage_status"] = "measured"
             outcome["device_run"] = True
@@ -299,14 +300,14 @@ def soak_cycle(out_dir, queue, *, runner=None, max_cells=None, hwmon=None,
         f"# Soak cycle {cycle}",
         "",
         f"Coverage: {report['covered']} / {report['planned']} ({report['percent']:.2f}%)",
-        "Coverage counts only measured cells and verified emulated cells.",
+        "Coverage counts only measured native cells. Emulated cells are reported separately and are not native coverage.",
         f"computed: {report['status_counts'].get('computed', 0)}",
         f"needs-executor: {report['status_counts'].get('needs-executor', 0)}",
         f"needs-emulation: {report['status_counts'].get('needs-emulation', 0)}",
         f"Status counts: {json.dumps(report['status_counts'], sort_keys=True)}",
         f"Executor todo: {todo['n_questions']}",
         "",
-        "Coverage is the share of the planned grid that was measured or verified emulated.",
+        "Coverage is the share of the planned grid that was measured on the native path.",
         "Computed, needs-executor, and needs-emulation are reported separately.",
         "Uncovered combinations run first.",
         "This run does not post.",
