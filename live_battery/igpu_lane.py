@@ -15,13 +15,15 @@ def find_igpu(torch):
 
 def _igpu_gemm(torch, index, fmt, size):
     device = f"cuda:{index}"
-    dtype = torch.float32
-    if fmt == "fp16":
-        dtype = torch.float16
-    elif fmt == "bf16":
-        dtype = torch.bfloat16
-    a = torch.randn(size, size, device=device, dtype=dtype)
-    b = torch.randn(size, size, device=device, dtype=dtype)
+    dtype_name = {"fp32": "float32", "fp16": "float16", "bf16": "bfloat16", "fp64": "float64"}.get(fmt, fmt)
+    dtype = getattr(torch, dtype_name, None)
+    if dtype is None:
+        raise RuntimeError(f"torch has no dtype for {fmt}")
+    try:
+        a = torch.randn(size, size, device=device, dtype=dtype)
+        b = torch.randn(size, size, device=device, dtype=dtype)
+    except Exception as exc:
+        raise RuntimeError(f"iGPU cannot build {fmt} inputs: {type(exc).__name__}: {exc}") from exc
 
     def gemm():
         torch.matmul(a, b)
@@ -30,7 +32,7 @@ def _igpu_gemm(torch, index, fmt, size):
     return gemm
 
 
-def run_igpu_gemm(torch, fmt="fp32", size=None, sizes=None, clock=None):
+def run_igpu_gemm(torch, fmt="fp32", size=None, sizes=None, clock=None, processor="gfx1036"):
     index, reason = find_igpu(torch)
     if index is None:
         return {
@@ -43,7 +45,7 @@ def run_igpu_gemm(torch, fmt="fp32", size=None, sizes=None, clock=None):
         }
     from live_battery.cpu_lane import MIN_REP_S, measure_size, sweep_sizes
     chosen = (int(size),) if size else tuple(sizes or sweep_sizes())
-    compute = fmt if fmt in ("fp16", "fp32", "bf16") else "fp32"
+    compute = fmt or "fp32"
     rows = []
     for edge in chosen:
         gemm = _igpu_gemm(torch, index, compute, edge)

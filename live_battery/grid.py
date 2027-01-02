@@ -169,7 +169,7 @@ def plan_grid(*, processors=None, formats=None, input_sets=None, backends=None,
 
 def coverage(planned, results):
     by_id = {row.get("cell_id") or row.get("id"): row for row in results or []}
-    axes = {axis: {} for axis in ("processor", "format", "input_set", "backend")}
+    axes = {axis: {} for axis in ("processor", "format", "input_set", "backend", "lane")}
     covered = 0
     status_counts = {name: 0 for name in TERMINAL}
     for cell in planned:
@@ -182,7 +182,7 @@ def coverage(planned, results):
             if status in COVERED:
                 covered += 1
         for axis in axes:
-            key = cell.get(axis)
+            key = cell.get("backend") if axis == "lane" else cell.get(axis)
             bucket = axes[axis].setdefault(key, {"planned": 0, "covered": 0})
             bucket["planned"] += 1
             if status in COVERED:
