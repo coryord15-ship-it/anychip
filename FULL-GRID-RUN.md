@@ -83,3 +83,5 @@ supersede with a pointer and a reason. Disclosure: AI-assisted (Muse).
   Baseline segments launching.
 
 - Jan 2, 2027, ~2:19 AM ET — Cory: PR #75 (and this branch's merges generally) wait for Grok — he merges when he gets back next week. The run itself continues; scripts keep landing on this branch.
+
+- Jan 2, 2027, ~2:20 AM ET — Baseline segments on stock defaults, main 70c0122 (PR #73 code). Firsttimer: every step passes, pytest green (the 6-failure chip-init ordering defect is gone), live run 71 s. Pinned census gate (15 pins): 5 pass / 10 fail. Fixed since Jan 1: FP8 executes (e4m3 4096 NN 217.6 vs hand 236.0, pass) and int8 uses _int_mm (237.2 vs 235.9, pass); the fp16 4096 NN pin was re-based to the settlement value 135.41 (engine 131.7, pass). Still failing: fp16 2048 all orientations at ~65-67 vs ~110 hand (the ~60% hole), NT at 4096 for fp16 (86.9 vs 100.8) and bf16 (75.1 vs 100.7), FP8 at 2048x2048x4096 at 85-89% of hand. These are the gate's open defects, Grok's list for next week.
