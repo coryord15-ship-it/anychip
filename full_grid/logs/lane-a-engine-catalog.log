@@ -1,0 +1,1899 @@
+
+=== lane-a-engine-catalog start 2027-01-02T07:25:48Z ===
++ cd /home/cory/anychip
++ OUT=/home/cory/anychip/full_grid/results/lane-a
++ mkdir -p /home/cory/anychip/full_grid/results/lane-a
++ /home/cory/anychip/.venv/bin/anychip plan --catalog planned --json --device gpu0 --out /home/cory/anychip/full_grid/results/lane-a/plan
+{
+  "driver": {
+    "agent_name": "unspecified",
+    "agent_version": "unspecified",
+    "anychip_version": "0.1.0",
+    "timestamp": "2027-01-02T07:25:48Z"
+  },
+  "dry_run": true,
+  "ok": true,
+  "result": {
+    "ai_boxes": {
+      "axis": "ai_boxes",
+      "families": [
+        "unified_memory",
+        "bandwidth_roofline",
+        "prefill_vs_decode",
+        "long_context_falloff",
+        "backend_shootout",
+        "npu_reality",
+        "native_vs_emulated_formats",
+        "small_chassis_thermals",
+        "two_box_clustering",
+        "sharing_the_box",
+        "perf_per_watt_idle",
+        "non_chat_workloads"
+      ],
+      "kernel_vs_workload": "kernel TF/TOPS stay separate from real-generation tok/s",
+      "n_cells": 117,
+      "per_box": {
+        "apple-m4-max": 39,
+        "dgx-spark": 39,
+        "strix-halo": 39
+      },
+      "per_family": {
+        "backend_shootout": 9,
+        "bandwidth_roofline": 9,
+        "long_context_falloff": 9,
+        "native_vs_emulated_formats": 15,
+        "non_chat_workloads": 12,
+        "npu_reality": 6,
+        "perf_per_watt_idle": 6,
+        "prefill_vs_decode": 18,
+        "sharing_the_box": 9,
+        "small_chassis_thermals": 6,
+        "two_box_clustering": 9,
+        "unified_memory": 9
+      },
+      "verification": "UNVERIFIED"
+    },
+    "catalog": "planned",
+    "coverage": {
+      "chip_id": "gfx1201",
+      "done": [
+        {
+          "configs": [
+            "grid protocol 2048^3"
+          ],
+          "family": "capability_grid",
+          "n_cells": 52,
+          "n_units": 2,
+          "stack": [
+            {
+              "clang": null,
+              "date": "2026-12-12",
+              "device": "gfx1201 (RX 9070 XT)",
+              "driver": "in-tree amdgpu",
+              "rocm": "7.2.4"
+            },
+            {
+              "clang": "22.0.0git roc-7.2.4",
+              "date": "2027-01-01",
+              "device": "gfx1201 (RX 9070 XT)",
+              "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+              "rocm": "7.2.4"
+            }
+          ]
+        },
+        {
+          "configs": [
+            "FB1",
+            "best_config"
+          ],
+          "family": "iu4_wmma",
+          "measurement_class": "rig-measured - register-resident chain-rig issue rates; not library figures and not a silicon ceiling (the rig demonstrably sits below library-level issue - see BATTERY-LOG.md, settlement follow-up, point 2)",
+          "n_cells": 1,
+          "n_units": 2,
+          "stack": [
+            {
+              "clang": null,
+              "date": "2026-12-12",
+              "device": "gfx1201 (RX 9070 XT)",
+              "driver": "in-tree amdgpu",
+              "rocm": "7.2.4"
+            },
+            {
+              "clang": "22.0.0git roc-7.2.4",
+              "date": "2027-01-01",
+              "device": "gfx1201 (RX 9070 XT)",
+              "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+              "rocm": "7.2.4"
+            }
+          ]
+        },
+        {
+          "configs": [
+            "FB1",
+            "best_config"
+          ],
+          "family": "iu8_wmma",
+          "measurement_class": "rig-measured - register-resident chain-rig issue rates; not library figures and not a silicon ceiling (the rig demonstrably sits below library-level issue - see BATTERY-LOG.md, settlement follow-up, point 2)",
+          "n_cells": 1,
+          "n_units": 2,
+          "stack": [
+            {
+              "clang": null,
+              "date": "2026-12-12",
+              "device": "gfx1201 (RX 9070 XT)",
+              "driver": "in-tree amdgpu",
+              "rocm": "7.2.4"
+            },
+            {
+              "clang": "22.0.0git roc-7.2.4",
+              "date": "2027-01-01",
+              "device": "gfx1201 (RX 9070 XT)",
+              "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+              "rocm": "7.2.4"
+            }
+          ]
+        },
+        {
+          "configs": [
+            "sparse settlement"
+          ],
+          "family": "swmmac_2_4_sparse",
+          "measurement_class": "rig-measured - register-resident chain-rig issue rates; not library figures and not a silicon ceiling (the rig demonstrably sits below library-level issue - see BATTERY-LOG.md, settlement follow-up, point 2)",
+          "n_cells": 1,
+          "n_units": 2,
+          "stack": [
+            {
+              "clang": null,
+              "date": "2026-12-12",
+              "device": "gfx1201 (RX 9070 XT)",
+              "driver": "in-tree amdgpu",
+              "rocm": "7.2.4"
+            },
+            {
+              "clang": "22.0.0git roc-7.2.4",
+              "date": "2027-01-01",
+              "device": "gfx1201 (RX 9070 XT)",
+              "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+              "rocm": "7.2.4"
+            }
+          ]
+        },
+        {
+          "configs": [
+            "best_config"
+          ],
+          "family": "f16_wmma",
+          "measurement_class": "rig-measured - register-resident chain-rig issue rates; not library figures and not a silicon ceiling (the rig demonstrably sits below library-level issue - see BATTERY-LOG.md, settlement follow-up, point 2)",
+          "n_cells": 1,
+          "n_units": 2,
+          "stack": [
+            {
+              "clang": null,
+              "date": "2026-12-12",
+              "device": "gfx1201 (RX 9070 XT)",
+              "driver": "in-tree amdgpu",
+              "rocm": "7.2.4"
+            },
+            {
+              "clang": "22.0.0git roc-7.2.4",
+              "date": "2027-01-01",
+              "device": "gfx1201 (RX 9070 XT)",
+              "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+              "rocm": "7.2.4"
+            }
+          ]
+        }
+      ],
+      "missing": [
+        {
+          "item": "live_full_battery",
+          "status": "UNVERIFIED",
+          "why": "fresh full battery run is the owner step"
+        }
+      ],
+      "n_units": 2,
+      "path": "chips/amd/gfx1201",
+      "recommended_plan": {
+        "confirm_subset": [
+          {
+            "family": "iu4_wmma",
+            "id": "confirm-iu4-dense",
+            "why": "dense INT4 WMMA headline rig"
+          },
+          {
+            "family": "iu8_wmma",
+            "id": "confirm-iu8-dense",
+            "why": "dense INT8 WMMA headline rig"
+          },
+          {
+            "family": "f16_wmma",
+            "id": "confirm-f16-dense",
+            "why": "dense FP16 WMMA headline rig"
+          },
+          {
+            "family": "swmmac_2_4_sparse",
+            "id": "confirm-sparse-headlines",
+            "why": "sparse headline rigs"
+          },
+          {
+            "family": "clock_attribution",
+            "id": "confirm-clock-attribution",
+            "why": "sclk stamp and hwmon/PCI/HIP attribution check"
+          }
+        ],
+        "gaps": [],
+        "mode": "gaps_plus_confirm_subset",
+        "rerun_everything": {
+          "available": true,
+          "flag": "--rerun-all",
+          "note": "optional; default recommendation is gaps plus confirmation subset"
+        }
+      },
+      "scheduler_modes": [
+        "--gaps-only",
+        "--confirm-subset",
+        "--rerun-all"
+      ],
+      "stack_versions": [
+        {
+          "clang": null,
+          "date": "2026-12-12",
+          "device": "gfx1201 (RX 9070 XT)",
+          "driver": "in-tree amdgpu",
+          "rocm": "7.2.4"
+        },
+        {
+          "clang": "22.0.0git roc-7.2.4",
+          "date": "2027-01-01",
+          "device": "gfx1201 (RX 9070 XT)",
+          "driver": "in-tree amdgpu (kernel 7.0.0-56-generic)",
+          "rocm": "7.2.4"
+        }
+      ],
+      "units": [
+        "pci_0000_03_00.0_1002_744c",
+        "unit_472da03dae58fa9b"
+      ],
+      "vendor": "amd"
+    },
+    "device_plan": {
+      "boundary": {
+        "adapter": "inventory",
+        "date": "2027-01-02",
+        "device": "adapter:vulkan:vulkan:0",
+        "sclk_stamp": null
+      },
+      "concurrent": false,
+      "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+      "devices": [
+        {
+          "aliases": [
+            "gpu0",
+            "gfx1201",
+            "adapter:vulkan:vulkan:0"
+          ],
+          "cells": [
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "graphics_pipeline",
+              "id": "adapter:vulkan:vulkan:0/graphics_pipeline",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            },
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "frame_time",
+              "id": "adapter:vulkan:vulkan:0/frame_time",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            },
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "ray_tracing",
+              "id": "adapter:vulkan:vulkan:0/ray_tracing",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            },
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "video_codec",
+              "id": "adapter:vulkan:vulkan:0/video_codec",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            },
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "fp64_math",
+              "id": "adapter:vulkan:vulkan:0/fp64_math",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            },
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "memory_model",
+              "id": "adapter:vulkan:vulkan:0/memory_model",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            },
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "rank_flip_block_scale",
+              "id": "adapter:vulkan:vulkan:0/rank_flip_block_scale",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            },
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "floor_ceiling_census",
+              "id": "adapter:vulkan:vulkan:0/floor_ceiling_census",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            },
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "scale_statistics",
+              "id": "adapter:vulkan:vulkan:0/scale_statistics",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            },
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "accumulator_autopsy",
+              "id": "adapter:vulkan:vulkan:0/accumulator_autopsy",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            },
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "lane_schism",
+              "id": "adapter:vulkan:vulkan:0/lane_schism",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            },
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "pick_atlas",
+              "id": "adapter:vulkan:vulkan:0/pick_atlas",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            },
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "role_grading",
+              "id": "adapter:vulkan:vulkan:0/role_grading",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            },
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "pcie_dma",
+              "id": "adapter:vulkan:vulkan:0/pcie_dma",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            },
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "power_transients",
+              "id": "adapter:vulkan:vulkan:0/power_transients",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            },
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "thermals",
+              "id": "adapter:vulkan:vulkan:0/thermals",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            },
+            {
+              "boundary": {
+                "adapter": "inventory",
+                "clang": null,
+                "date": "2027-01-02",
+                "device": null,
+                "driver": null,
+                "firmware": null,
+                "os": "linux",
+                "platform": "linux",
+                "rocm": null,
+                "sclk_stamp": null,
+                "timestamp": "2027-01-02T07:25:48Z",
+                "vendor": null,
+                "vulkan": null
+              },
+              "class": "dgpu",
+              "counting_basis": "tops_v1: instr/s x dense-equivalent MACs x 2",
+              "counting_basis_id": "tops_v1",
+              "device": "adapter:vulkan:vulkan:0",
+              "dry_run": true,
+              "family": "perf_per_watt",
+              "id": "adapter:vulkan:vulkan:0/perf_per_watt",
+              "mac_table": {
+                "f16_wmma": 4096,
+                "iu4_wmma": 8192,
+                "iu8_wmma": 4096,
+                "swmmac_16x16x32": 8192,
+                "swmmac_iu4_16x16x64": 16384
+              },
+              "sclk_stamp": null,
+              "status": "planned"
+            }
+          ],
+          "class": "dgpu",
+          "families": [
+            "graphics_pipeline",
+            "frame_time",
+            "ray_tracing",
+            "video_codec",
+            "fp64_math",
+            "memory_model",
+            "rank_flip_block_scale",
+            "floor_ceiling_census",
+            "scale_statistics",
+            "accumulator_autopsy",
+            "lane_schism",
+            "pick_atlas",
+            "role_grading",
+            "pcie_dma",
+            "power_transients",
+            "thermals",
+            "perf_per_watt"
+          ],
+          "n_families": 17,
+          "stable_id": "adapter:vulkan:vulkan:0",
+          "status": "available",
+          "walls": []
+        }
+      ],
+      "dry_run": true,
+      "generated": "2027-01-02T07:25:48Z",
+      "interference": null,
+      "mode": "device",
+      "n_devices": 1,
+      "sclk_stamp": null,
+      "serial": true,
+      "system": false
+    },
+    "dry_run": true,
+    "dtype_matrix": {
+      "axis": "dtype_matrix",
+      "filter": {
+        "cells_kept": 2771,
+        "cells_removed": 659,
+        "families": [
+          {
+            "family": "packed_simd_math",
+            "layouts": 1,
+            "n_applicable_types": 94,
+            "n_cells": 94,
+            "n_skipped_types": 4,
+            "skipped_types": [
+              "gf2_matrix",
+              "cross_processor_split",
+              "power_state_hold",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "wave_wmma_swmmac",
+            "layouts": 2,
+            "n_applicable_types": 93,
+            "n_cells": 186,
+            "n_skipped_types": 5,
+            "skipped_types": [
+              "gf2_matrix",
+              "cross_processor_split",
+              "power_state_hold",
+              "kivi_kv_asymmetric",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "denormal_ftz",
+            "layouts": 1,
+            "n_applicable_types": 54,
+            "n_cells": 54,
+            "n_skipped_types": 44,
+            "skipped_types": [
+              "int4",
+              "int8",
+              "uint8",
+              "int16",
+              "int32",
+              "uint32",
+              "int64",
+              "avx512_fp16_vector",
+              "cpu_bf16_dot_vector",
+              "cpu_int8_vnni_vector",
+              "amx_tile_int8",
+              "amx_tile_bf16",
+              "uint16",
+              "uint64",
+              "neon_int8_vector",
+              "neon_fp16_vector",
+              "neon_fp32_vector",
+              "neon_fp64_vector",
+              "arm_int8_dot_vector",
+              "arm_bf16_dot_vector",
+              "sve_fp32_vector",
+              "sve_fp64_vector",
+              "sme_za_tile_fp32",
+              "mve_int8_vector",
+              "mve_fp16_vector",
+              "mve_fp32_vector",
+              "ternary",
+              "int2",
+              "int1_binary",
+              "quire_exact_dot",
+              "sparsity_2_4",
+              "sparsity_1_4",
+              "q15_fixed",
+              "q31_fixed",
+              "gf2_matrix",
+              "int128",
+              "uint128",
+              "quat_fp32",
+              "sat_int8",
+              "int256_mod",
+              "cross_processor_split",
+              "power_state_hold",
+              "kivi_kv_asymmetric",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "scale_factor_storage",
+            "layouts": 3,
+            "n_applicable_types": 69,
+            "n_cells": 207,
+            "n_skipped_types": 29,
+            "skipped_types": [
+              "complex_fp16",
+              "complex_fp32",
+              "complex_fp64",
+              "avx512_fp16_vector",
+              "cpu_bf16_dot_vector",
+              "cpu_int8_vnni_vector",
+              "amx_tile_int8",
+              "amx_tile_bf16",
+              "neon_int8_vector",
+              "neon_fp16_vector",
+              "neon_fp32_vector",
+              "neon_fp64_vector",
+              "arm_int8_dot_vector",
+              "arm_bf16_dot_vector",
+              "sve_fp32_vector",
+              "sve_fp64_vector",
+              "sme_za_tile_fp32",
+              "mve_int8_vector",
+              "mve_fp16_vector",
+              "mve_fp32_vector",
+              "quire_exact_dot",
+              "sparsity_2_4",
+              "sparsity_1_4",
+              "gf2_matrix",
+              "complex_int16",
+              "quat_fp32",
+              "cross_processor_split",
+              "power_state_hold",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "asymmetric_zero_point",
+            "layouts": 1,
+            "n_applicable_types": 37,
+            "n_cells": 37,
+            "n_skipped_types": 61,
+            "skipped_types": [
+              "fp64",
+              "fp32",
+              "tf32",
+              "fp16",
+              "bf16",
+              "fp8_e4m3",
+              "fp8_e5m2",
+              "fp4_e2m1",
+              "complex_fp16",
+              "complex_fp32",
+              "complex_fp64",
+              "fp80_x87",
+              "fp128",
+              "decimal32",
+              "decimal64",
+              "decimal128",
+              "avx512_fp16_vector",
+              "cpu_bf16_dot_vector",
+              "cpu_int8_vnni_vector",
+              "amx_tile_int8",
+              "amx_tile_bf16",
+              "fp8_e4m3_fnuz",
+              "fp8_e5m2_fnuz",
+              "fp6_e3m2",
+              "fp6_e2m3",
+              "neon_int8_vector",
+              "neon_fp16_vector",
+              "neon_fp32_vector",
+              "neon_fp64_vector",
+              "fp16_arm_alt",
+              "arm_int8_dot_vector",
+              "arm_bf16_dot_vector",
+              "sve_fp32_vector",
+              "sve_fp64_vector",
+              "sme_za_tile_fp32",
+              "mve_int8_vector",
+              "mve_fp16_vector",
+              "mve_fp32_vector",
+              "split_fp32_bf16",
+              "split_fp64_int8_ozaki",
+              "fp64_double_single",
+              "fp32_double_half",
+              "acc_fp16_in_fp32",
+              "acc_fp16_in_fp16",
+              "quire_exact_dot",
+              "sparsity_2_4",
+              "sparsity_1_4",
+              "posit8",
+              "posit16",
+              "hif8",
+              "gf2_matrix",
+              "complex_int16",
+              "quat_fp32",
+              "fp4_e1m2",
+              "fp8_e3m4",
+              "lns16",
+              "bfp_block32",
+              "bf16_stochastic",
+              "cross_processor_split",
+              "power_state_hold",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "conversion_throughput",
+            "layouts": 1,
+            "n_applicable_types": 95,
+            "n_cells": 95,
+            "n_skipped_types": 3,
+            "skipped_types": [
+              "cross_processor_split",
+              "power_state_hold",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "lds_bank_conflicts",
+            "layouts": 1,
+            "n_applicable_types": 94,
+            "n_cells": 94,
+            "n_skipped_types": 4,
+            "skipped_types": [
+              "gf2_matrix",
+              "cross_processor_split",
+              "power_state_hold",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "grouped_gemm_moe",
+            "layouts": 1,
+            "n_applicable_types": 93,
+            "n_cells": 93,
+            "n_skipped_types": 5,
+            "skipped_types": [
+              "gf2_matrix",
+              "cross_processor_split",
+              "power_state_hold",
+              "kivi_kv_asymmetric",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "launch_overhead_decode",
+            "layouts": 1,
+            "n_applicable_types": 94,
+            "n_cells": 94,
+            "n_skipped_types": 4,
+            "skipped_types": [
+              "gf2_matrix",
+              "cross_processor_split",
+              "power_state_hold",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "reduction_order",
+            "layouts": 1,
+            "n_applicable_types": 94,
+            "n_cells": 94,
+            "n_skipped_types": 4,
+            "skipped_types": [
+              "gf2_matrix",
+              "cross_processor_split",
+              "power_state_hold",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "atomic_throughput",
+            "layouts": 1,
+            "n_applicable_types": 94,
+            "n_cells": 94,
+            "n_skipped_types": 4,
+            "skipped_types": [
+              "gf2_matrix",
+              "cross_processor_split",
+              "power_state_hold",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "shuffle_dpp_reductions",
+            "layouts": 1,
+            "n_applicable_types": 94,
+            "n_cells": 94,
+            "n_skipped_types": 4,
+            "skipped_types": [
+              "gf2_matrix",
+              "cross_processor_split",
+              "power_state_hold",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "cache_hints",
+            "layouts": 3,
+            "n_applicable_types": 95,
+            "n_cells": 285,
+            "n_skipped_types": 3,
+            "skipped_types": [
+              "cross_processor_split",
+              "power_state_hold",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "kv_cache_dtype",
+            "layouts": 2,
+            "n_applicable_types": 94,
+            "n_cells": 188,
+            "n_skipped_types": 4,
+            "skipped_types": [
+              "gf2_matrix",
+              "cross_processor_split",
+              "power_state_hold",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "rounding_mode_matrix",
+            "layouts": 4,
+            "n_applicable_types": 53,
+            "n_cells": 212,
+            "n_skipped_types": 45,
+            "skipped_types": [
+              "int4",
+              "int8",
+              "uint8",
+              "int16",
+              "int32",
+              "uint32",
+              "int64",
+              "avx512_fp16_vector",
+              "cpu_bf16_dot_vector",
+              "cpu_int8_vnni_vector",
+              "amx_tile_int8",
+              "amx_tile_bf16",
+              "uint16",
+              "uint64",
+              "neon_int8_vector",
+              "neon_fp16_vector",
+              "neon_fp32_vector",
+              "neon_fp64_vector",
+              "arm_int8_dot_vector",
+              "arm_bf16_dot_vector",
+              "sve_fp32_vector",
+              "sve_fp64_vector",
+              "sme_za_tile_fp32",
+              "mve_int8_vector",
+              "mve_fp16_vector",
+              "mve_fp32_vector",
+              "ternary",
+              "int2",
+              "int1_binary",
+              "quire_exact_dot",
+              "sparsity_2_4",
+              "sparsity_1_4",
+              "q15_fixed",
+              "q31_fixed",
+              "gf2_matrix",
+              "int128",
+              "uint128",
+              "quat_fp32",
+              "bfp_block32",
+              "sat_int8",
+              "int256_mod",
+              "cross_processor_split",
+              "power_state_hold",
+              "kivi_kv_asymmetric",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "signed_unsigned_dot",
+            "layouts": 1,
+            "n_applicable_types": 36,
+            "n_cells": 36,
+            "n_skipped_types": 62,
+            "skipped_types": [
+              "fp64",
+              "fp32",
+              "tf32",
+              "fp16",
+              "bf16",
+              "fp8_e4m3",
+              "fp8_e5m2",
+              "fp4_e2m1",
+              "complex_fp16",
+              "complex_fp32",
+              "complex_fp64",
+              "fp80_x87",
+              "fp128",
+              "decimal32",
+              "decimal64",
+              "decimal128",
+              "avx512_fp16_vector",
+              "cpu_bf16_dot_vector",
+              "cpu_int8_vnni_vector",
+              "amx_tile_int8",
+              "amx_tile_bf16",
+              "fp8_e4m3_fnuz",
+              "fp8_e5m2_fnuz",
+              "fp6_e3m2",
+              "fp6_e2m3",
+              "neon_int8_vector",
+              "neon_fp16_vector",
+              "neon_fp32_vector",
+              "neon_fp64_vector",
+              "fp16_arm_alt",
+              "arm_int8_dot_vector",
+              "arm_bf16_dot_vector",
+              "sve_fp32_vector",
+              "sve_fp64_vector",
+              "sme_za_tile_fp32",
+              "mve_int8_vector",
+              "mve_fp16_vector",
+              "mve_fp32_vector",
+              "split_fp32_bf16",
+              "split_fp64_int8_ozaki",
+              "fp64_double_single",
+              "fp32_double_half",
+              "acc_fp16_in_fp32",
+              "acc_fp16_in_fp16",
+              "quire_exact_dot",
+              "sparsity_2_4",
+              "sparsity_1_4",
+              "posit8",
+              "posit16",
+              "hif8",
+              "gf2_matrix",
+              "complex_int16",
+              "quat_fp32",
+              "fp4_e1m2",
+              "fp8_e3m4",
+              "lns16",
+              "bfp_block32",
+              "bf16_stochastic",
+              "cross_processor_split",
+              "power_state_hold",
+              "kivi_kv_asymmetric",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "perf_per_watt",
+            "layouts": 1,
+            "n_applicable_types": 93,
+            "n_cells": 93,
+            "n_skipped_types": 5,
+            "skipped_types": [
+              "gf2_matrix",
+              "cross_processor_split",
+              "power_state_hold",
+              "kivi_kv_asymmetric",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "h2d_transfer_rate",
+            "layouts": 1,
+            "n_applicable_types": 95,
+            "n_cells": 95,
+            "n_skipped_types": 3,
+            "skipped_types": [
+              "cross_processor_split",
+              "power_state_hold",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "fma_contraction",
+            "layouts": 1,
+            "n_applicable_types": 35,
+            "n_cells": 35,
+            "n_skipped_types": 63,
+            "skipped_types": [
+              "int4",
+              "int8",
+              "uint8",
+              "int16",
+              "int32",
+              "uint32",
+              "int64",
+              "avx512_fp16_vector",
+              "cpu_bf16_dot_vector",
+              "cpu_int8_vnni_vector",
+              "amx_tile_int8",
+              "amx_tile_bf16",
+              "mxfp8",
+              "mxfp6",
+              "mxfp4",
+              "mxint8",
+              "nvfp4",
+              "uint16",
+              "uint64",
+              "neon_int8_vector",
+              "neon_fp16_vector",
+              "neon_fp32_vector",
+              "neon_fp64_vector",
+              "arm_int8_dot_vector",
+              "arm_bf16_dot_vector",
+              "sve_fp32_vector",
+              "sve_fp64_vector",
+              "sme_za_tile_fp32",
+              "mve_int8_vector",
+              "mve_fp16_vector",
+              "mve_fp32_vector",
+              "ternary",
+              "int2",
+              "int1_binary",
+              "quire_exact_dot",
+              "sparsity_2_4",
+              "sparsity_1_4",
+              "q15_fixed",
+              "q31_fixed",
+              "gf2_matrix",
+              "int128",
+              "uint128",
+              "quat_fp32",
+              "bfp_block32",
+              "sat_int8",
+              "int256_mod",
+              "cross_processor_split",
+              "power_state_hold",
+              "nf4",
+              "gptq",
+              "awq",
+              "exl2",
+              "exl3",
+              "hqq",
+              "smoothquant",
+              "squeezellm",
+              "autoround",
+              "aqlm",
+              "quip_sharp",
+              "qtip",
+              "vptq",
+              "kivi_kv_asymmetric",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "sparsity_2_4_metadata",
+            "layouts": 1,
+            "n_applicable_types": 93,
+            "n_cells": 93,
+            "n_skipped_types": 5,
+            "skipped_types": [
+              "gf2_matrix",
+              "cross_processor_split",
+              "power_state_hold",
+              "kivi_kv_asymmetric",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "output_dtype_matrix",
+            "layouts": 1,
+            "n_applicable_types": 81,
+            "n_cells": 81,
+            "n_skipped_types": 17,
+            "skipped_types": [
+              "gf2_matrix",
+              "cross_processor_split",
+              "power_state_hold",
+              "gptq",
+              "awq",
+              "exl2",
+              "exl3",
+              "hqq",
+              "smoothquant",
+              "squeezellm",
+              "autoround",
+              "aqlm",
+              "quip_sharp",
+              "qtip",
+              "vptq",
+              "kivi_kv_asymmetric",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "quantized_embedding_gather",
+            "layouts": 1,
+            "n_applicable_types": 42,
+            "n_cells": 42,
+            "n_skipped_types": 56,
+            "skipped_types": [
+              "fp64",
+              "tf32",
+              "fp8_e5m2",
+              "fp4_e2m1",
+              "complex_fp16",
+              "complex_fp32",
+              "complex_fp64",
+              "fp80_x87",
+              "fp128",
+              "decimal32",
+              "decimal64",
+              "decimal128",
+              "avx512_fp16_vector",
+              "cpu_bf16_dot_vector",
+              "cpu_int8_vnni_vector",
+              "amx_tile_int8",
+              "amx_tile_bf16",
+              "fp8_e4m3_fnuz",
+              "fp8_e5m2_fnuz",
+              "fp6_e3m2",
+              "fp6_e2m3",
+              "neon_int8_vector",
+              "neon_fp16_vector",
+              "neon_fp32_vector",
+              "neon_fp64_vector",
+              "fp16_arm_alt",
+              "arm_int8_dot_vector",
+              "arm_bf16_dot_vector",
+              "sve_fp32_vector",
+              "sve_fp64_vector",
+              "sme_za_tile_fp32",
+              "mve_int8_vector",
+              "mve_fp16_vector",
+              "mve_fp32_vector",
+              "split_fp32_bf16",
+              "split_fp64_int8_ozaki",
+              "fp64_double_single",
+              "fp32_double_half",
+              "acc_fp16_in_fp32",
+              "acc_fp16_in_fp16",
+              "quire_exact_dot",
+              "sparsity_2_4",
+              "sparsity_1_4",
+              "posit8",
+              "posit16",
+              "hif8",
+              "gf2_matrix",
+              "complex_int16",
+              "quat_fp32",
+              "fp4_e1m2",
+              "fp8_e3m4",
+              "lns16",
+              "bf16_stochastic",
+              "cross_processor_split",
+              "power_state_hold",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "format_switch_cost",
+            "layouts": 1,
+            "n_applicable_types": 95,
+            "n_cells": 95,
+            "n_skipped_types": 3,
+            "skipped_types": [
+              "cross_processor_split",
+              "power_state_hold",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "batch_invariance",
+            "layouts": 1,
+            "n_applicable_types": 93,
+            "n_cells": 93,
+            "n_skipped_types": 5,
+            "skipped_types": [
+              "gf2_matrix",
+              "cross_processor_split",
+              "power_state_hold",
+              "kivi_kv_asymmetric",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "data_dependent_timing",
+            "layouts": 1,
+            "n_applicable_types": 94,
+            "n_cells": 94,
+            "n_skipped_types": 4,
+            "skipped_types": [
+              "gf2_matrix",
+              "cross_processor_split",
+              "power_state_hold",
+              "rotation_incoherence"
+            ]
+          },
+          {
+            "family": "strix_halo_roofline",
+            "layouts": 1,
+            "n_applicable_types": 93,
+            "n_cells": 93,
+            "n_skipped_types": 5,
+            "skipped_types": [
+              "gf2_matrix",
+              "cross_processor_split",
+              "power_state_hold",
+              "kivi_kv_asymmetric",
+              "rotation_incoherence"
+            ]
+          }
+        ],
+        "n_families": 26,
+        "n_types": 98
+      },
+      "n_cells": 2771,
+      "per_dtype": {
+        "acc_fp16_in_fp16": 32,
+        "acc_fp16_in_fp32": 32,
+        "amx_tile_bf16": 23,
+        "amx_tile_int8": 23,
+        "aqlm": 33,
+        "arm_bf16_dot_vector": 23,
+        "arm_int8_dot_vector": 23,
+        "autoround": 33,
+        "avx512_fp16_vector": 23,
+        "awq": 33,
+        "bf16": 33,
+        "bf16_stochastic": 32,
+        "bfp_block32": 28,
+        "complex_fp16": 29,
+        "complex_fp32": 29,
+        "complex_fp64": 29,
+        "complex_int16": 29,
+        "cpu_bf16_dot_vector": 23,
+        "cpu_int8_vnni_vector": 23,
+        "decimal128": 32,
+        "decimal32": 32,
+        "decimal64": 32,
+        "exl2": 33,
+        "exl3": 33,
+        "fp128": 32,
+        "fp16": 33,
+        "fp16_arm_alt": 32,
+        "fp32": 33,
+        "fp32_double_half": 32,
+        "fp4_e1m2": 32,
+        "fp4_e2m1": 32,
+        "fp64": 32,
+        "fp64_double_single": 32,
+        "fp6_e2m3": 32,
+        "fp6_e3m2": 32,
+        "fp80_x87": 32,
+        "fp8_e3m4": 32,
+        "fp8_e4m3": 33,
+        "fp8_e4m3_fnuz": 32,
+        "fp8_e5m2": 32,
+        "fp8_e5m2_fnuz": 32,
+        "gf2_matrix": 6,
+        "gptq": 33,
+        "hif8": 32,
+        "hqq": 33,
+        "int128": 29,
+        "int16": 29,
+        "int1_binary": 29,
+        "int2": 29,
+        "int256_mod": 29,
+        "int32": 29,
+        "int4": 29,
+        "int64": 29,
+        "int8": 29,
+        "kivi_kv_asymmetric": 20,
+        "lns16": 32,
+        "mve_fp16_vector": 23,
+        "mve_fp32_vector": 23,
+        "mve_int8_vector": 23,
+        "mxfp4": 34,
+        "mxfp6": 34,
+        "mxfp8": 34,
+        "mxint8": 34,
+        "neon_fp16_vector": 23,
+        "neon_fp32_vector": 23,
+        "neon_fp64_vector": 23,
+        "neon_int8_vector": 23,
+        "nf4": 34,
+        "nvfp4": 34,
+        "posit16": 32,
+        "posit8": 32,
+        "q15_fixed": 29,
+        "q31_fixed": 29,
+        "qtip": 33,
+        "quat_fp32": 23,
+        "quip_sharp": 33,
+        "quire_exact_dot": 23,
+        "sat_int8": 29,
+        "sme_za_tile_fp32": 23,
+        "smoothquant": 33,
+        "sparsity_1_4": 23,
+        "sparsity_2_4": 23,
+        "split_fp32_bf16": 32,
+        "split_fp64_int8_ozaki": 32,
+        "squeezellm": 33,
+        "sve_fp32_vector": 23,
+        "sve_fp64_vector": 23,
+        "ternary": 29,
+        "tf32": 32,
+        "uint128": 29,
+        "uint16": 29,
+        "uint32": 29,
+        "uint64": 29,
+        "uint8": 29,
+        "vptq": 33
+      },
+      "per_family": {
+        "asymmetric_zero_point": 37,
+        "atomic_throughput": 94,
+        "batch_invariance": 93,
+        "cache_hints": 285,
+        "conversion_throughput": 95,
+        "data_dependent_timing": 94,
+        "denormal_ftz": 54,
+        "fma_contraction": 35,
+        "format_switch_cost": 95,
+        "grouped_gemm_moe": 93,
+        "h2d_transfer_rate": 95,
+        "kv_cache_dtype": 188,
+        "launch_overhead_decode": 94,
+        "lds_bank_conflicts": 94,
+        "output_dtype_matrix": 81,
+        "packed_simd_math": 94,
+        "perf_per_watt": 93,
+        "quantized_embedding_gather": 42,
+        "reduction_order": 94,
+        "rounding_mode_matrix": 212,
+        "scale_factor_storage": 207,
+        "shuffle_dpp_reductions": 94,
+        "signed_unsigned_dot": 36,
+        "sparsity_2_4_metadata": 93,
+        "strix_halo_roofline": 93,
+        "wave_wmma_swmmac": 186
+      },
+      "verification": "UNVERIFIED"
+    },
+    "gemm_filter": {
+      "cells_after": 8904,
+      "cells_before": 10976,
+      "cells_removed": 1904,
+      "layout_duplicates_removed": 168,
+      "n_types": 98,
+      "nongemm_types": [
+        "gf2_matrix",
+        "cross_processor_split",
+        "power_state_hold",
+        "gptq",
+        "awq",
+        "exl2",
+        "exl3",
+        "hqq",
+        "smoothquant",
+        "squeezellm",
+        "autoround",
+        "aqlm",
+        "quip_sharp",
+        "qtip",
+        "vptq",
+        "kivi_kv_asymmetric",
+        "rotation_incoherence"
+      ]
+    },
+    "out": "/home/cory/anychip/full_grid/results/lane-a/plan",
+    "plan_only": true,
+    "questions": {
+      "axis": "question",
+      "gemm_filter": {
+        "cells_after": 8904,
+        "cells_before": 10976,
+        "cells_removed": 1904,
+        "n_gemm_types": 81,
+        "n_nongemm_types": 17,
+        "n_types": 98,
+        "nongemm_types": [
+          "gf2_matrix",
+          "cross_processor_split",
+          "power_state_hold",
+          "gptq",
+          "awq",
+          "exl2",
+          "exl3",
+          "hqq",
+          "smoothquant",
+          "squeezellm",
+          "autoround",
+          "aqlm",
+          "quip_sharp",
+          "qtip",
+          "vptq",
+          "kivi_kv_asymmetric",
+          "rotation_incoherence"
+        ],
+        "per_type_cells": 112
+      },
+      "label": "DERIVED",
+      "n_cells": 526909,
+      "per_format": {
+        "acc_fp16_in_fp16": 312,
+        "acc_fp16_in_fp32": 312,
+        "amx_tile_bf16": 284,
+        "amx_tile_int8": 284,
+        "aqlm": 295,
+        "arm_bf16_dot_vector": 284,
+        "arm_int8_dot_vector": 284,
+        "autoround": 295,
+        "avx512_fp16_vector": 284,
+        "awq": 295,
+        "bf16": 312,
+        "bf16_stochastic": 312,
+        "bfp_block32": 295,
+        "complex_fp16": 312,
+        "complex_fp32": 312,
+        "complex_fp64": 312,
+        "complex_int16": 312,
+        "cpu_bf16_dot_vector": 284,
+        "cpu_int8_vnni_vector": 284,
+        "cross_processor_split": 15,
+        "decimal128": 312,
+        "decimal32": 312,
+        "decimal64": 312,
+        "exl2": 295,
+        "exl3": 295,
+        "fp128": 312,
+        "fp16": 312,
+        "fp16_arm_alt": 312,
+        "fp32": 312,
+        "fp32_double_half": 312,
+        "fp4_e1m2": 312,
+        "fp4_e2m1": 312,
+        "fp64": 312,
+        "fp64_double_single": 312,
+        "fp6_e2m3": 312,
+        "fp6_e3m2": 312,
+        "fp80_x87": 312,
+        "fp8_e3m4": 312,
+        "fp8_e4m3": 316,
+        "fp8_e4m3_fnuz": 312,
+        "fp8_e5m2": 316,
+        "fp8_e5m2_fnuz": 312,
+        "gf2_matrix": 15,
+        "gptq": 295,
+        "hif8": 312,
+        "hqq": 295,
+        "int128": 284,
+        "int16": 284,
+        "int1_binary": 284,
+        "int2": 284,
+        "int256_mod": 284,
+        "int32": 284,
+        "int4": 284,
+        "int64": 284,
+        "int8": 284,
+        "kivi_kv_asymmetric": 284,
+        "lns16": 108,
+        "mve_fp16_vector": 284,
+        "mve_fp32_vector": 284,
+        "mve_int8_vector": 284,
+        "mxfp4": 295,
+        "mxfp6": 295,
+        "mxfp8": 295,
+        "mxint8": 295,
+        "neon_fp16_vector": 284,
+        "neon_fp32_vector": 284,
+        "neon_fp64_vector": 284,
+        "neon_int8_vector": 284,
+        "nf4": 295,
+        "nvfp4": 295,
+        "posit16": 108,
+        "posit8": 108,
+        "power_state_hold": 15,
+        "q15_fixed": 284,
+        "q31_fixed": 284,
+        "qtip": 295,
+        "quat_fp32": 284,
+        "quip_sharp": 295,
+        "quire_exact_dot": 284,
+        "rotation_incoherence": 15,
+        "sat_int8": 284,
+        "sme_za_tile_fp32": 284,
+        "smoothquant": 295,
+        "sparsity_1_4": 284,
+        "sparsity_2_4": 284,
+        "split_fp32_bf16": 312,
+        "split_fp64_int8_ozaki": 312,
+        "squeezellm": 295,
+        "sve_fp32_vector": 284,
+        "sve_fp64_vector": 284,
+        "ternary": 284,
+        "tf32": 312,
+        "uint128": 284,
+        "uint16": 284,
+        "uint32": 284,
+        "uint64": 284,
+        "uint8": 284,
+        "vptq": 295
+      },
+      "source": "derived",
+      "verification": "UNVERIFIED"
+    },
+    "verification": "UNVERIFIED"
+  },
+  "tool": "plan"
+}
++ /home/cory/torch211-venv/bin/python -m live_battery --preflight
+torch: 2.11.0+rocm7.2
+hip: 7.2.26015
+cuda_available: True
+device_count: 3
+devices: AMD Radeon RX 9070 XT, AMD Radeon RX 5700 XT, AMD Ryzen 9 9900X3D 12-Core Processor
+{"cuda_available": true, "device_count": 3, "device_names": ["AMD Radeon RX 9070 XT", "AMD Radeon RX 5700 XT", "AMD Ryzen 9 9900X3D 12-Core Processor"], "hip_version": "7.2.26015", "ok": true, "reason": null, "torch_version": "2.11.0+rocm7.2"}
++ /home/cory/torch211-venv/bin/python -m live_battery --live --catalog planned --device gpu0 --out /home/cory/anychip/full_grid/results/lane-a/run
+/home/cory/torch211-venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+[W102 02:25:57.677669830 collection.cpp:1148] Warning: ROCTracer produced duplicate flow start: 4 (function operator())
+torch: 2.11.0+rocm7.2
+hip: 7.2.26015
+cuda_available: True
+device_count: 3
+devices: AMD Radeon RX 9070 XT, AMD Radeon RX 5700 XT, AMD Ryzen 9 9900X3D 12-Core Processor
+torch: 2.11.0+rocm7.2
+hip: 7.2.26015
+cuda_available: True
+device_count: 3
+devices: AMD Radeon RX 9070 XT, AMD Radeon RX 5700 XT, AMD Ryzen 9 9900X3D 12-Core Processor
+AnyChip battery job battery-20270102T072550Z
+mode: live
+cells: 8904  results written: 17808
+ETA (full run, from pilot cost model): 0.0s (0.0000s simulated/predicted)
+walls recorded: 896  drift-flagged results: 4750
+output: /home/cory/anychip/full_grid/results/lane-a/run
+cost model families: accumulator_autopsy, floor_ceiling_census, lane_schism, pick_atlas, rank_flip_block_scale, role_grading, scale_statistics
+ETA saved to /home/cory/anychip/full_grid/results/lane-a/run/eta.json: 0.0s
+++ find /home/cory/anychip/full_grid/results/lane-a/run -name '*.json'
+++ wc -l
++ N=7
++ echo 'result files: 7'
+result files: 7
++ echo 'CELLS 7'
+CELLS 7

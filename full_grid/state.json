@@ -1,0 +1,30 @@
+{
+ "run_started": "2027-01-02T07:25:25Z",
+ "lanes": {
+  "lane-a-engine-catalog": {
+   "status": "done",
+   "title": "Engine full planned catalog, live on the 9070 XT (stock defaults)",
+   "started": "2027-01-02T07:25:48Z",
+   "rc": 0,
+   "seconds": 68.4,
+   "cells": 7,
+   "finished": "2027-01-02T07:26:56Z"
+  },
+  "lane-b-census-4096": {
+   "status": "done",
+   "title": "Layer-1 census at 4096^3 across torch formats (s1_census_torch, stock defaults)",
+   "started": "2027-01-02T07:26:56Z",
+   "rc": 0,
+   "seconds": 9.1,
+   "cells": null,
+   "finished": "2027-01-02T07:27:06Z"
+  },
+  "lane-c-cache-cliff": {
+   "status": "running",
+   "title": "Infinity Cache cliff timing (s1_cliff_timing)",
+   "started": "2027-01-02T07:27:06Z"
+  }
+ },
+ "cells_done": 7,
+ "heartbeat": "2027-01-02T07:28:18Z"
+}

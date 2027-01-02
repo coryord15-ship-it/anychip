@@ -1,1 +1,44 @@
-{"lanes":[{"cmd":"bash full_grid/lanes/lane-a-engine.sh","id":"lane-a-engine-catalog","title":"Engine full planned catalog, live on the 9070 XT (stock defaults)"},{"cmd":"~/torch211-venv/bin/python full_grid/lanes/s1_census_torch.py","id":"lane-b-census-4096","title":"Layer-1 census at 4096^3 across torch formats (s1_census_torch, stock defaults)"},{"cmd":"~/torch211-venv/bin/python full_grid/lanes/s1_cliff_timing.py","id":"lane-c-cache-cliff","title":"Infinity Cache cliff timing (s1_cliff_timing)"},{"cmd":"~/torch211-venv/bin/python full_grid/lanes/s1_timing_rerun.py","id":"lane-d-timing-rerun","title":"Census timing rerun legs (s1_timing_rerun)"},{"cmd":"~/torch211-venv/bin/python full_grid/lanes/followup_rig.py","id":"lane-e-rig-probes","title":"Rig/ISA probe follow-ups (followup_rig)"},{"cmd":"~/torch211-venv/bin/python full_grid/lanes/followup_rig2.py","id":"lane-f-rig-probes-2","title":"Rig/ISA probe follow-ups, second pass (followup_rig2)"}]}
+{
+ "lanes": [
+  {
+   "cmd": "bash full_grid/lanes/lane-a-engine.sh",
+   "id": "lane-a-engine-catalog",
+   "title": "Engine full planned catalog, live on the 9070 XT (stock defaults)"
+  },
+  {
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/s1_census_torch.py",
+   "id": "lane-b-census-4096",
+   "title": "Layer-1 census at 4096^3 across torch formats (s1_census_torch, stock defaults)"
+  },
+  {
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/s1_cliff_timing.py",
+   "id": "lane-c-cache-cliff",
+   "title": "Infinity Cache cliff timing (s1_cliff_timing)"
+  },
+  {
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/s1_timing_rerun.py",
+   "id": "lane-d-timing-rerun",
+   "title": "Census timing rerun legs (s1_timing_rerun)"
+  },
+  {
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/followup_rig.py",
+   "id": "lane-e-rig-probes",
+   "title": "Rig/ISA probe follow-ups (followup_rig)"
+  },
+  {
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/followup_rig2.py",
+   "id": "lane-f-rig-probes-2",
+   "title": "Rig/ISA probe follow-ups, second pass (followup_rig2)"
+  },
+  {
+   "id": "lane-g-igpu",
+   "title": "iGPU GEMM census (name-asserted device pick)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-g-igpu.py"
+  },
+  {
+   "id": "lane-h-cpu",
+   "title": "CPU (9900X3D) GEMM census - anchor processor",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-h-cpu.py"
+  }
+ ]
+}

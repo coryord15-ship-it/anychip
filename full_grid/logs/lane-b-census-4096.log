@@ -1,0 +1,194 @@
+
+=== lane-b-census-4096 start 2027-01-02T07:26:56Z ===
+[02:26:57] census start; pinning clocks
+[02:26:59] FP64/FP32 rates
+[02:27:02] TF32 probe
+[02:27:02] FP16/BF16 rates
+[02:27:03] FP8 OCP scaled_mm rates
+[02:27:03] FNUZ probes
+[02:27:05] integer probes
+[02:27:05] sub-byte and block-format dtype census
+[02:27:05] memory placement spot checks
+{
+ "boundary": {
+  "device": "RX 9070 XT gfx1201",
+  "rocm": "7.2.4",
+  "stack": "torch 2.11.0+rocm7.2",
+  "date": "2027-01-02 02:26 EST"
+ },
+ "pin_high": "============================ ROCm System Management Interface ============================\n================================= Set Performance Level ==================================\nGPU[0]\t\t: Performa",
+ "clocks_at_start": "  ============================ ROCm System Management Interface ============================ ====================================== Temperature ======================================= GPU[0]\t\t: Temperature (Sensor edge) (C): 39.0 GPU[0]\t\t: Temperature (Sensor junction) (C): 42.0 GPU[0]\t\t: Temperature (Sensor memory) (C): 60.0 GPU[1]\t\t: Temperature (Sensor edge) (C): 30.0 GPU[1]\t\t: Temperature (Sen",
+ "clocks_at_end": "  ============================ ROCm System Management Interface ============================ ====================================== Temperature ======================================= GPU[0]\t\t: Temperature (Sensor edge) (C): 40.0 GPU[0]\t\t: Temperature (Sensor junction) (C): 44.0 GPU[0]\t\t: Temperature (Sensor memory) (C): 61.0 GPU[1]\t\t: Temperature (Sensor edge) (C): 31.0 GPU[1]\t\t: Temperature (Sen",
+ "unpin": "============================ ROCm System Management Interface ============================\n================================= Set Performance Level ==================================\nGPU[0]\t\t: Performa",
+ "formats": {
+  "FP64": {
+   "gemm_4096_ms": 211.69212341308594,
+   "tflops": 0.6492398075851323,
+   "rate_ratio_vs_FP32": 0.051005044345478465
+  },
+  "FP32": {
+   "gemm_4096_ms": 10.79736614227295,
+   "tflops": 12.728933302901572
+  },
+  "TF32": {
+   "flag_bitwise_identical": true,
+   "err_vs_fp64_off": 8.110163657884895e-07,
+   "err_vs_fp64_on": 8.110163657884895e-07,
+   "ms_off": 1.3463330268859863,
+   "ms_on": 1.3386139869689941
+  },
+  "FP16": {
+   "gemm_4096_ms": 1.3486130237579346,
+   "tflops": 101.91133486834042
+  },
+  "BF16": {
+   "gemm_4096_ms": 1.3542540073394775,
+   "tflops": 101.48683535521376
+  },
+  "FP8_E4M3": {
+   "gemm_4096_ms": 0.5780860185623169,
+   "tflops": 237.74827457997802
+  },
+  "FP8_E5M2": {
+   "gemm_4096_ms": 0.581246018409729,
+   "tflops": 236.4557332332851
+  },
+  "FNUZ": {
+   "e4m3fnuz": {
+    "dtype_exists": true,
+    "cpu_cast_readback": [
+     null,
+     null,
+     240.0,
+     0.001953125,
+     0.0009765625,
+     0.0,
+     0.0,
+     0.0,
+     null,
+     null,
+     1.0,
+     -1.0
+    ],
+    "gpu_cast_readback": [
+     null,
+     null,
+     240.0,
+     0.001953125,
+     0.0009765625,
+     0.0,
+     0.0,
+     0.0,
+     null,
+     null,
+     1.0,
+     -1.0
+    ],
+    "cpu_gpu_cast_agree": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "scaled_mm_runs": false,
+    "scaled_mm_error": "CUDA error: HIPBLAS_STATUS_NOT_SUPPORTED when calling `HIPBLAS_STATUS_NOT_SUPPORTED`"
+   },
+   "e5m2fnuz": {
+    "dtype_exists": true,
+    "cpu_cast_readback": [
+     320.0,
+     448.0,
+     256.0,
+     0.001953125,
+     0.0009765625,
+     0.00048828125,
+     0.0,
+     0.0,
+     null,
+     null,
+     1.0,
+     -1.0
+    ],
+    "gpu_cast_readback": [
+     320.0,
+     448.0,
+     256.0,
+     0.001953125,
+     0.0009765625,
+     0.00048828125,
+     0.0,
+     0.0,
+     null,
+     null,
+     1.0,
+     -1.0
+    ],
+    "cpu_gpu_cast_agree": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "scaled_mm_runs": false,
+    "scaled_mm_error": "CUDA error: HIPBLAS_STATUS_NOT_SUPPORTED when calling `HIPBLAS_STATUS_NOT_SUPPORTED`"
+   }
+  },
+  "INT8": {
+   "int_mm_4096_ms": 0.5745660066604614,
+   "tops": 239.20481176885784
+  },
+  "INT32": {
+   "matmul_runs": false,
+   "error": "\"addmm_cuda\" not implemented for 'Int'"
+  },
+  "INT64": {
+   "matmul_runs": false,
+   "error": "\"addmm_cuda\" not implemented for 'Long'"
+  },
+  "INT16": {
+   "matmul_runs": false,
+   "error": "\"addmm_cuda\" not implemented for 'Short'"
+  },
+  "UINT8": {
+   "matmul_runs": false,
+   "error": "\"addmm_cuda\" not implemented for 'Byte'"
+  },
+  "dtype_census": {
+   "float8_e4m3fn": true,
+   "float8_e5m2": true,
+   "float8_e4m3fnuz": true,
+   "float8_e5m2fnuz": true,
+   "float6_e3m2": false,
+   "float6_e2m3": false,
+   "float4_e2m1": false,
+   "mxfp8": false,
+   "mxfp4": false,
+   "nvfp4": false,
+   "torchao_present": false
+  },
+  "memory": {
+   "alloc_256MB_ok": true,
+   "d2d_copy_256MB_ms": 0.9184899926185608,
+   "d2d_copy_GBps": 584.5147103556487,
+   "h2d_pinned_256MB_ms": 9.37397289276123,
+   "h2d_pinned_GBps": 28.636252640253655
+  }
+ }
+}
+[02:27:05] census torch lane complete
