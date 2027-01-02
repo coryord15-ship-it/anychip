@@ -1,0 +1,14 @@
+{
+  "chip_id": "gfx1201",
+  "inventory": {
+    "arch": "gfx1201",
+    "class": "other",
+    "family": "rdna4"
+  },
+  "inventory_stable_id_hash": "sha256:6bca3d8639f5a7b95e3e12e72b7569555dc32c7c1192beaacae1a6b41f05af28",
+  "note": "Unit folder created by chip init. Public unit_id is random/anonymized. Measurement records land here.",
+  "settings_id": null,
+  "unit_folder": "unit_c977798489661b4c",
+  "unit_id": "unit_c977798489661b4c",
+  "vendor": "amd"
+}
