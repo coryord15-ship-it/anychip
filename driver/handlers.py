@@ -639,7 +639,7 @@ def handle_compare(args=None):
         return _err("compare", "chip_id required", args, code="missing_chip")
     try:
         result = compare_chip(
-            chip_id or "fixture", fixture=fixture)
+            chip_id or "fixture", fixture=fixture, root=args.get("root"))
     except (KeyError, ValueError, OSError) as exc:
         return _err("compare", str(exc), args, code="unknown_chip")
     result = dict(result)
