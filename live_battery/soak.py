@@ -37,6 +37,8 @@ def question_cells():
             "kind": "question",
             "question_id": question.get("id"),
             "tag": question.get("tag"),
+            "text": question.get("text"),
+            "applicability": question.get("applicability"),
             "family": question.get("family"),
             "processor": "gfx1201",
             "format": "fp16",
@@ -113,7 +115,16 @@ def executor_todo(queue):
     for cell in queue:
         if cell.get("kind") != "question":
             continue
-        if executor_for({"tag": cell.get("tag")}):
+        from live_battery.executors import device_spec
+        tag = cell.get("tag")
+        if tag in ("FLOATSPEC", "HOME"):
+            continue
+        if executor_for({"tag": tag}) and device_spec({
+            "id": cell.get("question_id"),
+            "tag": tag,
+            "text": cell.get("text"),
+            "applicability": cell.get("applicability"),
+        }):
             continue
         tag = cell.get("tag") or "untagged"
         counts[tag] = counts.get(tag, 0) + 1
@@ -163,8 +174,12 @@ def run_cell(cell, *, runner=None):
         }
         outcome = dict(runner.run(spec, size=32, reps=5, stage=2))
         outcome["cell_id"] = cell["id"]
-        if outcome.get("status") == "ok":
+        if outcome.get("status") == "ok" and outcome.get("run_path") == "emulated" and outcome.get("verified"):
+            outcome["coverage_status"] = "emulated"
+        elif outcome.get("status") == "ok":
             outcome["coverage_status"] = "measured"
+            outcome["device_run"] = True
+            outcome["device_cell_id"] = cell["id"]
         elif outcome.get("status") in ("needs-emulation", "not-applicable"):
             outcome["coverage_status"] = outcome.get("status")
         else:
@@ -267,11 +282,16 @@ def soak_cycle(out_dir, queue, *, runner=None, max_cells=None, hwmon=None,
         f"# Soak cycle {cycle}",
         "",
         f"Coverage: {report['covered']} / {report['planned']} ({report['percent']:.2f}%)",
+        "Coverage counts only measured cells and verified emulated cells.",
+        f"computed: {report['status_counts'].get('computed', 0)}",
+        f"needs-executor: {report['status_counts'].get('needs-executor', 0)}",
+        f"needs-emulation: {report['status_counts'].get('needs-emulation', 0)}",
         f"Status counts: {json.dumps(report['status_counts'], sort_keys=True)}",
         f"Executor todo: {todo['n_questions']}",
         "",
-        "Coverage is the share of the planned processor x format x input x backend grid",
-        "that reached a terminal status. Uncovered combinations run first.",
+        "Coverage is the share of the planned grid that was measured or verified emulated.",
+        "Computed, needs-executor, and needs-emulation are reported separately.",
+        "Uncovered combinations run first.",
         "This run does not post.",
         "",
     ]
@@ -304,7 +324,11 @@ def side_by_side(rows):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="anychip soak")
-    parser.add_argument("--out", default="results/soak")
+    parser.add_argument(
+        "--out",
+        default=str(Path.home() / ".anychip" / "soak"),
+        help="output directory; default is ~/.anychip/soak, outside the repo",
+    )
     parser.add_argument("--max-cells", type=int, default=None)
     parser.add_argument(
         "--formats", default=None,

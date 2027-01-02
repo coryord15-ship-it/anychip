@@ -42,11 +42,13 @@ BACKENDS = (
 TERMINAL = (
     "measured",
     "emulated",
+    "computed",
     "needs-emulation",
     "needs-executor",
     "not-applicable",
     "wall",
 )
+COVERED = ("measured", "emulated")
 
 GPU_BACKENDS = frozenset({
     "torch", "hipblaslt", "rocblas", "triton", "vulkan-radv", "ggml", "cublas",
@@ -171,18 +173,17 @@ def coverage(planned, results):
     for cell in planned:
         row = by_id.get(cell["id"]) or {}
         status = row.get("coverage_status") or row.get("status")
-        if status == "ok":
-            status = "measured"
         if status not in TERMINAL:
             status = None
         else:
-            covered += 1
             status_counts[status] += 1
+            if status in COVERED:
+                covered += 1
         for axis in axes:
             key = cell.get(axis)
             bucket = axes[axis].setdefault(key, {"planned": 0, "covered": 0})
             bucket["planned"] += 1
-            if status:
+            if status in COVERED:
                 bucket["covered"] += 1
     total = len(planned)
     breakdown = {}
