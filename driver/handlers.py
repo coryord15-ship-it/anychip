@@ -348,6 +348,12 @@ def handle_run(args=None):
         argv.extend(["--device", str(args["device"])])
     if args.get("fixtures"):
         argv.extend(["--fixtures", str(args["fixtures"])])
+    if args.get("quick"):
+        argv.append("--quick")
+    if args.get("max_cells") is not None:
+        argv.extend(["--max-cells", str(int(args["max_cells"]))])
+    if args.get("formats"):
+        argv.extend(["--formats", str(args["formats"])])
     sink = io.StringIO()
     with redirect_stdout(sink), redirect_stderr(sink):
         rc = bs.main(argv)
@@ -355,27 +361,51 @@ def handle_run(args=None):
         return _err("run", f"scheduler exited {rc}: {sink.getvalue()}", args,
                     code="run_failed")
     out_path = Path(out)
+    from live_battery.hygiene import redact_obj, redact_text
     result = {
         "catalog": catalog,
-        "out": str(out_path),
+        "out": redact_text(str(out_path)),
         "dry_run": dry_run,
         "live": not dry_run,
         "verification": "UNVERIFIED",
     }
+    summary_path = out_path / "summary.json"
+    if summary_path.is_file():
+        result["summary"] = json.loads(summary_path.read_text(encoding="utf-8"))
+        result["stage"] = result["summary"].get("stage")
+        result["counts"] = result["summary"].get("counts")
+        result["duration_s"] = result["summary"].get("duration_s")
+        result["power_samples"] = result["summary"].get("power_samples")
     for name in ("plan.json", "eta.json", "stage0.json", "device-plan.json"):
         path = out_path / name
-        if path.is_file():
+        if path.is_file() and name != "stage0.json":
             result[name.replace(".json", "").replace("-", "_")] = json.loads(
                 path.read_text(encoding="utf-8"))
+        elif path.is_file():
+            stage0 = json.loads(path.read_text(encoding="utf-8"))
+            # Keep stage 0 compact: drop per-format census bodies from
+            # the CLI envelope; the file on disk still has the probe.
+            result["stage0"] = {
+                "job_id": stage0.get("job_id"),
+                "dry_run": stage0.get("dry_run"),
+                "validity": stage0.get("validity"),
+                "census_source": (stage0.get("census") or {}).get(
+                    "profile_sources"),
+            }
     results_path = out_path / "results.jsonl"
     if results_path.is_file():
-        rows = []
+        n_results = 0
+        n_walls = 0
         for line in results_path.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                rows.append(json.loads(line))
-        result["n_results"] = len(rows)
-        result["n_walls"] = sum(1 for r in rows if r.get("status") == "wall")
-    return _ok("run", result, args, dry_run=dry_run)
+            if not line.strip():
+                continue
+            n_results += 1
+            row = json.loads(line)
+            if row.get("status") == "wall":
+                n_walls += 1
+        result["n_results"] = n_results
+        result["n_walls"] = n_walls
+    return _ok("run", redact_obj(result), args, dry_run=dry_run)
 
 
 def handle_report(args=None):

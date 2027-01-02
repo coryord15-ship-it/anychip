@@ -57,7 +57,9 @@ anychip fixpack --list --json
 Live (owner hardware only):
 
 ```bash
-anychip run --live --catalog planned --out /tmp/anychip-live
+~/gpu-venv/bin/python -m live_battery --live --catalog planned --device gpu0 --out /tmp/anychip-live
+# stage-0 only:
+anychip run --live --catalog planned --device gpu0 --quick --out /tmp/anychip-stage0
 # destructive hang tests, after a human types the code from:
 anychip confirm --action destructive
 anychip platform-probes live --family error_recovery --allow-destructive \

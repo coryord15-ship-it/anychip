@@ -1,0 +1,305 @@
+"""Torch GEMM runner. Lazy torch import; missing device is a wall."""
+from __future__ import annotations
+
+import statistics
+import time
+
+NATIVE_FLOAT = ("fp32", "fp16", "bf16", "fp64")
+NATIVE_INT8 = ("int8",)
+NATIVE_FP8 = ("fp8_e4m3", "fp8_e5m2")
+WARMUP_ITERS = 3
+NO_TORCH = "no torch device"
+
+
+def summarize_reps(times):
+    times = [float(t) for t in times]
+    if not times:
+        return {"median_s": None, "min_s": None, "max_s": None, "reps": []}
+    return {
+        "median_s": statistics.median(times),
+        "min_s": min(times),
+        "max_s": max(times),
+        "reps": times,
+    }
+
+
+def throughput(size, elapsed_s, *, integer=False):
+    """TFLOP/s or TOP/s from 2*M*N*K ops on a cube of edge `size`."""
+    if not elapsed_s or elapsed_s <= 0:
+        return None
+    ops = 2.0 * float(size) * float(size) * float(size)
+    rate = ops / float(elapsed_s) / 1e12
+    return {"value": rate, "unit": "TOP/s" if integer else "TFLOP/s"}
+
+
+def import_torch():
+    try:
+        import torch
+        return torch
+    except Exception:
+        return None
+
+
+def torch_device_ready(torch, index=0):
+    if torch is None:
+        return False, NO_TORCH
+    cuda = getattr(torch, "cuda", None)
+    if cuda is None or not cuda.is_available():
+        return False, NO_TORCH
+    try:
+        count = int(cuda.device_count())
+    except Exception:
+        return False, NO_TORCH
+    if count <= 0 or index >= count:
+        return False, NO_TORCH
+    return True, None
+
+
+def _dtype_for(torch, fmt):
+    mapping = {
+        "fp32": getattr(torch, "float32", None),
+        "fp16": getattr(torch, "float16", None),
+        "bf16": getattr(torch, "bfloat16", None),
+        "fp64": getattr(torch, "float64", None),
+        "int8": getattr(torch, "int8", None),
+        "fp8_e4m3": getattr(torch, "float8_e4m3fn", None),
+        "fp8_e5m2": getattr(torch, "float8_e5m2", None),
+    }
+    return mapping.get(fmt)
+
+
+def _apply_layout(a, b, layout):
+    """Return transposed views. Do not call contiguous(): that would
+    materialize NN storage and hide the layout from the GEMM.
+    """
+    layout = (layout or "NN").upper()
+    if layout in ("TN", "TT"):
+        a = a.transpose(0, 1)
+    if layout in ("NT", "TT"):
+        b = b.transpose(0, 1)
+    return a, b
+
+
+def _sync(torch):
+    if getattr(torch, "cuda", None) is not None and torch.cuda.is_available():
+        torch.cuda.synchronize()
+
+
+def _time_op(torch, fn):
+    cuda = getattr(torch, "cuda", None)
+    if cuda is not None and cuda.is_available() and hasattr(cuda, "Event"):
+        start = cuda.Event(enable_timing=True)
+        end = cuda.Event(enable_timing=True)
+        start.record()
+        fn()
+        end.record()
+        end.synchronize()
+        return float(start.elapsed_time(end)) / 1000.0
+    _sync(torch)
+    t0 = time.perf_counter()
+    fn()
+    _sync(torch)
+    return time.perf_counter() - t0
+
+
+class TorchLiveRunner:
+    """Run planned GEMM cells on one torch device."""
+
+    def __init__(self, *, torch_mod=None, device_index=0, device_info=None,
+                 sampler=None, census=None):
+        self.torch = torch_mod if torch_mod is not None else import_torch()
+        self.device_index = int(device_index or 0)
+        self.device_info = dict(device_info or {})
+        self.sampler = sampler
+        self.census = census or {}
+        self.ready, self.ready_reason = torch_device_ready(
+            self.torch, self.device_index)
+        self.device_name = None
+        self.gfx_id = self.device_info.get("alias_arch")
+        if self.ready:
+            try:
+                props = self.torch.cuda.get_device_properties(self.device_index)
+                self.device_name = getattr(props, "name", None)
+                gfx = getattr(props, "gcnArchName", None) or getattr(
+                    props, "gfx_arch", None)
+                if gfx:
+                    self.gfx_id = str(gfx).split(":")[0]
+            except Exception:
+                self.device_name = self.device_info.get("name")
+
+    def setup_cost(self, cell, group_fields):
+        return 0.0
+
+    def _wall(self, reason):
+        return {
+            "status": "wall",
+            "elapsed_s": 0.0,
+            "setup_s": 0.0,
+            "metric": None,
+            "wall_reason": reason,
+            "simulated": False,
+            "device_name": self.device_name,
+            "gfx_id": self.gfx_id,
+        }
+
+    def _needs_emulation(self, reason=None):
+        return {
+            "status": "needs-emulation",
+            "elapsed_s": 0.0,
+            "setup_s": 0.0,
+            "metric": None,
+            "wall_reason": reason or (
+                "no native path and no verified emulation yet"),
+            "run_path": "needs-emulation",
+            "simulated": False,
+            "device_name": self.device_name,
+            "gfx_id": self.gfx_id,
+        }
+
+    def _make_inputs(self, fmt, size, layout, *, compute_fmt=None):
+        torch = self.torch
+        use = compute_fmt or fmt
+        dtype = _dtype_for(torch, use)
+        device = f"cuda:{self.device_index}"
+        if fmt in NATIVE_INT8 and compute_fmt is None:
+            a = torch.randint(-8, 8, (size, size), dtype=dtype, device=device)
+            b = torch.randint(-8, 8, (size, size), dtype=dtype, device=device)
+        elif fmt in NATIVE_FP8 and compute_fmt is None:
+            a = torch.randn(size, size, device=device, dtype=torch.float16).to(dtype)
+            b = torch.randn(size, size, device=device, dtype=torch.float16).to(dtype)
+        else:
+            a = torch.randn(size, size, device=device, dtype=dtype or torch.float32)
+            b = torch.randn(size, size, device=device, dtype=dtype or torch.float32)
+        return _apply_layout(a, b, layout)
+
+    def _matmul(self, fmt, a, b):
+        torch = self.torch
+        if fmt in NATIVE_INT8:
+            if not hasattr(torch, "_int_mm"):
+                raise RuntimeError("torch._int_mm is not available")
+            return torch._int_mm(a, b)
+        if fmt in NATIVE_FP8:
+            if not hasattr(torch, "_scaled_mm"):
+                raise RuntimeError("torch._scaled_mm is not available")
+            scale = torch.tensor(1.0, device=a.device, dtype=torch.float32)
+            return torch._scaled_mm(a, b, scale_a=scale, scale_b=scale,
+                                    out_dtype=torch.float16)
+        return torch.matmul(a, b)
+
+    def _try_native(self, fmt, size=32):
+        if fmt in NATIVE_FLOAT:
+            a, b = self._make_inputs(fmt, size, "NN")
+            self._matmul(fmt, a, b)
+            _sync(self.torch)
+            return True
+        if fmt in NATIVE_INT8 + NATIVE_FP8:
+            a, b = self._make_inputs(fmt, size, "NN")
+            self._matmul(fmt, a, b)
+            _sync(self.torch)
+            return True
+        return False
+
+    def _try_emulated(self, fmt, size=32):
+        # Real upcast path: build the storage dtype when torch has it,
+        # otherwise build fp32, then compute in fp32.
+        storage = fmt if _dtype_for(self.torch, fmt) is not None else "fp32"
+        a, b = self._make_inputs(fmt, size, "NN", compute_fmt="fp32")
+        if storage != "fp32" and _dtype_for(self.torch, storage) is not None:
+            a = a.to(_dtype_for(self.torch, storage)).to(self.torch.float32)
+            b = b.to(_dtype_for(self.torch, storage)).to(self.torch.float32)
+        self.torch.matmul(a, b)
+        _sync(self.torch)
+        return True
+
+    def path_for(self, fmt):
+        cached = (self.census.get("formats") or {}).get(fmt)
+        if cached:
+            return cached.get("run_path"), cached.get("reason")
+        if not self.ready:
+            return "wall", self.ready_reason or NO_TORCH
+        try:
+            if self._try_native(fmt):
+                return "native", None
+        except Exception as exc:
+            native_reason = str(exc)
+        else:
+            native_reason = f"torch has no native GEMM for {fmt}"
+        # Unverified upcast is not a measured emulation. Those formats
+        # stay on the emulation to-do list until a verified path exists.
+        return "needs-emulation", "no native path and no verified emulation yet"
+
+    def run(self, cell, *, size, reps, stage):
+        if not self.ready:
+            return self._wall(self.ready_reason or NO_TORCH)
+        family = cell.get("family")
+        fmt = cell.get("format")
+        # Planned GEMM families and the fp16 sentinel are measurable.
+        gemm_families = {
+            "rank_flip_block_scale", "floor_ceiling_census", "scale_statistics",
+            "accumulator_autopsy", "lane_schism", "pick_atlas", "role_grading",
+            "sentinel", "sentinel_set",
+        }
+        if family not in gemm_families:
+            return self._wall(
+                f"no live harness for non-GEMM cell type {family}")
+        path, reason = self.path_for(fmt)
+        if path == "wall":
+            return self._wall(reason or NO_TORCH)
+        if path in ("unsupported", "needs-emulation"):
+            return self._needs_emulation(reason)
+
+        torch = self.torch
+        setup_t0 = time.perf_counter()
+        compute_fmt = "fp32" if path == "emulated" else fmt
+        a, b = self._make_inputs(fmt, int(size), cell.get("layout"),
+                                 compute_fmt=compute_fmt if path == "emulated" else None)
+        if path == "emulated":
+            a = a.to(torch.float32)
+            b = b.to(torch.float32)
+        setup_s = time.perf_counter() - setup_t0
+
+        def op():
+            if path == "emulated":
+                return torch.matmul(a, b)
+            return self._matmul(fmt, a, b)
+
+        for _ in range(WARMUP_ITERS):
+            op()
+        _sync(torch)
+
+        times = []
+        cell_t0 = time.time()
+        sampler_t0 = None
+        if self.sampler and self.sampler.started is not None:
+            sampler_t0 = cell_t0 - self.sampler.started
+        for _ in range(max(1, int(reps))):
+            times.append(_time_op(torch, op))
+        stats = summarize_reps(times)
+        elapsed = stats["median_s"] or 0.0
+        integer = fmt in NATIVE_INT8 and path == "native"
+        rate = throughput(int(size), elapsed, integer=integer)
+        power = None
+        if self.sampler and sampler_t0 is not None:
+            power = self.sampler.average_power(
+                sampler_t0, time.time() - self.sampler.started)
+        metric = None if rate is None else rate["value"]
+        return {
+            "status": "ok",
+            "elapsed_s": elapsed,
+            "setup_s": setup_s,
+            "metric": metric,
+            "metric_unit": None if rate is None else rate["unit"],
+            "elapsed_reps_s": stats["reps"],
+            "elapsed_median_s": stats["median_s"],
+            "elapsed_min_s": stats["min_s"],
+            "elapsed_max_s": stats["max_s"],
+            "run_path": path,
+            "emulation": reason if path == "emulated" else None,
+            "power_w_avg": power,
+            "wall_reason": None,
+            "simulated": False,
+            "device_name": self.device_name,
+            "gfx_id": self.gfx_id,
+            "warmup": WARMUP_ITERS,
+            "stage": stage,
+        }

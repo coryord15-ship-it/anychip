@@ -86,8 +86,8 @@ SUBSTRATE_FORMATS = frozenset({
 ANCHOR_FORMATS = frozenset({"fp16", "bf16", "fp32", "fp64", "tf32", "int8"})
 
 # Result statuses. BLOCKED is intentionally absent.
-RESULT_STATUSES = ("ok", "wall", "crash", "hang", "timeout")
-RUN_PATHS = ("native", "built", "emulated")
+RESULT_STATUSES = ("ok", "wall", "crash", "hang", "timeout", "needs-emulation")
+RUN_PATHS = ("native", "built", "emulated", "needs-emulation")
 
 DEFAULT_SENTINEL_EVERY = 25
 DEFAULT_DRIFT_THRESHOLD = 0.15
@@ -875,11 +875,19 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
                 drift_threshold=DEFAULT_DRIFT_THRESHOLD,
                 group_fields=DEFAULT_GROUP_BY, resume=False,
                 plan_only=False, runner=None, anomalies=None,
-                stop_after=None, job_id=None, sentinel_set=False):
+                stop_after=None, job_id=None, sentinel_set=False,
+                device_record=None, pin=None, quick=False,
+                max_cells=None, formats=None, sampler=None,
+                torch_report=None):
     store = ResultStore(out_dir)
     job_id = job_id or f"battery-{utc_now().replace(':', '').replace('-', '')}"
     stack = load_stack_defaults()
-    device = "dry-run-fake" if dry_run else stack.get("device") or "unknown"
+    device = "dry-run-fake" if dry_run else (
+        (device_record or {}).get("stable_id")
+        or (pin or {}).get("inventory_id")
+        or stack.get("device") or "unknown")
+    started = __import__("time").time()
+    torch_report = torch_report or {}
 
     if catalog == "planned":
         cells = planned_catalog(anomalies=anomalies)
@@ -899,6 +907,14 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
     else:
         raise ValueError(f"unknown catalog {catalog!r}")
 
+    if formats:
+        wanted = {str(f).strip() for f in formats if str(f).strip()}
+        cells = [c for c in cells if c.get("format") in wanted]
+    if max_cells is not None:
+        cells = cells[: max(0, int(max_cells))]
+        if stop_after is None:
+            stop_after = int(max_cells)
+
     if dry_run:
         validity = fake_validity()
         census = fake_census(cells)
@@ -906,9 +922,19 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
             runner = FakeRunner()
     else:
         validity = read_validity_live()
-        census = census_from_profiles()
         if runner is None:
-            runner = LiveRunner()
+            from live_battery.census import probe_device_census
+            from live_battery.runner import TorchLiveRunner
+            runner = TorchLiveRunner(
+                device_index=int((pin or {}).get("torch_index") or 0),
+                device_info=pin or {},
+                sampler=sampler,
+            )
+            census = probe_device_census(
+                runner, formats=sorted({c["format"] for c in cells}))
+            runner.census = census
+        else:
+            census = getattr(runner, "census", None) or census_from_profiles()
 
     for cell in cells:
         cell["run_path"] = assign_run_path(cell["format"], census)
@@ -981,13 +1007,24 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
             "size": size,
             "reps": reps,
             "metric": outcome.get("metric"),
+            "metric_unit": outcome.get("metric_unit"),
             "wall_reason": outcome.get("wall_reason"),
             "drift_flagged": bool(drift_active),
             "seed": seed,
             "group": group_key(cell, group_fields),
             "simulated": bool(outcome.get("simulated")),
+            "device_name": outcome.get("device_name"),
+            "gfx_id": outcome.get("gfx_id"),
+            "elapsed_reps_s": outcome.get("elapsed_reps_s"),
+            "elapsed_median_s": outcome.get("elapsed_median_s"),
+            "elapsed_min_s": outcome.get("elapsed_min_s"),
+            "elapsed_max_s": outcome.get("elapsed_max_s"),
+            "power_w_avg": outcome.get("power_w_avg"),
+            "emulation": outcome.get("emulation"),
             "boundary": boundary_fields(cell, job_id, device, stack),
         }
+        if outcome.get("run_path"):
+            row["run_path"] = outcome.get("run_path")
         if row["status"] not in RESULT_STATUSES:
             raise RuntimeError(f"illegal result status {row['status']!r}")
         store.append(row)
@@ -1063,6 +1100,12 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
     # Baseline sentinel before any battery cell, then every N cells.
     maybe_sentinel(0, force=True)
 
+    if quick:
+        return _finish_run(
+            store, job_id, cells, {"families": {}}, {}, dry_run, runner,
+            sampler, started, device, True, stopped=False,
+            torch_report=torch_report)
+
     # Optional: the 9-item stack-upgrade set runs first on a new stack.
     if sentinel_set:
         for cell in stack_sentinels:
@@ -1094,7 +1137,9 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
     store.write_json(store.eta_path, eta)
 
     if stopped:
-        return _summary(store, job_id, cells, model, eta, dry_run, stopped=True)
+        return _finish_run(
+            store, job_id, cells, model, eta, dry_run, runner, sampler,
+            started, device, quick, stopped=True, torch_report=torch_report)
 
     # Re-plan stage 2/3 now that the cost model exists.
     plan = plan_battery(cells, seed=seed, group_fields=group_fields,
@@ -1122,18 +1167,65 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
         size_fn=lambda c: c["size"],
         reps_fn=lambda c: c["full_reps"])
     if stopped:
-        return _summary(store, job_id, cells, model, eta, dry_run, stopped=True)
+        return _finish_run(
+            store, job_id, cells, model, eta, dry_run, runner, sampler,
+            started, device, quick, stopped=True, torch_report=torch_report)
 
     _, stopped = run_stage(
         3, plan["stage3"],
         size_fn=lambda c: c["size"],
         reps_fn=lambda c: c["full_reps"])
-    return _summary(store, job_id, cells, model, eta, dry_run, stopped=stopped)
+    return _finish_run(
+        store, job_id, cells, model, eta, dry_run, runner, sampler,
+        started, device, quick, stopped=stopped, torch_report=torch_report)
+
+
+def _finish_run(store, job_id, cells, model, eta, dry_run, runner, sampler,
+                started, device, quick, stopped=False, torch_report=None):
+    summary = _summary(
+        store, job_id, cells, model, eta, dry_run, stopped=stopped)
+    summary["stage"] = "stage-0" if quick else (
+        "dry-run" if dry_run else "full")
+    summary["quick"] = bool(quick)
+    summary["duration_s"] = round(__import__("time").time() - started, 4)
+    summary["device"] = device
+    summary["device_name"] = getattr(runner, "device_name", None)
+    summary["gfx_id"] = getattr(runner, "gfx_id", None)
+    torch_report = torch_report or {}
+    summary["torch_version"] = torch_report.get("torch_version")
+    summary["hip_version"] = torch_report.get("hip_version")
+    if not summary.get("device_name"):
+        names = torch_report.get("device_names") or []
+        summary["device_name"] = names[0] if names else None
+    if sampler is not None:
+        series = sampler.stop()
+        summary["power_samples"] = series.get("n") or 0
+        if series.get("power_unavailable"):
+            summary["power_unavailable"] = series.get("power_unavailable")
+        store.write_json(os.path.join(store.out_dir, "power.json"), series)
+    else:
+        summary["power_samples"] = 0
+    _write_live_artifacts(store, summary)
+    return summary
+
+
+def _write_live_artifacts(store, summary):
+    from live_battery.hygiene import write_submission_artifacts
+    rows = store.load_results()
+    write_submission_artifacts(store.out_dir, summary, rows)
 
 
 def _summary(store, job_id, cells, model, eta, dry_run, stopped=False):
     rows = store.load_results()
     cell_rows = [r for r in rows if r.get("kind") == "cell"]
+    measured = sum(
+        1 for r in cell_rows
+        if r.get("status") == "ok" and r.get("run_path") != "emulated")
+    emulated = sum(
+        1 for r in cell_rows
+        if r.get("status") == "ok" and r.get("run_path") == "emulated")
+    skipped = sum(1 for r in cell_rows if r.get("status") == "needs-emulation")
+    walls = sum(1 for r in cell_rows if r.get("status") == "wall")
     return {
         "job_id": job_id,
         "dry_run": dry_run,
@@ -1144,7 +1236,12 @@ def _summary(store, job_id, cells, model, eta, dry_run, stopped=False):
         "model": model,
         "out_dir": store.out_dir,
         "drift_flagged": sum(1 for r in cell_rows if r.get("drift_flagged")),
-        "walls": sum(1 for r in cell_rows if r.get("status") == "wall"),
+        "walls": walls,
+        "measured": measured,
+        "emulated": emulated,
+        "skipped": skipped,
+        "needs_emulation": skipped,
+        "stage": "dry-run" if dry_run else "full",
     }
 
 
@@ -1217,6 +1314,12 @@ def main(argv=None):
                     help="write Stage 0 + the staged plan, do not run cells")
     ap.add_argument("--stop-after", type=int, default=None,
                     help="stop after N newly run cells (resume testing)")
+    ap.add_argument("--quick", action="store_true",
+                    help="stage-0 only: validity, selected-device census, no full grid")
+    ap.add_argument("--max-cells", type=int, default=None,
+                    help="limit the catalog to the first N cells")
+    ap.add_argument("--formats", default=None,
+                    help="comma-separated format names to keep")
     ap.add_argument("--job-id", default=None)
     ap.add_argument("--cpu-probes", action="store_true",
                     help="order and run Phase 7 CPU probe families")
@@ -1293,7 +1396,11 @@ def main(argv=None):
             print(f"coverage mode {mode}: {len(cells)} planned cells for {chip_id}")
         return 0
 
-    if args.device or args.device_class or args.system:
+    # Dry-run --device still writes a device plan. Live --device pins
+    # the chosen GPU and continues into the battery.
+    live_one_device = bool(args.live and args.device and not args.device_class
+                           and not args.system)
+    if (args.device or args.device_class or args.system) and not live_one_device:
         from inventory.collect import collect_inventory, write_inventory
         from inventory.run import plan_runs
         from inventory.select import resolve_selection
@@ -1449,11 +1556,30 @@ def main(argv=None):
         catalog = "gpu-probes"
     if args.platform_probes:
         catalog = "platform-probes"
-    if not dry_run and not _gpu_present():
-        print("battery_scheduler: no GPU on this machine. "
-              "Re-run with --dry-run for the simulated battery.",
-              file=sys.stderr)
-        return 2
+    pin = None
+    device_record = None
+    sampler = None
+    if not dry_run:
+        from live_battery.device import pin_selected_device, resolve_run_device
+        from live_battery.sampler import PowerSampler
+        try:
+            device_record = resolve_run_device(
+                args.device, fixtures=args.fixtures)
+        except ValueError as exc:
+            print(f"battery_scheduler: {exc}", file=sys.stderr)
+            return 2
+        pin = pin_selected_device(device_record)
+        if not args.plan_only:
+            sampler = PowerSampler(pci=(device_record or {}).get("pci")).start()
+        from live_battery.preflight import format_preflight, probe_torch
+        torch_report = probe_torch()
+        sys.stdout.write(format_preflight(torch_report))
+        if not torch_report.get("ok"):
+            if sampler is not None:
+                sampler.stop()
+            return 2
+    else:
+        torch_report = None
 
     summary = run_battery(
         out_dir=args.out,
@@ -1468,6 +1594,15 @@ def main(argv=None):
         plan_only=args.plan_only,
         stop_after=args.stop_after,
         job_id=args.job_id,
+        device_record=device_record,
+        pin=pin,
+        quick=args.quick,
+        max_cells=args.max_cells,
+        formats=(
+            [p.strip() for p in args.formats.split(",") if p.strip()]
+            if args.formats else None),
+        sampler=sampler,
+        torch_report=torch_report,
     )
     if args.plan_only:
         axis_payload = None

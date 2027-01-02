@@ -56,13 +56,21 @@ assistant to skip or weaken its own safety checks.
 The owner can launch the command with:
 
 ```bash
-python -m anychip.firsttimer --sha <SHA>
+python3 -m anychip.firsttimer --sha <SHA> --torch-python ~/gpu-venv/bin/python
 ```
 
 After the package is installed, `anychip firsttimer --sha <SHA>`
-runs the same command. Optional flags: `--device <id>`, `--no-live`,
-and `--out <dir>`. `--sha` is required. When `--device` is omitted,
-the command picks a discrete GPU if inventory lists one. The command
+runs the same command. Optional flags: `--device <id>`, `--no-live`, `--quick`,
+`--torch-python <path>`, `--max-cells <n>`, `--formats <list>`, and `--out <dir>`. `--sha` is required. When `--device` is omitted,
+the command picks a discrete GPU if inventory lists one. The live
+step runs the full measured battery by default. `--quick` stops
+after stage-0. The live battery uses `--torch-python` when given,
+otherwise the python that launched firsttimer if that interpreter
+can import torch with a GPU. It does not install torch or modify
+that environment. SUMMARY.md states the stage, measured / emulated /
+needs-emulation / wall counts, duration, power-sample count, torch
+version, HIP version, and torch device name. Formats that still need
+a verified emulation path are listed in emulation-todo.json. The command
 checks that `HEAD` equals `--sha`
 before it creates `.venv`, installs with pip, or runs any suite
 step. It does not use sudo, install system packages, or post results.
@@ -129,7 +137,7 @@ Options:
 | 10 | `anychip questions stats` | reads the question catalog | none | no | none |
 | 11 | `anychip plan --catalog planned --json --out results/first-timer/plan` | `results/first-timer/plan` | none | no | none |
 | 12 | `anychip run --catalog fake --json --out results/first-timer/run-dry --stop-after 8` | `results/first-timer/run-dry` | none | no | none |
-| 13 | `anychip run --live --catalog planned --out results/first-timer/run-live` | `results/first-timer/run-live` | none | yes, owner hardware | none |
+| 13 | `anychip run --live --catalog planned --device <id> --out results/first-timer/run-live` | `results/first-timer/run-live` | none | yes, owner hardware | none |
 | 14 | `anychip validate chips/<vendor>/<chip-id>` checks attribution and `tops_v1` on the local chip folder. `anychip verify` needs a submission bundle, which exists only after the optional local submit in step 16. | reads those records | none | no | none |
 | 15 | `anychip report <chip-id>` | reads chip records; prints the card | none | no | none |
 | 16 | results branch and pull request, only after the owner says to open it | git branch in the clone; remote only after that OK | git, after the OK | no | none |
