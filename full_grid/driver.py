@@ -42,11 +42,15 @@ def save(state):
         os.replace(tmp, STATE)
 
 
+IDLE_EXIT_SECS = 12 * 3600  # exit after 12 h with an empty queue
+IDLE_POLL_SECS = 60
+
+
 def main():
-    queue = load(QUEUE, {"lanes": []})
     state = load(STATE, {"run_started": now(), "lanes": {}, "cells_done": 0})
     state.setdefault("lanes", {})
     stop_beat = threading.Event()
+    attempted = set()  # lanes this process has run; failed ones retry only on a fresh driver start
 
     def beat():
         while not stop_beat.is_set():
@@ -56,11 +60,38 @@ def main():
 
     threading.Thread(target=beat, daemon=True).start()
 
-    for lane in queue["lanes"]:
-        lid = lane["id"]
-        prev = state["lanes"].get(lid, {})
-        if prev.get("status") == "done":
+    idle_since = None
+    while True:
+        queue = load(QUEUE, {"lanes": []})
+        pending = []
+        for lane in queue["lanes"]:
+            lid = lane["id"]
+            if lid in attempted:
+                continue
+            if state["lanes"].get(lid, {}).get("status") == "done":
+                continue
+            pending.append(lane)
+        if not pending:
+            # Queue drained: do NOT exit. Mark it, keep heartbeating, and
+            # watch queue.json — new lanes start on their own within a
+            # minute of being staged. (Cory, Jan 2, 2027: the finish has
+            # to start the next thing, not wait for a timer.)
+            if state.get("queue_drained") is None:
+                state["queue_drained"] = now()
+                save(state)
+                print(f"[{now()}] queue drained — idling, watching for new lanes", flush=True)
+            if idle_since is None:
+                idle_since = time.time()
+            if time.time() - idle_since > IDLE_EXIT_SECS:
+                print(f"[{now()}] idle {IDLE_EXIT_SECS}s — exiting", flush=True)
+                break
+            time.sleep(IDLE_POLL_SECS)
             continue
+        idle_since = None
+        state.pop("queue_drained", None)
+        lane = pending[0]
+        lid = lane["id"]
+        attempted.add(lid)
         state["lanes"][lid] = {"status": "running", "title": lane["title"],
                                "started": now()}
         save(state)
@@ -96,10 +127,8 @@ def main():
         print(f"[{now()}] {lid}: {st['status']} rc={p.returncode} "
               f"{secs}s cells={cells}", flush=True)
 
-    state["queue_drained"] = now()
-    save(state)
     stop_beat.set()
-    print("queue drained", flush=True)
+    print("driver exiting", flush=True)
 
 
 if __name__ == "__main__":
