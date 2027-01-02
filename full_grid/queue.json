@@ -234,6 +234,11 @@
    "id": "lane-ab6-9070-sub4gpu",
    "title": "9070 XT sub-4 native attempts + GPU emulation deep 2048/4096 + rotation for int2/e2m1",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ab6-9070-sub4gpu.py"
+  },
+  {
+   "id": "lane-ac1-cpu-fp8massive",
+   "title": "CPU FP8 emulation massive: e4m3 at 16384^3 timed, e5m2 at 12288^3 timed (1 rep each)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ac1-cpu-fp8massive.py"
   }
  ]
 }
