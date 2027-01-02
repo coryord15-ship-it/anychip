@@ -20,7 +20,7 @@ are VOID.
 | Format | Total | Done (counted) | State |
 |---|---|---|---|
 | FP8 (E4M3/E5M2) | 2000 | 1852 | campaign complete (hand-run); ~148 carry into grid |
-| BF16 | 2000 | 252 | FOCUS FORMAT (S14) — lanes grouped, draining first |
+| BF16 | 2000 | 273 | FOCUS FORMAT (S14) — lanes grouped, draining first |
 | FP16 | 2000 | 90 | pending its turn |
 | GGUF block-scaled | 2000 | 51 | pending its turn |
 | All other formats (roster in FULL-GRID-RUN.md, GRID-RULES order) | 2000 each | counted in family tables / lane logs below | pending their turns |
@@ -315,3 +315,26 @@ Batch 27 lanes (all BF16 focus, pending):
 - AT5 emu bf16 depth r3 (bmm128, rect, K-split order) — pending
 - AT6 9070 bf16 skinny/tall timed + grade — pending
 - Queue reordered per S14: unrun BF16 lanes (AT0-AT6) are the whole unrun tail; driver idle-polling picks them up within ~60 s.
+
+## Batch 28 (lanes AU0-AU6, queued 2027-01-02 ~13:20 ET) — BF16 FOCUS BATCH (GRID-RULES S14)
+
+Results recorded from batch 27 lanes AT0-AT6 (logs on PC):
+- AT0 death r6: NT 47104 clean-process attempt WONT OutOfMemoryError (started 15.86 GiB free; +4.13 GiB alloc failed with 12.40 GiB allocated — the harness holds a, b AND their contiguous transposes, so NT death at 47104 is recorded under that memory pattern). NN 45568 attempt TAINTED AGAIN: it started with only 7.44 GiB free because AT0's finally deleted a,b but not the aa/bb contiguous copies (12.13 GiB still allocated) — not a clean rung. AU1 reruns NN 45568 first in a fresh process with full deletes, and NT 47104 with transpose VIEWS (no contiguous copies). 0 cells.
+- AT1 bistability map: NT 20480 stable 136.7-137.5 across 10 reps (rep0 140.432); NT 26624 stable 136.3-138.1 EXCEPT rep7 = 38.121 TFLOP/s, a single-rep ~3.6x collapse. S18 FLAG: single rep + >2x deviation from neighbors — check-up staged as AU0 (20 reps + interleaved 24576 NT control + config). The 24576 two-state bistability (~107/~134) does NOT extend to 20480 or 26624 baselines (~137). 2 cells.
+- AT2 CPU bf16: PRECHECK 2.4222 TFLOP/s threads=12 — S16 audit: MULTICORE. 24576 NN chunked whole cell 3.5206 TFLOP/s (12 chunks, 8.4 s total); 32768 NN chunked whole cell 5.1595 TFLOP/s (16 chunks, 13.6 s) — the owed CPU massive whole cells are CLOSED, both multicore-proven. Note 32768 runs FASTER per flop than 24576 on CPU (5.16 vs 3.52), opposite of the GPU pattern. 3 cells.
+- AT3 9070 grades: NN 12288 err 0.029802; NN 16384 err 0.026379. 2 cells.
+- AT4 isolated: 5700 XT WONT rc=-11 (linear, _scaled_mm), iGPU WONT rc=-11 (linear, _scaled_mm); emu linear grade 0.023646. 5 cells.
+- AT5 emu depth r3: bmm128 slice0 grade 0.027037; rect 8192x1024x2048 grade 0.023633; rect 2048x1024x8192 grade 0.025179; K-split accumulation order: singlepass == ksplit4 exactly (0.021065 both) — no accumulation-order effect on the fp32-accum emu track at this shape. 4 cells.
+- AT6 skinny/tall: 1024x16384x1024 58.984 TF; 16384x1024x16384 107.490 TF; 4096x32768x4096 107.725 TF; 8192x1024x8192 98.816 TF (all blocked 5-rep means); skinny grade 0.022390. 5 cells.
+- BF16 counted total: 252 -> 273. Batch 27 total: 21 cells, all lanes rc=0.
+- S16 audit marks added this tick: AT2 MULTICORE (pre-check thread line on record); AS3/AR3 MULTICORE (prior ticks). Remaining un-audited CPU lanes continue next ticks.
+
+Batch 28 lanes (all BF16 focus, pending):
+- AU0 S18 CHECK-UP: 26624 NT dip re-check (20 reps + 24576 control) — pending, LEADS the batch per S18
+- AU1 9070 bf16 death r7 truly clean (NN 45568 fresh + NT-view 47104) — pending
+- AU2 CPU bf16 NT 12288 chunked + NT grade (pre-check first) — pending
+- AU3 9070 bf16 orientation grades NT/TN 8192 + TT 12288 — pending
+- AU4 isolated bf16 einsum/SDPA attempts 5700/iGPU + emu SDPA grade — pending
+- AU5 emu bf16 depth r4 (rot8192, tiny inputs, mixed specials) — pending
+- AU6 9070 bf16 NN ladder fill 28672/30720 + TN 32768 — pending
+- Queue reordered per S14: unrun BF16 lanes (AU0-AU6) are the whole unrun tail; driver idle-polling picks them up within ~60 s.
