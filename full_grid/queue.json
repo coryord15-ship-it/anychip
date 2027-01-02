@@ -414,6 +414,36 @@
    "id": "lane-ai6-9070-fp8massive16384",
    "title": "9070 XT FP8 massive top rung: e4m3/e5m2 NT timed at 16384",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ai6-9070-fp8massive16384.py"
+  },
+  {
+   "id": "lane-aj1-gguf-rotation",
+   "title": "GGUF rotation depth: q4_0/q8_0 rotation vs no-rotation graded at 4096",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aj1-gguf-rotation.py"
+  },
+  {
+   "id": "lane-aj2-cpu-sub4massive",
+   "title": "CPU sub-4 massive: int2/int3/e2m1-style emulation graded at 8192",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aj2-cpu-sub4massive.py"
+  },
+  {
+   "id": "lane-aj3-9070-oddsplit-massive",
+   "title": "9070 XT odd-split massive: E1M6/E2M5/E3M4 timed 8192, graded 4096",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aj3-9070-oddsplit-massive.py"
+  },
+  {
+   "id": "lane-aj4-emu-specials4096",
+   "title": "5700 XT/iGPU emulation-track float specials at 4096 graded (native WONT on record)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aj4-emu-specials4096.py"
+  },
+  {
+   "id": "lane-aj5-fp8-scalegran",
+   "title": "FP8 scale-granularity depth: e4m3 per-tensor/per-row/block32 graded at 4096",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aj5-fp8-scalegran.py"
+  },
+  {
+   "id": "lane-aj6-cpu-massive16384b",
+   "title": "CPU massive round 3: fp32 NN/NT + fp16 NN at 16384, 1 rep each",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-aj6-cpu-massive16384b.py"
   }
  ]
 }
