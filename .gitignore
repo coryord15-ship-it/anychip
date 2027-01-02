@@ -31,4 +31,5 @@ platform_probes/live/recovery_check
 samples/records/*.json
 imported/
 .anychip/
+results/
 *.ed25519.json

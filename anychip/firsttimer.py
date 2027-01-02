@@ -100,6 +100,11 @@ def build_parser():
         action="store_true",
         help="print discovered torch interpreters and exit",
     )
+    parser.add_argument(
+        "--soak",
+        action="store_true",
+        help="pass through to anychip soak for the full planned grid",
+    )
     return parser
 
 
@@ -990,15 +995,25 @@ class FirstTimerRun:
                         note,
                     )
                 else:
-                    live_cmd = live_battery_argv(
-                        torch_python,
-                        device=self.device,
-                        out=self.out / "run-live",
-                        quick=self.args.quick,
-                        max_cells=getattr(self.args, "max_cells", None),
-                        formats=getattr(self.args, "formats", None),
-                        deep=bool(getattr(self.args, "deep", False)),
-                    )
+                    if getattr(self.args, "soak", False):
+                        live_cmd = [
+                            str(torch_python), "-m", "live_battery.soak",
+                            "--out", str(self.out / "soak"),
+                        ]
+                        if getattr(self.args, "max_cells", None) is not None:
+                            live_cmd.extend(["--max-cells", str(self.args.max_cells)])
+                        if getattr(self.args, "formats", None):
+                            live_cmd.extend(["--formats", str(self.args.formats)])
+                    else:
+                        live_cmd = live_battery_argv(
+                            torch_python,
+                            device=self.device,
+                            out=self.out / "run-live",
+                            quick=self.args.quick,
+                            max_cells=getattr(self.args, "max_cells", None),
+                            formats=getattr(self.args, "formats", None),
+                            deep=bool(getattr(self.args, "deep", False)),
+                        )
                     self.run_step("runbook-run-live", live_cmd, env=env)
         else:
             note = "no device id was available"

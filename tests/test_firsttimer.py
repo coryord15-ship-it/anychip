@@ -44,6 +44,7 @@ def test_flag_defaults_with_required_sha():
     assert args.max_cells is None
     assert args.formats is None
     assert args.deep is False
+    assert args.soak is False
     assert args.list_torch is False
 
 
