@@ -37,7 +37,17 @@ IMPERATIVE_PATTERNS = (
     "run this command",
 )
 HOME_PATH_RE = re.compile(
-    r"(?:/home/[^\s\"']+|[A-Za-z]:[\\/]+Users[\\/]+[^\s\"']+)")
+    r"(?:/home/[A-Za-z0-9._-]+|"
+    r"[A-Za-z]:[\\/]+Users[\\/]+(?!Public\b)[^\s\"'\\/]+)")
+REFERENCE_SECRET_RES = [
+    re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
+    re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
+    re.compile(
+        r"(?i)(api[_-]?key|secret|token|password)\s*[:=]\s*['\"][^'\"\n]{12,}['\"]"),
+]
 SECRET_RES = [
     re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
@@ -207,7 +217,7 @@ def _scripts_of(ch):
 
 def _scan_reference(path, text):
     findings = []
-    for cre in SECRET_RES:
+    for cre in REFERENCE_SECRET_RES:
         if cre.search(text or ""):
             findings.append(_finding(
                 "security", path, "file: secret/token/key pattern"))
