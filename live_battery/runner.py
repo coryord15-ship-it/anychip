@@ -355,6 +355,33 @@ class TorchLiveRunner:
             "gfx_id": self.gfx_id,
         }
 
+    def _fill(self, torch, shape, dtype, device, input_set):
+        kind = input_set or "normal"
+        if kind == "zeros" and hasattr(torch, "zeros"):
+            return torch.zeros(*shape, device=device, dtype=dtype)
+        if kind == "ones" and hasattr(torch, "ones"):
+            return torch.ones(*shape, device=device, dtype=dtype)
+        if kind == "uniform" and hasattr(torch, "rand"):
+            return torch.rand(*shape, device=device, dtype=dtype)
+        data = torch.randn(*shape, device=device, dtype=dtype)
+        if kind == "heavy-tail":
+            return data * data * data
+        if kind == "denormal":
+            return data * 1.0e-40
+        if kind == "outliers":
+            flat = data.reshape(-1)
+            if hasattr(flat, "__setitem__") and len(shape) == 2:
+                flat[0] = 1.0e6
+            return data
+        if kind == "nan-inf":
+            flat = data.reshape(-1)
+            if hasattr(flat, "__setitem__"):
+                flat[0] = float("nan")
+                if flat.numel() > 1:
+                    flat[1] = float("inf")
+            return data
+        return data
+
     def _make_inputs(self, fmt, size, layout, *, compute_fmt=None, shape=None):
         torch = self.torch
         use = compute_fmt or fmt
@@ -379,8 +406,9 @@ class TorchLiveRunner:
             b, _ = column_major_view(b_row)
         else:
             fill = dtype or torch.float32
-            a = torch.randn(m, k, device=device, dtype=fill)
-            b = torch.randn(k, n, device=device, dtype=fill)
+            inputs = getattr(self, "_input_set", None) or "normal"
+            a = self._fill(torch, (m, k), fill, device, inputs)
+            b = self._fill(torch, (k, n), fill, device, inputs)
         if fmt in NATIVE_INT8 + NATIVE_FP8 and compute_fmt is None:
             # Layout still applies to A. B is already the column-major view
             # _scaled_mm and _int_mm require. NT/TT additionally transpose A
@@ -511,6 +539,7 @@ class TorchLiveRunner:
 
         torch = self.torch
         self._fp8_out_dtype = cell.get("out_dtype")
+        self._input_set = cell.get("input_set") or "normal"
         setup_t0 = time.perf_counter()
         compute_fmt = "fp32" if path == "emulated" else fmt
         shape = None

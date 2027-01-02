@@ -47,6 +47,9 @@ TERMINAL = (
     "needs-executor",
     "not-applicable",
     "impossible",
+    "blocked-env",
+    "failed",
+    "needs-input",
     "wall",
     "noise",
     "suspect",
@@ -213,6 +216,9 @@ def coverage(planned, results):
             "emulated": status_counts.get("emulated", 0),
             "impossible": impossible,
             "needs-executor": status_counts.get("needs-executor", 0),
+            "blocked-env": status_counts.get("blocked-env", 0),
+            "failed": status_counts.get("failed", 0),
+            "needs-input": status_counts.get("needs-input", 0),
         },
     }
 
