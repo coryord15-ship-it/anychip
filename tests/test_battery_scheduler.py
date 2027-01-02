@@ -116,7 +116,10 @@ def test_pilot_cost_model_and_eta(tmp_path):
                                 reps=cell["pilot_reps"])
     full_t = bs.predict_cell_s(cell, model)
     assert full_t > pilot_t
-    expected_scale = (cell["size"] / cell["pilot_size"]) * cell["full_reps"]
+    expected_scale = (
+        (cell["size"] / cell["pilot_size"])
+        * (cell["full_reps"] / cell["pilot_reps"])
+    )
     assert abs(full_t / pilot_t - expected_scale) < 1e-9
 
 

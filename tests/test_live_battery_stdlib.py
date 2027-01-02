@@ -147,6 +147,10 @@ def test_live_battery_preflight_and_one_cell_without_extra_deps(tmp_path):
         summary = json.loads((out / "summary.json").read_text())
         if summary.get("device_name") != "AMD Radeon RX 9070 XT":
             raise SystemExit("missing torch device name: " + repr(summary))
+        if not str(summary.get("device") or "").startswith("torch:hip:"):
+            raise SystemExit("device label is not a torch backend: " + repr(summary.get("device")))
+        if "gpu0" not in str(summary.get("device")):
+            raise SystemExit("device label missing inventory id: " + repr(summary.get("device")))
         for name in BLOCKED:
             if name in sys.modules:
                 raise SystemExit("imported blocked module " + name)

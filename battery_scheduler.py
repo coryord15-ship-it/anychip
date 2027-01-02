@@ -70,7 +70,7 @@ PROBE_FAMILIES = (
 DEFAULT_LAYOUTS = ("NN", "TN", "NT", "TT")
 DEFAULT_SIZES = (64, 256, 1024, 2048)
 PILOT_SIZE = 64
-PILOT_REPS = 1
+PILOT_REPS = 5
 FULL_REPS = 5
 DEEP_SIZE = 2048
 DEEP_FAMILIES = ("pick_atlas", "accumulator_autopsy", "role_grading")
@@ -641,17 +641,56 @@ def fake_validity():
 
 
 def boundary_fields(cell, job_id, device, stack):
+    found = stack.get("found") or {}
+    pins = stack.get("pins") or {}
     return {
         "device": device,
-        "rocm": stack.get("rocm"),
-        "driver": stack.get("driver"),
-        "clang": stack.get("clang"),
+        "rocm": found.get("rocm"),
+        "driver": found.get("driver"),
+        "clang": found.get("clang"),
+        "hip": found.get("hip"),
+        "rocm_pin": pins.get("rocm"),
+        "clang_pin": pins.get("clang"),
+        "driver_pin": pins.get("driver"),
         "shape": cell.get("shape"),
         "layout": cell.get("layout"),
         "accumulator": cell.get("accumulator"),
         "date": utc_now(),
         "job_id": job_id,
     }
+
+
+def live_device_label(device_record, pin, torch_report=None):
+    """Backend label for a torch run: index, PCI bus id, and inventory id."""
+    device_record = device_record or {}
+    pin = pin or {}
+    torch_report = torch_report or {}
+    index = pin.get("hip_index")
+    if index is None:
+        index = pin.get("torch_index")
+    if index is None:
+        index = "unknown"
+    pci = (
+        device_record.get("pci")
+        or pin.get("pci")
+        or torch_report.get("device_pci")
+        or "unknown"
+    )
+    alias = None
+    for item in device_record.get("aliases") or []:
+        text = str(item)
+        if text.startswith("gpu") or text in ("igpu", "cpu"):
+            alias = text
+            break
+    alias = (
+        alias
+        or device_record.get("stable_id")
+        or pin.get("inventory_id")
+        or "unknown"
+    )
+    vendor = str(device_record.get("vendor") or pin.get("vendor") or "amd").lower()
+    backend = "cuda" if vendor == "nvidia" else "hip"
+    return f"torch:{backend}:{index} pci={pci} id={alias}"
 
 
 def load_stack_defaults():
@@ -670,7 +709,48 @@ def load_stack_defaults():
             stack["device"] = devices[0].get("gfx") or devices[0].get("name")
     except (OSError, json.JSONDecodeError):
         pass
+    stack["pins"] = {
+        "rocm": stack.get("rocm"),
+        "driver": stack.get("driver"),
+        "clang": stack.get("clang"),
+    }
+    stack["found"] = found_stack_versions()
     return stack
+
+
+def _version_token(text):
+    if not text:
+        return None
+    for line in str(text).splitlines():
+        for piece in line.replace(",", " ").split():
+            if piece[:1].isdigit() and "." in piece:
+                return piece.strip()
+    return None
+
+
+def found_stack_versions():
+    """Versions found on this machine. Lock-file pins are not copied here."""
+    import shutil
+    import subprocess
+
+    found = {"rocm": None, "clang": None, "driver": None, "hip": None}
+    for path in ("/opt/rocm/.info/version", "/opt/rocm/.info/version-dev"):
+        try:
+            text = open(path, encoding="utf-8").read().strip()
+        except OSError:
+            text = ""
+        if text:
+            found["rocm"] = text.splitlines()[0].strip()
+            break
+    clang = shutil.which("clang") or shutil.which("amdclang")
+    if clang:
+        try:
+            proc = subprocess.run(
+                [clang, "--version"], capture_output=True, text=True, timeout=10)
+            found["clang"] = _version_token((proc.stdout or "") + (proc.stderr or ""))
+        except (OSError, subprocess.TimeoutExpired):
+            found["clang"] = None
+    return found
 
 
 class ResultStore:
@@ -882,10 +962,10 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
     store = ResultStore(out_dir)
     job_id = job_id or f"battery-{utc_now().replace(':', '').replace('-', '')}"
     stack = load_stack_defaults()
-    device = "dry-run-fake" if dry_run else (
-        (device_record or {}).get("stable_id")
-        or (pin or {}).get("inventory_id")
-        or stack.get("device") or "unknown")
+    if torch_report and torch_report.get("hip_version"):
+        stack.setdefault("found", {})["hip"] = torch_report.get("hip_version")
+    device = "dry-run-fake" if dry_run else live_device_label(
+        device_record, pin, torch_report)
     started = __import__("time").time()
     torch_report = torch_report or {}
 
@@ -1005,7 +1085,9 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
             "elapsed_s": outcome["elapsed_s"],
             "setup_s": outcome.get("setup_s") or 0.0,
             "size": size,
-            "reps": reps,
+            "reps": outcome.get("reps") or reps,
+            "warmup": outcome.get("warmup"),
+            "inner_iters": outcome.get("inner_iters"),
             "metric": outcome.get("metric"),
             "metric_unit": outcome.get("metric_unit"),
             "wall_reason": outcome.get("wall_reason"),
@@ -1020,6 +1102,7 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
             "elapsed_min_s": outcome.get("elapsed_min_s"),
             "elapsed_max_s": outcome.get("elapsed_max_s"),
             "power_w_avg": outcome.get("power_w_avg"),
+            "power_note": outcome.get("power_note"),
             "emulation": outcome.get("emulation"),
             "boundary": boundary_fields(cell, job_id, device, stack),
         }
@@ -1036,7 +1119,7 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
             return
         if not force and cells_since_sentinel < sentinel_every:
             return
-        outcome = runner.run(sentinel, size=PILOT_SIZE, reps=1, stage=stage)
+        outcome = runner.run(sentinel, size=PILOT_SIZE, reps=FULL_REPS, stage=stage)
         metric = outcome.get("metric")
         if metric is None:
             metric = outcome.get("elapsed_s")
@@ -1048,7 +1131,7 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
             flagged = True
         else:
             drift_active = False
-        write_cell_result(sentinel, stage, outcome, size=PILOT_SIZE, reps=1,
+        write_cell_result(sentinel, stage, outcome, size=PILOT_SIZE, reps=FULL_REPS,
                           kind="sentinel")
         store.append({
             "kind": "sentinel_check",
@@ -1111,8 +1194,8 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
         for cell in stack_sentinels:
             if (0, cell["id"]) in finished:
                 continue
-            outcome = runner.run(cell, size=PILOT_SIZE, reps=1, stage=0)
-            write_cell_result(cell, 0, outcome, size=PILOT_SIZE, reps=1,
+            outcome = runner.run(cell, size=PILOT_SIZE, reps=FULL_REPS, stage=0)
+            write_cell_result(cell, 0, outcome, size=PILOT_SIZE, reps=FULL_REPS,
                               kind="sentinel_set")
             finished.add((0, cell["id"]))
 
@@ -1189,6 +1272,10 @@ def _finish_run(store, job_id, cells, model, eta, dry_run, runner, sampler,
     summary["quick"] = bool(quick)
     summary["duration_s"] = round(__import__("time").time() - started, 4)
     summary["device"] = device
+    summary["warmup"] = 3
+    summary["timed_reps"] = FULL_REPS
+    summary["rep_policy"] = (
+        "every measured live cell uses at least 3 warm-ups and 5 timed reps")
     summary["device_name"] = getattr(runner, "device_name", None)
     summary["gfx_id"] = getattr(runner, "gfx_id", None)
     torch_report = torch_report or {}
@@ -1206,6 +1293,15 @@ def _finish_run(store, job_id, cells, model, eta, dry_run, runner, sampler,
         summary["power_samples"] = series.get("n") or 0
         if series.get("power_unavailable"):
             summary["power_unavailable"] = series.get("power_unavailable")
+        watts = [
+            sample.get("power_w") for sample in (series.get("samples") or [])
+            if sample.get("power_w") is not None
+        ]
+        summary["power_w_avg"] = (sum(watts) / len(watts)) if watts else None
+        summary["power_cell_note"] = (
+            "per-cell power_w_avg is null when no hwmon sample falls in "
+            "that cell window; summary power_w_avg is the run average"
+        )
         store.write_json(os.path.join(store.out_dir, "power.json"), series)
     else:
         summary["power_samples"] = 0

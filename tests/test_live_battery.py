@@ -127,6 +127,46 @@ class FakeTorch:
         return a
 
 
+def test_live_device_label_uses_backend_pci_and_inventory_id():
+    label = bs.live_device_label(
+        {
+            "vendor": "amd",
+            "pci": "0000:03:00.0",
+            "aliases": ["gpu0", "gfx1201"],
+            "stable_id": "pci:0000:03:00.0:1002:744c",
+        },
+        {"hip_index": 1, "pci": "0000:03:00.0"},
+    )
+    assert label == "torch:hip:1 pci=0000:03:00.0 id=gpu0"
+    assert "vulkan" not in label
+
+
+def test_boundary_records_found_versions_apart_from_pins():
+    stack = bs.load_stack_defaults()
+    row = bs.boundary_fields(
+        {"shape": 64, "layout": "NT", "accumulator": "fp32"},
+        "job",
+        "torch:hip:0 pci=0000:03:00.0 id=gpu0",
+        stack,
+    )
+    assert row["rocm_pin"] == stack["pins"]["rocm"]
+    assert row["clang_pin"] == stack["pins"]["clang"]
+    assert row["rocm"] == stack["found"]["rocm"]
+    assert row["clang"] == stack["found"]["clang"]
+    assert row["device"].startswith("torch:hip:")
+
+
+def test_short_cell_power_uses_samples_in_the_window():
+    sampler = PowerSampler(hwmon=None, hz=4)
+    sampler.started = 100.0
+    sampler.samples = [
+        {"t_s": 0.01, "power_w": 40.0},
+        {"t_s": 0.40, "power_w": 90.0},
+    ]
+    assert sampler.average_power(0.0, 0.05) == 40.0
+    assert sampler.average_power(0.10, 0.20) is None
+
+
 def test_timing_math_median_and_throughput():
     stats = summarize_reps([0.4, 0.2, 0.3])
     assert stats["median_s"] == 0.3
@@ -156,11 +196,15 @@ def test_missing_torch_is_wall_not_faked():
 def test_fake_torch_native_fp16_records_reps_and_device():
     runner = TorchLiveRunner(torch_mod=FakeTorch(), device_index=0)
     cell = bs.make_cell("fp16", "pick_atlas", 64, "TN")
-    out = runner.run(cell, size=64, reps=5, stage=2)
+    out = runner.run(cell, size=64, reps=1, stage=2)
     assert out["status"] == "ok"
     assert out["run_path"] == "native"
     assert len(out["elapsed_reps_s"]) == 5
+    assert out["reps"] == 5
     assert out["elapsed_median_s"] == 0.002
+    assert out["elapsed_min_s"] == 0.002
+    assert out["elapsed_max_s"] == 0.002
+    assert out["inner_iters"] == 32
     assert out["metric_unit"] == "TFLOP/s"
     assert out["device_name"] == "Fake Radeon"
     assert out["gfx_id"] == "gfx1201"
