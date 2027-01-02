@@ -1,0 +1,34 @@
+
+=== lane-f-rig-probes-2 start 2027-01-02T08:15:57Z ===
+[03:15:59] compiling followup rig 2
+[03:16:00] running followup rig 2 (sampler on card1 hwmon)
+[03:16:03]   FB1_IU4_A b=960 ilp=1: 25.28 Gops/s, 414.2 TOPS
+[03:16:03]   FB1_IU8_A b=960 ilp=1: 25.27 Gops/s, 207.0 TOPS
+[03:16:03]   FB1_IU4 b=3072 ilp=4: 28.45 Gops/s, 466.2 TOPS
+[03:16:03]   FB1_IU4 b=3072 ilp=8: 29.33 Gops/s, 480.5 TOPS
+[03:16:03]   FB1_IU8 b=3072 ilp=4: 29.09 Gops/s, 238.3 TOPS
+[03:16:03]   FB1_IU8 b=3072 ilp=8: 29.61 Gops/s, 242.6 TOPS
+[03:16:03]   D_IU4 b=3072 ilp=8: 23.17 Gops/s, 379.6 TOPS
+[03:16:03]   D_IU8 b=3072 ilp=8: 23.02 Gops/s, 188.6 TOPS
+[03:16:03]   FB1_IU4_B b=960 ilp=1: 25.34 Gops/s, 415.1 TOPS
+[03:16:03]   FB1_IU8_B b=960 ilp=1: 25.42 Gops/s, 208.3 TOPS
+[03:16:03] ISA(.o): chars=132108 ds_load=0 ds_read=0 v_wmma=0
+{
+ "n_arms": 10,
+ "sclk": {
+  "n": 253,
+  "median": 2552.0,
+  "min": 0.0,
+  "max": 2556.0,
+  "median_second_half": 2552.0
+ },
+ "warm": "WARM ms=2683.9",
+ "isa": {
+  "objdump_d_chars": 132108,
+  "ds_load": 0,
+  "ds_read": 0,
+  "v_wmma": 0
+ },
+ "done": true
+}
+[03:16:03] followup rig 2 complete

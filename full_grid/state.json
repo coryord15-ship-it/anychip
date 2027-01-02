@@ -1,0 +1,62 @@
+{
+ "run_started": "2027-01-02T07:25:25Z",
+ "lanes": {
+  "lane-a-engine-catalog": {
+   "status": "done",
+   "title": "Engine full planned catalog, live on the 9070 XT (stock defaults)",
+   "started": "2027-01-02T07:25:48Z",
+   "rc": 0,
+   "seconds": 68.4,
+   "cells": 7,
+   "finished": "2027-01-02T07:26:56Z"
+  },
+  "lane-b-census-4096": {
+   "status": "done",
+   "title": "Layer-1 census at 4096^3 across torch formats (s1_census_torch, stock defaults)",
+   "started": "2027-01-02T07:26:56Z",
+   "rc": 0,
+   "seconds": 9.1,
+   "cells": null,
+   "finished": "2027-01-02T07:27:06Z"
+  },
+  "lane-c-cache-cliff": {
+   "status": "failed",
+   "title": "Infinity Cache cliff timing (s1_cliff_timing)",
+   "started": "2027-01-02T07:27:06Z",
+   "rc": -15,
+   "seconds": 2915.9,
+   "cells": null,
+   "finished": "2027-01-02T08:15:41Z"
+  },
+  "lane-d-timing-rerun": {
+   "status": "done",
+   "title": "Census timing rerun legs (s1_timing_rerun)",
+   "started": "2027-01-02T08:15:41Z",
+   "rc": 0,
+   "seconds": 12.2,
+   "cells": null,
+   "finished": "2027-01-02T08:15:54Z"
+  },
+  "lane-e-rig-probes": {
+   "status": "done",
+   "title": "Rig/ISA probe follow-ups (followup_rig)",
+   "started": "2027-01-02T08:15:54Z",
+   "rc": 0,
+   "seconds": 3.4,
+   "cells": null,
+   "finished": "2027-01-02T08:15:57Z"
+  },
+  "lane-f-rig-probes-2": {
+   "status": "done",
+   "title": "Rig/ISA probe follow-ups, second pass (followup_rig2)",
+   "started": "2027-01-02T08:15:57Z",
+   "rc": 0,
+   "seconds": 6.3,
+   "cells": null,
+   "finished": "2027-01-02T08:16:03Z"
+  }
+ },
+ "cells_done": 7,
+ "heartbeat": "2027-01-02T08:15:48Z",
+ "queue_drained": "2027-01-02T08:16:03Z"
+}

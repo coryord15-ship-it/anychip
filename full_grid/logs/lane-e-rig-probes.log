@@ -1,0 +1,31 @@
+
+=== lane-e-rig-probes start 2027-01-02T08:15:54Z ===
+[03:15:54] card1 pci=/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.0/0000:02:00.0/0000:03:00.0 hwmon=['/sys/class/drm/card1/device/hwmon/hwmon7/freq1_input']
+[03:15:56] compiling followup rig
+[03:15:57] running followup rig (sclk sampler on card1 hwmon)
+[03:15:57]   FB1_IU4 b=960 ilp=1 ru=1: 23.82 Gops/s, 390.2 TOPS
+[03:15:57]   FB1_IU8 b=960 ilp=1 ru=1: 23.95 Gops/s, 196.2 TOPS
+[03:15:57]   FB1_IU4 b=960 ilp=4 ru=1: 25.50 Gops/s, 417.8 TOPS
+[03:15:57]   FB1_IU4 b=960 ilp=8 ru=1: 26.67 Gops/s, 436.9 TOPS
+[03:15:57]   FB1_IU8 b=960 ilp=4 ru=1: 27.13 Gops/s, 222.3 TOPS
+[03:15:57]   FB1_IU8 b=960 ilp=8 ru=1: 27.38 Gops/s, 224.3 TOPS
+[03:15:57]   FB1_IU4 b=3072 ilp=1 ru=1: 27.99 Gops/s, 458.6 TOPS
+[03:15:57]   FB1_IU4 b=3072 ilp=4 ru=1: 28.90 Gops/s, 473.6 TOPS
+[03:15:57]   FB1_IU4 b=3072 ilp=8 ru=1: 29.41 Gops/s, 481.9 TOPS
+[03:15:57]   FB1_IU8 b=3072 ilp=1 ru=1: 27.92 Gops/s, 228.7 TOPS
+[03:15:57]   FB1_IU8 b=3072 ilp=4 ru=1: 29.17 Gops/s, 239.0 TOPS
+[03:15:57]   FB1_IU8 b=3072 ilp=8 ru=1: 29.55 Gops/s, 242.1 TOPS
+[03:15:57]   D_IU4 b=3072 ilp=8 ru=1: 23.27 Gops/s, 381.2 TOPS
+[03:15:57]   D_IU8 b=3072 ilp=8 ru=1: 23.05 Gops/s, 188.8 TOPS
+[03:15:57]   LDS_F16 b=120 ilp=4 ru=1: 5.75 Gops/s, 47.1 TOPS
+[03:15:57]   LDS_F16 b=384 ilp=4 ru=1: 6.27 Gops/s, 51.3 TOPS
+[03:15:57]   LDS_F16 b=384 ilp=8 ru=1: 11.29 Gops/s, 92.5 TOPS
+[03:15:57]   LDS_F16_RU4 b=384 ilp=4 ru=4: 12.64 Gops/s, 103.6 TOPS
+[03:15:57]   LDS_F16 b=768 ilp=4 ru=1: 6.41 Gops/s, 52.5 TOPS
+{
+ "n_arms": 19,
+ "sclk_median": 1710.5,
+ "device_line": "DEVICE idx=0 name=AMD Radeon RX 9070 XT pci=0000:03:00.0",
+ "done": true
+}
+[03:15:57] followup rig complete
