@@ -42,6 +42,8 @@ def test_flag_defaults_with_required_sha():
     assert args.quick is False
     assert args.torch_python is None
     assert args.out is None
+    assert args.max_cells is None
+    assert args.formats is None
 
 
 def test_flag_parsing_reads_every_option():
@@ -320,9 +322,17 @@ def test_torch_python_flag_and_live_argv():
     ])
     assert args.torch_python == "/opt/gpu-venv/bin/python"
     cmd = firsttimer.live_battery_argv(
-        args.torch_python, device="gpu0", out="results/run-live", quick=True)
+        args.torch_python, device="gpu0", out="results/run-live", quick=True,
+        max_cells=4, formats="fp16,fp32")
     assert cmd[:3] == ["/opt/gpu-venv/bin/python", "-m", "live_battery"]
     assert "--live" in cmd and "--quick" in cmd
+    assert cmd[cmd.index("--max-cells") + 1] == "4"
+    assert cmd[cmd.index("--formats") + 1] == "fp16,fp32"
+    parsed = firsttimer.parse_args([
+        "--sha", "abc123", "--max-cells", "4", "--formats", "fp16,fp32",
+    ])
+    assert parsed.max_cells == 4
+    assert parsed.formats == "fp16,fp32"
     assert cmd[cmd.index("--device") + 1] == "gpu0"
     env = firsttimer.live_battery_env(ROOT, base={"PYTHONPATH": "/extra"})
     assert env["PYTHONPATH"].split(os.pathsep)[0] == str(ROOT.resolve())
@@ -419,6 +429,8 @@ def test_firsttimer_live_uses_torch_python_and_stops_on_preflight_fail():
     assert statuses["runbook-run-live"] == "skipped"
     text = (out / "SUMMARY.md").read_text(encoding="utf-8")
     assert "Torch:" in text
+    assert summary["ok"] is False
+    assert "torch preflight failed" in text
     _remove_tree(out)
 
 
@@ -489,6 +501,102 @@ def test_outside_clone_prints_human_commands(tmp_path, capsys):
     assert "git checkout <SHA>" in err
     assert "git rev-parse HEAD" in err
     assert "python -m anychip.firsttimer --sha <SHA>" in err
+
+
+def test_firsttimer_output_folder_redacts_home_and_username():
+    import getpass
+
+    user = getpass.getuser()
+    home_python = f"/home/{user}/gpu-venv/bin/python"
+
+    def runner(cmd, cwd, env=None):
+        if cmd[:2] == ["git", "rev-parse"]:
+            return firsttimer.CommandResult(0, "abc123\n")
+        if cmd[-2:] == ["inventory", "--json"] or (
+                len(cmd) >= 2 and cmd[1] == "inventory"):
+            payload = {"devices": [
+                {"stable_id": "pci-a", "aliases": ["gpu0"], "class": "dgpu"},
+            ]}
+            return firsttimer.CommandResult(0, json.dumps(payload))
+        if "init" in cmd:
+            payload = {"chip_id": "gfx1201", "path": "chips/amd/gfx1201"}
+            return firsttimer.CommandResult(0, json.dumps(payload))
+        if "--preflight" in cmd:
+            report = {
+                "ok": True,
+                "torch_version": "2.11.0+rocm7.2",
+                "hip_version": "7.2",
+                "device_names": ["AMD Radeon RX 9070 XT"],
+            }
+            return firsttimer.CommandResult(
+                0, f"using {home_python}\n" + json.dumps(report) + "\n")
+        if "live_battery" in cmd and "--live" in cmd:
+            live_out = Path(cmd[cmd.index("--out") + 1])
+            live_out.mkdir(parents=True, exist_ok=True)
+            (live_out / "summary.json").write_text(json.dumps({
+                "stage": "full",
+                "counts": {"measured": 1, "emulated": 0,
+                           "needs_emulation": 0, "wall": 0},
+                "duration_s": 0.2,
+                "power_samples": 1,
+            }) + "\n", encoding="utf-8")
+            return firsttimer.CommandResult(0, f"ran {home_python}\n")
+        return firsttimer.CommandResult(0, f"clone python {home_python}\n")
+
+    out = ROOT / "results" / "first-timer" / "test-redact-home"
+    rc = firsttimer.main(
+        ["--sha", "abc123", "--torch-python", home_python,
+         "--out", str(out), "--max-cells", "1", "--formats", "fp16"],
+        runner=runner,
+        cwd=ROOT,
+    )
+    assert rc == 0
+    blobs = []
+    for path in out.rglob("*"):
+        if path.is_file():
+            blobs.append(path.read_text(encoding="utf-8", errors="replace"))
+    text = "\n".join(blobs)
+    assert "/home/" not in text
+    assert user not in text
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    live_cmds = [
+        step["cmd"] for step in summary["steps"]
+        if step["name"] == "runbook-run-live"
+    ]
+    assert live_cmds and "--max-cells 1" in live_cmds[0]
+    assert "--formats fp16" in live_cmds[0]
+    _remove_tree(out)
+
+
+def test_quick_preflight_failure_does_not_fail_the_run():
+    def runner(cmd, cwd, env=None):
+        if cmd[:2] == ["git", "rev-parse"]:
+            return firsttimer.CommandResult(0, "abc123\n")
+        if cmd[-2:] == ["inventory", "--json"] or (
+                len(cmd) >= 2 and cmd[1] == "inventory"):
+            payload = {"devices": [
+                {"stable_id": "pci-a", "aliases": ["gpu0"], "class": "dgpu"},
+            ]}
+            return firsttimer.CommandResult(0, json.dumps(payload))
+        if "init" in cmd:
+            payload = {"chip_id": "gfx1201", "path": "chips/amd/gfx1201"}
+            return firsttimer.CommandResult(0, json.dumps(payload))
+        if "--preflight" in cmd:
+            report = {"ok": False, "reason": "torch import failed"}
+            return firsttimer.CommandResult(2, json.dumps(report) + "\n")
+        return firsttimer.CommandResult(0, "ok\n")
+
+    out = ROOT / "results" / "first-timer" / "test-quick-preflight"
+    rc = firsttimer.main(
+        ["--sha", "abc123", "--quick", "--torch-python",
+         "/opt/gpu-venv/bin/python", "--out", str(out)],
+        runner=runner,
+        cwd=ROOT,
+    )
+    assert rc == 0
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    assert summary["ok"] is True
+    _remove_tree(out)
 
 
 def test_cli_dispatches_firsttimer(monkeypatch):

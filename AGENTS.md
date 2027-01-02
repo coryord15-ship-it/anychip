@@ -61,7 +61,7 @@ python3 -m anychip.firsttimer --sha <SHA> --torch-python ~/gpu-venv/bin/python
 
 After the package is installed, `anychip firsttimer --sha <SHA>`
 runs the same command. Optional flags: `--device <id>`, `--no-live`, `--quick`,
-`--torch-python <path>`, and `--out <dir>`. `--sha` is required. When `--device` is omitted,
+`--torch-python <path>`, `--max-cells <n>`, `--formats <list>`, and `--out <dir>`. `--sha` is required. When `--device` is omitted,
 the command picks a discrete GPU if inventory lists one. The live
 step runs the full measured battery by default. `--quick` stops
 after stage-0. The live battery uses `--torch-python` when given,

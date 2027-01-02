@@ -227,12 +227,31 @@ def test_sampler_missing_sensors_are_null(tmp_path):
     assert sample["temp_c"] is None
 
 
+def test_sampler_does_not_fall_back_to_another_amdgpu(tmp_path):
+    from live_battery.sampler import find_hwmon
+
+    root = tmp_path / "hwmon"
+    igpu = root / "hwmon0"
+    igpu.mkdir(parents=True)
+    (igpu / "name").write_text("amdgpu\n", encoding="utf-8")
+    device = tmp_path / "devices" / "0000:0c:00.0"
+    device.mkdir(parents=True)
+    (igpu / "device").symlink_to(device)
+    assert find_hwmon(root, pci="0000:03:00.0") is None
+    sampler = PowerSampler(pci="0000:03:00.0", hwmon_root=root)
+    series = sampler.series()
+    assert series["hwmon"] is None
+    assert "0000:03:00.0" in (series["power_unavailable"] or "")
+    assert find_hwmon(root, pci="0000:0c:00.0") == igpu
+
+
 def test_redaction_and_size_cap(tmp_path):
     home = os.path.expanduser("~")
     text = redact_text(f"census {home}/anychip and /home/cory/anychip-live")
     assert home not in text
     assert "/home/cory" not in text
-    assert "[home]" in text
+    assert "~" in text
+    assert "/home/" not in text
     rows = [{
         "kind": "cell",
         "status": "ok",

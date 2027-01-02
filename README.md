@@ -402,7 +402,7 @@ stay walls.
 `--device` pins HIP/CUDA visibility to that inventory device and
 continues into the battery. Stage 0 census probes dtypes on the
 selected device; it does not copy paths from other chips' profiles.
-A background sampler reads amdgpu hwmon at about 4 Hz. `--quick`
+A background sampler reads the chosen device's amdgpu hwmon at about 4 Hz. If no sensor matches that PCI address, power is recorded as unavailable. `--quick`
 stops after stage-0. `--max-cells` and `--formats` limit a sanity
 run. Submission output is `summary.json` plus `results.jsonl.gz`,
 redacted and kept under the 1 MiB guard cap.
@@ -411,6 +411,7 @@ redacted and kept under the 1 MiB guard cap.
 # Use the interpreter that already has torch. Do not install into it.
 ~/gpu-venv/bin/python -m live_battery --live --catalog planned --device gpu0 --out /tmp/anychip-live
 python3 -m anychip.firsttimer --sha <SHA> --torch-python ~/gpu-venv/bin/python
+python3 -m anychip.firsttimer --sha <SHA> --torch-python ~/gpu-venv/bin/python --formats fp16 --max-cells 4
 anychip run --live --catalog planned --device gpu0 --quick --out /tmp/anychip-stage0
 anychip run --live --catalog planned --device gpu0 --formats fp16,fp32 --max-cells 4 --out /tmp/anychip-sanity
 ```

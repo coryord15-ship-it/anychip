@@ -1200,6 +1200,8 @@ def _finish_run(store, job_id, cells, model, eta, dry_run, runner, sampler,
     if sampler is not None:
         series = sampler.stop()
         summary["power_samples"] = series.get("n") or 0
+        if series.get("power_unavailable"):
+            summary["power_unavailable"] = series.get("power_unavailable")
         store.write_json(os.path.join(store.out_dir, "power.json"), series)
     else:
         summary["power_samples"] = 0

@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import json
 import sys
 
 from live_battery.preflight import format_preflight, probe_torch
@@ -14,6 +15,7 @@ def main(argv=None):
     if "--preflight" in argv:
         report = probe_torch()
         sys.stdout.write(format_preflight(report))
+        sys.stdout.write(json.dumps(report, sort_keys=True) + "\n")
         return 0 if report.get("ok") else 2
     report = probe_torch()
     sys.stdout.write(format_preflight(report))

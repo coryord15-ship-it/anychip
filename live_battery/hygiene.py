@@ -38,8 +38,8 @@ def redact_text(text):
     out = str(text)
     home = os.path.expanduser("~")
     if home and home not in ("/", "~"):
-        out = out.replace(home, "[home]")
-    out = _HOME_RE.sub("[home]", out)
+        out = out.replace(home, "~")
+    out = _HOME_RE.sub("~", out)
     for name in sorted(_usernames(), key=len, reverse=True):
         if len(name) < 2:
             continue
@@ -93,6 +93,7 @@ def compact_run_summary(summary, rows=None):
         "counts": counts,
         "duration_s": summary.get("duration_s"),
         "power_samples": summary.get("power_samples") or 0,
+        "power_unavailable": summary.get("power_unavailable"),
         "torch_version": summary.get("torch_version"),
         "hip_version": summary.get("hip_version"),
         "quick": bool(summary.get("quick")),

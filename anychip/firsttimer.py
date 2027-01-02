@@ -20,6 +20,8 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from live_battery.hygiene import redact_obj, redact_text
+
 
 def utc_now():
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace(
@@ -65,6 +67,17 @@ def build_parser():
         "--out",
         default=None,
         help="results directory (default: results/first-timer/<UTC timestamp>)",
+    )
+    parser.add_argument(
+        "--max-cells",
+        type=int,
+        default=None,
+        help="pass through to the live battery; limit how many cells run",
+    )
+    parser.add_argument(
+        "--formats",
+        default=None,
+        help="pass through to the live battery; comma-separated formats",
     )
     parser.add_argument(
         "--torch-python",
@@ -198,6 +211,7 @@ def render_summary_md(summary):
         "Needs emulation: formats with no native path and no verified emulation yet are listed in emulation-todo.json.",
         f"Duration_s: {summary.get('duration_s')}",
         f"Power samples: {summary.get('power_samples')}",
+        f"Power: {summary.get('power_unavailable') or 'sampled'}",
         f"Torch: {summary.get('torch_version')}",
         f"HIP: {summary.get('hip_version')}",
         f"Torch device: {summary.get('torch_device_name')}",
@@ -230,11 +244,12 @@ def write_summary(out_dir, summary):
     out.mkdir(parents=True, exist_ok=True)
     summary_path = out / "summary.json"
     md_path = out / "SUMMARY.md"
+    safe = redact_obj(summary)
     summary_path.write_text(
-        json.dumps(summary, indent=2, sort_keys=True) + "\n",
+        json.dumps(safe, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
-    md_path.write_text(render_summary_md(summary), encoding="utf-8")
+    md_path.write_text(redact_text(render_summary_md(safe)), encoding="utf-8")
     return summary_path, md_path
 
 
@@ -284,7 +299,8 @@ def torch_python_candidates(explicit=None, launcher=None):
     return [str(launcher or sys.executable)]
 
 
-def live_battery_argv(torch_python, *, device, out, quick=False):
+def live_battery_argv(torch_python, *, device, out, quick=False,
+                      max_cells=None, formats=None):
     """Argument list for the live battery. No shell string."""
     cmd = [
         str(torch_python), "-m", "live_battery",
@@ -294,6 +310,10 @@ def live_battery_argv(torch_python, *, device, out, quick=False):
     ]
     if quick:
         cmd.append("--quick")
+    if max_cells is not None:
+        cmd.extend(["--max-cells", str(int(max_cells))])
+    if formats:
+        cmd.extend(["--formats", str(formats)])
     return cmd
 
 
@@ -355,16 +375,16 @@ class FirstTimerRun:
         sys.stdout.write(line)
         if self.log_path is not None:
             with open(self.log_path, "a", encoding="utf-8") as fh:
-                fh.write(line)
+                fh.write(redact_text(line))
 
     def record(self, name, cmd, exit_code, seconds, status, note=""):
         self.steps.append({
             "name": name,
-            "cmd": cmd,
+            "cmd": redact_text(cmd),
             "exit": exit_code,
             "seconds": seconds,
             "status": status,
-            "note": note,
+            "note": redact_text(note),
         })
         if status == "fail":
             self.failed = True
@@ -388,9 +408,10 @@ class FirstTimerRun:
         seconds = round(time.time() - start, 3)
         output = (result.stdout or "") + (result.stderr or "")
         if self.log_path is not None:
+            safe_output = redact_text(output)
             with open(self.log_path, "a", encoding="utf-8") as fh:
-                fh.write(output)
-                if output and not output.endswith("\n"):
+                fh.write(safe_output)
+                if safe_output and not safe_output.endswith("\n"):
                     fh.write("\n")
         self.log(f"exit: {result.returncode}")
         self.log(f"seconds: {seconds}")
@@ -454,6 +475,7 @@ class FirstTimerRun:
         }
         summary["duration_s"] = live_summary.get("duration_s")
         summary["power_samples"] = live_summary.get("power_samples") or 0
+        summary["power_unavailable"] = live_summary.get("power_unavailable")
         summary["torch_version"] = (
             live_summary.get("torch_version")
             or (self.torch_report or {}).get("torch_version"))
@@ -671,14 +693,22 @@ class FirstTimerRun:
             # runs under --torch-python so the owner's existing torch
             # environment is used without installing into it.
             torch_python = self.resolve_torch_python()
+            required = not self.args.quick
             if not torch_python:
                 note = (
-                    "no torch interpreter was available; pass "
-                    "--torch-python with the python that already has "
-                    "torch and a GPU"
+                    "torch preflight failed: no torch interpreter was "
+                    "available; pass --torch-python with the python that "
+                    "already has torch and a GPU"
                 )
-                self.skip("runbook-torch-preflight",
-                          "python -m live_battery --preflight", note)
+                self.log(note)
+                if required:
+                    self.record(
+                        "runbook-torch-preflight",
+                        "python -m live_battery --preflight",
+                        2, 0, "fail", note)
+                else:
+                    self.skip("runbook-torch-preflight",
+                              "python -m live_battery --preflight", note)
                 self.skip("runbook-run-live",
                           "python -m live_battery --live", note)
             else:
@@ -692,15 +722,25 @@ class FirstTimerRun:
                     (pre.stdout or "") + "\n" + (pre.stderr or ""))
                 self.torch_report = report
                 if pre.returncode != 0 or not report.get("ok"):
-                    self.log(
+                    note = (
                         "torch preflight failed; pass --torch-python "
                         "with the interpreter that already has torch "
                         "and a GPU. This command does not install torch."
                     )
+                    self.log(note)
+                    if self.steps and self.steps[-1]["name"] == "runbook-torch-preflight":
+                        self.steps[-1]["note"] = redact_text(note)
+                        if self.args.quick:
+                            self.steps[-1]["status"] = "skipped"
+                            self.failed = any(
+                                step["status"] == "fail" for step in self.steps)
+                        else:
+                            self.steps[-1]["status"] = "fail"
+                            self.failed = True
                     self.skip(
                         "runbook-run-live",
                         "python -m live_battery --live",
-                        "torch preflight failed",
+                        note,
                     )
                 else:
                     live_cmd = live_battery_argv(
@@ -708,6 +748,8 @@ class FirstTimerRun:
                         device=self.device,
                         out=self.out / "run-live",
                         quick=self.args.quick,
+                        max_cells=getattr(self.args, "max_cells", None),
+                        formats=getattr(self.args, "formats", None),
                     )
                     self.run_step("runbook-run-live", live_cmd, env=env)
         else:

@@ -43,6 +43,10 @@ def find_hwmon(root="/sys/class/hwmon", pci=None):
             resolved = ""
         if pci and pci in resolved:
             return node
+    # A PCI address was requested. Do not fall back to another amdgpu
+    # sensor, which could be the iGPU.
+    if pci:
+        return None
     return fallback
 
 
@@ -83,8 +87,17 @@ class PowerSampler:
     """Sample hwmon at about 4 Hz on a background thread."""
 
     def __init__(self, hwmon=None, *, hz=4.0, pci=None, hwmon_root=None):
+        self.pci = pci
         self.hwmon = Path(hwmon) if hwmon else find_hwmon(
             hwmon_root or "/sys/class/hwmon", pci=pci)
+        self.unavailable_reason = None
+        if self.hwmon is None and pci:
+            self.unavailable_reason = (
+                f"no hwmon matched PCI {pci}; power was not sampled "
+                "from another amdgpu sensor"
+            )
+        elif self.hwmon is None:
+            self.unavailable_reason = "no amdgpu hwmon sensor was found"
         self.period = 1.0 / float(hz or 4.0)
         self.samples = []
         self._stop = threading.Event()
@@ -121,6 +134,7 @@ class PowerSampler:
             "hz": round(1.0 / self.period, 3),
             "n": len(self.samples),
             "hwmon": str(self.hwmon) if self.hwmon else None,
+            "power_unavailable": self.unavailable_reason,
             "samples": list(self.samples),
         }
 
