@@ -61,7 +61,9 @@ python -m anychip.firsttimer --sha <SHA>
 
 After the package is installed, `anychip firsttimer --sha <SHA>`
 runs the same command. Optional flags: `--device <id>`, `--no-live`,
-and `--out <dir>`. The command checks that `HEAD` equals `--sha`
+and `--out <dir>`. `--sha` is required. When `--device` is omitted,
+the command picks a discrete GPU if inventory lists one. The command
+checks that `HEAD` equals `--sha`
 before it creates `.venv`, installs with pip, or runs any suite
 step. It does not use sudo, install system packages, or post results.
 
@@ -122,13 +124,13 @@ Options:
 | 5 | `anychip deps check` then `anychip deps check --json` | reads the host and `dependencies/manifest.json` | none | no | none |
 | 6 | `anychip deps install --dry-run` | prints the gap plan; does not install | none | no | none |
 | 7 | `anychip inventory` | reads devices | none | no | none |
-| 8 | `anychip chip init --device <id-or-alias>` | `chips/<vendor>/<chip-id>/` | none | no | none |
-| 9 | `anychip questions stats` | reads the question catalog | none | no | none |
-| 10 | `python3 -m pytest` | test cache in the clone | none | no; GPU tests skip | none |
+| 8 | `python3 -m pytest` | test cache in the clone | none | no; GPU tests skip | none |
+| 9 | `anychip chip init --device <id-or-alias>` | `chips/<vendor>/<chip-id>/` | none | no | none |
+| 10 | `anychip questions stats` | reads the question catalog | none | no | none |
 | 11 | `anychip plan --catalog planned --json --out results/first-timer/plan` | `results/first-timer/plan` | none | no | none |
 | 12 | `anychip run --catalog fake --json --out results/first-timer/run-dry --stop-after 8` | `results/first-timer/run-dry` | none | no | none |
 | 13 | `anychip run --live --catalog planned --out results/first-timer/run-live` | `results/first-timer/run-live` | none | yes, owner hardware | none |
-| 14 | RUNBOOK verify: check device attribution and `tops_v1` on the records the run wrote | reads those records | none | no | none |
+| 14 | `anychip validate chips/<vendor>/<chip-id>` checks attribution and `tops_v1` on the local chip folder. `anychip verify` needs a submission bundle, which exists only after the optional local submit in step 16. | reads those records | none | no | none |
 | 15 | `anychip report <chip-id>` | reads chip records; prints the card | none | no | none |
 | 16 | results branch and pull request, only after the owner says to open it | git branch in the clone; remote only after that OK | git, after the OK | no | none |
 
@@ -189,12 +191,14 @@ command, exit code, `HEAD`, and whether the step finished.
    Append the log. If the check reports a missing host package,
    STOP-AND-ASK before any system install or
    `anychip deps install --live`.
-5. Run `anychip inventory`, then
+5. Run `anychip inventory`, then `python3 -m pytest`, then
    `anychip chip init --device <id-or-alias>`, then
-   `anychip questions stats`, then `python3 -m pytest`. Append the
-   log.
+   `anychip questions stats`. Append the log. Pytest runs before
+   chip init so a newly added unit folder cannot change the suite.
 6. Run the RUNBOOK plan and dry-run commands, then the live run,
-   verify, and report commands from the manifest. Append the log.
+   `anychip validate` on the chip folder, and the report command.
+   Do not run `anychip verify` until a local bundle exists. Append
+   the log.
 7. STOP-AND-ASK if any step fails in an unexpected way. Record the
    failure in the log and wait.
 8. STOP-AND-ASK before opening the results pull request. Show the

@@ -39,13 +39,16 @@ def build_parser():
     )
     parser.add_argument(
         "--sha",
-        default=None,
-        help="commit that HEAD must equal (default: current HEAD)",
+        required=True,
+        help="commit that HEAD must equal; required",
     )
     parser.add_argument(
         "--device",
         default=None,
-        help="device id or alias (default: first device from anychip inventory)",
+        help=(
+            "device id or alias (default: first discrete GPU from "
+            "anychip inventory, otherwise the first listed device)"
+        ),
     )
     parser.add_argument(
         "--no-live",
@@ -64,12 +67,36 @@ def parse_args(argv=None):
     return build_parser().parse_args(argv)
 
 
-def first_device_id(inventory):
-    """Return the first inventory device id, preferring a short alias."""
-    devices = list((inventory or {}).get("devices") or [])
-    if not devices:
-        raise ValueError("inventory listed no devices")
-    device = devices[0]
+def device_class_of(inventory, device_id):
+    """Return the inventory class for a device id or alias."""
+    for device in (inventory or {}).get("devices") or []:
+        aliases = [str(alias) for alias in (device.get("aliases") or [])]
+        ids = {str(device.get("stable_id") or ""), *aliases}
+        if str(device_id) in ids:
+            return device.get("class")
+    return None
+
+
+def discrete_gpu_present(inventory):
+    return any(
+        (device.get("class") == "dgpu")
+        for device in (inventory or {}).get("devices") or []
+    )
+
+
+def device_pick_warning(inventory, device_id):
+    """Warn when the picked device is a CPU or iGPU and a dGPU exists."""
+    klass = device_class_of(inventory, device_id)
+    if klass in ("cpu", "igpu") and discrete_gpu_present(inventory):
+        return (
+            f"picked device {device_id} has class {klass}, and a discrete "
+            "GPU is present; pass --device with the discrete GPU id if "
+            "that is the chip to measure"
+        )
+    return ""
+
+
+def _device_alias(device):
     aliases = [str(alias) for alias in (device.get("aliases") or [])]
     for alias in ("gpu0", "gpu1", "gpu2", "igpu", "npu0", "cpu"):
         if alias in aliases:
@@ -79,7 +106,18 @@ def first_device_id(inventory):
         return str(stable)
     if aliases:
         return aliases[0]
-    raise ValueError("first inventory device has no id")
+    raise ValueError("inventory device has no id")
+
+
+def first_device_id(inventory):
+    """Return a default device id, preferring a discrete GPU when present."""
+    devices = list((inventory or {}).get("devices") or [])
+    if not devices:
+        raise ValueError("inventory listed no devices")
+    for device in devices:
+        if device.get("class") == "dgpu":
+            return _device_alias(device)
+    return _device_alias(devices[0])
 
 
 def chip_fields(init_payload):
@@ -223,6 +261,8 @@ class FirstTimerRun:
         self.steps = []
         self.failed = False
         self.device = args.device or ""
+        self.device_class = ""
+        self.device_note = ""
         self.chip_id = ""
         self.chip_path = ""
         self.head_sha = ""
@@ -288,6 +328,8 @@ class FirstTimerRun:
             finished=utc_now(),
             steps=self.steps,
         )
+        summary["device_class"] = self.device_class
+        summary["device_note"] = self.device_note
         if self.out is not None:
             write_summary(self.out, summary)
             self.log("")
@@ -299,14 +341,13 @@ class FirstTimerRun:
         result = self.runner(["git", "rev-parse", "HEAD"], self.repo)
         head = (result.stdout or "").strip()
         self.head_sha = head
-        wanted = self.args.sha or head
-        if self.args.sha:
-            resolved = self.runner(
-                ["git", "rev-parse", "--verify", f"{self.args.sha}^{{commit}}"],
-                self.repo,
-            )
-            if resolved.returncode == 0 and (resolved.stdout or "").strip():
-                wanted = resolved.stdout.strip()
+        wanted = self.args.sha
+        resolved = self.runner(
+            ["git", "rev-parse", "--verify", f"{self.args.sha}^{{commit}}"],
+            self.repo,
+        )
+        if resolved.returncode == 0 and (resolved.stdout or "").strip():
+            wanted = resolved.stdout.strip()
         if result.returncode != 0 or not head or head != wanted:
             self.record(
                 "sha-check",
@@ -375,23 +416,44 @@ class FirstTimerRun:
         self.run_step("deps-check", [str(anychip), "deps", "check"])
         self.run_step("version", [str(anychip), "--version"])
 
+        inv = self.run_step(
+            "inventory",
+            [str(anychip), "inventory", "--json"],
+        )
+        inventory = {}
+        if inv.returncode == 0:
+            try:
+                inventory = json.loads(inv.stdout)
+            except json.JSONDecodeError:
+                inventory = {}
+        if not self.device and inventory:
+            try:
+                self.device = first_device_id(inventory)
+            except ValueError:
+                self.device = ""
+                self.log("could not read the first inventory device")
         if self.device:
-            inv = self.run_step(
-                "inventory",
-                [str(anychip), "inventory", "--json", "--device", self.device],
+            self.device_class = device_class_of(inventory, self.device) or ""
+            self.device_note = device_pick_warning(inventory, self.device)
+            self.log(
+                f"device picked: {self.device}"
+                + (f" class={self.device_class}" if self.device_class else "")
             )
-        else:
-            inv = self.run_step(
-                "inventory",
-                [str(anychip), "inventory", "--json"],
+            if self.device_note:
+                self.log(f"warning: {self.device_note}")
+            self.record(
+                "device-pick",
+                "anychip inventory --json",
+                0,
+                0,
+                "pass",
+                self.device_note or f"picked {self.device}",
             )
-            if inv.returncode == 0:
-                try:
-                    self.device = first_device_id(json.loads(inv.stdout))
-                    self.log(f"device: {self.device}")
-                except (ValueError, json.JSONDecodeError):
-                    self.device = ""
-                    self.log("could not read the first inventory device")
+
+        # Tests run before chip init. chip init can add a unit folder, and
+        # compare tests must stay hermetic, but the suite still runs first.
+        self.run_step("questions-stats", [str(anychip), "questions", "stats"])
+        self.run_step("pytest", [str(venv_python), "-m", "pytest", "-q"])
 
         if not self.device:
             self.skip(
@@ -411,8 +473,6 @@ class FirstTimerRun:
                     self.chip_id = ""
                     self.chip_path = ""
 
-        self.run_step("questions-stats", [str(anychip), "questions", "stats"])
-        self.run_step("pytest", [str(venv_python), "-m", "pytest", "-q"])
         self._live_or_skip(installed=True)
         return self.finish()
 

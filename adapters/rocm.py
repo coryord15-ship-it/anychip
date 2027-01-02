@@ -218,11 +218,19 @@ def parse_rocminfo_agents(text):
         cus_m = re.search(r"Compute Unit:\s+(\d+)", block)
         name_m = re.search(r"Marketing Name:\s+(.+)", block)
         uuid_m = re.search(r"Uuid:\s+(\S+)", block)
+        type_m = re.search(r"Device Type:\s+(\S+)", block)
+        pci_m = re.search(
+            r"(?:Pci Bus|PCI Bus|BDFID|Domain:Bus:Device\.Function):\s+"
+            r"([0-9a-fA-F:.]+)",
+            block,
+        )
         agents.append({
             "arch": arch,
             "cus": int(cus_m.group(1)) if cus_m else None,
             "name": name_m.group(1).strip() if name_m else None,
             "uuid": uuid_m.group(1).strip() if uuid_m else None,
+            "pci": pci_m.group(1).strip() if pci_m else None,
+            "device_type": type_m.group(1).strip() if type_m else None,
         })
     return agents
 
@@ -307,17 +315,28 @@ class RocmAdapter(Adapter):
             "sku": agent.get("name"),
             "cus": agent.get("cus"),
             "uuid": agent.get("uuid"),
+            "pci": agent.get("pci"),
         }
+        if not device["name"]:
+            device["name_unknown_reason"] = (
+                "rocminfo agent has no Marketing Name")
         if arch == "gfx1010":
             device["gfx1010_libraries"] = gfx1010_library_status()
         # gfx1151 is the ROCm LLVM target for Ryzen AI Max APUs
         # (unified / dynamic+carveout memory). Classification uses this
         # ISA id, never a marketing name.
+        device_type = (agent.get("device_type") or "").strip().upper()
+        if device_type == "APU":
+            device["apu"] = True
+            device["kfd_apu"] = True
+            device["device_type"] = "APU"
         if arch == "gfx1151":
             device["memory_kind"] = "unified"
             device["unified_memory"] = True
             device["soc_unified"] = True
             device["kind"] = "soc-unified"
+        elif device_type == "APU":
+            device["memory_kind"] = "shared"
         return device
 
     def _resolve(self, device_id):

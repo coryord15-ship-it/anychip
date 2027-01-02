@@ -44,7 +44,24 @@ def _extract_version(text):
     return match.group(0) if match else text.splitlines()[0][:80]
 
 
-def probe_live(entry):
+def resolve_python(python=None):
+    """Choose the interpreter for Python-package checks.
+
+    --python wins. Otherwise an active VIRTUAL_ENV is used. Otherwise
+    the interpreter running this check.
+    """
+    import sys
+    if python:
+        return str(python)
+    venv = os.environ.get("VIRTUAL_ENV")
+    if venv:
+        candidate = Path(venv) / "bin" / "python"
+        if candidate.is_file():
+            return str(candidate)
+    return sys.executable
+
+
+def probe_live(entry, *, python=None):
     check = entry.get("check") or {}
     kind = check.get("kind")
     present = False
@@ -98,13 +115,27 @@ def probe_live(entry):
                 detail = f"{cmd} present but {token} not cited in --version"
     elif kind == "python":
         module = check.get("module")
+        interpreter = resolve_python(python)
+        attr = check.get("version_attr") or "__version__"
+        script = (
+            "import importlib\n"
+            f"mod = importlib.import_module({module!r})\n"
+            f"print(getattr(mod, {attr!r}, ''))\n"
+        )
         try:
-            mod = __import__(module)
+            proc = subprocess.run(
+                [interpreter, "-c", script],
+                capture_output=True, text=True, timeout=20)
+        except (OSError, subprocess.TimeoutExpired):
+            proc = None
+        if proc is not None and proc.returncode == 0:
             present = True
-            version = getattr(mod, check.get("version_attr") or "__version__", None)
-            detail = module
-        except Exception:
+            version = (proc.stdout or "").strip().splitlines()[-1] if (
+                proc.stdout or "").strip() else None
+            detail = f"{module} via {interpreter}"
+        else:
             present = False
+            detail = f"{module} via {interpreter}"
     return {
         "present": present,
         "version": version,
@@ -175,7 +206,8 @@ def grade_entry(entry, probe, *, lane="pinned", container=False):
     }
 
 
-def check_deps(*, root=None, fixture=None, lane="pinned", container=False):
+def check_deps(*, root=None, fixture=None, lane="pinned", container=False,
+               python=None):
     root = Path(root) if root else repo_root()
     manifest = load_manifest(root)
     fixture_data = None
@@ -184,14 +216,21 @@ def check_deps(*, root=None, fixture=None, lane="pinned", container=False):
         label = str(fixture_data.get("label") or "")
         if not fixture_data.get("fixture") and "FIXTURE DATA" not in label:
             raise ValueError("deps fixture must be labelled FIXTURE DATA")
+    interpreter = None if fixture_data is not None else resolve_python(python)
     rows = []
     for entry in sorted(manifest["entries"], key=lambda e: e["run_order"]):
         probe = (
             probe_fixture(entry, fixture_data)
             if fixture_data is not None
-            else probe_live(entry)
+            else probe_live(entry, python=interpreter)
         )
-        rows.append(grade_entry(entry, probe, lane=lane, container=container))
+        row = grade_entry(entry, probe, lane=lane, container=container)
+        if row["id"] == "vulkan-radv" and row["status"] == "wrong-version":
+            row["hint"] = (
+                "Vulkan found version does not match the pinned RADV / "
+                "Vulkan lane. This is a real gap, not a display bug."
+            )
+        rows.append(row)
     counts = {}
     for row in rows:
         counts[row["status"]] = counts.get(row["status"], 0) + 1
@@ -206,6 +245,7 @@ def check_deps(*, root=None, fixture=None, lane="pinned", container=False):
         "measured_stack": manifest.get("measured_stack"),
         "lane": lane,
         "container": bool(container),
+        "python": interpreter,
         "fixture": bool(fixture_data),
         "label": (fixture_data or {}).get("label") if fixture_data else None,
         "n_entries": len(rows),
@@ -227,8 +267,10 @@ def format_check(report):
         f"measured stack: {report.get('measured_stack')}",
         f"lane: {report.get('lane')}",
         f"entries: {report.get('n_entries')}",
-        "",
     ]
+    if report.get("python"):
+        lines.append(f"python interpreter checked: {report.get('python')}")
+    lines.append("")
     if report.get("fixture"):
         lines.append(report.get("label") or "FIXTURE DATA")
         lines.append("")
@@ -238,6 +280,8 @@ def format_check(report):
         lines.append(
             f"- {row['id']}: {row['status']}  pin={pin}  found={found}"
         )
+        if row.get("hint"):
+            lines.append(f"  hint: {row['hint']}")
     lines.append("")
     lines.append("gaps: " + (", ".join(report.get("gaps") or []) or "none"))
     return "\n".join(lines) + "\n"

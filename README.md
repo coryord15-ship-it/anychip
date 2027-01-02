@@ -22,7 +22,7 @@ If an AI assistant will run these steps, the owner and the assistant
 should read
 [Running AnyChip with an AI assistant](AGENTS.md#running-anychip-with-an-ai-assistant)
 first. The preferred path is for the owner to launch
-`anychip firsttimer --sha <SHA>` once on the target machine, from
+`anychip firsttimer --sha <SHA>` once on the target machine (`--sha` is required), from
 inside an existing clone (`python -m anychip.firsttimer --sha <SHA>`
 before the package is installed). The assistant then reads
 `results/first-timer/<timestamp>/summary.json` and `SUMMARY.md`.

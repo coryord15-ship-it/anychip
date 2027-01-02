@@ -26,6 +26,8 @@ def main(argv=None):
     ck.add_argument("--container", action="store_true")
     ck.add_argument("--strict", action="store_true",
                     help="exit 1 when the pinned lane has missing/wrong-version entries")
+    ck.add_argument("--python", default=None,
+                    help="interpreter used for Python-package checks")
 
     inst = sub.add_parser("install", help="gap-only install; dry-run default")
     inst.add_argument("--json", action="store_true")
@@ -52,7 +54,8 @@ def main(argv=None):
         try:
             report = check_deps(
                 root=args.root, fixture=args.fixture,
-                lane=args.lane, container=bool(args.container))
+                lane=args.lane, container=bool(args.container),
+                python=args.python)
         except (ValueError, OSError) as exc:
             print(f"anychip deps check: {exc}", file=sys.stderr)
             return 2

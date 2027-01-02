@@ -105,6 +105,27 @@ def test_dependencies_md_matches_manifest():
     assert "7.2.4" in committed
 
 
+def test_python_check_uses_chosen_interpreter(tmp_path):
+    from dependencies.check import check_deps, format_check, resolve_python
+
+    fake = tmp_path / "python"
+    fake.write_text(
+        "#!/usr/bin/env python3\n"
+        "print('2.11.0+rocm7.2')\n",
+        encoding="utf-8",
+    )
+    fake.chmod(0o755)
+    report = check_deps(root=ROOT, python=str(fake))
+    assert report["python"] == str(fake)
+    torch = next(row for row in report["entries"] if row["id"] == "pytorch-rocm")
+    assert torch["found_version"] == "2.11.0+rocm7.2"
+    assert torch["status"] == "present"
+    text = format_check(report)
+    assert f"python interpreter checked: {fake}" in text
+    assert "pin=" in text and "found=" in text
+    assert resolve_python(str(fake)) == str(fake)
+
+
 def test_cli_check_and_validate():
     proc = subprocess.run(
         [sys.executable, str(ROOT / "anychip_cli.py"), "deps", "validate"],

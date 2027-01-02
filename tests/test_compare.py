@@ -161,9 +161,103 @@ def test_ab_generator_writes_valid_suggestions(tmp_path):
         assert "unit_aaaaaaaaaaaaaaaa" not in body
 
 
-def test_real_chips_are_n1_honest():
+def _git_tracked_paths(prefix):
+    """Return git-tracked paths under prefix, or None if git is unavailable."""
+    try:
+        proc = subprocess.run(
+            ["git", "ls-files", "-z", "--", prefix],
+            cwd=str(ROOT),
+            capture_output=True,
+            check=False,
+        )
+    except OSError:
+        return None
+    if proc.returncode != 0:
+        return None
+    names = []
+    for raw in proc.stdout.split(b"\0"):
+        if raw:
+            names.append(raw.decode("utf-8"))
+    return names
+
+
+def _copy_tracked_files(dest, prefix):
+    tracked = _git_tracked_paths(prefix)
+    if tracked is None:
+        return False
+    for rel in tracked:
+        src = ROOT / rel
+        if not src.is_file():
+            continue
+        target = dest / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, target)
+    return True
+
+
+def _snapshot_unit_dirs():
+    found = set()
+    chips = ROOT / "chips"
+    if not chips.is_dir():
+        return found
+    for records in chips.glob("*/*/records"):
+        if not records.is_dir():
+            continue
+        for unit in records.iterdir():
+            if unit.is_dir() and unit.name.startswith("unit_"):
+                found.add(str(unit.relative_to(ROOT)))
+    return found
+
+
+# Used only when git is unavailable. A unit folder that appears after
+# import is treated as untracked and left out of the hermetic copy.
+_UNITS_AT_IMPORT = _snapshot_unit_dirs()
+
+
+def _copy_chip_skipping_untracked_units(src, target):
+    """Fallback when git is unavailable: skip unit folders not present at import."""
+    def ignore(directory, names):
+        skipped = []
+        base = Path(directory)
+        if base.name == "records":
+            for name in names:
+                unit = base / name
+                if (name.startswith("unit_") and unit.is_dir()
+                        and str(unit.relative_to(ROOT)) not in _UNITS_AT_IMPORT):
+                    skipped.append(name)
+        return skipped
+
+    shutil.copytree(src, target, ignore=ignore)
+
+
+def _committed_chip_root(tmp_path, chip_ids):
+    """Copy git-tracked chip files into a temp root.
+
+    Tests must not read the live chips/**/records tree, which a local
+    chip init can extend with an untracked unit.
+    """
+    dest = tmp_path / "repo"
+    (dest / "chips").mkdir(parents=True, exist_ok=True)
+    for chip_id in chip_ids:
+        vendor, cid, src = __import__(
+            "chip_layout.paths", fromlist=["find_chip"]).find_chip(
+                chip_id, root=ROOT)
+        prefix = str(src.relative_to(ROOT))
+        if not _copy_tracked_files(dest, prefix):
+            target = dest / "chips" / vendor / cid
+            _copy_chip_skipping_untracked_units(src, target)
+    layout = ROOT / "chips" / "LAYOUT.json"
+    shutil.copy2(layout, dest / "chips" / "LAYOUT.json")
+    return dest
+
+
+def test_real_chips_are_n1_honest(tmp_path):
+    root = _committed_chip_root(
+        tmp_path,
+        ("gfx1201", "gfx1010", "gfx1036", "cpu-package-0", "cpu-igpu-9900"),
+    )
     for chip_id in ("gfx1201", "gfx1010", "gfx1036", "cpu-package-0", "cpu-igpu-9900"):
-        report = compare_chip(chip_id, root=ROOT)
+        report = compare_chip(chip_id, root=root)
         assert report["n_units"] == 1, chip_id
         assert report["status"] == "n=1"
         assert report["fixture"] is False
@@ -182,8 +276,9 @@ def test_real_chips_are_n1_honest():
         assert "unit_aaaaaaaaaaaaaaaa" not in blob
 
 
-def test_real_gfx1201_keeps_committed_headline():
-    report = compare_chip("gfx1201", root=ROOT)
+def test_real_gfx1201_keeps_committed_headline(tmp_path):
+    root = _committed_chip_root(tmp_path, ("gfx1201",))
+    report = compare_chip("gfx1201", root=root)
     measured = [
         row["measured"] for row in report["best_known"]
         if row["family"] == "iu4_wmma"
@@ -201,9 +296,16 @@ def test_real_gfx1201_keeps_committed_headline():
     assert {g["units"][0]["measured"] for g in f16} >= {108.5, 104.5}
 
 
-def test_report_card_across_units_n1():
+def test_report_card_across_units_n1(tmp_path):
+    root = tmp_path / "repo"
+    if not _copy_tracked_files(root, "."):
+        shutil.copytree(
+            ROOT, root,
+            ignore=shutil.ignore_patterns(
+                ".git", ".venv", "results", "__pycache__"),
+        )
     report = report_card.build_report(
-        "gfx1201", root=ROOT, fixtures=str(FIXTURE_ADAPTERS))
+        "gfx1201", root=root, fixtures=str(FIXTURE_ADAPTERS))
     across = report["across_units"]
     assert across["title"] == "Across units"
     assert across["n_units"] == 1
@@ -259,10 +361,11 @@ def test_data_validate_rejects_privacy_fields(tmp_path):
     assert tree["ok"], tree["problems"]
 
 
-def test_cli_compare_json_real_and_fixture():
+def test_cli_compare_json_real_and_fixture(tmp_path):
+    root = _committed_chip_root(tmp_path, ("gfx1201",))
     proc = subprocess.run(
         [sys.executable, str(ROOT / "anychip_cli.py"), "compare", "gfx1201",
-         "--json"],
+         "--root", str(root), "--json"],
         capture_output=True, text=True, cwd=str(ROOT),
     )
     assert proc.returncode == 0, proc.stderr
@@ -280,11 +383,13 @@ def test_cli_compare_json_real_and_fixture():
     assert fixture["fixture"] is True
 
 
-def test_mcp_compare_tool():
+def test_mcp_compare_tool(tmp_path):
+    root = _committed_chip_root(tmp_path, ("gfx1201",))
     payload = call_tool("compare", {
         "agent_name": "fixture-agent",
         "agent_version": "0.0-fixture",
         "chip_id": "gfx1201",
+        "root": str(root),
     })
     assert payload["ok"] is True, payload
     assert payload["result"]["n_units"] == 1
@@ -304,12 +409,8 @@ def test_mcp_compare_tool():
 
 def test_write_suggestions_on_temp_chip_copy(tmp_path):
     src = ROOT / "chips" / "amd" / "gfx1201"
-    dest_root = tmp_path / "repo"
+    dest_root = _committed_chip_root(tmp_path, ("gfx1201",))
     dest = dest_root / "chips" / "amd" / "gfx1201"
-    shutil.copytree(src, dest)
-    (dest_root / "chips" / "LAYOUT.json").write_text(
-        (ROOT / "chips" / "LAYOUT.json").read_text(encoding="utf-8"),
-        encoding="utf-8")
     proc = subprocess.run(
         [sys.executable, str(ROOT / "anychip_cli.py"), "compare", "gfx1201",
          "--root", str(dest_root), "--write-suggestions", "--json"],
@@ -325,3 +426,27 @@ def test_write_suggestions_on_temp_chip_copy(tmp_path):
     # Real repo file stays unchanged by this test.
     real = (src / "SETTINGS-AND-SUGGESTIONS.md").read_text(encoding="utf-8")
     assert "second anonymized unit" not in real
+
+
+def test_n1_honesty_ignores_an_extra_local_unit(tmp_path):
+    extra = ROOT / "chips" / "amd" / "gfx1201" / "records" / "unit_extra_local_sim"
+    try:
+        extra.mkdir(exist_ok=True)
+        (extra / "unit.json").write_text(
+            json.dumps({
+                "unit_id": "unit_extra_local_sim",
+                "chip_id": "gfx1201",
+                "note": "FIXTURE DATA extra local unit",
+            }) + "\n",
+            encoding="utf-8",
+        )
+        live = compare_chip("gfx1201", root=ROOT)
+        assert live["n_units"] >= 2
+        committed = _committed_chip_root(tmp_path, ("gfx1201",))
+        honest = compare_chip("gfx1201", root=committed)
+        assert honest["n_units"] == 1
+        assert honest["status"] == "n=1"
+        copied = committed / "chips" / "amd" / "gfx1201" / "records" / extra.name
+        assert not copied.exists()
+    finally:
+        shutil.rmtree(extra, ignore_errors=True)
