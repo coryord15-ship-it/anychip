@@ -541,6 +541,36 @@
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-al6-cpu-fp16diag.py"
   },
   {
+   "id": "lane-ao1-9070-bf16-16384recheck",
+   "title": "BF16 focus: 9070 XT bf16 16384 orientation re-check NN/NT/TN/TT 3 reps + NT 12288/20480 (AM1 cliff verify)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ao1-9070-bf16-16384recheck.py"
+  },
+  {
+   "id": "lane-ao2-9070-bf16rect",
+   "title": "BF16 focus: 9070 XT bf16 rectangular GEMMs graded + timed (8192x2048, 2048x8192, 16384x1024, 1024x16384)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ao2-9070-bf16rect.py"
+  },
+  {
+   "id": "lane-ao3-cpu-bf16chunked",
+   "title": "BF16 focus: CPU bf16 16384 NN in 4 row-block chunks (S16) + grade 4096, threads recorded",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ao3-cpu-bf16chunked.py"
+  },
+  {
+   "id": "lane-ao4-emu-bf16specials",
+   "title": "BF16 focus: emulation-track bf16 specials 4096 NaN/Inf propagation (5700/iGPU/CPU, native WONT on record)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ao4-emu-bf16specials.py"
+  },
+  {
+   "id": "lane-ao5-cpu-bf16longk",
+   "title": "BF16 focus: CPU bf16 long-K graded 2048x32768x2048, timed 8192x32768 / 4096x65536, threads recorded",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ao5-cpu-bf16longk.py"
+  },
+  {
+   "id": "lane-ao6-9070-bf16batched",
+   "title": "BF16 focus: 9070 XT bf16 batched bmm 32x2048 / 64x1024 + grade + NN 8192 stability 10 reps",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ao6-9070-bf16batched.py"
+  },
+  {
    "id": "lane-am2-cpu-ggufrot8192",
    "title": "CPU GGUF rotation at 8192: q4_0/q8_0/q4_1-style rot vs norot graded",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-am2-cpu-ggufrot8192.py"

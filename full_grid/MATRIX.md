@@ -20,7 +20,7 @@ are VOID.
 | Format | Total | Done (counted) | State |
 |---|---|---|---|
 | FP8 (E4M3/E5M2) | 2000 | 1852 | campaign complete (hand-run); ~148 carry into grid |
-| BF16 | 2000 | 96 | FOCUS FORMAT (S14) — lanes grouped, draining first |
+| BF16 | 2000 | 122 | FOCUS FORMAT (S14) — lanes grouped, draining first |
 | FP16 | 2000 | 88 | pending its turn |
 | GGUF block-scaled | 2000 | 41 | pending its turn |
 | All other formats (roster in FULL-GRID-RUN.md, GRID-RULES order) | 2000 each | counted in family tables / lane logs below | pending their turns |
@@ -174,3 +174,27 @@ Batch 12 (lanes AE1-AE6) queued 2027-01-02 ~07:15 ET: AE1 9070 fp64 orientations
 - AN5 emu bf16 track graded 8192 + rotation attempt 4096 — pending
 - AN6 9070 bf16 death ladder 20480/24576 — pending
 - Queue reordered this batch per S14: unrun BF16 lanes (AK6, AM1, AN1-AN6) lead the unrun tail; the running lane (AJ6) was not disturbed. Non-BF16 unrun lanes (AK1-AK5, AL1-AL6, AM2-AM6) follow in their prior relative order.
+
+## Batch 22 (lanes AO1-AO6, queued 2027-01-02 ~11:20 ET) — BF16 FOCUS BATCH (GRID-RULES S14)
+
+Results recorded from batch 20/21 lanes (logs on PC):
+- AJ6 CPU massive round 3 FAILED rc=-15 after 6475.5s — killed per GRID-RULES S16 (single-threaded fp16 16384 hostage, ~1 thread at 100%, 0% GPU). Its fp16 16384 cell is NOT closed; it is owed via the chunked multi-core CPU path (S16.2 standing lane, FP16 block).
+- AK6 isolated bf16 4096: 5700 XT WONT rc=-11, iGPU WONT rc=-11 (segfault contained). 2 cells.
+- AM1 9070 bf16: NN grade 4096 err 0.028388; NT 16384 15.254 TFLOP/s, TN 16384 15.604, TT 16384 8.341 (1 rep each) — 16384 orientation collapse vs ~119 TFLOP/s at 8192; AO1 re-checks with 3 reps. 4 cells.
+- AN1 9070 bf16 8192: NN grade err 0.025936; NN 114.220 / NT 119.508 / TN 120.919 / TT 117.825 TFLOP/s (3 reps). 5 cells.
+- AN2 9070 bf16 specials 4096: nan-row nan_out=4096, inf-row nan_out=4096, mixed nan_out=4097 inf_out=8189. 3 cells.
+- AN3 CPU bf16: NN grade 2048 err 0.029896; 8192 NN 4.1366 / NT 5.3097 / TN 5.3288 / TT 5.3095 TFLOP/s. 5 cells.
+- AN4 isolated bf16 8192: 5700 XT WONT rc=-11, iGPU WONT rc=-11. 2 cells (native WONT on record; emulation track graded in AN5).
+- AN5 emu bf16: graded 8192 err 0.026967 (0.8s); rotation attempt 4096 rot=False err 0.028637, rot=True err 2.017078 (rotation as coded is not error-neutral for plain bf16 GEMM — attempt outcome recorded per S15). 3 cells.
+- AN6 9070 bf16 death ladder: NN 20480 57.828 TFLOP/s, NN 24576 106.630 TFLOP/s (1 rep) — no death size reached on this ladder. 2 cells.
+- BF16 counted total: 96 -> 122.
+- Also completed since batch 21 note: AK1 FP8 orient r2 (4 cells), AK2 CPU GGUF r2 (2), AK3 emu int depth (4), AK4 block-scale rotation e4m3 (2), AK5 CPU TF32 massive (1), AL1 9070 int massive (2), AL2 CPU odd-split 16384 (4), AL3 emu sub-4 rotation 8192 (6), AL4 9070 FNUZ r2 (4), AL5 isolated fp32 (2). AL6 CPU fp16 diagnostic was still running at batch-22 staging; its result lands in the next note.
+
+Batch 22 lanes (all BF16 focus, pending):
+- AO1 9070 bf16 16384 orientation re-check 3 reps + NT 12288/20480 — pending
+- AO2 9070 bf16 rectangular GEMMs graded + timed — pending
+- AO3 CPU bf16 16384 chunked row-blocks (S16) + grade 4096, threads recorded — pending
+- AO4 emu bf16 specials 4096 (NaN/Inf propagation through truncation emulation) — pending
+- AO5 CPU bf16 long-K graded + timed, threads recorded — pending
+- AO6 9070 bf16 batched bmm + NN 8192 stability 10 reps — pending
+- Queue reordered per S14: unrun BF16 lanes (AO1-AO6) lead the unrun tail; running lane AL6 not disturbed; non-BF16 unrun (AM2-AM6) follow.
