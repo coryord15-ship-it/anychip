@@ -434,6 +434,12 @@ def main(argv=None):
     first.add_argument("firsttimer_args", nargs=argparse.REMAINDER,
                        help="--sha SHA --device ID --no-live --out DIR")
 
+    soak = sub.add_parser(
+        "soak",
+        help="resumable full-grid soak; writes results/soak")
+    soak.add_argument("soak_args", nargs=argparse.REMAINDER,
+                      help="--out DIR --max-cells N --formats LIST --cycles N")
+
     raw = list(sys.argv[1:] if argv is None else argv)
     if raw and set(raw) <= {"--version", "--json"} and "--version" in raw:
         from driver.metadata import anychip_version
@@ -445,7 +451,7 @@ def main(argv=None):
         return 0
     if raw and raw[0] in ("plan", "run", "submit", "confirm", "mcp",
                           "chip", "coverage", "validate", "post", "findings",
-                          "compare", "deps", "firsttimer"):
+                          "compare", "deps", "firsttimer", "soak"):
         cmd, rest = raw[0], raw[1:]
         if rest and rest[0] == "--":
             rest = rest[1:]
@@ -467,6 +473,9 @@ def main(argv=None):
         if cmd == "firsttimer":
             from anychip import firsttimer
             return firsttimer.main(rest)
+        if cmd == "soak":
+            from live_battery import soak as soak_cli
+            return soak_cli.main(rest)
         if cmd == "plan":
             return driver_cli.cmd_plan(rest)
         if cmd == "run":
