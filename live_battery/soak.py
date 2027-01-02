@@ -155,7 +155,8 @@ def run_cell(cell, *, runner=None):
         outcome = run_cpu_gemm(
             cell.get("format") or "fp32",
             backend=cell.get("backend"),
-            pin=bool(cell.get("pin_ccd")) or os.environ.get("ANYCHIP_PIN_CCD") == "1",
+            pin=bool(cell.get("pin_ccd")) or os.environ.get("ANYCHIP_PIN_CCD") in ("1", "cache", "frequency"),
+            ccd=os.environ.get("ANYCHIP_PIN_CCD") if os.environ.get("ANYCHIP_PIN_CCD") in ("cache", "frequency") else "cache",
         )
         outcome["cell_id"] = cell["id"]
         return outcome
@@ -359,12 +360,15 @@ def main(argv=None):
     parser.add_argument("--power-w", type=float, default=400.0)
     parser.add_argument(
         "--pin-ccd",
-        action="store_true",
-        help="pin the CPU lane to the X3D cache CCD and record the CPU list",
+        nargs="?",
+        const="cache",
+        choices=("cache", "frequency"),
+        default=None,
+        help="pin each CPU cell to the X3D cache CCD or the frequency CCD, then restore affinity",
     )
     args = parser.parse_args(argv)
     if args.pin_ccd:
-        os.environ["ANYCHIP_PIN_CCD"] = "1"
+        os.environ["ANYCHIP_PIN_CCD"] = args.pin_ccd
     formats = None
     if args.formats:
         formats = [part.strip() for part in args.formats.split(",") if part.strip()]

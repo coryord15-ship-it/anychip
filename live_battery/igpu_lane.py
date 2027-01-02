@@ -13,7 +13,7 @@ def find_igpu(torch):
     return None, "gfx1036 iGPU is not visible to this torch build"
 
 
-def run_igpu_gemm(torch, fmt="fp32", size=32):
+def run_igpu_gemm(torch, fmt="fp32", size=None, sizes=None):
     index, reason = find_igpu(torch)
     if index is None:
         return {
@@ -24,12 +24,49 @@ def run_igpu_gemm(torch, fmt="fp32", size=32):
             "device_run": False,
             "processor": "gfx1036",
         }
+    from live_battery.cpu_lane import MIN_REP_S, MIN_REPS, sweep_sizes
     from live_battery.runner import TorchLiveRunner
     runner = TorchLiveRunner(torch_mod=torch, device_index=index)
     cell = {"id": "igpu", "format": fmt if fmt in ("fp16", "fp32", "bf16") else "fp32",
             "family": "pick_atlas", "layout": "NN"}
-    outcome = dict(runner.run(cell, size=size, reps=5, stage=2))
-    outcome["processor"] = "gfx1036"
-    outcome["device_run"] = outcome.get("status") == "ok"
-    outcome["coverage_status"] = "measured" if outcome.get("device_run") else "wall"
-    return outcome
+    chosen = (int(size),) if size else tuple(sizes or sweep_sizes())
+    rows = []
+    for edge in chosen:
+        outcome = dict(runner.run(cell, size=edge, reps=MIN_REPS, stage=2))
+        elapsed = outcome.get("elapsed_s")
+        under = elapsed is None or float(elapsed) < MIN_REP_S
+        rows.append({
+            "size": edge,
+            "status": "noise" if under and outcome.get("status") == "ok" else outcome.get("status"),
+            "metric": outcome.get("metric"),
+            "elapsed_s": elapsed,
+            "warmup": outcome.get("warmup"),
+            "reps": outcome.get("reps"),
+            "inner_iters": outcome.get("inner_iters"),
+            "wall_reason": outcome.get("wall_reason"),
+        })
+    ok_rows = [row for row in rows if row["status"] == "ok"]
+    noise_rows = [row for row in rows if row["status"] == "noise"]
+    if noise_rows and not ok_rows:
+        status, coverage = "noise", "noise"
+    elif noise_rows:
+        status, coverage = "suspect", "suspect"
+    elif ok_rows:
+        status, coverage = "ok", "measured"
+    else:
+        status, coverage = "wall", "wall"
+    headline = ok_rows[-1] if ok_rows else None
+    return {
+        "status": status,
+        "coverage_status": coverage,
+        "metric": None if headline is None else headline["metric"],
+        "metric_unit": "TFLOP/s",
+        "elapsed_s": None if headline is None else headline["elapsed_s"],
+        "sizes": rows,
+        "sweep": list(chosen),
+        "processor": "gfx1036",
+        "device_run": coverage == "measured",
+        "timing_floor_s": MIN_REP_S,
+        "wall_reason": None if coverage == "measured" else (
+            reason or "rep stayed under the 50 ms timing floor"),
+    }

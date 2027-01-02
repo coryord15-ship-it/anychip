@@ -1,9 +1,19 @@
-"""CPU GEMM lane: torch CPU, numpy/OpenBLAS, and oneDNN when present."""
+"""CPU GEMM lane with the same timing floor as the GPU lane."""
 from __future__ import annotations
 
+import io
 import os
+import statistics
 import time
+from contextlib import contextmanager
 from pathlib import Path
+
+WARMUP_ITERS = 3
+MIN_REPS = 5
+MIN_REP_S = 0.05
+SWEEP_SIZES = (256, 1024, 2048, 4096)
+EXTRA_SIZES = (8192,)
+MAX_INNER = 1 << 16
 
 
 def available_backends():
@@ -31,30 +41,6 @@ def _onednn_present():
     return False
 
 
-def x3d_ccd_cpus(sys_root="/sys/devices/system/cpu"):
-    """Return CPUs that share the largest L3, the X3D cache CCD when present."""
-    best = []
-    best_size = -1
-    root = Path(sys_root)
-    if not root.is_dir():
-        return []
-    for cpu in sorted(root.glob("cpu[0-9]*")):
-        cache = cpu / "cache" / "index3"
-        size_path = cache / "size"
-        shared = cache / "shared_cpu_list"
-        if not size_path.is_file() or not shared.is_file():
-            continue
-        size_text = size_path.read_text(encoding="utf-8").strip().upper()
-        size = int(size_text[:-1]) * (1024 if size_text.endswith("K") else 1)
-        if size_text.endswith("M"):
-            size = int(size_text[:-1]) * 1024 * 1024
-        cpus = _parse_cpu_list(shared.read_text(encoding="utf-8").strip())
-        if size > best_size:
-            best_size = size
-            best = cpus
-    return best
-
-
 def _parse_cpu_list(text):
     cpus = []
     for part in text.split(","):
@@ -66,69 +52,298 @@ def _parse_cpu_list(text):
     return cpus
 
 
-def pin_ccd(enabled):
+def _l3_groups(sys_root="/sys/devices/system/cpu"):
+    groups = {}
+    root = Path(sys_root)
+    if not root.is_dir():
+        return groups
+    for cpu in sorted(root.glob("cpu[0-9]*")):
+        cache = cpu / "cache" / "index3"
+        size_path = cache / "size"
+        shared = cache / "shared_cpu_list"
+        if not size_path.is_file() or not shared.is_file():
+            continue
+        size_text = size_path.read_text(encoding="utf-8").strip().upper()
+        size = int(size_text[:-1]) * (1024 if size_text.endswith("K") else 1)
+        if size_text.endswith("M"):
+            size = int(size_text[:-1]) * 1024 * 1024
+        cpus = tuple(_parse_cpu_list(shared.read_text(encoding="utf-8").strip()))
+        groups[cpus] = max(groups.get(cpus, 0), size)
+    return groups
+
+
+def ccd_cpus(kind="cache", sys_root="/sys/devices/system/cpu"):
+    """X3D cache CCD is the largest L3. The frequency CCD is the other L3."""
+    groups = _l3_groups(sys_root)
+    if not groups:
+        return []
+    ordered = sorted(groups.items(), key=lambda item: item[1], reverse=True)
+    if kind == "frequency":
+        if len(ordered) < 2:
+            return []
+        return list(ordered[-1][0])
+    return list(ordered[0][0])
+
+
+def x3d_ccd_cpus(sys_root="/sys/devices/system/cpu"):
+    return ccd_cpus("cache", sys_root)
+
+
+def _affinity():
+    if hasattr(os, "sched_getaffinity"):
+        return set(os.sched_getaffinity(0))
+    return None
+
+
+@contextmanager
+def pin_cell(ccd=None, sys_root="/sys/devices/system/cpu"):
+    """Pin this cell only, then restore the previous affinity."""
+    previous = _affinity()
+    record = {
+        "pinned": False,
+        "ccd": ccd,
+        "cpus": None,
+        "reason": "CCD pinning not requested",
+    }
+    try:
+        if ccd:
+            cpus = ccd_cpus(ccd, sys_root)
+            record["cpus"] = cpus
+            if not cpus:
+                record["reason"] = f"no {ccd} CCD topology found"
+            elif previous is None:
+                record["reason"] = "sched_setaffinity is not available"
+            else:
+                os.sched_setaffinity(0, set(cpus))
+                record["pinned"] = True
+                record["reason"] = None
+        yield record
+    finally:
+        if previous is not None and hasattr(os, "sched_setaffinity"):
+            os.sched_setaffinity(0, previous)
+
+
+def pin_ccd(enabled, ccd="cache"):
+    """Discover the CCD list. Does not leave the process pinned."""
     if not enabled:
-        return {"pinned": False, "cpus": None, "reason": "CCD pinning not requested"}
-    cpus = x3d_ccd_cpus()
+        return {"pinned": False, "ccd": None, "cpus": None, "reason": "CCD pinning not requested"}
+    cpus = ccd_cpus(ccd)
     if not cpus:
-        return {"pinned": False, "cpus": [], "reason": "no L3 CCD topology found"}
-    if hasattr(os, "sched_setaffinity"):
-        os.sched_setaffinity(0, set(cpus))
-    return {"pinned": True, "cpus": cpus, "reason": None}
+        return {"pinned": False, "ccd": ccd, "cpus": [], "reason": f"no {ccd} CCD topology found"}
+    return {"pinned": False, "ccd": ccd, "cpus": cpus, "reason": "pin is applied per cell and restored"}
 
 
-def run_cpu_gemm(fmt, size=32, backend="torch-cpu", pin=False):
-    pin_record = pin_ccd(pin)
+def cpu_clock_mhz(cpu=0, sys_root="/sys/devices/system/cpu"):
+    for name in ("cpufreq/scaling_cur_freq", "cpufreq/cpuinfo_cur_freq"):
+        path = Path(sys_root) / f"cpu{cpu}" / name
+        if path.is_file():
+            try:
+                return int(path.read_text(encoding="utf-8").strip()) / 1000.0
+            except ValueError:
+                return None
+    return None
+
+
+def isa_path(cpuinfo="/proc/cpuinfo"):
+    flags = ""
+    path = Path(cpuinfo)
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.lower().startswith("flags") or line.lower().startswith("features"):
+                flags = line.split(":", 1)[-1].lower()
+                break
+    return {
+        "avx512": "avx512f" in flags,
+        "vnni": ("avx512_vnni" in flags) or ("avx512vnni" in flags),
+        "bf16": ("avx512_bf16" in flags) or ("avx512bf16" in flags),
+    }
+
+
+def blas_record(backend):
+    record = {"backend": backend, "torch_config": None, "numpy_config": None}
+    if backend == "torch-cpu":
+        try:
+            import torch
+            buf = io.StringIO()
+            torch.__config__.show(buf) if _show_accepts_file(torch.__config__.show) else None
+            text = buf.getvalue()
+            if not text:
+                text = str(torch.__config__.show())
+            record["torch_config"] = text
+            record["threads"] = int(torch.get_num_threads())
+        except Exception as exc:
+            record["torch_config"] = f"{type(exc).__name__}: {exc}"
+    if backend == "numpy-openblas":
+        try:
+            import numpy as np
+            buf = io.StringIO()
+            np.show_config(buf) if _show_accepts_file(np.show_config) else None
+            text = buf.getvalue() or str(np.__config__)
+            record["numpy_config"] = text
+        except Exception as exc:
+            record["numpy_config"] = f"{type(exc).__name__}: {exc}"
+    record["omp_num_threads"] = os.environ.get("OMP_NUM_THREADS")
+    record["cpu_count"] = os.cpu_count()
+    return record
+
+
+def _show_accepts_file(fn):
+    try:
+        return fn.__code__.co_argcount >= 1
+    except Exception:
+        return False
+
+
+def available_ram_bytes():
+    path = Path("/proc/meminfo")
+    if not path.is_file():
+        return None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("MemAvailable:"):
+            return int(line.split()[1]) * 1024
+    return None
+
+
+def sweep_sizes(ram_bytes=None):
+    sizes = list(SWEEP_SIZES)
+    ram = available_ram_bytes() if ram_bytes is None else ram_bytes
+    if ram:
+        for size in EXTRA_SIZES:
+            need = 3 * size * size * 4
+            if need < ram * 0.25:
+                sizes.append(size)
+    return tuple(sizes)
+
+
+def _gemm_fn(backend, size):
+    if backend == "torch-cpu":
+        import torch
+        a = torch.randn(size, size, dtype=torch.float32)
+        b = torch.randn(size, size, dtype=torch.float32)
+
+        def gemm():
+            return torch.matmul(a, b)
+        return gemm
+    if backend == "numpy-openblas":
+        import numpy as np
+        a = np.random.randn(size, size).astype("float32")
+        b = np.random.randn(size, size).astype("float32")
+
+        def gemm():
+            return a @ b
+        return gemm
+    return None
+
+
+def measure_size(gemm, *, reps=MIN_REPS, warmup=WARMUP_ITERS, floor_s=MIN_REP_S, clock=time.perf_counter):
+    inner = 1
+    while inner < MAX_INNER:
+        t0 = clock()
+        for _ in range(inner):
+            gemm()
+        if clock() - t0 >= floor_s:
+            break
+        inner *= 2
+    for _ in range(max(WARMUP_ITERS, int(warmup))):
+        for _ in range(inner):
+            gemm()
+    times = []
+    for _ in range(max(MIN_REPS, int(reps))):
+        t0 = clock()
+        for _ in range(inner):
+            gemm()
+        times.append(clock() - t0)
+    median = statistics.median(times)
+    return {
+        "inner_iters": inner,
+        "warmup": max(WARMUP_ITERS, int(warmup)),
+        "reps": len(times),
+        "elapsed_reps_s": times,
+        "elapsed_s": median,
+        "per_op_s": median / inner if inner else None,
+        "under_floor": median < floor_s,
+    }
+
+
+def run_cpu_gemm(fmt, size=None, backend="torch-cpu", pin=False, ccd="cache", sizes=None):
     if backend not in available_backends() and backend != "numpy-openblas":
         return {
             "status": "wall",
             "coverage_status": "wall",
             "metric": None,
             "wall_reason": f"{backend} is not present in this environment",
-            "pin": pin_record,
             "device_run": False,
         }
-    t0 = time.perf_counter()
-    if backend == "torch-cpu":
-        import torch
-        a = torch.randn(size, size, dtype=torch.float32)
-        b = torch.randn(size, size, dtype=torch.float32)
-        torch.matmul(a, b)
-    elif backend == "numpy-openblas":
+    if backend == "numpy-openblas":
         try:
-            import numpy as np
+            import numpy  # noqa: F401
         except Exception:
             return {
                 "status": "wall",
                 "coverage_status": "wall",
                 "metric": None,
                 "wall_reason": "numpy is not present in this environment",
-                "pin": pin_record,
                 "device_run": False,
             }
-        a = np.random.randn(size, size).astype("float32")
-        b = np.random.randn(size, size).astype("float32")
-        a @ b
-    else:
+    if backend not in ("torch-cpu", "numpy-openblas"):
         return {
             "status": "needs-executor",
             "coverage_status": "needs-executor",
             "metric": None,
             "wall_reason": f"{backend} was detected but has no GEMM wrapper yet",
-            "pin": pin_record,
             "device_run": False,
         }
-    elapsed = time.perf_counter() - t0
-    ops = 2.0 * size * size * size
+
+    chosen = (int(size),) if size else tuple(sizes or sweep_sizes())
+    pin_kind = ccd if pin else None
+    rows = []
+    pin_record = None
+    with pin_cell(pin_kind) as pin_record:
+        for edge in chosen:
+            gemm = _gemm_fn(backend, edge)
+            timed = measure_size(gemm)
+            per_op = timed["per_op_s"] or 0.0
+            ops = 2.0 * edge * edge * edge
+            metric = ops / per_op / 1e12 if per_op > 0 else None
+            status = "noise" if timed["under_floor"] else "ok"
+            rows.append({
+                "size": edge,
+                "status": status,
+                "metric": metric,
+                "metric_unit": "TFLOP/s",
+                **timed,
+            })
+    clock = cpu_clock_mhz()
+    noisy = [row for row in rows if row["status"] == "noise"]
+    measured = [row for row in rows if row["status"] == "ok"]
+    headline = measured[-1] if measured else None
+    if noisy and not measured:
+        status = "noise"
+        coverage = "noise"
+    elif noisy:
+        status = "suspect"
+        coverage = "suspect"
+    else:
+        status = "ok"
+        coverage = "measured"
     return {
-        "status": "ok",
-        "coverage_status": "measured",
-        "metric": ops / elapsed / 1e12 if elapsed > 0 else None,
+        "status": status,
+        "coverage_status": coverage,
+        "metric": None if headline is None else headline["metric"],
         "metric_unit": "TFLOP/s",
-        "elapsed_s": elapsed,
+        "elapsed_s": None if headline is None else headline["per_op_s"],
         "backend": backend,
         "format": fmt,
+        "compute_dtype": "fp32",
+        "sizes": rows,
+        "sweep": list(chosen),
         "pin": pin_record,
-        "device_run": True,
-        "wall_reason": None,
+        "threads": blas_record(backend),
+        "blas": blas_record(backend),
+        "isa": isa_path(),
+        "cpu_clock_mhz": clock,
+        "timing_floor_s": MIN_REP_S,
+        "device_run": coverage == "measured",
+        "wall_reason": None if coverage == "measured" else (
+            "rep stayed under the 50 ms timing floor"),
     }
