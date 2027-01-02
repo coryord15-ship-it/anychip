@@ -35,7 +35,7 @@ anychip-mcp = "driver.server:main"
 # top-level py-modules so those imports keep working unchanged after
 # `pip install -e .`.
 [tool.setuptools]
-packages = ["adapters", "fixpacks", "gpu_probes", "platform_probes", "unit_variation", "trust", "inventory", "questions", "dtype_matrix", "ids", "ai_boxes", "driver", "chip_layout", "dependencies", "pr_guard"]
+packages = ["anychip", "adapters", "fixpacks", "gpu_probes", "platform_probes", "unit_variation", "trust", "inventory", "questions", "dtype_matrix", "ids", "ai_boxes", "driver", "chip_layout", "dependencies", "pr_guard"]
 py-modules = [
     "answers",
     "anychip_cli",

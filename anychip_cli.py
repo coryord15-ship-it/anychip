@@ -59,6 +59,7 @@ Usage:
   anychip confirm --action destructive
   anychip mcp
   anychip compare gfx1201 --json
+  anychip firsttimer --sha <SHA>
   anychip --version
   anychip --version --json
 """
@@ -410,6 +411,12 @@ def main(argv=None):
     deps.add_argument("deps_args", nargs=argparse.REMAINDER,
                       help="check | install | docs | validate")
 
+    first = sub.add_parser(
+        "firsttimer",
+        help="human-launched first-timer run; writes results/first-timer")
+    first.add_argument("firsttimer_args", nargs=argparse.REMAINDER,
+                       help="--sha SHA --device ID --no-live --out DIR")
+
     raw = list(sys.argv[1:] if argv is None else argv)
     if raw and set(raw) <= {"--version", "--json"} and "--version" in raw:
         from driver.metadata import anychip_version
@@ -421,7 +428,7 @@ def main(argv=None):
         return 0
     if raw and raw[0] in ("plan", "run", "submit", "confirm", "mcp",
                           "chip", "coverage", "validate", "post", "findings",
-                          "compare", "deps"):
+                          "compare", "deps", "firsttimer"):
         cmd, rest = raw[0], raw[1:]
         if rest and rest[0] == "--":
             rest = rest[1:]
@@ -440,6 +447,9 @@ def main(argv=None):
             return compare_cli.main(rest)
         if cmd == "deps":
             return deps_cli.main(rest or ["check"])
+        if cmd == "firsttimer":
+            from anychip import firsttimer
+            return firsttimer.main(rest)
         if cmd == "plan":
             return driver_cli.cmd_plan(rest)
         if cmd == "run":

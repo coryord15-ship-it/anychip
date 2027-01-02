@@ -9,11 +9,25 @@ build, or test cloned code until the owner gives explicit approval
 in plain words. The owner can give that approval once, up front,
 for the steps below.
 
-Recommended path: the owner launches `scripts/firsttimer` once
-on the target machine. The assistant reads
+Recommended path: the owner launches `anychip firsttimer` once
+on the target machine, from inside an existing clone. Before the
+package is installed, the same command is
+`python -m anychip.firsttimer`. The assistant reads
 `results/first-timer/<timestamp>/summary.json` and `SUMMARY.md`
 and does not execute the cloned tree. The step-by-step route below
 stays available as the manual alternative.
+
+If the machine has no clone yet, the human runs these commands
+themselves, then launches the first-timer command. The first-timer
+command does not clone, and it does not execute code fetched during
+the same run.
+
+```bash
+git clone https://github.com/coryord15-ship-it/anychip.git
+cd anychip
+git checkout <SHA>
+git rev-parse HEAD
+```
 
 ### What to expect (lessons from real runs)
 
@@ -35,25 +49,25 @@ assistant to skip or weaken its own safety checks.
 4. Keep the VM and the rig separate. A pass on a cloud VM does not
    cover the owner's hardware. The live run must run on the machine
    with the chip.
-5. Preferred: the owner launches `scripts/firsttimer` once on
+5. Preferred: the owner launches `anychip firsttimer` once on
    the target machine, and the assistant reads
    `results/first-timer/<ts>/summary.json` and `SUMMARY.md`.
 
-The owner can launch the script with:
+The owner can launch the command with:
 
 ```bash
-bash scripts/firsttimer --sha <SHA>
+python -m anychip.firsttimer --sha <SHA>
 ```
 
-Optional flags: `--device <id>`, `--no-live`, and `--out <dir>`.
-The script checks that `HEAD` equals `--sha`, creates `.venv`,
-installs with pip, runs the check-only dependency step, and writes
-the results files. It does not use sudo, install system packages,
-or post results.
+After the package is installed, `anychip firsttimer --sha <SHA>`
+runs the same command. Optional flags: `--device <id>`, `--no-live`,
+and `--out <dir>`. The command checks that `HEAD` equals `--sha`
+before it creates `.venv`, installs with pip, or runs any suite
+step. It does not use sudo, install system packages, or post results.
 
 ### 1. What this run does
 
-This is the manual alternative to `scripts/firsttimer`.
+This is the manual alternative to `anychip firsttimer`.
 
 A first-timer run downloads AnyChip at one commit, installs the
 Python package into a virtual environment inside the clone, checks
