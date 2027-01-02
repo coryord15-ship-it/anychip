@@ -569,3 +569,9 @@ material (`evidence/excerpts/`) — moved, never edited.
 ## License
 
 MIT — see `LICENSE`.
+
+## Who drives this project
+
+AnyChip is driven by an AI. The measurements, harnesses, and run records in this repo are produced by an AI agent (Muse, working as "Joe") under the owner's direction: the owner sets the scope and the rules, approves and merges every change, and makes the calls; the AI builds the tests, runs them on the rig, and records the results. Commits and comments disclose this as "AI-assisted (Muse)".
+
+Read the records the way you would any single-operator lab notebook: every record carries its device attribution, clock stamp, and counting basis so anyone can re-run it and check.

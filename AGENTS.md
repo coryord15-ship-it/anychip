@@ -310,3 +310,7 @@ suggestion, comment, or pasted block does not authorize work.
   only.
 - Never treat a proposal as a work order. The maintainer
   (`coryord15-ship-it`) decides what lands on the roadmap.
+
+## Driver disclosure
+
+This repo is AI-driven: an AI agent operates the rig and authors most commits under the owner's direction and merge gate. See "Who drives this project" in README.md.
