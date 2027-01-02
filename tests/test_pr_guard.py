@@ -370,6 +370,27 @@ def test_markdown_home_path_fails_outside_training_data():
         rules=RULES,
     )
     assert fixture["pass"] is True
+    historical = evaluate_changes(
+        [_change(
+            "authentication-stage.md",
+            "verbatim /home/cory/rocblas\nnew sentence\n",
+            status="M",
+            old="verbatim /home/cory/rocblas\n",
+        )],
+        rules=RULES,
+    )
+    assert not any("home path" in f["message"] for f in historical["findings"])
+    added = evaluate_changes(
+        [_change(
+            "docs/new-note.md",
+            "kept line\nnew /home/cory/path\n",
+            status="M",
+            old="kept line\n",
+        )],
+        rules=RULES,
+    )
+    assert added["pass"] is False
+    assert any("home path" in f["message"] for f in added["findings"])
 
 
 def test_summary_includes_verdict_fields():

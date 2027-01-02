@@ -9,7 +9,7 @@ preference cannot map.
 
 Artifacts:
 - `qtip-vulkan-launch.sh` (beside this record; also installed on the
-  box at `~/qtip-vulkan-launch.sh` by the verification job) —
+  box at `/home/cory/qtip-vulkan-launch.sh` by the verification job) —
   the runnable profile.
 - Sources: `record-champion-profile.md` (the champion config, verbatim)
   and `record-vulkan-comparison.md` (the Vulkan lane's measured facts),
@@ -26,7 +26,7 @@ runs now): stock Qwen4-35B-A3B UD Q4_K_M split GGUF; RX 9070 XT alone
 default (no -t pin; bench reported 12); loopback llama-server on port
 8080; HF_HUB_OFFLINE=1; and two HIP-stack protections in the launch
 environment: TENSILE_AUTO_GSU_ALGO=1 and
-HIPBLASLT_TENSILE_LIBPATH=~/hipblaslt-override/library
+HIPBLASLT_TENSILE_LIBPATH=/home/cory/hipblaslt-override/library
 (the 14 corrected kernel picks). The Build 4 side-installed hipBLASLt
 is NOT part of the champion (parked by Cory's ruling) and is not part
 of this profile either.
@@ -94,7 +94,7 @@ slower first minute, then the measured rates.
   with: server answering /health + /v1/models on loopback, a smoke
   generation, a warm tg sanity number against the champion's band,
   and the network watch. Command on the box:
-  `~/qtip-vulkan-launch.sh` (defaults ARE the profile).
+  `/home/cory/qtip-vulkan-launch.sh` (defaults ARE the profile).
 
 ## VERIFICATION RESULTS
 
@@ -123,7 +123,7 @@ reconfigured, or shared a GPU with any of them.)
 itself, run on the box with test overrides only (QTIP_VK_DEVICE=1 /
 QTIP_VK_NAME="RX 5700 XT" / QTIP_MODEL=the comparison's 0.5B file /
 QTIP_PORT=8081 — the profile defaults were not edited):
-- Script installed at ~/qtip-vulkan-launch.sh (3,528 B,
+- Script installed at /home/cory/qtip-vulkan-launch.sh (3,528 B,
   bash -n clean); its pre-launch name-assert passed against the 5700.
 - 5700 power/control set to "on" on both PCI functions first
   (standing rule before any gfx1010 load); read back "on".

@@ -14,6 +14,6 @@ at the repository root (git history follows each file).
 
 **Paths inside these files reflect the original machine.** Job scripts
 and logs contain absolute paths from the box that ran them (for example
-`~/...`). They are left exactly as
+`/home/hatch/...` and `/home/cory/...`). They are left exactly as
 recorded — altering them would falsify the record. The supported tools
 at the repository root contain no machine-specific paths.
