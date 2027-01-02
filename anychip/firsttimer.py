@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -64,6 +65,15 @@ def build_parser():
         "--out",
         default=None,
         help="results directory (default: results/first-timer/<UTC timestamp>)",
+    )
+    parser.add_argument(
+        "--torch-python",
+        default=None,
+        help=(
+            "interpreter that already has torch and a GPU; "
+            "default is the python that launched firsttimer when it can "
+            "import torch with a GPU available"
+        ),
     )
     return parser
 
@@ -175,12 +185,22 @@ def render_summary_md(summary):
         f"Stage: {summary.get('stage')}",
         (
             "Cells: measured {measured}, emulated {emulated}, "
-            "skipped {skipped}, wall {wall}".format(
-                **(summary.get("counts") or {
-                    "measured": 0, "emulated": 0, "skipped": 0, "wall": 0}))
+            "needs-emulation {needs_emulation}, wall {wall}".format(
+                **{
+                    "measured": (summary.get("counts") or {}).get("measured", 0),
+                    "emulated": (summary.get("counts") or {}).get("emulated", 0),
+                    "needs_emulation": (summary.get("counts") or {}).get(
+                        "needs_emulation",
+                        (summary.get("counts") or {}).get("skipped", 0)),
+                    "wall": (summary.get("counts") or {}).get("wall", 0),
+                })
         ),
+        "Needs emulation: formats with no native path and no verified emulation yet are listed in emulation-todo.json.",
         f"Duration_s: {summary.get('duration_s')}",
         f"Power samples: {summary.get('power_samples')}",
+        f"Torch: {summary.get('torch_version')}",
+        f"HIP: {summary.get('hip_version')}",
+        f"Torch device: {summary.get('torch_device_name')}",
         "",
         "Steps:",
     ]
@@ -246,14 +266,59 @@ class CommandResult:
         self.stderr = stderr or ""
 
 
-def run_command(cmd, cwd):
+def run_command(cmd, cwd, env=None):
     proc = subprocess.run(
         cmd,
         cwd=str(cwd),
         capture_output=True,
         text=True,
+        env=env,
     )
     return CommandResult(proc.returncode, proc.stdout, proc.stderr)
+
+
+def torch_python_candidates(explicit=None, launcher=None):
+    """Return the interpreter to probe, preferring an explicit path."""
+    if explicit:
+        return [str(explicit)]
+    return [str(launcher or sys.executable)]
+
+
+def live_battery_argv(torch_python, *, device, out, quick=False):
+    """Argument list for the live battery. No shell string."""
+    cmd = [
+        str(torch_python), "-m", "live_battery",
+        "--live", "--catalog", "planned",
+        "--device", str(device),
+        "--out", str(out),
+    ]
+    if quick:
+        cmd.append("--quick")
+    return cmd
+
+
+def live_battery_env(repo, base=None):
+    env = dict(base or os.environ)
+    root = str(Path(repo).resolve())
+    current = env.get("PYTHONPATH") or ""
+    env["PYTHONPATH"] = root if not current else root + os.pathsep + current
+    return env
+
+
+def preflight_argv(torch_python):
+    return [str(torch_python), "-m", "live_battery", "--preflight"]
+
+
+def parse_preflight_report(text):
+    report = {}
+    for line in (text or "").splitlines():
+        line = line.strip()
+        if line.startswith("{") and line.endswith("}"):
+            try:
+                report = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+    return report
 
 
 def _tail(text, limit=40):
@@ -279,6 +344,7 @@ class FirstTimerRun:
         self.device_note = ""
         self.chip_id = ""
         self.chip_path = ""
+        self.torch_report = {}
         self.head_sha = ""
         self.out = None
         self.log_path = None
@@ -309,13 +375,16 @@ class FirstTimerRun:
         self.log(f"skipped: {note}")
         self.record(name, cmd, None, None, "skipped", note)
 
-    def run_step(self, name, cmd):
+    def run_step(self, name, cmd, env=None):
         display = " ".join(cmd)
         self.log("")
         self.log(f"== {name} ==")
         self.log(f"command: {display}")
         start = time.time()
-        result = self.runner(cmd, self.repo)
+        try:
+            result = self.runner(cmd, self.repo, env=env)
+        except TypeError:
+            result = self.runner(cmd, self.repo)
         seconds = round(time.time() - start, 3)
         output = (result.stdout or "") + (result.stderr or "")
         if self.log_path is not None:
@@ -333,6 +402,25 @@ class FirstTimerRun:
         note = "" if status == "pass" else f"step exited {result.returncode}"
         self.record(name, display, result.returncode, seconds, status, note)
         return result
+
+    def resolve_torch_python(self):
+        """Pick --torch-python, or the launcher if it already has a GPU torch."""
+        explicit = getattr(self.args, "torch_python", None)
+        for candidate in torch_python_candidates(explicit, sys.executable):
+            env = live_battery_env(self.repo)
+            try:
+                result = self.runner(preflight_argv(candidate), self.repo, env=env)
+            except TypeError:
+                result = self.runner(preflight_argv(candidate), self.repo)
+            report = parse_preflight_report(
+                (result.stdout or "") + "\n" + (result.stderr or ""))
+            if result.returncode == 0 and report.get("ok"):
+                self.torch_report = report
+                return candidate
+            if explicit:
+                self.torch_report = report
+                return candidate
+        return None
 
     def finish(self):
         summary = build_summary(
@@ -361,10 +449,20 @@ class FirstTimerRun:
             "measured": counts.get("measured", 0),
             "emulated": counts.get("emulated", 0),
             "skipped": counts.get("skipped", 0),
+            "needs_emulation": counts.get("needs_emulation", counts.get("skipped", 0)),
             "wall": counts.get("wall", 0),
         }
         summary["duration_s"] = live_summary.get("duration_s")
         summary["power_samples"] = live_summary.get("power_samples") or 0
+        summary["torch_version"] = (
+            live_summary.get("torch_version")
+            or (self.torch_report or {}).get("torch_version"))
+        summary["hip_version"] = (
+            live_summary.get("hip_version")
+            or (self.torch_report or {}).get("hip_version"))
+        summary["torch_device_name"] = (
+            live_summary.get("device_name")
+            or ((self.torch_report or {}).get("device_names") or [None])[0])
         if self.out is not None:
             write_summary(self.out, summary)
             self.log("")
@@ -569,14 +667,49 @@ class FirstTimerRun:
                 ],
             )
             # Default live path is the full measured battery. --quick
-            # keeps the stage-0 validity and census pass.
-            live_cmd = [
-                anychip, "run", "--live", "--catalog", "planned",
-                "--device", self.device, "--out", str(self.out / "run-live"),
-            ]
-            if self.args.quick:
-                live_cmd.append("--quick")
-            self.run_step("runbook-run-live", live_cmd)
+            # keeps the stage-0 validity and census pass. The battery
+            # runs under --torch-python so the owner's existing torch
+            # environment is used without installing into it.
+            torch_python = self.resolve_torch_python()
+            if not torch_python:
+                note = (
+                    "no torch interpreter was available; pass "
+                    "--torch-python with the python that already has "
+                    "torch and a GPU"
+                )
+                self.skip("runbook-torch-preflight",
+                          "python -m live_battery --preflight", note)
+                self.skip("runbook-run-live",
+                          "python -m live_battery --live", note)
+            else:
+                env = live_battery_env(self.repo)
+                pre = self.run_step(
+                    "runbook-torch-preflight",
+                    preflight_argv(torch_python),
+                    env=env,
+                )
+                report = parse_preflight_report(
+                    (pre.stdout or "") + "\n" + (pre.stderr or ""))
+                self.torch_report = report
+                if pre.returncode != 0 or not report.get("ok"):
+                    self.log(
+                        "torch preflight failed; pass --torch-python "
+                        "with the interpreter that already has torch "
+                        "and a GPU. This command does not install torch."
+                    )
+                    self.skip(
+                        "runbook-run-live",
+                        "python -m live_battery --live",
+                        "torch preflight failed",
+                    )
+                else:
+                    live_cmd = live_battery_argv(
+                        torch_python,
+                        device=self.device,
+                        out=self.out / "run-live",
+                        quick=self.args.quick,
+                    )
+                    self.run_step("runbook-run-live", live_cmd, env=env)
         else:
             note = "no device id was available"
             self.skip("runbook-inventory", "anychip inventory --device <id>", note)

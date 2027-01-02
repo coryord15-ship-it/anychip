@@ -56,16 +56,21 @@ assistant to skip or weaken its own safety checks.
 The owner can launch the command with:
 
 ```bash
-python -m anychip.firsttimer --sha <SHA>
+python3 -m anychip.firsttimer --sha <SHA> --torch-python ~/gpu-venv/bin/python
 ```
 
 After the package is installed, `anychip firsttimer --sha <SHA>`
 runs the same command. Optional flags: `--device <id>`, `--no-live`, `--quick`,
-and `--out <dir>`. `--sha` is required. When `--device` is omitted,
+`--torch-python <path>`, and `--out <dir>`. `--sha` is required. When `--device` is omitted,
 the command picks a discrete GPU if inventory lists one. The live
 step runs the full measured battery by default. `--quick` stops
-after stage-0. SUMMARY.md states the stage, measured / emulated /
-skipped / wall counts, duration, and power-sample count. The command
+after stage-0. The live battery uses `--torch-python` when given,
+otherwise the python that launched firsttimer if that interpreter
+can import torch with a GPU. It does not install torch or modify
+that environment. SUMMARY.md states the stage, measured / emulated /
+needs-emulation / wall counts, duration, power-sample count, torch
+version, HIP version, and torch device name. Formats that still need
+a verified emulation path are listed in emulation-todo.json. The command
 checks that `HEAD` equals `--sha`
 before it creates `.venv`, installs with pip, or runs any suite
 step. It does not use sudo, install system packages, or post results.

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -39,6 +40,7 @@ def test_flag_defaults_with_required_sha():
     assert args.device is None
     assert args.no_live is False
     assert args.quick is False
+    assert args.torch_python is None
     assert args.out is None
 
 
@@ -309,6 +311,174 @@ def test_rig_combo_firsttimer_picks_9070xt_without_warning(tmp_path):
     igpu = by_arch["gfx1036"]
     igpu_id = "igpu" if "igpu" in (igpu.get("aliases") or []) else igpu["stable_id"]
     assert "discrete GPU" in firsttimer.device_pick_warning(inventory, igpu_id)
+
+
+def test_torch_python_flag_and_live_argv():
+    args = firsttimer.parse_args([
+        "--sha", "abc123",
+        "--torch-python", "/opt/gpu-venv/bin/python",
+    ])
+    assert args.torch_python == "/opt/gpu-venv/bin/python"
+    cmd = firsttimer.live_battery_argv(
+        args.torch_python, device="gpu0", out="results/run-live", quick=True)
+    assert cmd[:3] == ["/opt/gpu-venv/bin/python", "-m", "live_battery"]
+    assert "--live" in cmd and "--quick" in cmd
+    assert cmd[cmd.index("--device") + 1] == "gpu0"
+    env = firsttimer.live_battery_env(ROOT, base={"PYTHONPATH": "/extra"})
+    assert env["PYTHONPATH"].split(os.pathsep)[0] == str(ROOT.resolve())
+    assert env["PYTHONPATH"].endswith("/extra")
+    assert firsttimer.preflight_argv(args.torch_python) == [
+        "/opt/gpu-venv/bin/python", "-m", "live_battery", "--preflight",
+    ]
+
+
+def test_torch_preflight_pass_and_fail_paths():
+    from live_battery.preflight import probe_torch
+
+    class OkCuda:
+        def is_available(self):
+            return True
+
+        def device_count(self):
+            return 1
+
+        def get_device_name(self, index):
+            return "AMD Radeon RX 9070 XT"
+
+    class OkTorch:
+        __version__ = "2.11.0+rocm7.2"
+        version = type("V", (), {"hip": "7.2"})()
+        cuda = OkCuda()
+
+    ok = probe_torch(OkTorch())
+    assert ok["ok"] is True
+    assert ok["torch_version"] == "2.11.0+rocm7.2"
+    assert ok["hip_version"] == "7.2"
+    assert ok["device_names"] == ["AMD Radeon RX 9070 XT"]
+
+    class NoCuda:
+        def is_available(self):
+            return False
+
+    class NoTorch:
+        __version__ = "2.11.0"
+        version = type("V", (), {"hip": None})()
+        cuda = NoCuda()
+
+    bad = probe_torch(NoTorch())
+    assert bad["ok"] is False
+    assert "is_available" in (bad.get("reason") or "")
+
+
+def test_firsttimer_live_uses_torch_python_and_stops_on_preflight_fail():
+    calls = []
+
+    def runner(cmd, cwd, env=None):
+        calls.append({"cmd": list(cmd), "env": env})
+        if cmd[:2] == ["git", "rev-parse"]:
+            return firsttimer.CommandResult(0, "abc123\n")
+        if cmd[-2:] == ["inventory", "--json"] or (
+                len(cmd) >= 2 and cmd[1] == "inventory"):
+            payload = {"devices": [
+                {"stable_id": "pci-a", "aliases": ["gpu0"], "class": "dgpu"},
+            ]}
+            return firsttimer.CommandResult(0, json.dumps(payload))
+        if "init" in cmd:
+            payload = {"chip_id": "gfx1201", "path": "chips/amd/gfx1201"}
+            return firsttimer.CommandResult(0, json.dumps(payload))
+        if cmd[-1:] == ["--preflight"] or "--preflight" in cmd:
+            report = {
+                "ok": False,
+                "torch_version": None,
+                "hip_version": None,
+                "reason": "torch import failed",
+            }
+            return firsttimer.CommandResult(
+                2, "torch import failed\n" + json.dumps(report) + "\n")
+        return firsttimer.CommandResult(0, "ok\n")
+
+    out = ROOT / "results" / "first-timer" / "test-torch-preflight-fail"
+    rc = firsttimer.main(
+        ["--sha", "abc123", "--torch-python", "/opt/gpu-venv/bin/python",
+         "--out", str(out)],
+        runner=runner,
+        cwd=ROOT,
+    )
+    assert rc == 1
+    live_cmds = [c["cmd"] for c in calls if "live_battery" in c["cmd"]]
+    assert live_cmds
+    assert all(c["cmd"][0] == "/opt/gpu-venv/bin/python" for c in calls
+               if "live_battery" in c["cmd"])
+    assert any(c.get("env") and str(ROOT) in (c["env"].get("PYTHONPATH") or "")
+               for c in calls if "live_battery" in c["cmd"])
+    assert not any(c["cmd"][-2:] == ["--live", "--catalog"] or (
+        "--live" in c["cmd"] and "live_battery" in c["cmd"]) for c in calls)
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    statuses = {step["name"]: step["status"] for step in summary["steps"]}
+    assert statuses["runbook-torch-preflight"] == "fail"
+    assert statuses["runbook-run-live"] == "skipped"
+    text = (out / "SUMMARY.md").read_text(encoding="utf-8")
+    assert "Torch:" in text
+    _remove_tree(out)
+
+
+def test_firsttimer_live_preflight_pass_records_torch_fields():
+    def runner(cmd, cwd, env=None):
+        if cmd[:2] == ["git", "rev-parse"]:
+            return firsttimer.CommandResult(0, "abc123\n")
+        if cmd[-2:] == ["inventory", "--json"] or (
+                len(cmd) >= 2 and cmd[1] == "inventory"):
+            payload = {"devices": [
+                {"stable_id": "pci-a", "aliases": ["gpu0"], "class": "dgpu"},
+            ]}
+            return firsttimer.CommandResult(0, json.dumps(payload))
+        if "init" in cmd:
+            payload = {"chip_id": "gfx1201", "path": "chips/amd/gfx1201"}
+            return firsttimer.CommandResult(0, json.dumps(payload))
+        if "--preflight" in cmd:
+            report = {
+                "ok": True,
+                "torch_version": "2.11.0+rocm7.2",
+                "hip_version": "7.2",
+                "device_names": ["AMD Radeon RX 9070 XT"],
+                "cuda_available": True,
+                "device_count": 1,
+            }
+            return firsttimer.CommandResult(0, json.dumps(report) + "\n")
+        if "live_battery" in cmd and "--live" in cmd:
+            live_out = Path(cmd[cmd.index("--out") + 1])
+            live_out.mkdir(parents=True, exist_ok=True)
+            (live_out / "summary.json").write_text(json.dumps({
+                "stage": "full",
+                "counts": {"measured": 2, "emulated": 0, "skipped": 1, "wall": 0},
+                "duration_s": 1.5,
+                "power_samples": 6,
+                "torch_version": "2.11.0+rocm7.2",
+                "hip_version": "7.2",
+                "device_name": "AMD Radeon RX 9070 XT",
+            }) + "\n", encoding="utf-8")
+            return firsttimer.CommandResult(0, "ok\n")
+        return firsttimer.CommandResult(0, "ok\n")
+
+    out = ROOT / "results" / "first-timer" / "test-torch-preflight-pass"
+    rc = firsttimer.main(
+        ["--sha", "abc123", "--torch-python", "/opt/gpu-venv/bin/python",
+         "--out", str(out)],
+        runner=runner,
+        cwd=ROOT,
+    )
+    assert rc == 0
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    assert summary["torch_version"] == "2.11.0+rocm7.2"
+    assert summary["hip_version"] == "7.2"
+    assert summary["torch_device_name"] == "AMD Radeon RX 9070 XT"
+    assert summary["counts"]["measured"] == 2
+    text = (out / "SUMMARY.md").read_text(encoding="utf-8")
+    assert "Torch: 2.11.0+rocm7.2" in text
+    assert "HIP: 7.2" in text
+    assert "Torch device: AMD Radeon RX 9070 XT" in text
+    assert "emulation-todo.json" in text
+    _remove_tree(out)
 
 
 def test_outside_clone_prints_human_commands(tmp_path, capsys):

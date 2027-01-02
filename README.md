@@ -393,9 +393,11 @@ seconds, median/min/max, setup time, and TFLOP/s or TOP/s from
 `2*M*N*K`. Native paths are used only when torch supports the dtype
 on that device: fp32, fp16, bf16, fp64, int8 via `torch._int_mm`
 when available, and fp8 e4m3/e5m2 via `torch._scaled_mm` when
-supported. If native fails and a real upcast compute path runs, the
-cell is labelled `emulated`. Otherwise the cell is `skipped:
-unsupported`. Non-GEMM families with no harness stay walls.
+supported. If there is no native path and no verified emulation yet,
+the cell is `needs-emulation` with reason `no native path and no
+verified emulation yet`. The run writes `emulation-todo.json` with
+those formats and cell counts. Non-GEMM families with no harness
+stay walls.
 
 `--device` pins HIP/CUDA visibility to that inventory device and
 continues into the battery. Stage 0 census probes dtypes on the
@@ -406,7 +408,9 @@ run. Submission output is `summary.json` plus `results.jsonl.gz`,
 redacted and kept under the 1 MiB guard cap.
 
 ```bash
-anychip run --live --catalog planned --device gpu0 --out /tmp/anychip-live
+# Use the interpreter that already has torch. Do not install into it.
+~/gpu-venv/bin/python -m live_battery --live --catalog planned --device gpu0 --out /tmp/anychip-live
+python3 -m anychip.firsttimer --sha <SHA> --torch-python ~/gpu-venv/bin/python
 anychip run --live --catalog planned --device gpu0 --quick --out /tmp/anychip-stage0
 anychip run --live --catalog planned --device gpu0 --formats fp16,fp32 --max-cells 4 --out /tmp/anychip-sanity
 ```

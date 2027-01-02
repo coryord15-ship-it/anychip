@@ -14,19 +14,22 @@ def probe_device_census(runner=None, formats=None):
         status = {
             "native": "native",
             "emulated": "emulated",
-            "unsupported": "unsupported",
+            "unsupported": "needs-emulation",
+            "needs-emulation": "needs-emulation",
             "wall": "wall",
         }.get(path, path)
         out[fmt] = {
             "run_path": path if path in (
-                "native", "built", "emulated", "unsupported") else "unsupported",
+                "native", "built", "emulated", "needs-emulation") else "needs-emulation",
             "probe_path": path,
             "reason": reason,
             "census_source": "selected-device-probe",
             "profile_status": status,
         }
-        if path == "unsupported":
-            out[fmt]["unsupported"] = True
+        if path in ("unsupported", "needs-emulation"):
+            out[fmt]["needs_emulation"] = True
+            out[fmt]["reason"] = (
+                reason or "no native path and no verified emulation yet")
     return {
         "formats": out,
         "profile_sources": ["selected-device-probe"],

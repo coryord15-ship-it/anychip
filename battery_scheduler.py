@@ -86,8 +86,8 @@ SUBSTRATE_FORMATS = frozenset({
 ANCHOR_FORMATS = frozenset({"fp16", "bf16", "fp32", "fp64", "tf32", "int8"})
 
 # Result statuses. BLOCKED is intentionally absent.
-RESULT_STATUSES = ("ok", "wall", "crash", "hang", "timeout", "skipped")
-RUN_PATHS = ("native", "built", "emulated", "unsupported")
+RESULT_STATUSES = ("ok", "wall", "crash", "hang", "timeout", "needs-emulation")
+RUN_PATHS = ("native", "built", "emulated", "needs-emulation")
 
 DEFAULT_SENTINEL_EVERY = 25
 DEFAULT_DRIFT_THRESHOLD = 0.15
@@ -877,7 +877,8 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
                 plan_only=False, runner=None, anomalies=None,
                 stop_after=None, job_id=None, sentinel_set=False,
                 device_record=None, pin=None, quick=False,
-                max_cells=None, formats=None, sampler=None):
+                max_cells=None, formats=None, sampler=None,
+                torch_report=None):
     store = ResultStore(out_dir)
     job_id = job_id or f"battery-{utc_now().replace(':', '').replace('-', '')}"
     stack = load_stack_defaults()
@@ -886,6 +887,7 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
         or (pin or {}).get("inventory_id")
         or stack.get("device") or "unknown")
     started = __import__("time").time()
+    torch_report = torch_report or {}
 
     if catalog == "planned":
         cells = planned_catalog(anomalies=anomalies)
@@ -1101,7 +1103,8 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
     if quick:
         return _finish_run(
             store, job_id, cells, {"families": {}}, {}, dry_run, runner,
-            sampler, started, device, True, stopped=False)
+            sampler, started, device, True, stopped=False,
+            torch_report=torch_report)
 
     # Optional: the 9-item stack-upgrade set runs first on a new stack.
     if sentinel_set:
@@ -1136,7 +1139,7 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
     if stopped:
         return _finish_run(
             store, job_id, cells, model, eta, dry_run, runner, sampler,
-            started, device, quick, stopped=True)
+            started, device, quick, stopped=True, torch_report=torch_report)
 
     # Re-plan stage 2/3 now that the cost model exists.
     plan = plan_battery(cells, seed=seed, group_fields=group_fields,
@@ -1166,7 +1169,7 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
     if stopped:
         return _finish_run(
             store, job_id, cells, model, eta, dry_run, runner, sampler,
-            started, device, quick, stopped=True)
+            started, device, quick, stopped=True, torch_report=torch_report)
 
     _, stopped = run_stage(
         3, plan["stage3"],
@@ -1174,11 +1177,11 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
         reps_fn=lambda c: c["full_reps"])
     return _finish_run(
         store, job_id, cells, model, eta, dry_run, runner, sampler,
-        started, device, quick, stopped=stopped)
+        started, device, quick, stopped=stopped, torch_report=torch_report)
 
 
 def _finish_run(store, job_id, cells, model, eta, dry_run, runner, sampler,
-                started, device, quick, stopped=False):
+                started, device, quick, stopped=False, torch_report=None):
     summary = _summary(
         store, job_id, cells, model, eta, dry_run, stopped=stopped)
     summary["stage"] = "stage-0" if quick else (
@@ -1188,6 +1191,12 @@ def _finish_run(store, job_id, cells, model, eta, dry_run, runner, sampler,
     summary["device"] = device
     summary["device_name"] = getattr(runner, "device_name", None)
     summary["gfx_id"] = getattr(runner, "gfx_id", None)
+    torch_report = torch_report or {}
+    summary["torch_version"] = torch_report.get("torch_version")
+    summary["hip_version"] = torch_report.get("hip_version")
+    if not summary.get("device_name"):
+        names = torch_report.get("device_names") or []
+        summary["device_name"] = names[0] if names else None
     if sampler is not None:
         series = sampler.stop()
         summary["power_samples"] = series.get("n") or 0
@@ -1213,7 +1222,7 @@ def _summary(store, job_id, cells, model, eta, dry_run, stopped=False):
     emulated = sum(
         1 for r in cell_rows
         if r.get("status") == "ok" and r.get("run_path") == "emulated")
-    skipped = sum(1 for r in cell_rows if r.get("status") == "skipped")
+    skipped = sum(1 for r in cell_rows if r.get("status") == "needs-emulation")
     walls = sum(1 for r in cell_rows if r.get("status") == "wall")
     return {
         "job_id": job_id,
@@ -1229,6 +1238,7 @@ def _summary(store, job_id, cells, model, eta, dry_run, stopped=False):
         "measured": measured,
         "emulated": emulated,
         "skipped": skipped,
+        "needs_emulation": skipped,
         "stage": "dry-run" if dry_run else "full",
     }
 
@@ -1559,6 +1569,15 @@ def main(argv=None):
         pin = pin_selected_device(device_record)
         if not args.plan_only:
             sampler = PowerSampler(pci=(device_record or {}).get("pci")).start()
+        from live_battery.preflight import format_preflight, probe_torch
+        torch_report = probe_torch()
+        sys.stdout.write(format_preflight(torch_report))
+        if not torch_report.get("ok"):
+            if sampler is not None:
+                sampler.stop()
+            return 2
+    else:
+        torch_report = None
 
     summary = run_battery(
         out_dir=args.out,
@@ -1581,6 +1600,7 @@ def main(argv=None):
             [p.strip() for p in args.formats.split(",") if p.strip()]
             if args.formats else None),
         sampler=sampler,
+        torch_report=torch_report,
     )
     if args.plan_only:
         axis_payload = None
