@@ -48,7 +48,7 @@ TERMINAL = (
     "not-applicable",
     "wall",
 )
-COVERED = ("measured", "emulated")
+COVERED = ("measured",)
 
 GPU_BACKENDS = frozenset({
     "torch", "hipblaslt", "rocblas", "triton", "vulkan-radv", "ggml", "cublas",

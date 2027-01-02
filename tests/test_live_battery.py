@@ -231,11 +231,9 @@ def test_unsupported_format_is_needs_emulation():
     runner = TorchLiveRunner(torch_mod=FakeTorch(), device_index=0)
     cell = bs.make_cell("posit8", "pick_atlas", 64, "NN")
     out = runner.run(cell, size=64, reps=1, stage=1)
-    assert out["status"] in ("emulated", "needs-emulation")
-    assert out["run_path"] in ("emulated", "needs-emulation")
-    if out["status"] == "emulated":
-        assert out["emulation"]["verified"] is True
-        assert out["gemm_only_s"] is not None
+    assert out["status"] == "needs-emulation"
+    assert out["run_path"] == "needs-emulation"
+    assert "posit8" in (out["wall_reason"] or "")
 
 
 def test_non_gemm_family_stays_wall():
@@ -530,7 +528,7 @@ def test_gfx1201_fp8_probe_uses_ocp_dtype_and_records_exception():
     runner = TorchLiveRunner(torch_mod=torch, device_index=0)
     assert runner.gfx_id == "gfx1201"
     path, reason = runner.path_for("fp8_e4m3")
-    assert path in ("needs-emulation", "emulated")
+    assert path == "needs-emulation"
     assert "hipBLASLt does not support this fp8 shape" in reason
     census = probe_device_census(runner, formats=["fp8_e4m3"])
     assert "hipBLASLt does not support this fp8 shape" in census["formats"]["fp8_e4m3"]["reason"]
@@ -663,7 +661,7 @@ def test_scaled_mm_missing_is_an_explicit_reason():
     torch = NoScaled()
     runner = TorchLiveRunner(torch_mod=torch, device_index=0)
     path, reason = runner.path_for("fp8_e4m3")
-    assert path in ("needs-emulation", "emulated")
+    assert path == "needs-emulation"
     assert "torch._scaled_mm is not available" in reason
 
 

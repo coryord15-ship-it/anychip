@@ -381,11 +381,9 @@ class TorchLiveRunner:
                 f"torch has no native GEMM for {fmt}"
                 + (f" (dtype {dtype_label(dtype)}, gfx {self.gfx_id})" if fmt.startswith("fp8") else "")
             )
-        from live_battery.codec import can_emulate
-        if can_emulate(fmt):
-            return "emulated", native_reason
-        # Unverified upcast is not a measured emulation. Those formats
-        # stay on the emulation to-do list until a verified path exists.
+        # Native success already returned. A native miss stays
+        # needs-emulation here so the census keeps the native reason.
+        # run() may attach a separate emulated result after that miss.
         return "needs-emulation", native_reason
 
     def run(self, cell, *, size, reps, stage):
@@ -426,9 +424,14 @@ class TorchLiveRunner:
                 "gfx_id": self.gfx_id,
             }
         if path in ("unsupported", "needs-emulation"):
+            from live_battery.codec import can_emulate
+            if (
+                path == "needs-emulation"
+                and can_emulate(fmt)
+                and not isinstance(getattr(self.torch, "float64", None), str)
+            ):
+                return self._run_emulated(cell, fmt, size, reps, stage, reason)
             return self._needs_emulation(reason)
-        if path == "emulated":
-            return self._run_emulated(cell, fmt, size, reps, stage, reason)
 
         torch = self.torch
         setup_t0 = time.perf_counter()
@@ -579,25 +582,31 @@ class TorchLiveRunner:
         raise RuntimeError("emulated GEMM needs tensor values")
 
     def _run_emulated(self, cell, fmt, size, reps, stage, reason):
-        from live_battery.codec import quantize_matrix
-        from live_battery.emulate import emulated_gemm, matmul_f64, verify_against_reference
+        from live_battery.codec import decode_matrix, encode_tensor, int_spec, quantize_matrix
+        from live_battery.emulate import verify_against_reference
 
         torch = self.torch
         setup_t0 = time.perf_counter()
         a, b = self._make_inputs(fmt, int(size), cell.get("layout"), compute_fmt="fp32")
-        host_a = quantize_matrix(fmt, self._as_matrix(a))
-        host_b = quantize_matrix(fmt, self._as_matrix(b))
-        device = f"cuda:{self.device_index}"
-        a_q = torch.tensor(host_a, device=device, dtype=torch.float32)
-        b_q = torch.tensor(host_b, device=device, dtype=torch.float32)
+        a_codes = quantize_matrix(fmt, a.to(torch.float64))
+        b_codes = quantize_matrix(fmt, b.to(torch.float64))
+        integer = int_spec(fmt) is not None
+        if integer:
+            a_compute = a_codes.to(torch.int32)
+            b_compute = b_codes.to(torch.int32)
+        else:
+            a_compute = decode_matrix(fmt, a_codes).to(torch.float32)
+            b_compute = decode_matrix(fmt, b_codes).to(torch.float32)
         setup_s = time.perf_counter() - setup_t0
 
         def gemm():
-            return torch.matmul(a_q, b_q)
+            return a_compute @ b_compute
 
         def full():
             product = gemm()
-            return quantize_matrix(fmt, self._as_matrix(product))
+            if integer:
+                return product
+            return encode_tensor(fmt, product)
 
         for _ in range(WARMUP_ITERS):
             full()
@@ -612,13 +621,14 @@ class TorchLiveRunner:
             encoded = full()
         full_stats = summarize_reps(full_times)
         gemm_stats = summarize_reps(gemm_times)
-        verdict = verify_against_reference(fmt, host_a, host_b, encoded)
+        verdict = verify_against_reference(fmt, a_codes, b_codes, encoded)
         if not verdict["verified"]:
             failed = self._needs_emulation(
                 "emulation verification failed: "
-                f"max_abs_err={verdict['max_abs_err']} "
-                f"tolerance={verdict['tolerance']}")
+                f"max_abs_err={verdict.get('max_abs_err')} "
+                f"tolerance={verdict.get('tolerance')}")
             failed["emulation"] = verdict
+            failed["native_failure_reason"] = reason
             failed["status"] = "needs-emulation"
             return failed
         elapsed = full_stats["median_s"] or 0.0
@@ -633,12 +643,16 @@ class TorchLiveRunner:
             "gemm_only_s": gemm_stats["median_s"],
             "gemm_only_reps_s": gemm_stats["reps"],
             "run_path": "emulated",
+            "native_failure_reason": reason,
+            "throughput_note": "emulated throughput is not hardware throughput",
             "emulation": {
                 "codec": fmt,
-                "compute": "fp32",
+                "compute": "int32" if integer else "fp32",
                 "verified": True,
-                "reference": "cpu-float64",
+                "reference": verdict["reference"],
                 "max_abs_err": verdict["max_abs_err"],
+                "tolerance": verdict["tolerance"],
+                "coverage": verdict["coverage"],
                 "native_miss": reason,
             },
             "wall_reason": None,
