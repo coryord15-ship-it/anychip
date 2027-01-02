@@ -134,11 +134,10 @@ def test_census_program_and_non_compute_program_return_specific_outcomes():
         and cell["backend"] == "torch" and cell["input_set"] == "normal"
     )
     outcome = run_cell(census, runner=None)
-    assert outcome["coverage_status"] in ("measured", "emulated", "impossible")
+    assert outcome["coverage_status"] in (
+        "measured", "emulated", "blocked-env", "failed", "needs-input")
+    assert outcome["coverage_status"] != "impossible"
     assert outcome.get("wall_reason") or outcome["coverage_status"] in ("measured", "emulated")
-    if outcome["coverage_status"] == "impossible":
-        assert outcome["wall_reason"]
-        assert "gfx1010" in outcome["wall_reason"] or "fp8" in outcome["wall_reason"]
     helper = next(
         cell for cell in cells
         if cell["program"] == "AnyChip harvest" and cell["backend"] == "torch"
@@ -148,3 +147,81 @@ def test_census_program_and_non_compute_program_return_specific_outcomes():
     assert blocked["coverage_status"] == "impossible"
     assert "harvest" in blocked["wall_reason"]
     assert "gfx1010" in blocked["wall_reason"]
+
+
+def test_processor_maps_to_the_matching_torch_device():
+    from types import SimpleNamespace
+    from live_battery.program_executors import torch_index_for_processor
+
+    class Cuda:
+        def is_available(self):
+            return True
+
+        def device_count(self):
+            return 3
+
+        def get_device_properties(self, index):
+            arch = ("gfx1201:sramecc+", "gfx1010", "gfx1036")[index]
+            return SimpleNamespace(name=arch, gcnArchName=arch)
+
+    torch = SimpleNamespace(cuda=Cuda())
+    assert torch_index_for_processor(torch, "gfx1201") == 0
+    assert torch_index_for_processor(torch, "gfx1010") == 1
+    assert torch_index_for_processor(torch, "gfx1036") == 2
+    assert torch_index_for_processor(torch, "gfx9999") is None
+
+
+def test_census_program_uses_real_shapes_and_cell_layout():
+    from live_battery.program_executors import PROGRAM_SHAPES, run_program
+    from tests.test_live_battery import FakeTorch, TorchLiveRunner
+
+    runner = TorchLiveRunner(torch_mod=FakeTorch(), device_index=0)
+    cell = {
+        "id": "program/census/gfx1201/fp16/normal/torch",
+        "program": "Census and layouts (battery torch lane)",
+        "processor": "gfx1201",
+        "format": "fp16",
+        "input_set": "zeros",
+        "backend": "torch",
+        "layout": "TN",
+    }
+    outcome = run_program(cell, runner=runner)
+    assert outcome["coverage_status"] == "measured"
+    assert all(shape != [32, 32, 32] for shape in outcome["shapes"])
+    assert [2048, 2048, 2048] in outcome["shapes"]
+    assert outcome["layout"] == "TN"
+    assert outcome["device_arch"] == "gfx1201"
+    assert (2048, 2048, 4096) in PROGRAM_SHAPES[cell["program"]]
+
+
+def test_impossible_reasons_stay_on_the_structural_whitelist():
+    from live_battery.program_executors import IMPOSSIBLE_MARKERS, run_program
+    cell = {
+        "id": "program/census/gfx1201/fp16/normal/cublas",
+        "program": "Census and layouts (battery torch lane)",
+        "processor": "gfx1201",
+        "format": "fp16",
+        "input_set": "normal",
+        "backend": "cublas",
+        "layout": "NN",
+    }
+    outcome = run_program(cell, runner=None)
+    assert outcome["coverage_status"] == "impossible"
+    assert any(marker in outcome["wall_reason"] for marker in IMPOSSIBLE_MARKERS)
+
+
+def test_missing_real_tensor_is_needs_input(tmp_path, monkeypatch):
+    from live_battery.program_executors import run_program
+    monkeypatch.setenv("ANYCHIP_REAL_TENSORS", str(tmp_path))
+    cell = {
+        "id": "program/census/gfx1201/fp16/real-tensor/torch",
+        "program": "Census and layouts (battery torch lane)",
+        "processor": "gfx1201",
+        "format": "fp16",
+        "input_set": "real-tensor",
+        "backend": "torch",
+        "layout": "NN",
+    }
+    outcome = run_program(cell, runner=None)
+    assert outcome["coverage_status"] == "needs-input"
+    assert str(tmp_path) in outcome["wall_reason"]
