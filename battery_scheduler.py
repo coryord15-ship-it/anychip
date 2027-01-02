@@ -87,7 +87,7 @@ ANCHOR_FORMATS = frozenset({"fp16", "bf16", "fp32", "fp64", "tf32", "int8"})
 
 # Result statuses. BLOCKED is intentionally absent.
 RESULT_STATUSES = (
-    "ok", "wall", "crash", "hang", "timeout", "needs-emulation", "not-applicable")
+    "ok", "emulated", "wall", "crash", "hang", "timeout", "needs-emulation", "not-applicable")
 RUN_PATHS = ("native", "built", "emulated", "needs-emulation", "not-applicable")
 
 DEFAULT_SENTINEL_EVERY = 25

@@ -451,7 +451,7 @@ def main(argv=None):
         return 0
     if raw and raw[0] in ("plan", "run", "submit", "confirm", "mcp",
                           "chip", "coverage", "validate", "post", "findings",
-                          "compare", "deps", "firsttimer", "soak"):
+                          "compare", "deps", "firsttimer", "soak", "suggest"):
         cmd, rest = raw[0], raw[1:]
         if rest and rest[0] == "--":
             rest = rest[1:]
@@ -476,6 +476,9 @@ def main(argv=None):
         if cmd == "soak":
             from live_battery import soak as soak_cli
             return soak_cli.main(rest)
+        if cmd == "suggest":
+            from live_battery import suggest as suggest_cli
+            return suggest_cli.main(rest)
         if cmd == "plan":
             return driver_cli.cmd_plan(rest)
         if cmd == "run":

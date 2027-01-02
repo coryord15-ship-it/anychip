@@ -381,6 +381,9 @@ class TorchLiveRunner:
                 f"torch has no native GEMM for {fmt}"
                 + (f" (dtype {dtype_label(dtype)}, gfx {self.gfx_id})" if fmt.startswith("fp8") else "")
             )
+        from live_battery.codec import can_emulate
+        if can_emulate(fmt):
+            return "emulated", native_reason
         # Unverified upcast is not a measured emulation. Those formats
         # stay on the emulation to-do list until a verified path exists.
         return "needs-emulation", native_reason
@@ -424,6 +427,8 @@ class TorchLiveRunner:
             }
         if path in ("unsupported", "needs-emulation"):
             return self._needs_emulation(reason)
+        if path == "emulated":
+            return self._run_emulated(cell, fmt, size, reps, stage, reason)
 
         torch = self.torch
         setup_t0 = time.perf_counter()
@@ -563,6 +568,87 @@ class TorchLiveRunner:
             "sclk_mhz": self._sclk_mhz(),
             **__import__("live_battery.blas", fromlist=["blas_stamp"]).blas_stamp(
                 self.torch),
+        }
+
+    def _as_matrix(self, tensor):
+        data = tensor.detach() if hasattr(tensor, "detach") else tensor
+        if hasattr(data, "cpu"):
+            data = data.cpu()
+        if hasattr(data, "tolist"):
+            return data.tolist()
+        raise RuntimeError("emulated GEMM needs tensor values")
+
+    def _run_emulated(self, cell, fmt, size, reps, stage, reason):
+        from live_battery.codec import quantize_matrix
+        from live_battery.emulate import emulated_gemm, matmul_f64, verify_against_reference
+
+        torch = self.torch
+        setup_t0 = time.perf_counter()
+        a, b = self._make_inputs(fmt, int(size), cell.get("layout"), compute_fmt="fp32")
+        host_a = quantize_matrix(fmt, self._as_matrix(a))
+        host_b = quantize_matrix(fmt, self._as_matrix(b))
+        device = f"cuda:{self.device_index}"
+        a_q = torch.tensor(host_a, device=device, dtype=torch.float32)
+        b_q = torch.tensor(host_b, device=device, dtype=torch.float32)
+        setup_s = time.perf_counter() - setup_t0
+
+        def gemm():
+            return torch.matmul(a_q, b_q)
+
+        def full():
+            product = gemm()
+            return quantize_matrix(fmt, self._as_matrix(product))
+
+        for _ in range(WARMUP_ITERS):
+            full()
+        _sync(torch)
+        timed_reps = max(5, int(reps))
+        full_times = []
+        gemm_times = []
+        encoded = None
+        for _ in range(timed_reps):
+            full_times.append(_time_op(torch, full))
+            gemm_times.append(_time_op(torch, gemm))
+            encoded = full()
+        full_stats = summarize_reps(full_times)
+        gemm_stats = summarize_reps(gemm_times)
+        verdict = verify_against_reference(fmt, host_a, host_b, encoded)
+        if not verdict["verified"]:
+            failed = self._needs_emulation(
+                "emulation verification failed: "
+                f"max_abs_err={verdict['max_abs_err']} "
+                f"tolerance={verdict['tolerance']}")
+            failed["emulation"] = verdict
+            failed["status"] = "needs-emulation"
+            return failed
+        elapsed = full_stats["median_s"] or 0.0
+        rate = throughput(int(size), elapsed, inner_iters=1)
+        return {
+            "status": "emulated",
+            "elapsed_s": elapsed,
+            "setup_s": setup_s,
+            "metric": None if rate is None else rate["value"],
+            "metric_unit": None if rate is None else rate["unit"],
+            "elapsed_reps_s": full_stats["reps"],
+            "gemm_only_s": gemm_stats["median_s"],
+            "gemm_only_reps_s": gemm_stats["reps"],
+            "run_path": "emulated",
+            "emulation": {
+                "codec": fmt,
+                "compute": "fp32",
+                "verified": True,
+                "reference": "cpu-float64",
+                "max_abs_err": verdict["max_abs_err"],
+                "native_miss": reason,
+            },
+            "wall_reason": None,
+            "simulated": False,
+            "device_name": self.device_name,
+            "gfx_id": self.gfx_id,
+            "warmup": WARMUP_ITERS,
+            "reps": timed_reps,
+            "stage": stage,
+            "layout": cell.get("layout"),
         }
 
     def _sclk_mhz(self):
