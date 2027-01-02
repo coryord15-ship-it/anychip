@@ -177,7 +177,8 @@ def test_planned_ai_catalog_size_unchanged():
     assert unfiltered == 10976
     assert filt["cells_before"] == unfiltered
     assert len(cells) == filt["cells_after"]
-    assert len(cells) == unfiltered - filt["cells_removed"]
+    assert len(cells) == (
+        unfiltered - filt["cells_removed"] - filt["layout_duplicates_removed"])
 
 
 def test_report_card_graphics_section_unverified_without_live_records():

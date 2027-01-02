@@ -229,12 +229,15 @@ def planned_catalog_filter_report(registry=None):
             kept.append(entry["name"])
         else:
             removed.append(entry["name"])
+    raw_after = len(kept) * per_type
+    deduped = len(planned_catalog(registry=registry))
     return {
         "n_types": len(registry["types"]),
         "nongemm_types": removed,
         "cells_before": len(registry["types"]) * per_type,
         "cells_removed": len(removed) * per_type,
-        "cells_after": len(kept) * per_type,
+        "cells_after": deduped,
+        "layout_duplicates_removed": raw_after - deduped,
     }
 
 
@@ -305,7 +308,32 @@ def planned_catalog(registry=None, anomalies=None, deep=False, free_bytes=None):
                         fmt, family, 4096, layout,
                         format_status=status, anomaly=anomaly,
                         m=2048, n=2048, k=4096))
-    return cells
+    return dedupe_fp8_int8_layouts(cells)
+
+
+def dedupe_fp8_int8_layouts(cells):
+    """Drop fp8/int8 cells whose requested layouts share one physical layout."""
+    from live_battery.runner import predicted_fp8_int8_layout
+
+    kept = []
+    seen = {}
+    for cell in cells:
+        fmt = cell.get("format")
+        if fmt not in ("fp8_e4m3", "fp8_e5m2", "int8"):
+            kept.append(cell)
+            continue
+        physical = predicted_fp8_int8_layout(cell.get("layout"))
+        key = (fmt, cell.get("family"), cell.get("shape"), physical)
+        if key in seen:
+            seen[key].setdefault("layout_aliases", []).append(cell.get("layout"))
+            continue
+        cell = dict(cell)
+        cell["requested_layout"] = cell.get("layout")
+        cell["physical_layout"] = physical
+        cell["layout_aliases"] = []
+        seen[key] = cell
+        kept.append(cell)
+    return kept
 
 
 def fake_catalog():
@@ -1136,7 +1164,12 @@ def run_battery(*, out_dir, dry_run=True, catalog="fake", seed=DEFAULT_SEED,
             "stage": stage,
             "format": cell["format"],
             "family": cell["family"],
-            "layout": cell.get("layout"),
+            "layout": outcome.get("physical_layout") or outcome.get("layout") or cell.get("layout"),
+            "requested_layout": outcome.get("requested_layout") or cell.get("requested_layout") or cell.get("layout"),
+            "physical_layout": outcome.get("physical_layout") or cell.get("physical_layout"),
+            "layout_aliases": cell.get("layout_aliases"),
+            "needs_executor": outcome.get("needs_executor"),
+            "needs_executor_reason": outcome.get("needs_executor_reason"),
             "a_dtype": outcome.get("a_dtype"),
             "b_dtype": outcome.get("b_dtype"),
             "out_dtype": outcome.get("out_dtype"),
