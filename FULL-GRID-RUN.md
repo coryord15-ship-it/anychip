@@ -94,3 +94,9 @@ The grid runs on EVERY processor in the rig, not just the 9070 XT:
 - **iGPU** (gfx1036) - torch/Vulkan lanes, name-asserted device pick.
 - **CPU** (Ryzen 9 9900X3D) - anchor duty plus the CPU-only formats (FP128/FP80) and every format's CPU-emulation track.
 Tonight's first batch (lanes A-F) is 9070-only; lane G (iGPU) and lane H (CPU) are queued behind it, and the 5700 lane batch follows through its HIP/emulation paths.
+
+## The build-test-upload rule (Cory, Jan 2, 2027)
+
+Per processor x per format: **if there is something to probe or test for a data format that the processor supports, build it and test it.** A missing harness is a build task, not a skip. "Supports" includes support through our built/emulated paths (the 5700 XT rule), graded faithfulness-first.
+
+Pipeline for every script in this run, in this order: **build it -> test it (run it for real) -> upload it to the anychip GitHub** (this branch; Grok merges). Nothing counts as part of the run until all three happened.
