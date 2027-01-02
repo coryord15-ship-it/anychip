@@ -13,7 +13,24 @@ def find_igpu(torch):
     return None, "gfx1036 iGPU is not visible to this torch build"
 
 
-def run_igpu_gemm(torch, fmt="fp32", size=32):
+def _igpu_gemm(torch, index, fmt, size):
+    device = f"cuda:{index}"
+    dtype = torch.float32
+    if fmt == "fp16":
+        dtype = torch.float16
+    elif fmt == "bf16":
+        dtype = torch.bfloat16
+    a = torch.randn(size, size, device=device, dtype=dtype)
+    b = torch.randn(size, size, device=device, dtype=dtype)
+
+    def gemm():
+        torch.matmul(a, b)
+        torch.cuda.synchronize()
+
+    return gemm
+
+
+def run_igpu_gemm(torch, fmt="fp32", size=None, sizes=None, clock=None):
     index, reason = find_igpu(torch)
     if index is None:
         return {
@@ -24,12 +41,49 @@ def run_igpu_gemm(torch, fmt="fp32", size=32):
             "device_run": False,
             "processor": "gfx1036",
         }
-    from live_battery.runner import TorchLiveRunner
-    runner = TorchLiveRunner(torch_mod=torch, device_index=index)
-    cell = {"id": "igpu", "format": fmt if fmt in ("fp16", "fp32", "bf16") else "fp32",
-            "family": "pick_atlas", "layout": "NN"}
-    outcome = dict(runner.run(cell, size=size, reps=5, stage=2))
-    outcome["processor"] = "gfx1036"
-    outcome["device_run"] = outcome.get("status") == "ok"
-    outcome["coverage_status"] = "measured" if outcome.get("device_run") else "wall"
-    return outcome
+    from live_battery.cpu_lane import MIN_REP_S, measure_size, sweep_sizes
+    chosen = (int(size),) if size else tuple(sizes or sweep_sizes())
+    compute = fmt if fmt in ("fp16", "fp32", "bf16") else "fp32"
+    rows = []
+    for edge in chosen:
+        gemm = _igpu_gemm(torch, index, compute, edge)
+        timed = measure_size(gemm, **({} if clock is None else {"clock": clock}))
+        per_op = timed["per_op_s"] or 0.0
+        ops = 2.0 * edge * edge * edge
+        metric = ops / per_op / 1e12 if per_op > 0 else None
+        # The floor applies to the whole timed rep, after inner iterations
+        # have been doubled. A short single op is not noise by itself.
+        status = "noise" if timed["under_floor"] else "ok"
+        rows.append({
+            "size": edge,
+            "status": status,
+            "metric": metric,
+            "metric_unit": "TFLOP/s",
+            **timed,
+        })
+    ok_rows = [row for row in rows if row["status"] == "ok"]
+    noise_rows = [row for row in rows if row["status"] == "noise"]
+    if noise_rows and not ok_rows:
+        status, coverage = "noise", "noise"
+    elif noise_rows:
+        status, coverage = "suspect", "suspect"
+    elif ok_rows:
+        status, coverage = "ok", "measured"
+    else:
+        status, coverage = "wall", "wall"
+    headline = ok_rows[-1] if ok_rows else None
+    return {
+        "status": status,
+        "coverage_status": coverage,
+        "metric": None if headline is None else headline["metric"],
+        "metric_unit": "TFLOP/s",
+        "elapsed_s": None if headline is None else headline["elapsed_s"],
+        "per_op_s": None if headline is None else headline["per_op_s"],
+        "sizes": rows,
+        "sweep": list(chosen),
+        "processor": "gfx1036",
+        "device_run": coverage == "measured",
+        "timing_floor_s": MIN_REP_S,
+        "wall_reason": None if coverage == "measured" else (
+            reason or "rep stayed under the 50 ms timing floor"),
+    }

@@ -47,6 +47,8 @@ TERMINAL = (
     "needs-executor",
     "not-applicable",
     "wall",
+    "noise",
+    "suspect",
 )
 COVERED = ("measured",)
 
