@@ -15,4 +15,7 @@ Binary blobs that arrived with the archive were removed. See
 `harness_pack/files/vulkan/batchA/REMOVED-BINARIES.md`.
 
 `muse-export/` is the second reference batch. It follows the same rule:
-inert files, never imported or executed.
+inert files, never imported or executed. It adds 96 files.
+
+`remaining/joe-link/` was removed. It was remote-access tooling, not benchmark code.
+The stored tree now has 4095 files.
