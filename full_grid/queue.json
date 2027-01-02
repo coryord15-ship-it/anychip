@@ -144,6 +144,36 @@
    "id": "lane-y-9070-4096-orient",
    "title": "9070 XT orientation census at 4096^3 (4 formats x 4 orientations)",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-y-9070-4096-orient.py"
+  },
+  {
+   "id": "lane-z1-9070-massive",
+   "title": "9070 XT massive size ladder: fp16/bf16/fp32 to 16384, fp64 to 12288, death size recorded",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-z1-9070-massive.py"
+  },
+  {
+   "id": "lane-z2-cpu-massive",
+   "title": "CPU massive ladder: fp32/fp64 8192 NN+NT, fp16/bf16 4096/8192",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-z2-cpu-massive.py"
+  },
+  {
+   "id": "lane-z3-5700-massive",
+   "title": "5700 XT massive isolated attempts (5 dtypes x 4096/6144/8192, segfault contained)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-z3-5700-massive.py"
+  },
+  {
+   "id": "lane-z4-igpu-massive",
+   "title": "iGPU massive isolated attempts (5 dtypes x 4096/8192, segfault contained)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-z4-igpu-massive.py"
+  },
+  {
+   "id": "lane-z5-9070-fp8deep",
+   "title": "9070 XT FP8 deep: scaled_mm 2048-8192 timed, error grade, rotation axis e4m3",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-z5-9070-fp8deep.py"
+  },
+  {
+   "id": "lane-z6-sub4-emu",
+   "title": "Sub-4-bit + ternary/binary emulation deep with rotation axis, graded vs fp64",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-z6-sub4-emu.py"
   }
  ]
 }
