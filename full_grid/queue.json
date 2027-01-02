@@ -99,6 +99,21 @@
    "id": "lane-q-9070-specials",
    "title": "9070 XT float-specials propagation + 64..4096 size sweep",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-q-9070-specials.py"
+  },
+  {
+   "id": "lane-r-9070-4096",
+   "title": "9070 XT deep timing at 4096^3 (floats + FP8, 20 reps)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-r-9070-4096.py"
+  },
+  {
+   "id": "lane-s-cpu-4096",
+   "title": "CPU anchor at 4096^3 (fp64/fp32 NN+NT)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-s-cpu-4096.py"
+  },
+  {
+   "id": "lane-t-blockscale-emu",
+   "title": "Block-scaled formats emulation (MXFP8/6/4, MXINT8, NVFP4) graded vs fp64",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-t-blockscale-emu.py"
   }
  ]
 }
