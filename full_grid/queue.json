@@ -594,6 +594,41 @@
    "id": "lane-am6-9070-fp32massive-orient",
    "title": "9070 XT fp32 massive orientations at 16384: NT/TN/TT timed, NN graded 4096",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-am6-9070-fp32massive-orient.py"
+  },
+  {
+   "id": "lane-ap0-9070-bf16rect-recheck",
+   "title": "BF16 focus S18 CHECK-UP: AO2 skinny-rect 1024x16384 vs 16384x1024 interleaved 5 reps + neighbors",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ap0-9070-bf16rect-recheck.py"
+  },
+  {
+   "id": "lane-ap1-9070-bf16death2",
+   "title": "BF16 focus: 9070 XT bf16 death ladder r2 NT/TN 24576, NN/NT 32768, NN 40960 attempt",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ap1-9070-bf16death2.py"
+  },
+  {
+   "id": "lane-ap2-cpu-bf16orient16384",
+   "title": "BF16 focus: CPU bf16 16384 NT/TN/TT chunked row-blocks (S16) + NT grade 4096, threads recorded",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ap2-cpu-bf16orient16384.py"
+  },
+  {
+   "id": "lane-ap3-isolated-bf16bmm",
+   "title": "BF16 focus: 5700 XT + iGPU isolated bf16 bmm attempts (segfault contained) + emu bf16 rect grades",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ap3-isolated-bf16bmm.py"
+  },
+  {
+   "id": "lane-ap4-emu-bf16longk",
+   "title": "BF16 focus: emulation-track bf16 long-K grade + bmm grade + 8192 grade (5700/iGPU/CPU)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ap4-emu-bf16longk.py"
+  },
+  {
+   "id": "lane-ap5-9070-bf16oddsizes",
+   "title": "BF16 focus: 9070 XT bf16 odd sizes 4097/8191/10000 timed + 4097 graded",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ap5-9070-bf16oddsizes.py"
+  },
+  {
+   "id": "lane-ap6-cpu-bf16rect",
+   "title": "BF16 focus: CPU bf16 rectangular timed + grade, threads recorded",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ap6-cpu-bf16rect.py"
   }
  ]
 }

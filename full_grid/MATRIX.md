@@ -20,9 +20,9 @@ are VOID.
 | Format | Total | Done (counted) | State |
 |---|---|---|---|
 | FP8 (E4M3/E5M2) | 2000 | 1852 | campaign complete (hand-run); ~148 carry into grid |
-| BF16 | 2000 | 122 | FOCUS FORMAT (S14) — lanes grouped, draining first |
-| FP16 | 2000 | 88 | pending its turn |
-| GGUF block-scaled | 2000 | 41 | pending its turn |
+| BF16 | 2000 | 146 | FOCUS FORMAT (S14) — lanes grouped, draining first |
+| FP16 | 2000 | 90 | pending its turn |
+| GGUF block-scaled | 2000 | 51 | pending its turn |
 | All other formats (roster in FULL-GRID-RUN.md, GRID-RULES order) | 2000 each | counted in family tables / lane logs below | pending their turns |
 
 Focus order (S14): BF16 first, then the roster in GRID-RULES.md order;
@@ -198,3 +198,28 @@ Batch 22 lanes (all BF16 focus, pending):
 - AO5 CPU bf16 long-K graded + timed, threads recorded — pending
 - AO6 9070 bf16 batched bmm + NN 8192 stability 10 reps — pending
 - Queue reordered per S14: unrun BF16 lanes (AO1-AO6) lead the unrun tail; running lane AL6 not disturbed; non-BF16 unrun (AM2-AM6) follow.
+
+## Batch 23 (lanes AP0-AP6, queued 2027-01-02 ~11:47 ET) — BF16 FOCUS BATCH (GRID-RULES S14)
+
+Results recorded from batch 22 lanes + AM2-AM5 (logs on PC):
+- AO1 S18 CHECK-UP #1 VERDICT: ARTIFACT. AM1's 9070 bf16 16384 collapse (NT 15.254 / TN 15.604 / TT 8.341 TFLOP/s, 1 rep) did NOT persist: AO1 re-check, 3 reps each — NN 128.815, NT 123.226, TN 114.927, TT 114.422 TFLOP/s at 16384; NT 12288 143.821, NT 20480 138.321. No cliff at 16384 on re-check; AM1's numbers recorded as a single-rep artifact (cause unknown — no config record survived from AM1; AO1 config: stock ROCm 7.2.4, torch211-venv, nothing else on the card). 6 cells.
+- AO2 9070 bf16 rect: grades 2048x512x2048 err 0.024155, 512x2048x512 err 0.018705; timed 8192x2048x8192 104.086, 2048x8192x2048 130.235, 16384x1024x16384 102.727, 1024x16384x1024 58.761 TFLOP/s (3 reps). 6 cells. FLAGGED per S18(a): the skinny 1024x16384x1024 cell deviates ~1.75-2.2x from its siblings on few reps — check-up staged as AP0 (leads this batch); the cell does not count as a finished grade until AP0 resolves.
+- AO3 CPU bf16 chunked 16384 NN: 4 row-block chunks 0.42-0.43s each, whole 5.1609 TFLOP/s; grade 4096 err 0.026286. Thread line logged: torch_threads=12 interop=24. S16 audit: MULTICORE (torch thread pool recorded; rate consistent with AN3 multi-thread rates). 2 cells.
+- AO4 emu bf16 specials 4096: nan-row nan_out=4096, inf-row nan_out=4096 (inf input row yields NaN via 0*inf products — matches native AN2 exactly), mixed nan_out=4097 inf_out=8189 — emulation propagates specials identically to the native path; no NaN erasure on this track. 3 cells.
+- AO5 CPU bf16 long-K: grade 2048x32768x2048 err 0.025222; timed 8192x32768x8192 5.2481, 4096x65536x4096 5.3205 TFLOP/s. Thread line logged (12/24). S16 audit: MULTICORE. 3 cells.
+- AO6 9070 bf16 batched: bmm 32x2048 118.579, 64x1024 113.345 TFLOP/s; grade 2048 err 0.025883; NN 8192 stability 10 reps min 117.22 / max 130.22 / mean 121.14. 4 cells.
+- BF16 counted total: 122 -> 146.
+- AM2 CPU GGUF rotation 8192 (6 cells, GGUF row): q4_0-style rot=False err 3.42296 / rot=True 4.83143; q8_0-style 0.19887 / 2.13327; q4_1-style identical to q4_0 (3.42296 / 4.83143) — rotation as coded hurts every GGUF style at 8192, same direction as plain bf16 (AN5). GGUF block-scaled counted: 41 -> 51 (AM2 6 + AM3 4).
+- AM3 emu block-scale specials 4096 (4 cells): block32 err 1.44761, block16 1.23038, per-tensor 3.58968 (finer blocks grade better, per-tensor worst); specials 1024 nan_out=34752 inf_out=0.
+- AM4 isolated fp16 8192: 5700 XT WONT rc=-11, iGPU WONT rc=-11 (segfault contained). FP16 counted: 88 -> 90.
+- AM5 CPU int64 massive: grade 4096 exact=True; int64 NN 16384 0.0493 TFLOP/s (178.6s, 1 rep); int32 NN 16384 cell still running at batch-23 staging (~15 min, 1 core at 100%). S16 audit: AM5 logged NO thread line — thread behavior UNKNOWN; its timing cells join the owed list for verification on the multi-core build. Not a hostage kill: the lane is progressing (grade + first timed cell logged) and it is the second-to-last queued lane.
+
+Batch 23 lanes (all BF16 focus, pending):
+- AP0 S18 check-up: AO2 skinny-rect interleaved A/B 5 reps + neighbor rungs — pending (leads the batch)
+- AP1 9070 bf16 death ladder r2 (24576 NT/TN, 32768 NN/NT, 40960 NN attempt) — pending
+- AP2 CPU bf16 16384 NT/TN/TT chunked (S16) + NT grade, threads recorded — pending
+- AP3 isolated bf16 bmm attempts 5700/iGPU (contained) + emu bf16 rect grades — pending
+- AP4 emu bf16 long-K / bmm / 8192 grades — pending
+- AP5 9070 bf16 odd sizes 4097/8191/10000 timed + graded — pending
+- AP6 CPU bf16 rectangular timed + grade, threads recorded — pending
+- Queue reordered per S14: unrun BF16 lanes (AP0-AP6) lead the unrun tail; AM5 running and AM6 (fp32, non-focus) follow undisturbed.
