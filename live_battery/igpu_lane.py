@@ -13,7 +13,24 @@ def find_igpu(torch):
     return None, "gfx1036 iGPU is not visible to this torch build"
 
 
-def run_igpu_gemm(torch, fmt="fp32", size=None, sizes=None):
+def _igpu_gemm(torch, index, fmt, size):
+    device = f"cuda:{index}"
+    dtype = torch.float32
+    if fmt == "fp16":
+        dtype = torch.float16
+    elif fmt == "bf16":
+        dtype = torch.bfloat16
+    a = torch.randn(size, size, device=device, dtype=dtype)
+    b = torch.randn(size, size, device=device, dtype=dtype)
+
+    def gemm():
+        torch.matmul(a, b)
+        torch.cuda.synchronize()
+
+    return gemm
+
+
+def run_igpu_gemm(torch, fmt="fp32", size=None, sizes=None, clock=None):
     index, reason = find_igpu(torch)
     if index is None:
         return {
@@ -24,26 +41,25 @@ def run_igpu_gemm(torch, fmt="fp32", size=None, sizes=None):
             "device_run": False,
             "processor": "gfx1036",
         }
-    from live_battery.cpu_lane import MIN_REP_S, MIN_REPS, sweep_sizes
-    from live_battery.runner import TorchLiveRunner
-    runner = TorchLiveRunner(torch_mod=torch, device_index=index)
-    cell = {"id": "igpu", "format": fmt if fmt in ("fp16", "fp32", "bf16") else "fp32",
-            "family": "pick_atlas", "layout": "NN"}
+    from live_battery.cpu_lane import MIN_REP_S, measure_size, sweep_sizes
     chosen = (int(size),) if size else tuple(sizes or sweep_sizes())
+    compute = fmt if fmt in ("fp16", "fp32", "bf16") else "fp32"
     rows = []
     for edge in chosen:
-        outcome = dict(runner.run(cell, size=edge, reps=MIN_REPS, stage=2))
-        elapsed = outcome.get("elapsed_s")
-        under = elapsed is None or float(elapsed) < MIN_REP_S
+        gemm = _igpu_gemm(torch, index, compute, edge)
+        timed = measure_size(gemm, **({} if clock is None else {"clock": clock}))
+        per_op = timed["per_op_s"] or 0.0
+        ops = 2.0 * edge * edge * edge
+        metric = ops / per_op / 1e12 if per_op > 0 else None
+        # The floor applies to the whole timed rep, after inner iterations
+        # have been doubled. A short single op is not noise by itself.
+        status = "noise" if timed["under_floor"] else "ok"
         rows.append({
             "size": edge,
-            "status": "noise" if under and outcome.get("status") == "ok" else outcome.get("status"),
-            "metric": outcome.get("metric"),
-            "elapsed_s": elapsed,
-            "warmup": outcome.get("warmup"),
-            "reps": outcome.get("reps"),
-            "inner_iters": outcome.get("inner_iters"),
-            "wall_reason": outcome.get("wall_reason"),
+            "status": status,
+            "metric": metric,
+            "metric_unit": "TFLOP/s",
+            **timed,
         })
     ok_rows = [row for row in rows if row["status"] == "ok"]
     noise_rows = [row for row in rows if row["status"] == "noise"]
@@ -62,6 +78,7 @@ def run_igpu_gemm(torch, fmt="fp32", size=None, sizes=None):
         "metric": None if headline is None else headline["metric"],
         "metric_unit": "TFLOP/s",
         "elapsed_s": None if headline is None else headline["elapsed_s"],
+        "per_op_s": None if headline is None else headline["per_op_s"],
         "sizes": rows,
         "sweep": list(chosen),
         "processor": "gfx1036",

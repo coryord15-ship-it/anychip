@@ -144,6 +144,16 @@ def cpu_clock_mhz(cpu=0, sys_root="/sys/devices/system/cpu"):
     return None
 
 
+def cpu_clocks_mhz(cpus, sys_root="/sys/devices/system/cpu"):
+    per_cpu = {int(cpu): cpu_clock_mhz(int(cpu), sys_root) for cpu in cpus or []}
+    values = [value for value in per_cpu.values() if value is not None]
+    return {
+        "cpus": [int(cpu) for cpu in cpus or []],
+        "per_cpu_mhz": per_cpu,
+        "mhz": statistics.median(values) if values else None,
+    }
+
+
 def isa_path(cpuinfo="/proc/cpuinfo"):
     flags = ""
     path = Path(cpuinfo)
@@ -159,6 +169,33 @@ def isa_path(cpuinfo="/proc/cpuinfo"):
     }
 
 
+def thread_count(backend):
+    if backend == "torch-cpu":
+        try:
+            import torch
+            return {"count": int(torch.get_num_threads()), "source": "torch.get_num_threads"}
+        except Exception as exc:
+            return {"count": None, "source": f"{type(exc).__name__}: {exc}"}
+    try:
+        from threadpoolctl import threadpool_info
+        blas = [row for row in threadpool_info() if row.get("user_api") == "blas"]
+        if blas and blas[0].get("num_threads") is not None:
+            return {"count": int(blas[0]["num_threads"]), "source": "threadpoolctl"}
+    except Exception:
+        pass
+    for name in (
+        "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
+        "BLIS_NUM_THREADS", "NUMEXPR_NUM_THREADS",
+    ):
+        value = os.environ.get(name)
+        if value:
+            try:
+                return {"count": int(value), "source": name}
+            except ValueError:
+                return {"count": None, "source": name}
+    return {"count": None, "source": "threadpoolctl absent and thread env vars unset"}
+
+
 def blas_record(backend):
     record = {"backend": backend, "torch_config": None, "numpy_config": None}
     if backend == "torch-cpu":
@@ -170,21 +207,29 @@ def blas_record(backend):
             if not text:
                 text = str(torch.__config__.show())
             record["torch_config"] = text
-            record["threads"] = int(torch.get_num_threads())
         except Exception as exc:
             record["torch_config"] = f"{type(exc).__name__}: {exc}"
     if backend == "numpy-openblas":
-        try:
-            import numpy as np
-            buf = io.StringIO()
-            np.show_config(buf) if _show_accepts_file(np.show_config) else None
-            text = buf.getvalue() or str(np.__config__)
-            record["numpy_config"] = text
-        except Exception as exc:
-            record["numpy_config"] = f"{type(exc).__name__}: {exc}"
-    record["omp_num_threads"] = os.environ.get("OMP_NUM_THREADS")
-    record["cpu_count"] = os.cpu_count()
+        record["numpy_config"] = numpy_blas_config()
     return record
+
+
+def numpy_blas_config():
+    try:
+        import numpy as np
+    except Exception as exc:
+        return f"{type(exc).__name__}: {exc}"
+    try:
+        return np.show_config(mode="dicts")
+    except TypeError:
+        import contextlib
+        import sys
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            np.show_config()
+        return buf.getvalue()
+    except Exception as exc:
+        return f"{type(exc).__name__}: {exc}"
 
 
 def _show_accepts_file(fn):
@@ -265,7 +310,8 @@ def measure_size(gemm, *, reps=MIN_REPS, warmup=WARMUP_ITERS, floor_s=MIN_REP_S,
     }
 
 
-def run_cpu_gemm(fmt, size=None, backend="torch-cpu", pin=False, ccd="cache", sizes=None):
+def run_cpu_gemm(fmt, size=None, backend="torch-cpu", pin=False, ccd="cache", sizes=None,
+                sys_root="/sys/devices/system/cpu"):
     if backend not in available_backends() and backend != "numpy-openblas":
         return {
             "status": "wall",
@@ -298,10 +344,15 @@ def run_cpu_gemm(fmt, size=None, backend="torch-cpu", pin=False, ccd="cache", si
     pin_kind = ccd if pin else None
     rows = []
     pin_record = None
-    with pin_cell(pin_kind) as pin_record:
+    blas = blas_record(backend)
+    threads = thread_count(backend)
+    clock = None
+    with pin_cell(pin_kind, sys_root=sys_root) as pin_record:
+        clock_cpus = pin_record.get("cpus") or sorted(_affinity() or [])
         for edge in chosen:
             gemm = _gemm_fn(backend, edge)
             timed = measure_size(gemm)
+            clock = cpu_clocks_mhz(clock_cpus, sys_root=sys_root)
             per_op = timed["per_op_s"] or 0.0
             ops = 2.0 * edge * edge * edge
             metric = ops / per_op / 1e12 if per_op > 0 else None
@@ -311,9 +362,10 @@ def run_cpu_gemm(fmt, size=None, backend="torch-cpu", pin=False, ccd="cache", si
                 "status": status,
                 "metric": metric,
                 "metric_unit": "TFLOP/s",
+                "cpu_clock_mhz": clock["mhz"],
+                "cpu_clocks": clock,
                 **timed,
             })
-    clock = cpu_clock_mhz()
     noisy = [row for row in rows if row["status"] == "noise"]
     measured = [row for row in rows if row["status"] == "ok"]
     headline = measured[-1] if measured else None
@@ -338,10 +390,11 @@ def run_cpu_gemm(fmt, size=None, backend="torch-cpu", pin=False, ccd="cache", si
         "sizes": rows,
         "sweep": list(chosen),
         "pin": pin_record,
-        "threads": blas_record(backend),
-        "blas": blas_record(backend),
+        "threads": threads,
+        "blas": blas,
         "isa": isa_path(),
-        "cpu_clock_mhz": clock,
+        "cpu_clock_mhz": None if clock is None else clock["mhz"],
+        "cpu_clocks": clock,
         "timing_floor_s": MIN_REP_S,
         "device_run": coverage == "measured",
         "wall_reason": None if coverage == "measured" else (
