@@ -124,8 +124,8 @@ def classify(processor, fmt, inputs, backend, flags):
             ok, why = isa_supported(fmt, flags)
             if not ok:
                 return "not-applicable", f"{fmt} needs {why}", "not-applicable"
-        if backend == "torch-cpu":
-            return "needs-executor", "CPU torch lane is planned and not yet measured", "native"
+        if backend in ("torch-cpu", "numpy-openblas", "onednn"):
+            return "needs-executor", f"{backend} CPU lane is available to run", "native"
         return "needs-executor", f"{backend} CPU executor is not built yet", "needs-executor"
     if isa:
         return "not-applicable", f"{fmt} is a CPU ISA format on {processor['id']}", "not-applicable"
