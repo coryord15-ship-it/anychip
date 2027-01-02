@@ -39,6 +39,11 @@
    "id": "lane-h-cpu",
    "title": "CPU (9900X3D) GEMM census - anchor processor",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-h-cpu.py"
+  },
+  {
+   "id": "lane-c2-cache-cliff-fixed",
+   "title": "Infinity Cache cliff timing (s1_cliff_timing, bounded-search fix Jan 2)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/s1_cliff_timing.py"
   }
  ]
 }

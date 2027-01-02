@@ -57,11 +57,36 @@ res["cliff_d2d_copy"] = cliff
 
 # ---------------- data-dependent timing -------------------------------------
 beat("data-dependent timing: looking for real checkpoint tensors")
-cands = []
-for pat in (os.path.expanduser("~/models/**/*.safetensors"),
-            "/mnt/*/models/**/*.safetensors", "/mnt/*/llm/**/*.safetensors",
-            os.path.expanduser("~/**/*.safetensors")):
-    cands.extend(glob.glob(pat, recursive=True)[:3])
+# FIXED Jan 2, 2027 (Muse): the original search globbed
+# ~/**/*.safetensors recursively - an unbounded walk of the whole home
+# tree (200k+ files once the inventory copies landed) that spun one CPU
+# core for 48 minutes while the GPUs idled (lane-c-cache-cliff, killed at
+# 2,915.9 s). The candidates are informational only (the arms below use
+# labelled synthetic fills), so the search is now bounded: known model
+# roots only, os.walk with early exit - 3 hits or a 20 s deadline,
+# whichever comes first.
+def find_safetensors(roots, limit=3, deadline_s=20):
+    found = []
+    t_end = time.time() + deadline_s
+    for root in roots:
+        if len(found) >= limit or time.time() > t_end:
+            break
+        if not os.path.isdir(root):
+            continue
+        for dirpath, dirnames, filenames in os.walk(root):
+            for fn in filenames:
+                if fn.endswith(".safetensors"):
+                    found.append(os.path.join(dirpath, fn))
+                    if len(found) >= limit:
+                        return found
+            if time.time() > t_end:
+                break
+    return found
+
+_roots = [os.path.expanduser("~/models")]
+_roots += [os.path.join(m, sub) for m in glob.glob("/mnt/*")
+           for sub in ("models", "llm")]
+cands = find_safetensors(_roots)
 res["real_tensor_candidates"] = cands[:5]
 
 samples = []
@@ -152,3 +177,4 @@ with open(os.path.join(OUT, "s1_cliff_timing.json"), "w") as f:
     json.dump(res, f, indent=1)
 print(json.dumps({"cliff": cliff, "arms": arms}, indent=1)[:5000], flush=True)
 beat("cliff + timing complete")
+print(f"CELLS {len(cliff) + len(arms)}", flush=True)
