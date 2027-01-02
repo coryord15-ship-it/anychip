@@ -384,6 +384,36 @@
    "id": "lane-ah6-int-massive8192",
    "title": "Integer massive at 8192: 9070 _int_mm timed + CPU int64/int32 timed",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ah6-int-massive8192.py"
+  },
+  {
+   "id": "lane-ai1-emu-plain8192",
+   "title": "5700 XT/iGPU emulation-track plain floats at 8192 graded vs fp64 (native WONT on record)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ai1-emu-plain8192.py"
+  },
+  {
+   "id": "lane-ai2-blockscale-massive",
+   "title": "Block-scaled emulation massive: MX-style formats graded at 8192",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ai2-blockscale-massive.py"
+  },
+  {
+   "id": "lane-ai3-sub4-rotation",
+   "title": "Sub-4 rotation depth: int2/int3/e2m1 rotation vs no-rotation graded at 4096",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ai3-sub4-rotation.py"
+  },
+  {
+   "id": "lane-ai4-9070-tf32-8192",
+   "title": "9070 XT TF32 on/off deep at 8192 with error grade vs fp64",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ai4-9070-tf32-8192.py"
+  },
+  {
+   "id": "lane-ai5-cpu-fp64massive",
+   "title": "CPU fp64 massive orientations at 16384 NN/NT + fp32 TT, 1 rep each",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ai5-cpu-fp64massive.py"
+  },
+  {
+   "id": "lane-ai6-9070-fp8massive16384",
+   "title": "9070 XT FP8 massive top rung: e4m3/e5m2 NT timed at 16384",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ai6-9070-fp8massive16384.py"
   }
  ]
 }
