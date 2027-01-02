@@ -294,6 +294,36 @@
    "id": "lane-ae6-isolated-tf32fp64",
    "title": "5700 XT + iGPU isolated TF32 + fp64 attempts at 4096/8192 (segfault contained per cell)",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-ae6-isolated-tf32fp64.py"
+  },
+  {
+   "id": "lane-af1-9070-specials-deep",
+   "title": "9070 XT float-specials depth at 2048 (fp16/bf16/fp32 x NaN/Inf/mixed propagation)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-af1-9070-specials-deep.py"
+  },
+  {
+   "id": "lane-af2-cpu-specials",
+   "title": "CPU float-specials reference at 1024/2048 (fp32/fp64 NaN/Inf propagation)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-af2-cpu-specials.py"
+  },
+  {
+   "id": "lane-af3-isolated-specials",
+   "title": "5700 XT + iGPU isolated float-specials attempts at 1024/2048 (segfault contained per cell)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-af3-isolated-specials.py"
+  },
+  {
+   "id": "lane-af4-cpu-oddsplit4096",
+   "title": "CPU odd-split emulation depth at 4096 (mantissa-truncation E1M6/E2M5/E3M4/E6M1-style, graded vs fp64)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-af4-cpu-oddsplit4096.py"
+  },
+  {
+   "id": "lane-af5-9070-intdeep4096",
+   "title": "9070 XT integer deep at 4096 (_int_mm timed + exactness grade, int32 NN/NT attempts)",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-af5-9070-intdeep4096.py"
+  },
+  {
+   "id": "lane-af6-cpu-longfloat-deep",
+   "title": "CPU long-float anchors depth: float128 (float80) GEMM timed 1024/2048 + grade at 512",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-af6-cpu-longfloat-deep.py"
   }
  ]
 }

@@ -57,3 +57,14 @@ Batch 10 complete 2027-01-02T11:48Z: AC1 2 cells (CPU FP8 emu massive rungs).
 Batch 11 (lanes AD1-AD5) queued 2027-01-02 ~06:52 ET: AD1 5700/iGPU isolated scaled_mm + int_mm attempts, AD2 CPU massive orientations 8192/16384, AD3 9070 plain-float orientations at 8192, AD4 GGUF deep at 4096 + rotation, AD5 CPU fp16/bf16 slow-path depth (the Z2 long pole, measured).
 Batch 11 progress 2027-01-02T12:13Z: AD1 0, AD2 13, AD3 12, AD4 10 cells done; AD5 running. Cells done (state.json): 529. FINDING (lane AD5, in progress): CPU fp16 TT orientation at 4096 took 284.1 s (0.00048 TFLOP/s) vs NT at 0.385 TFLOP/s — an ~800x orientation cliff on the CPU fp16 slow path.
 Batch 12 (lanes AE1-AE6) queued 2027-01-02 ~07:15 ET: AE1 9070 fp64 orientations at 8192 + TF32 on/off deep 4096/8192 with error grade, AE2 CPU GGUF emu massive (q4_0/q8_0/q4_k at 8192, q2_k/iq4_nl at 4096), AE3 5700/iGPU emulation-track block-scale + FP8 depth at 2048/4096 (native WONT on record), AE4 CPU integer massive (int32/int64 8192, int16/int8/uint8 4096) + exactness grades, AE5 9070 exact error grade at 4096 vs fp64 + denormal/FTZ probe, AE6 5700/iGPU isolated TF32 + fp64 attempts at 4096/8192.
+
+
+## Batch 13 (lanes AF1-AF6, queued 2027-01-02 ~07:50 ET)
+
+- AF1 9070 float-specials depth 2048 (fp16/bf16/fp32 x NaN/Inf/mixed) — pending
+- AF2 CPU float-specials reference 1024/2048 (fp32/fp64) — pending
+- AF3 5700/iGPU isolated specials attempts 1024/2048 — pending
+- AF4 CPU odd-split emu depth 4096 (mantissa-truncation splits) — pending
+- AF5 9070 integer deep 4096 (_int_mm + int32 attempts) — pending
+- AF6 CPU long-float anchors depth (float128 timed 1024/2048 + grade) — pending
+- Batch 12 complete 2027-01-02T12:42Z: AE1 8, AE2 5, AE3 20, AE4 7, AE5 5, AE6 0 cells. Cells done (state.json): 581 at 2027-01-02T12:42Z.
