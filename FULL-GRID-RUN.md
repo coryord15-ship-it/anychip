@@ -110,3 +110,12 @@ Support is not a precondition for an attempt. Every processor gets an attempt at
 - **NEEDS EMULATION** — no native or built path ran it; the cell moves to the emulation track, graded faithfulness-first, cost-second.
 
 No cell closes as not-applicable at the processor level without an attempt on record.
+
+## Processors (Cory's check, Jan 2, 2027)
+
+The grid runs on EVERY processor in the rig, not just the 9070 XT:
+- **RX 9070 XT** (gfx1201) - the main lane set.
+- **RX 5700 XT** (gfx1010) - no torch kernels exist for it on this box; its lanes run through the HIP hand rigs and the emulation stack (BF16 shim, INT4/FP8 emulation, our rocBLAS + seed hipBLASLt), fix state verified first, per the standing 5700 rules.
+- **iGPU** (gfx1036) - torch/Vulkan lanes, name-asserted device pick.
+- **CPU** (Ryzen 9 9900X3D) - anchor duty plus the CPU-only formats (FP128/FP80) and every format's CPU-emulation track.
+Tonight's first batch (lanes A-F) is 9070-only; lane G (iGPU) and lane H (CPU) are queued behind it, and the 5700 lane batch follows through its HIP/emulation paths.

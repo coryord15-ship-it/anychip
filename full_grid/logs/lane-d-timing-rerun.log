@@ -1,0 +1,103 @@
+
+=== lane-d-timing-rerun start 2027-01-02T08:15:41Z ===
+[03:15:45] bf16_zeros: building tensors
+[03:15:45] bf16_zeros: running
+[03:15:46]   bf16_zeros: iter 8/24
+[03:15:46]   bf16_zeros: iter 16/24
+[03:15:46]   bf16_zeros: iter 24/24
+[03:15:47] bf16_zeros: 83.8 TF, 169.0 W, sclk 2498-2498, temp max 57.0
+[03:15:47] bf16_randn: building tensors
+[03:15:47] bf16_randn: running
+[03:15:47]   bf16_randn: iter 8/24
+[03:15:47]   bf16_randn: iter 16/24
+[03:15:47]   bf16_randn: iter 24/24
+[03:15:48] bf16_randn: 81.6 TF, 266.0 W, sclk 2509-2509, temp max 61.0
+[03:15:48] bf16_heavy_tail_synth: building tensors
+[03:15:49] bf16_heavy_tail_synth: running
+[03:15:49]   bf16_heavy_tail_synth: iter 8/24
+[03:15:49]   bf16_heavy_tail_synth: iter 16/24
+[03:15:49]   bf16_heavy_tail_synth: iter 24/24
+[03:15:50] bf16_heavy_tail_synth: 82.4 TF, 297.0 W, sclk 2516-2516, temp max 70.0
+[03:15:50] fp8e4m3_zeros: building tensors
+[03:15:50] fp8e4m3_zeros: running
+[03:15:50]   fp8e4m3_zeros: iter 8/24
+[03:15:50]   fp8e4m3_zeros: iter 16/24
+[03:15:50]   fp8e4m3_zeros: iter 24/24
+[03:15:51] fp8e4m3_zeros: 227.5 TF, 214.0 W, sclk 2504-2504, temp max 63.0
+[03:15:51] fp8e4m3_randn: building tensors
+[03:15:51] fp8e4m3_randn: running
+[03:15:51]   fp8e4m3_randn: iter 8/24
+[03:15:51]   fp8e4m3_randn: iter 16/24
+[03:15:51]   fp8e4m3_randn: iter 24/24
+[03:15:52] fp8e4m3_randn: 218.0 TF, 385.0 W, sclk 2527-2527, temp max 59.0
+[03:15:52] fp8e4m3_heavy_tail_synth: building tensors
+[03:15:52] fp8e4m3_heavy_tail_synth: running
+[03:15:52]   fp8e4m3_heavy_tail_synth: iter 8/24
+[03:15:52]   fp8e4m3_heavy_tail_synth: iter 16/24
+[03:15:52]   fp8e4m3_heavy_tail_synth: iter 24/24
+[03:15:53] fp8e4m3_heavy_tail_synth: 227.7 TF, 358.0 W, sclk 2540-2540, temp max 59.0
+{
+ "arms": [
+  {
+   "arm": "bf16_zeros",
+   "median_ms": 13.119190216064453,
+   "power_w_mean": 169.0,
+   "temp_junction_max_c": 57.0,
+   "sclk_mhz_min": 2498,
+   "sclk_mhz_max": 2498,
+   "n_power_samples": 1,
+   "tflops": 83.8
+  },
+  {
+   "arm": "bf16_randn",
+   "median_ms": 13.466864585876465,
+   "power_w_mean": 266.0,
+   "temp_junction_max_c": 61.0,
+   "sclk_mhz_min": 2509,
+   "sclk_mhz_max": 2509,
+   "n_power_samples": 1,
+   "tflops": 81.6
+  },
+  {
+   "arm": "bf16_heavy_tail_synth",
+   "median_ms": 13.33629322052002,
+   "power_w_mean": 297.0,
+   "temp_junction_max_c": 70.0,
+   "sclk_mhz_min": 2516,
+   "sclk_mhz_max": 2516,
+   "n_power_samples": 1,
+   "tflops": 82.4
+  },
+  {
+   "arm": "fp8e4m3_zeros",
+   "median_ms": 4.832509994506836,
+   "power_w_mean": 214.0,
+   "temp_junction_max_c": 63.0,
+   "sclk_mhz_min": 2504,
+   "sclk_mhz_max": 2504,
+   "n_power_samples": 1,
+   "tflops": 227.5
+  },
+  {
+   "arm": "fp8e4m3_randn",
+   "median_ms": 5.044192790985107,
+   "power_w_mean": 385.0,
+   "temp_junction_max_c": 59.0,
+   "sclk_mhz_min": 2527,
+   "sclk_mhz_max": 2527,
+   "n_power_samples": 1,
+   "tflops": 218.0
+  },
+  {
+   "arm": "fp8e4m3_heavy_tail_synth",
+   "median_ms": 4.827829837799072,
+   "power_w_mean": 358.0,
+   "temp_junction_max_c": 59.0,
+   "sclk_mhz_min": 2540,
+   "sclk_mhz_max": 2540,
+   "n_power_samples": 1,
+   "tflops": 227.7
+  }
+ ]
+}
+[03:15:53] timing rerun complete

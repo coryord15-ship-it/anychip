@@ -8,3 +8,8 @@ Traceback (most recent call last):
 FileNotFoundError: [Errno 2] No such file or directory: '/home/cory/anychip/full_grid/state.json.tmp' -> '/home/cory/anychip/full_grid/state.json'
 [2027-01-02T07:26:56Z] lane-a-engine-catalog: done rc=0 68.4s cells=7
 [2027-01-02T07:27:06Z] lane-b-census-4096: done rc=0 9.1s cells=None
+[2027-01-02T08:15:41Z] lane-c-cache-cliff: failed rc=-15 2915.9s cells=None
+[2027-01-02T08:15:54Z] lane-d-timing-rerun: done rc=0 12.2s cells=None
+[2027-01-02T08:15:57Z] lane-e-rig-probes: done rc=0 3.4s cells=None
+[2027-01-02T08:16:03Z] lane-f-rig-probes-2: done rc=0 6.3s cells=None
+queue drained
