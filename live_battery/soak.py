@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import signal
 import time
 from pathlib import Path
@@ -146,6 +147,22 @@ def run_cell(cell, *, runner=None):
             {"id": cell.get("question_id"), "tag": cell.get("tag")},
         )
         outcome = run_question(question, runner=runner)
+        outcome["cell_id"] = cell["id"]
+        return outcome
+    if cell.get("processor") == "cpu-9900x3d" and cell.get("backend") in (
+            "torch-cpu", "numpy-openblas", "onednn"):
+        from live_battery.cpu_lane import run_cpu_gemm
+        outcome = run_cpu_gemm(
+            cell.get("format") or "fp32",
+            backend=cell.get("backend"),
+            pin=bool(cell.get("pin_ccd")) or os.environ.get("ANYCHIP_PIN_CCD") == "1",
+        )
+        outcome["cell_id"] = cell["id"]
+        return outcome
+    if cell.get("processor") == "gfx1036" and cell.get("backend") == "torch":
+        from live_battery.igpu_lane import run_igpu_gemm
+        from live_battery.runner import import_torch
+        outcome = run_igpu_gemm(import_torch(), fmt=cell.get("format") or "fp32")
         outcome["cell_id"] = cell["id"]
         return outcome
     planned = cell.get("planned_status")
@@ -340,7 +357,14 @@ def main(argv=None):
     parser.add_argument("--edge-c", type=float, default=95.0)
     parser.add_argument("--junction-c", type=float, default=105.0)
     parser.add_argument("--power-w", type=float, default=400.0)
+    parser.add_argument(
+        "--pin-ccd",
+        action="store_true",
+        help="pin the CPU lane to the X3D cache CCD and record the CPU list",
+    )
     args = parser.parse_args(argv)
+    if args.pin_ccd:
+        os.environ["ANYCHIP_PIN_CCD"] = "1"
     formats = None
     if args.formats:
         formats = [part.strip() for part in args.formats.split(",") if part.strip()]
