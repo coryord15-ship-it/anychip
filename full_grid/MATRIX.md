@@ -20,7 +20,7 @@ are VOID.
 | Format | Total | Done (counted) | State |
 |---|---|---|---|
 | FP8 (E4M3/E5M2) | 2000 | 1852 | campaign complete (hand-run); ~148 carry into grid |
-| BF16 | 2000 | 225 | FOCUS FORMAT (S14) — lanes grouped, draining first |
+| BF16 | 2000 | 252 | FOCUS FORMAT (S14) — lanes grouped, draining first |
 | FP16 | 2000 | 90 | pending its turn |
 | GGUF block-scaled | 2000 | 51 | pending its turn |
 | All other formats (roster in FULL-GRID-RUN.md, GRID-RULES order) | 2000 each | counted in family tables / lane logs below | pending their turns |
@@ -293,3 +293,25 @@ Batch 26 lanes (all BF16 focus, pending):
 - AS5 emu bf16 specials NaN/Inf/zero + scale axis grades — pending
 - AS6 9070 bf16 orientation ladder NT/TN/TT 16384/20480 + TT grade — pending
 - Queue reordered per S14: unrun BF16 lanes (AS0-AS6) are the whole unrun tail; driver was idle-polling on a drained queue at staging time and picks them up within ~60 s on its own.
+
+## Batch 27 (lanes AT0-AT6, queued 2027-01-02 ~12:55 ET) — BF16 FOCUS BATCH (GRID-RULES S14)
+
+Results recorded from batch 26 lanes AS0-AS6 (logs on PC):
+- AS0 S18 CHECK-UP VERDICT — ARTIFACT (harness bug, confirmed): corrected rotation (b rows scaled) grades IDENTICALLY to norot on both seeds (rel 0.028891 / 0.028421, RMS 0.002350 / 0.002349), and the AR5 buggy variant reproduced in isolation gives rel 12.421753 / RMS 1.414505, exactly AR5's flagged number. AR5's rot result was the lane's own row/column scaling bug; bf16 rotation by sign-flip costs nothing on the emu track. Tiny-scale re-grade with RMS metric: 0.002349 — normal bf16 error; the clamped rel-err 0.000000 was a degenerate metric, closed. 4 cells.
+- AS1 death r5: 46080 NN WONT OutOfMemoryError (tried +3.96 GiB, 11.90 GiB allocated) — NN death interval narrows to 45056 (runs) / 46080 (OOM). The 47104 NT attempt in the same lane is TAINTED: it started with 11.90 GiB still allocated (the WONT path did not free the failed attempt's tensors), so it is NOT a clean rung; clean re-attempt staged as AT0 (fresh process order: NT first, exception-safe frees). 0 cells.
+- AS2 TN/NT transition: TN 24576 blocked reps 0-4 at 134.063-134.362, dip rep5 125.160 / rep6 108.168, back to ~134.1 reps 7-9. NT 24576 reps 0-2 at 106.816-109.399, then transitions UP to 133.779-134.095 from rep3 onward, stable. Combined with AR0 (TN 107->134 at reps 3-4), the 24576 NT/TN rate is BISTABLE between ~107 and ~134 TFLOP/s, switching between reps within a single allocation — promoted to FINDINGS.md. AT1 maps the neighbor sizes 20480/26624 per-rep. 2 cells.
+- AS3 CPU bf16: PRECHECK 2.3456 TFLOP/s threads=12 — S16 audit: MULTICORE (note: single-rep 2048 timing is coarse, ~0.01 s). 12288 NN chunked whole cell: total 3.7057 TFLOP/s (6 chunks, rates rising 3.1891 -> 4.7389 across chunks); grade 4096 err 0.033211. CORRECTION to the batch-25 note: at this measured rate the CPU 24576 whole cell is seconds-to-minutes, not ~100 min — the earlier projection was a misestimate; AT2 runs the 24576 and 32768 whole cells chunked and closes the owed cells. 3 cells.
+- AS4 isolated: 5700 XT WONT rc=-11 (bmm, addmm), iGPU WONT rc=-11 (bmm, addmm); emu bmm grade 0.023331, addmm grade 0.027347. 6 cells.
+- AS5 emu specials: NaN propagates fully on the emu track (refNaN=2048, emuNaN=2048 — no NaN erasure in this bf16-cast path); Inf propagates (1024=1024, no spurious NaN); zero inputs give exactly zero output; scale axis: 1e2 rel 0.029209 / RMS 0.002345, 1e-2 rel 0.020853 / RMS 0.002346 — RMS error is scale-invariant, rel-err wobbles with the clamp. 5 cells.
+- AS6 orientation ladder: 16384 NT 119.786 / TN 118.711 / TT 115.970; 20480 NT 136.793 / TN 136.802 / TT 137.079 (all blocked 5-rep means); TT grade 4096 err 0.025609. 7 cells.
+- BF16 counted total: 225 -> 252. Batch 26 total: 27 cells, all lanes rc=0.
+
+Batch 27 lanes (all BF16 focus, pending):
+- AT0 9070 bf16 death r6 clean (47104 NT fresh, 45568 NN bisect) — pending
+- AT1 9070 bf16 NT bistability map 20480/26624 per-rep — pending
+- AT2 CPU bf16 24576/32768 whole cells chunked (owed closed) — pending
+- AT3 9070 bf16 grade ladder 12288/16384 — pending
+- AT4 isolated bf16 linear/_scaled_mm attempts 5700/iGPU + emu grade — pending
+- AT5 emu bf16 depth r3 (bmm128, rect, K-split order) — pending
+- AT6 9070 bf16 skinny/tall timed + grade — pending
+- Queue reordered per S14: unrun BF16 lanes (AT0-AT6) are the whole unrun tail; driver idle-polling picks them up within ~60 s.

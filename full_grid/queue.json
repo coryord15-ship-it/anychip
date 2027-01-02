@@ -734,6 +734,41 @@
    "id": "lane-as6-9070-bf16orient2",
    "title": "BF16 focus: 9070 XT bf16 orientation ladder NT/TN/TT at 16384/20480 blocked 5 reps + TT grade 4096",
    "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-as6-9070-bf16orient2.py"
+  },
+  {
+   "id": "lane-at0-9070-bf16death6",
+   "title": "BF16 focus: 9070 XT bf16 death ladder r6 clean attempts 47104 NT (fresh) + 45568 NN bisect",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-at0-9070-bf16death6.py"
+  },
+  {
+   "id": "lane-at1-9070-bf16bistable",
+   "title": "BF16 focus: 9070 XT bf16 NT bistability map per-rep at 20480/26624, 10 blocked reps each",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-at1-9070-bf16bistable.py"
+  },
+  {
+   "id": "lane-at2-cpu-bf16massive2",
+   "title": "BF16 focus: CPU bf16 pre-check + 24576/32768 NN whole cells chunked (owed cells closed), threads recorded",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-at2-cpu-bf16massive2.py"
+  },
+  {
+   "id": "lane-at3-9070-bf16grades",
+   "title": "BF16 focus: 9070 XT bf16 NN grade ladder 12288/16384 vs fp64 tiled reference",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-at3-9070-bf16grades.py"
+  },
+  {
+   "id": "lane-at4-isolated-bf16linear",
+   "title": "BF16 focus: 5700 XT + iGPU isolated bf16 linear/_scaled_mm attempts (segfault contained) + emu linear grade",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-at4-isolated-bf16linear.py"
+  },
+  {
+   "id": "lane-at5-emu-bf16depth3",
+   "title": "BF16 focus: emulation-track bf16 depth r3 bmm128 + tall/wide rect grades + K-split accumulation-order grade",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-at5-emu-bf16depth3.py"
+  },
+  {
+   "id": "lane-at6-9070-bf16skinny2",
+   "title": "BF16 focus: 9070 XT bf16 skinny/tall timed shapes + skinny grade",
+   "cmd": "~/torch211-venv/bin/python full_grid/lanes/lane-at6-9070-bf16skinny2.py"
   }
  ]
 }
