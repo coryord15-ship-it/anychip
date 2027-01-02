@@ -229,6 +229,54 @@ def column_major_view(b):
     return b.transpose(0, 1), True
 
 
+def _tensor_range(tensor):
+    try:
+        data = tensor.detach() if hasattr(tensor, "detach") else tensor
+        return [int(data.min()), int(data.max())]
+    except Exception as exc:
+        return f"{type(exc).__name__}: {exc}"
+
+
+def _int8_diagnostics(torch, a, b):
+    """Record the Joe int8 method so a later run can compare 78.8 with 235.9."""
+    record = {
+        "input_generator": "torch.randint(-8, 8)",
+        "input_range": {"a": _tensor_range(a), "b": _tensor_range(b)},
+        "b_operand": "bi.t()",
+        "dispatched_op": "torch._int_mm(ai, bi.t())",
+        "kernel_name": None,
+        "kernel_reason": None,
+        "backend": None,
+    }
+    try:
+        from live_battery.blas import blas_stamp
+        stamp = blas_stamp(torch)
+        record["backend"] = stamp.get("blas_backend") or stamp.get("backend")
+    except Exception as exc:
+        record["backend"] = f"{type(exc).__name__}: {exc}"
+    profiler = getattr(torch, "profiler", None)
+    if profiler is None or not hasattr(profiler, "profile"):
+        record["kernel_reason"] = "torch.profiler is not available"
+        return record
+    try:
+        with profiler.profile() as prof:
+            torch._int_mm(a, b)
+            if getattr(torch, "cuda", None) is not None and torch.cuda.is_available():
+                torch.cuda.synchronize()
+        names = []
+        for event in prof.key_averages():
+            name = getattr(event, "key", None) or getattr(event, "name", None)
+            if name:
+                names.append(str(name))
+        record["kernel_name"] = names[0] if names else None
+        record["kernel_names"] = names[:8]
+        if not names:
+            record["kernel_reason"] = "torch.profiler returned no kernel name"
+    except Exception as exc:
+        record["kernel_reason"] = f"{type(exc).__name__}: {exc}"
+    return record
+
+
 def _sync(torch):
     if getattr(torch, "cuda", None) is not None and torch.cuda.is_available():
         torch.cuda.synchronize()
@@ -353,7 +401,12 @@ class TorchLiveRunner:
             if not callable(getattr(torch, "_scaled_mm", None)):
                 raise RuntimeError("torch._scaled_mm is not available in this torch build")
             scale = torch.tensor(1.0, device=a.device, dtype=torch.float32)
-            out_dtype = getattr(torch, "bfloat16", None) or torch.float16
+            requested = getattr(self, "_fp8_out_dtype", None)
+            if requested in ("bfloat16", "bf16"):
+                out_dtype = getattr(torch, "bfloat16", None) or torch.float16
+            else:
+                # Joe's census and hammer harness use float32 output.
+                out_dtype = torch.float32
             return torch._scaled_mm(
                 a, b, scale_a=scale, scale_b=scale, out_dtype=out_dtype)
         return torch.matmul(a, b)
@@ -457,6 +510,7 @@ class TorchLiveRunner:
             return self._needs_emulation(reason)
 
         torch = self.torch
+        self._fp8_out_dtype = cell.get("out_dtype")
         setup_t0 = time.perf_counter()
         compute_fmt = "fp32" if path == "emulated" else fmt
         shape = None
@@ -512,7 +566,8 @@ class TorchLiveRunner:
             return self._matmul(fmt, a, b)
 
         edge = max(shape) if shape else int(size)
-        inner = inner_iters_for(edge)
+        joe = cell.get("timing") == "joe"
+        inner = 1 if joe else inner_iters_for(edge)
 
         def op():
             result = None
@@ -520,7 +575,8 @@ class TorchLiveRunner:
                 result = one()
             return result
 
-        for _ in range(WARMUP_ITERS):
+        warmup = 3 if joe else WARMUP_ITERS
+        for _ in range(warmup):
             op()
         _sync(torch)
         timed_sync = "cuda-event+synchronize" if (
@@ -534,12 +590,12 @@ class TorchLiveRunner:
         sampler_t0 = None
         if self.sampler and self.sampler.started is not None:
             sampler_t0 = cell_t0 - self.sampler.started
-        timed_reps = max(5, int(reps))
-        deep_size = edge >= 4096
+        timed_reps = 7 if joe else max(5, int(reps))
+        deep_size = (not joe) and edge >= 4096
         if deep_size:
             timed_reps = max(11, timed_reps)
         for _ in range(timed_reps):
-            if not deep_size:
+            if joe or not deep_size:
                 times.append(_time_op(torch, op))
                 continue
             # Deep tier: keep each rep long enough that launch noise is small,
@@ -597,9 +653,18 @@ class TorchLiveRunner:
             "simulated": False,
             "device_name": self.device_name,
             "gfx_id": self.gfx_id,
-            "warmup": WARMUP_ITERS,
+            "warmup": warmup,
             "reps": timed_reps,
             "inner_iters": inner,
+            "timing": "joe" if joe else "engine",
+            "timing_note": (
+                "Joe timing: 3 warm-ups, 7 reps, one event pair per rep, median"
+                if joe else None
+            ),
+            "int8_diagnostics": (
+                _int8_diagnostics(torch, a, b)
+                if fmt in NATIVE_INT8 and path == "native" else None
+            ),
             "stage": stage,
             "layout": physical_layout(a, b),
             "requested_layout": cell.get("layout"),

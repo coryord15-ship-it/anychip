@@ -7,7 +7,7 @@
   "layout": "NN",
   "fail_below_fraction": 0.9,
   "tolerance": "A gated cell fails when the engine metric is below 90% of the hand number (more than 10% under). The floor is hand_metric * 0.9.",
-  "note": "Hand-measured census on the owner rig. The pinned regression fails when a gated cell lands more than 10% below these numbers.",
+  "note": "Hand-measured census on the owner rig. The pinned regression fails when a gated cell lands more than 10% below these numbers. Session-1 4096 FP16 100.8 and BF16 100.7 are NT cells. The 4096 NN gate is 135.41.",
   "cells": [
     {
       "id": "fp16/4096^3/NN",
@@ -16,20 +16,34 @@
       "n": 4096,
       "k": 4096,
       "layout": "NN",
-      "metric": 100.8,
+      "metric": 135.41,
       "metric_unit": "TFLOP/s",
-      "gate": true
+      "gate": true,
+      "note": "BATTERY-LOG.md:505-506 settlement NN number. Engine 131.9 is within the 10% floor and is not suspect-high."
     },
     {
-      "id": "bf16/4096^3/NN",
+      "id": "fp16/4096^3/NT",
+      "format": "fp16",
+      "m": 4096,
+      "n": 4096,
+      "k": 4096,
+      "layout": "NT",
+      "metric": 100.8,
+      "metric_unit": "TFLOP/s",
+      "gate": true,
+      "note": "Session-1 census ran a @ b.t(), which is NT (s1_census_torch.py:62, s2_recheck4096.py:4-5)."
+    },
+    {
+      "id": "bf16/4096^3/NT",
       "format": "bf16",
       "m": 4096,
       "n": 4096,
       "k": 4096,
-      "layout": "NN",
+      "layout": "NT",
       "metric": 100.7,
       "metric_unit": "TFLOP/s",
-      "gate": true
+      "gate": true,
+      "note": "Session-1 census ran a @ b.t(), which is NT (s1_census_torch.py:62, s2_recheck4096.py:4-5)."
     },
     {
       "id": "fp8_e4m3/4096^3/NN",
@@ -41,7 +55,8 @@
       "metric": 236.0,
       "metric_unit": "TFLOP/s",
       "approximate": true,
-      "gate": true
+      "gate": true,
+      "out_dtype": "float32"
     },
     {
       "id": "int8/4096^3/NN",
@@ -63,7 +78,8 @@
       "layout": "NN",
       "metric": 210.0,
       "metric_unit": "TFLOP/s",
-      "gate": false
+      "gate": false,
+      "out_dtype": "float32"
     },
     {
       "id": "fp8_e5m2/2048x2048x4096/NN",
@@ -74,7 +90,8 @@
       "layout": "NN",
       "metric": 203.0,
       "metric_unit": "TFLOP/s",
-      "gate": false
+      "gate": false,
+      "out_dtype": "float32"
     },
     {
       "id": "bf16/2048x2048x4096/NN",
@@ -113,7 +130,8 @@
       "sclk_mhz": 2523,
       "measured": "2027-01-01",
       "lane": "hand torch",
-      "gate": true
+      "gate": true,
+      "method_note": "Method is prose-only. The sweep script is not in the zips. Joe's note says torch lane, pinned high, randn, event-timed loop, about 2523 MHz."
     },
     {
       "id": "fp16/2048^3/TN",
@@ -127,7 +145,8 @@
       "sclk_mhz": 2523,
       "measured": "2027-01-01",
       "lane": "hand torch",
-      "gate": true
+      "gate": true,
+      "method_note": "Method is prose-only. The sweep script is not in the zips. Joe's note says torch lane, pinned high, randn, event-timed loop, about 2523 MHz."
     },
     {
       "id": "fp16/2048^3/TT",
@@ -141,7 +160,48 @@
       "sclk_mhz": 2523,
       "measured": "2027-01-01",
       "lane": "hand torch",
-      "gate": true
+      "gate": true,
+      "method_note": "Method is prose-only. The sweep script is not in the zips. Joe's note says torch lane, pinned high, randn, event-timed loop, about 2523 MHz."
+    },
+    {
+      "id": "fp8_e4m3/4096^3/NN/out-bf16",
+      "format": "fp8_e4m3",
+      "m": 4096,
+      "n": 4096,
+      "k": 4096,
+      "layout": "NN",
+      "metric": 236.0,
+      "metric_unit": "TFLOP/s",
+      "approximate": true,
+      "gate": false,
+      "out_dtype": "bfloat16",
+      "note": "Same shape as the float32-out census cell, kept separate so bf16 output is not mixed into the Joe census number."
+    },
+    {
+      "id": "fp8_e4m3/2048x2048x4096/NN/out-bf16",
+      "format": "fp8_e4m3",
+      "m": 2048,
+      "n": 2048,
+      "k": 4096,
+      "layout": "NN",
+      "metric": 210.0,
+      "metric_unit": "TFLOP/s",
+      "gate": false,
+      "out_dtype": "bfloat16",
+      "note": "Same shape as the float32-out census cell, kept separate so bf16 output is not mixed into the Joe census number."
+    },
+    {
+      "id": "fp8_e5m2/2048x2048x4096/NN/out-bf16",
+      "format": "fp8_e5m2",
+      "m": 2048,
+      "n": 2048,
+      "k": 4096,
+      "layout": "NN",
+      "metric": 203.0,
+      "metric_unit": "TFLOP/s",
+      "gate": false,
+      "out_dtype": "bfloat16",
+      "note": "Same shape as the float32-out census cell, kept separate so bf16 output is not mixed into the Joe census number."
     }
   ]
 }
