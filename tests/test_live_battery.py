@@ -140,7 +140,8 @@ class FakeTorch:
         return a
 
     def _scaled_mm(self, a, b, scale_a=None, scale_b=None, out_dtype=None):
-        return a
+        self.last_fp8_out_dtype = out_dtype
+        return FakeTensor(getattr(a, "shape", (1, 1)), out_dtype or getattr(a, "dtype", None))
 
 
 def test_live_device_label_uses_backend_pci_and_inventory_id():
@@ -619,7 +620,17 @@ def test_pinned_census_fails_more_than_ten_percent_below(tmp_path):
     assert gated["fp16/2048^3/NT"] == 111.7
     assert gated["fp16/2048^3/TN"] == 108.5
     assert gated["fp16/2048^3/TT"] == 38.25
-    assert gated["fp16/4096^3/NN"] == 100.8
+    assert gated["fp16/4096^3/NN"] == 135.41
+    assert gated["fp16/4096^3/NT"] == 100.8
+    assert gated["bf16/4096^3/NT"] == 100.7
+    nn = next(cell for cell in reference["cells"] if cell["id"] == "fp16/4096^3/NN")
+    assert 131.9 >= nn["metric"] * 0.9
+    assert 131.9 <= nn["metric"] * 1.15
+    prose = [cell for cell in reference["cells"] if cell["id"].startswith("fp16/2048^3/") and cell["layout"] != "NN"]
+    assert prose and all("prose-only" in (cell.get("method_note") or "") for cell in prose)
+    fp8 = [cell for cell in reference["cells"] if cell["format"].startswith("fp8") and cell.get("out_dtype") == "float32"]
+    assert fp8
+    assert any(cell.get("out_dtype") == "bfloat16" for cell in reference["cells"])
     good = [
         {"id": cell["id"], "metric": cell["metric"], "status": "ok"}
         for cell in reference["cells"]
@@ -639,6 +650,42 @@ def test_pinned_census_fails_more_than_ten_percent_below(tmp_path):
     assert main(["--pinned", "--measurements", str(good_path), "--json"]) == 0
 
 
+def test_joe_timing_uses_three_warmups_and_seven_reps():
+    runner = TorchLiveRunner(torch_mod=FakeTorch(), device_index=0)
+    cell = bs.make_cell("fp16", "pick_atlas", 32, "NN")
+    cell["timing"] = "joe"
+    out = runner.run(cell, size=32, reps=7, stage=2)
+    assert out["status"] == "ok"
+    assert out["warmup"] == 3
+    assert out["reps"] == 7
+    assert out["inner_iters"] == 1
+    assert out["timing"] == "joe"
+
+
+def test_pin_clocks_restores_auto_without_sudo(monkeypatch):
+    from live_battery import clocks
+
+    calls = []
+
+    def fake_run(args):
+        calls.append(list(args))
+        class Proc:
+            returncode = 0
+            stdout = "high"
+            stderr = ""
+        return Proc()
+
+    monkeypatch.setattr(clocks.shutil, "which", lambda name: "/usr/bin/rocm-smi")
+    monkeypatch.setattr(clocks, "_run", fake_run)
+    pinned = clocks.pin_clocks_high()
+    restored = clocks.restore_perf_level_auto()
+    assert pinned["pinned"] is True
+    assert pinned["sudo"] is False
+    assert restored["restored"] is True
+    assert any(call[-2:] == ["--setperflevel", "high"] for call in calls)
+    assert any(call[-2:] == ["--setperflevel", "auto"] for call in calls)
+
+
 def test_fp8_and_int8_use_column_major_b_views():
     runner = TorchLiveRunner(torch_mod=FakeTorch(), device_index=0)
     for fmt in ("fp8_e4m3", "fp8_e5m2", "int8"):
@@ -655,6 +702,12 @@ def test_fp8_and_int8_use_column_major_b_views():
         else:
             assert out["compute_path"] == "torch._scaled_mm"
             assert "fnuz" not in (out["a_dtype"] or "")
+            assert runner.torch.last_fp8_out_dtype == "fp32"
+        if fmt == "int8":
+            diag = out["int8_diagnostics"]
+            assert diag["input_generator"] == "torch.randint(-8, 8)"
+            assert diag["b_operand"] == "bi.t()"
+            assert diag["dispatched_op"] == "torch._int_mm(ai, bi.t())"
 
 
 def test_scaled_mm_missing_is_an_explicit_reason():

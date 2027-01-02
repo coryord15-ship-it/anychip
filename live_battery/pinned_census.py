@@ -70,6 +70,10 @@ def compare_pinned(reference, measurements):
             "timing_sync": measured.get("timing_sync"),
             "flop_count": measured.get("flop_count"),
             "sclk_mhz": measured.get("sclk_mhz"),
+            "perf_level": measured.get("perf_level"),
+            "timing": measured.get("timing"),
+            "int8_diagnostics": measured.get("int8_diagnostics"),
+            "out_dtype": measured.get("out_dtype"),
         })
     return {
         "ok": not failed,
@@ -83,7 +87,7 @@ def compare_pinned(reference, measurements):
     }
 
 
-def measure_pinned(runner, reference):
+def measure_pinned(runner, reference, *, joe_timing=False):
     rows = []
     for cell in reference.get("cells") or []:
         spec = {
@@ -94,11 +98,20 @@ def measure_pinned(runner, reference):
             "m": cell["m"],
             "n": cell["n"],
             "k": cell["k"],
+            "out_dtype": cell.get("out_dtype"),
+            "timing": "joe" if joe_timing else None,
         }
         size = max(int(cell["m"]), int(cell["n"]), int(cell["k"]))
-        outcome = runner.run(spec, size=size, reps=11, stage=2)
+        reps = 7 if joe_timing else 11
+        outcome = runner.run(spec, size=size, reps=reps, stage=2)
         outcome = dict(outcome)
         outcome["id"] = cell["id"]
+        try:
+            from live_battery.clocks import read_perf_level
+            level, _reason = read_perf_level()
+            outcome["perf_level"] = level
+        except Exception as exc:
+            outcome["perf_level"] = f"{type(exc).__name__}: {exc}"
         rows.append(outcome)
     return rows
 
@@ -111,10 +124,19 @@ def main(argv=None):
                         help="JSON list of measured cells; skips the live run")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--device-index", type=int, default=0)
+    parser.add_argument(
+        "--pin-clocks", action="store_true",
+        help="opt-in: rocm-smi --setperflevel high for this census, then restore auto")
+    parser.add_argument(
+        "--joe-timing", action="store_true",
+        help="3 warm-ups, 7 reps, one event pair per rep, median")
     args = parser.parse_args(argv)
     reference = load_reference(args.reference)
+    clock_record = {"pinned": False, "reason": "clock pin not requested"}
+    restore_record = None
     if args.measurements:
         measurements = json.loads(Path(args.measurements).read_text(encoding="utf-8"))
+        clock_record = {"pinned": False, "reason": "measurements file; clocks were not pinned"}
     else:
         from live_battery.blas import ensure_hipblaslt_workspace
         from live_battery.runner import TorchLiveRunner, import_torch
@@ -124,8 +146,24 @@ def main(argv=None):
         if not runner.ready:
             print(runner.ready_reason or "no torch device", file=sys.stderr)
             return 2
-        measurements = measure_pinned(runner, reference)
+        try:
+            if args.pin_clocks:
+                from live_battery.clocks import pin_clocks_high
+                clock_record = pin_clocks_high()
+            measurements = measure_pinned(
+                runner, reference, joe_timing=args.joe_timing)
+        finally:
+            if args.pin_clocks:
+                from live_battery.clocks import restore_perf_level_auto
+                restore_record = restore_perf_level_auto()
     report = compare_pinned(reference, measurements)
+    report["clocks_pinned"] = bool(clock_record.get("pinned")) if args.pin_clocks else False
+    report["clock_pin"] = clock_record
+    report["clock_restore"] = restore_record
+    report["joe_timing"] = bool(args.joe_timing)
+    if args.measurements:
+        report["clocks_pinned"] = False
+        report["clock_pin"] = {"pinned": False, "reason": "measurements file; clocks were not pinned"}
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
     else:

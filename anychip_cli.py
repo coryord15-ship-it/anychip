@@ -343,6 +343,12 @@ def main(argv=None):
     )
     cen.add_argument("--measurements", default=None, help=argparse.SUPPRESS)
     cen.add_argument("--reference", default=None, help=argparse.SUPPRESS)
+    cen.add_argument(
+        "--pin-clocks", action="store_true",
+        help="with --pinned, set rocm-smi perf level high and restore auto afterward")
+    cen.add_argument(
+        "--joe-timing", action="store_true",
+        help="with --pinned, use 3 warm-ups and 7 event-timed reps")
 
     kg = sub.add_parser("keygen", help="generate an Ed25519 submitter key")
     kg.add_argument("--out", default=None)
@@ -618,6 +624,10 @@ def main(argv=None):
             pinned_argv.extend(["--measurements", args.measurements])
         if args.reference:
             pinned_argv.extend(["--reference", args.reference])
+        if args.pin_clocks:
+            pinned_argv.append("--pin-clocks")
+        if args.joe_timing:
+            pinned_argv.append("--joe-timing")
         return pinned_census.main(pinned_argv)
     if args.command == "census":
         argv_ce = ["census", "--device", args.device]
