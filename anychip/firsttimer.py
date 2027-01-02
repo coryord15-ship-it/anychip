@@ -81,6 +81,11 @@ def build_parser():
         help="pass through to the live battery; comma-separated formats",
     )
     parser.add_argument(
+        "--deep",
+        action="store_true",
+        help="pass through to the live battery; add 4096/8192/16384 GEMM sizes",
+    )
+    parser.add_argument(
         "--torch-python",
         default=None,
         help=(
@@ -215,13 +220,16 @@ def render_summary_md(summary):
         f"Stage: {summary.get('stage')}",
         (
             "Cells: measured {measured}, emulated {emulated}, "
-            "needs-emulation {needs_emulation}, wall {wall}".format(
+            "needs-emulation {needs_emulation}, not-applicable {not_applicable}, "
+            "wall {wall}".format(
                 **{
                     "measured": (summary.get("counts") or {}).get("measured", 0),
                     "emulated": (summary.get("counts") or {}).get("emulated", 0),
                     "needs_emulation": (summary.get("counts") or {}).get(
                         "needs_emulation",
                         (summary.get("counts") or {}).get("skipped", 0)),
+                    "not_applicable": (summary.get("counts") or {}).get(
+                        "not_applicable", 0),
                     "wall": (summary.get("counts") or {}).get("wall", 0),
                 })
         ),
@@ -438,7 +446,7 @@ def format_torch_candidates(rows, picked=None, reason=""):
 
 
 def live_battery_argv(torch_python, *, device, out, quick=False,
-                      max_cells=None, formats=None):
+                      max_cells=None, formats=None, deep=False):
     """Argument list for the live battery. No shell string."""
     cmd = [
         str(torch_python), "-m", "live_battery",
@@ -452,6 +460,8 @@ def live_battery_argv(torch_python, *, device, out, quick=False,
         cmd.extend(["--max-cells", str(int(max_cells))])
     if formats:
         cmd.extend(["--formats", str(formats)])
+    if deep:
+        cmd.append("--deep")
     return cmd
 
 
@@ -694,6 +704,7 @@ class FirstTimerRun:
             "emulated": counts.get("emulated", 0),
             "skipped": counts.get("skipped", 0),
             "needs_emulation": counts.get("needs_emulation", counts.get("skipped", 0)),
+            "not_applicable": counts.get("not_applicable", 0),
             "wall": counts.get("wall", 0),
         }
         summary["duration_s"] = live_summary.get("duration_s")
@@ -986,6 +997,7 @@ class FirstTimerRun:
                         quick=self.args.quick,
                         max_cells=getattr(self.args, "max_cells", None),
                         formats=getattr(self.args, "formats", None),
+                        deep=bool(getattr(self.args, "deep", False)),
                     )
                     self.run_step("runbook-run-live", live_cmd, env=env)
         else:

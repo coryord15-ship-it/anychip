@@ -37,8 +37,11 @@ class FakeTensor:
         self.dtype = dtype
         self.device = "cuda:0"
         if stride is None:
-            rows, cols = shape
-            stride = (cols, 1)
+            if len(shape) == 2:
+                rows, cols = shape
+                stride = (cols, 1)
+            else:
+                stride = (1,)
         self.stride_vals = tuple(stride)
 
     def stride(self):
@@ -218,7 +221,7 @@ def test_unsupported_format_is_needs_emulation():
     out = runner.run(cell, size=64, reps=1, stage=1)
     assert out["status"] == "needs-emulation"
     assert out["run_path"] == "needs-emulation"
-    assert out["wall_reason"] == "no native path and no verified emulation yet"
+    assert "posit8" in (out["wall_reason"] or "")
 
 
 def test_non_gemm_family_stays_wall():
@@ -446,5 +449,100 @@ def test_compact_summary_counts_emulated_and_skipped():
     ]
     compact = compact_run_summary({"stage": "full"}, rows)
     assert compact["counts"] == {
-        "measured": 1, "emulated": 1, "needs_emulation": 1, "wall": 1,
+        "measured": 1, "emulated": 1, "needs_emulation": 1,
+        "not_applicable": 0, "wall": 1,
     }
+
+
+def test_native_cell_records_tensor_dtypes_and_layout():
+    runner = TorchLiveRunner(torch_mod=FakeTorch(), device_index=0)
+    cell = bs.make_cell("fp16", "pick_atlas", 64, "TN")
+    out = runner.run(cell, size=32, reps=5, stage=1)
+    assert out["status"] == "ok"
+    assert out["layout"] == "TN"
+    assert out["a_dtype"] == "fp16"
+    assert out["b_dtype"] == "fp16"
+    assert out["out_dtype"] == "fp16"
+    assert out["compute_path"] == "torch.matmul"
+
+
+def test_fp16_cell_fails_when_tensors_are_fp32():
+    runner = TorchLiveRunner(torch_mod=FakeTorch(), device_index=0)
+    real = runner._make_inputs
+
+    def as_fp32(fmt, size, layout, compute_fmt=None):
+        a, b = real("fp32", size, layout)
+        return a, b
+
+    runner._make_inputs = as_fp32
+    cell = bs.make_cell("fp16", "pick_atlas", 64, "NN")
+    out = runner.run(cell, size=32, reps=5, stage=1)
+    assert out["status"] == "wall"
+    assert "a_dtype" in out["wall_reason"]
+    assert out["a_dtype"] == "fp32"
+
+
+def test_int8_metric_unit_is_tops():
+    runner = TorchLiveRunner(torch_mod=FakeTorch(), device_index=0)
+    cell = bs.make_cell("int8", "pick_atlas", 64, "NN")
+    out = runner.run(cell, size=32, reps=5, stage=1)
+    assert out["status"] == "ok"
+    assert out["metric_unit"] == "TOP/s"
+    assert out["compute_path"] == "torch._int_mm"
+
+
+def test_isa_format_is_not_applicable_on_gpu():
+    runner = TorchLiveRunner(
+        torch_mod=FakeTorch(), device_index=0,
+        device_info={"class": "dgpu"})
+    cell = bs.make_cell("amx_tile_int8", "pick_atlas", 64, "NN")
+    out = runner.run(cell, size=32, reps=5, stage=1)
+    assert out["status"] == "not-applicable"
+    assert out["run_path"] == "not-applicable"
+    census = probe_device_census(runner, formats=["amx_tile_int8", "fp16"])
+    assert census["formats"]["amx_tile_int8"]["run_path"] == "not-applicable"
+    assert census["formats"]["fp16"]["run_path"] == "native"
+
+
+def test_gfx1201_fp8_probe_uses_ocp_dtype_and_records_exception():
+    from live_battery.runner import _dtype_for
+
+    class Boom(FakeTorch):
+        def _scaled_mm(self, a, b, scale_a=None, scale_b=None, out_dtype=None):
+            raise RuntimeError("hipBLASLt does not support this fp8 shape")
+
+    torch = Boom()
+    assert _dtype_for(torch, "fp8_e4m3", "gfx1201") == "fp8_e4m3"
+    runner = TorchLiveRunner(torch_mod=torch, device_index=0)
+    assert runner.gfx_id == "gfx1201"
+    path, reason = runner.path_for("fp8_e4m3")
+    assert path == "needs-emulation"
+    assert "hipBLASLt does not support this fp8 shape" in reason
+    census = probe_device_census(runner, formats=["fp8_e4m3"])
+    assert "hipBLASLt does not support this fp8 shape" in census["formats"]["fp8_e4m3"]["reason"]
+
+
+def test_deep_sizes_follow_free_vram():
+    assert bs.deep_sizes_for("fp16", free_bytes=None) == (4096, 8192, 16384)
+    assert bs.deep_sizes_for("fp16", free_bytes=1024) == (4096, 8192)
+    assert bs.deep_sizes_for("posit8", free_bytes=None) == ()
+    cells = bs.planned_catalog(deep=True, free_bytes=1024)
+    sizes = {c["size"] for c in cells if c["format"] == "fp16"}
+    assert {64, 256, 1024, 2048, 4096, 8192} <= sizes
+    assert 16384 not in sizes
+    default = {c["size"] for c in bs.planned_catalog() if c["format"] == "fp16"}
+    assert default == {64, 256, 1024, 2048}
+
+
+def test_battery_record_has_top_level_layout(tmp_path):
+    out = tmp_path / "layout"
+    bs.run_battery(out_dir=str(out), dry_run=True, catalog="fake", seed=1,
+                   job_id="layout-job", max_cells=1)
+    rows = [
+        json.loads(line)
+        for line in (out / "results.jsonl").read_text(encoding="utf-8").splitlines()
+        if line
+    ]
+    cells = [r for r in rows if r.get("kind") == "cell"]
+    assert cells
+    assert cells[0]["layout"] in ("NN", "TN", "NT", "TT")

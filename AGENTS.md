@@ -61,7 +61,7 @@ python3 -m anychip.firsttimer --sha <SHA> --torch-python <venv-with-torch>/bin/p
 
 After the package is installed, `anychip firsttimer --sha <SHA>`
 runs the same command. Optional flags: `--device <id>`, `--no-live`, `--quick`,
-`--torch-python <path>`, `--list-torch`, `--max-cells <n>`, `--formats <list>`, and `--out <dir>`. `--sha` is required except with `--list-torch`. When `--device` is omitted,
+`--torch-python <path>`, `--list-torch`, `--max-cells <n>`, `--formats <list>`, `--deep`, and `--out <dir>`. `--sha` is required except with `--list-torch`. When `--device` is omitted,
 the command picks a discrete GPU if inventory lists one. The live
 step runs the full measured battery by default. `--quick` stops
 after stage-0. The live battery uses `--torch-python` when given,
@@ -72,7 +72,7 @@ firsttimer checks `~/*/bin/python`, `~/.*/bin/python`, and an active
 device list includes the chosen device. `--list-torch` prints those
 candidates and exits. It does not install torch or modify
 that environment. SUMMARY.md states the stage, measured / emulated /
-needs-emulation / wall counts, duration, power-sample count, torch
+needs-emulation / not-applicable / wall counts, duration, power-sample count, torch
 version, HIP version, and torch device name. Formats that still need
 a verified emulation path are listed in emulation-todo.json. The command
 checks that `HEAD` equals `--sha`
